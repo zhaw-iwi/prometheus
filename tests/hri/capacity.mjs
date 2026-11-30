@@ -34,14 +34,13 @@ async function metrics(){
   if(camera)progress.visualObservations=clients.reduce((sum,c)=>sum+c.frames.length,0);
   await saved('capacity-progress.json',progress);
   if(camera && seconds>=1800 && queries>14400){
-    report.disqualification={...progress,allowance:14400};
+    report.disqualification={phase,elapsedSeconds:progress.elapsedSeconds,queries,visualObservations:progress.visualObservations,allowance:14400};
     throw Error('Camera wave already exceeds the full-wave allowance of 14,400 queries');
   }
   return data;
 }
 let rejectWorkload;
 const workloadFailure=new Promise((_,reject)=>{rejectWorkload=reject;});
-workloadFailure.catch(()=>{});
 function track(promise){
   const handled=promise.catch(error=>{
     report.errors.push({background:error.message});
@@ -135,7 +134,7 @@ function actions(c){
   });return steps;
 }
 function distribution(values){const a=[...values].sort((a,b)=>a-b);return a.length?{n:a.length,p50:a[Math.ceil(a.length*.5)-1],p95:a[Math.ceil(a.length*.95)-1],max:a.at(-1)}:null;}
-try{
+async function workload(){
   if(recover){
     const checkpoints=JSON.parse(await fs.readFile(path.join(directory,'recovery-private.json'),'utf8'));
     for(const c of checkpoints){const headers={'X-Prometheus-Study-Token':c.token};const page=await api('/api/study/page',undefined,headers);assert.equal(page.session.id,c.id);
@@ -161,14 +160,14 @@ try{
     timers.push(setInterval(()=>track(metrics()),10000));
     timers.push(setInterval(()=>track(Promise.all(wave.filter(c=>!c.done).map(c=>api('/api/study/presence',{},c.headers)))),30000));
     const startWall=Date.now(),duration=seconds*1000,activeDuration=duration*.8;
-    await Promise.race([workloadFailure,Promise.all(wave.map(async(c,index)=>{
+    await Promise.all(wave.map(async(c,index)=>{
       if(camera)await vision(c,1);
       const steps=actions(c);for(let step=0;step<steps.length;step++){
         await until(c,startWall+index*100+step*activeDuration/(steps.length-1));
         if(step===Math.floor(steps.length/2)){connect(c);await refresh(c);}
         try{await steps[step]();}catch(error){throw new Error(`${c.scenario} step ${step}: ${error.message}`,{cause:error});}
       }
-    }))]);
+    }));
     const activeEnd=await metrics();report.active={ms:performance.now()-start,queries:activeEnd.questions-activeStart.questions};
     phase='assessment';await Promise.all(wave.map(c=>until(c,startWall+duration*.85)));
     if(camera){
@@ -205,7 +204,9 @@ try{
     report.passed=true;report.qualified=seconds>=1800&&report.numericHeadroomMet;
     if(seconds>=1800)assert.equal(report.qualified,true,'Measured workload exceeds predeclared capacity bounds');
   }
-}catch(error){report.errors.push({failure:error.message,stack:error.stack});process.exitCode=1;}
+}
+try{await Promise.race([workload(),workloadFailure]);}
+catch(error){report.errors.push({failure:error.message,stack:error.stack});process.exitCode=1;}
 finally{
   timers.forEach(clearInterval);controllers.forEach(c=>c.abort());await Promise.allSettled(background);
   if(!recover)await saved('capacity.json',report);else if(process.exitCode)await saved('capacity-recovery.json',{passed:false,errors:report.errors});

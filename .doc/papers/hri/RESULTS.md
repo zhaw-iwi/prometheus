@@ -768,3 +768,31 @@ diagnostic used 13,426 queries; the largest camera capture gap was 11.092 second
 The build excluded local configuration and fixture classes. This diagnostic
 cannot qualify a 30-minute wave or student hardware. Controlled media/browser
 check `10eea4b1cf`: eight Java checks and four Playwright checks passed.
+
+### Sustained server workload
+
+Two dedicated local MySQL runs used source `783575f3`, v4 camera HTTP requests,
+a deterministic provider and a ten-second observation interval. No other test
+workload used MySQL. The qualification limit is 28,800 queries per hour, with
+a 14,400-query allowance per half-hour wave.
+
+| Candidate | Measurement | Decision |
+| --- | --- | --- |
+| Four simultaneous sessions, all tasks (`817d0d8316`) | 14,692 queries in 342.119 seconds, 136 camera observations, including setup | Crossed the entire wave allowance after 5 min 42 s |
+| One contextual session (`cd9a710201`) | 13,188 active queries in 1,440.037 seconds (32,969/hour). First over-budget sample was 15,027 at 1,532.867 seconds; 15,455 by the pre-export sample at 1,801.719 seconds | Failed both the active-rate and two-wave bounds |
+
+The one-session participant received 156 camera observations with a maximum gap
+of 10.016 seconds. The operational lower bound from the measured active rate
+alone is about 41,212 queries/hour of allowance to retain 20% headroom for that
+single contextual workload. It excludes remote load and says nothing about
+capacity for four. No camera admission level is qualified under the current
+reference allowance. The production default four comes from the v2 simulation.
+
+Inspection of the short run's immutable exports confirmed 21 answer rows and two
+predictions per completed attempt. Only the total/derived budget changed in A,
+only no-answer wording in B, and only the two answer mappings in C. B and C
+retained the same pending question ID across their revisions. The configuration
+flag in that offline rehearsal was incomplete because no provider model name
+was configured in the clean worktree. It provides no real-model or hosted
+qualification. The owner confirmed the institutional and participant/helper
+information are still pending. Human collection stays closed.

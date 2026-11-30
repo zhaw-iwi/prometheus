@@ -180,5 +180,5 @@ New instances default to `prometheus.study.sensing=camera` and v4 materials. Exi
 Use HTTPS for participant camera access (localhost is sufficient in local tests).
 Camera permission and model availability are visible requirements. Permit the
 Valerian detector asset hosts documented in CAMERA.md. Do not expose raw recordings.
-The prior capacity qualification is not a camera-workload qualification. Pilot/main
+The four-session camera candidate and single contextual candidate exceeded the reference database budget. See [measured pilot workloads](RESULTS.md#sustained-server-workload) before selecting a host. Pilot/main
 material flags and collection remain closed; this change is not recruitment approval.

@@ -110,6 +110,6 @@ alternatives, session duration and questionnaires in the 4–6-person pilot.
 
 The OS-12 four-session/two-waves capacity qualification covers v2 simulations only.
 The camera condition adds detector CPU and periodic server observation traffic;
-it requires its own workload/hosting qualification. Do not advertise the earlier
+its four-session and one-session camera candidates exceeded the SQL budget (see RESULTS.md). Hosting qualification remains open. Do not advertise the earlier
 result as camera capacity. Institutional review, deployed provider/DB quotas,
 participant/helper information and materials freeze remain pending.

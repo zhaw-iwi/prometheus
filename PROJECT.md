@@ -75,6 +75,11 @@ and regulation diagnostics remain future work.
 
 ### Current milestone state
 
+- HRI camera pilot integration (2026-11-30): v4 B/C instructions and text
+  acceptance repair passed synthetic A/B/C rehearsal. The four-session camera
+  workload and single contextual session exceeded the database budget. Human
+  pilot approval is pending. See `.doc/papers/hri/RESULTS.md`.
+
 - HRI commanding integration (2026-11-19): main's completed roadmap and shared
   optional-correction voice-budget fix are integrated while preserving study
   protocol, fixtures and collection gates. Verification and retained initial

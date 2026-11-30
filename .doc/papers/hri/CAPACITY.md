@@ -104,3 +104,7 @@ rules out general single-session qualification for this protocol. A pass for
 one task still requires separate guessing and sign runs before using that cap
 for randomly assigned participants. Each run includes the blocked extra session,
 exports and production restart. Keep participant-device performance separate.
+
+Both camera candidates failed the database allowance. See [the measured pilot
+workloads](RESULTS.md#sustained-server-workload) for counts and timing. No
+camera wave is qualified for the 36,000-query/hour reference deployment.
