@@ -796,3 +796,25 @@ flag in that offline rehearsal was incomplete because no provider model name
 was configured in the clean worktree. It provides no real-model or hosted
 qualification. The owner confirmed the institutional and participant/helper
 information are still pending. Human collection stays closed.
+
+### Final regression and release evidence
+
+Clean source `4042254c` passed the full offline suite (`735fe70ced`): 1,080
+Java cases, 229 JavaScript checks, 15 v2 browser cases, dataset analysis and a
+healthy production-JAR boot. No selected case was skipped. Its JAR contains
+byte-identical v2, v3 and v4 materials and excludes local properties/fixtures.
+The initial integrated run `c7e13e1af0` exposed an old voice-guidance string
+assertion corrected by main's test-only `28e02a9a`, and a model environment
+override that obscured the production-profile routing test. The final full run
+used the normal test environment.
+
+Camera run `dfe1d807b6` passed nine Java checks and the browser test loading
+the real detector models on generated frames. Final offline four-session camera
+rehearsal `727af9e5d0` reproduced 13,426 queries in the 90-second diagnostic.
+All four finished exports had two agreements and complete configuration,
+recording, procedure and display flags. The synthetic route was explicitly
+labelled `offline-study-fixture`. Restarting the release JAR recovered all
+four finished exports and the pending fifth case. JAR SHA-256:
+`c8e61484fce4928cbf47b4a5489f9f7b04eb2cb211827956a60ff5dc5f9e8b15`.
+The real camera/device pilot, hosted capacity and institutional approval remain
+open. All automated sessions in this integration used offline inference.
