@@ -20,8 +20,9 @@ java -jar target/hri-release/prometheus-0.0.1-SNAPSHOT.jar --spring.config.addit
 
 The explicit build directory keeps this package separate from the editor's
 `target/classes`. The private file must contain the settings below, including
-credentials and endpoint configuration. The release includes only public model
-defaults in `config/application.properties`: `gpt-6-luna` with effort `none`.
+credentials and endpoint configuration. The release includes public defaults
+in `config/application.properties` for `gpt-6-luna` with effort `none`,
+closed persistence contexts after transactions and batched Hibernate reads.
 External Spring settings can override these. Remove stale per-purpose model/effort
 overrides to use the study default. For a dedicated study process launched from
 source, add `src/study-release/resources/config/application.properties` as a
@@ -66,6 +67,37 @@ and test reconnect. Restrict operator access, configuration and backups. Do not 
 another application process or edit study ownership directly in the DB: admission
 leases and the ownership index assume one process. Keep invitations private;
 participant credentials are removed from the URL and held in tab session storage.
+
+## Dedicated Heroku deployment
+
+Push `experiment/hri-2027-coordination` to GitHub to deploy that revision to
+`coordination`. The branch workflow uses the repository's Heroku deploy secret.
+For the equivalent CLI deployment, `heroku git:remote -a coordination -r coordination`
+adds the remote, then `git push coordination experiment/hri-2027-coordination:main`
+deploys the experiment branch. The [study entry](https://coordination-04ee437b1a57.herokuapp.com/)
+and [operator page](https://coordination-04ee437b1a57.herokuapp.com/hri-study/operator.html)
+use the same origin. The operator credential is the app's `PROMETHEUS_ADMIN_TOKEN`.
+For simultaneous agent creation, configure this app's Hikari pool with
+`SPRING_DATASOURCE_HIKARI_TRANSACTION_ISOLATION=TRANSACTION_READ_COMMITTED`.
+
+Use one Java 21 web dyno, the `heroku/java` buildpack and Maven options
+`-DskipTests -Pstudy-release`. Enable Heroku runtime dyno and build metadata.
+The launcher reads the attached Whitetip credentials at startup and verifies the
+database hostname using the [AWS Ireland RDS trust bundle](https://truststore.pki.rds.amazonaws.com/eu-west-1/eu-west-1-bundle.pem).
+Keep `PROMETHEUS_STUDY_DEDICATEDWEB=true`. For real inference, supply the approved
+OpenAI project key as `OPENAI_KEY` in Heroku config and verify account RPM/TPM.
+
+For an operator-run **synthetic** capacity rehearsal, additionally build with
+`study-rehearsal` and temporarily set `STUDY_REHEARSAL=true`. This launches the same
+study code with scripted one-second inference. Only the authenticated rehearsal
+endpoints are available alongside the study. Set the test admission cap to the
+wave size. Run `node tests/hri/capacity.mjs <private-output-directory> 1800` with
+`PROMETHEUS_BASE_URL` set to the exact coordination HTTPS origin (no trailing slash),
+`PROMETHEUS_HOSTED_REHEARSAL=whitetip`, `PROMETHEUS_STUDY_SENSING=camera`,
+`PROMETHEUS_STUDY_WAVE=20` and the admin token in the environment. The output
+contains private synthetic recovery credentials and belongs outside version control.
+Restart into the release entry point, use the same command with `--recover` in
+place of the duration, and return the admission cap to its approved operating value.
 
 ## Schema and upgrade
 
