@@ -859,7 +859,7 @@ agents, then connections retained by open event streams because the isolated
 release had excluded the shared JPA defaults. Read-committed transactions and
 restoring those defaults allowed all 20 sessions to open their streams.
 The 10-connection pool still queued a sampled burst. The tested pool maximum
-was 40 with minimum idle 4; the database reported 61 available server connections
+was 40 with minimum idle 4; the database reported a maximum of 61 connections
 and no account hourly query limit. Another run stopped on a transport failure
 reading events. The hosted driver now records and retries a failed GET once
 within its original timeout.
@@ -882,5 +882,15 @@ scripted route. Existing frozen records retain their original flag.
 | MySQL Questions including setup and export | 296,869 |
 | Final combined synthetic dataset request | 22.32 seconds |
 
-The throughput and latency cover this scripted workload. Student camera accuracy
-and real-provider concurrency are separate pilot checks.
+Fresh synthetic records on release `039494dc` verified complete configuration
+metadata in both entry points. The rehearsal recorded the scripted route; the
+production entry point recorded GPT-6 Luna with effort `none` on all five routes.
+The production restart preserved all 20 completed sessions and recovered the
+21st participant's pending question and exact receipt. Assessment and export
+passed after recovery. The production CSV contained all 420 expected assessment
+answers. The operator API reported zero PILOT and zero MAIN invitations.
+All 24 focused Java checks and 21 runner tests passed
+locally using the supported sensing mode for each suite.
+
+The throughput and latency cover this scripted workload. Student camera accuracy,
+the hosted real-provider check and provider concurrency remain separate gates.

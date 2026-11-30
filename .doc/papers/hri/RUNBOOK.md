@@ -185,7 +185,7 @@ appropriate and record assistance. Restore from a verified backup only with an
 operator-controlled recovery plan; no restore/deletion tool is implemented here.
 Retention and withdrawal deletion procedures require institutional decisions.
 
-## Human release and pilot checklist — all PENDING
+## Human release and pilot checklist
 
 On 30 November 2026 the owner confirmed that institutional review and participant/helper
 information are still pending. No participant pilot has begun.
@@ -199,8 +199,11 @@ software qualification, pilot authorization and main-study readiness.
   alternative without academic disadvantage; consent/contact/retention/withdrawal.
 - [ ] Review English task cards, clinical fiction, private preparation, probes,
   questions, scoring/coding rules, session limits and support procedure.
-- [ ] Verify actual hosting and provider quotas and repeat deployed smoke/capacity
-  checks within the deployment authorization. Freeze the tested release/config.
+- [x] Rehearse the deployed Whitetip host with 20 synthetic camera sessions;
+  verify HTTPS, admission, exports and recovery into the production entry point.
+- [ ] Install the study's provider credential, verify budget and model RPM/TPM,
+  and smoke-test the three tasks on the hosted app with real text inference.
+  Freeze the tested code, materials and configuration before issuing invitations.
 - [ ] Authorize and enable PILOT with reviewed information and versioned materials.
 - [ ] Run an actual 4-6-person pilot across all three scenarios. Observe role
   comprehension, task wording, revision/probe timing, physical sign recognition, person detection and helper feasibility,
@@ -219,5 +222,7 @@ New instances default to `prometheus.study.sensing=camera` and v4 materials. Exi
 Use HTTPS for participant camera access (localhost is sufficient in local tests).
 Camera permission and model availability are visible requirements. Permit the
 Valerian detector asset hosts documented in CAMERA.md. Do not expose raw recordings.
-The four-session camera candidate and single contextual candidate exceeded the reference database budget. See [measured pilot workloads](RESULTS.md#sustained-server-workload) before selecting a host. Pilot/main
-material flags and collection remain closed; this change is not recruitment approval.
+The shared reference exceeded its database budget. The [dedicated Whitetip
+rehearsal](RESULTS.md#hosted-whitetip-camera-rehearsal) covers 20 simultaneous
+synthetic camera sessions. Human pilot authorization and physical-device
+verification remain open.
