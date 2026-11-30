@@ -1,0 +1,27 @@
+name: Deploy coordination study
+on:
+  push:
+    branches: [experiment/hri-2027-coordination]
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: coordination-heroku
+  cancel-in-progress: false
+jobs:
+  deploy:
+    if: github.ref == 'refs/heads/experiment/hri-2027-coordination'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - name: Push the experiment revision to coordination
+        env:
+          HEROKU_API_KEY: ${{ secrets.HEROKU_API_KEY }}
+        run: |
+          umask 077
+          printf 'machine git.heroku.com login heroku password %s\n' "${HEROKU_API_KEY:?}" > "$HOME/.netrc"
+          trap 'rm -f "$HOME/.netrc"' EXIT
+          git push https://git.heroku.com/coordination.git HEAD:refs/heads/main

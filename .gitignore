@@ -38,6 +38,7 @@ build/
 
 eclipse-formatter.xml
 *.properties
+!/system.properties
 !.mvn/wrapper/maven-wrapper.properties
 !*-prod.properties
 !/src/study-release/resources/config/application.properties

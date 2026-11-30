@@ -1,4 +1,6 @@
 # Preserve frozen corpus hashes across Windows and Unix checkouts.
+bin/study-web text eol=lf
+bin/rds-eu-west-1.pem text eol=lf
 tests/fixtures/needforspeed/*.json text eol=lf
 tests/fixtures/needforspeed/*.wav binary
 tests/fixtures/needforspeed/*.mp3 binary

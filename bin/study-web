@@ -1,0 +1,30 @@
+#!/usr/bin/env bash
+set -eu
+# Read the current add-on attachment on every boot, including credential rotations.
+uri=${JAWSDB_URL:?The coordination app requires its JawsDB attachment}
+[[ $uri == mysql://* ]] || { echo 'Expected a MySQL attachment' >&2; exit 1; }
+authority=${uri#mysql://}
+userinfo=${authority%@*}
+endpoint=${authority##*@}
+endpoint=${endpoint%%\?*}
+username=${userinfo%%:*}
+printf -v SPRING_DATASOURCE_USERNAME '%b' "${username//%/\\x}"
+password=${userinfo#*:}
+printf -v SPRING_DATASOURCE_PASSWORD '%b' "${password//%/\\x}"
+export SPRING_DATASOURCE_USERNAME SPRING_DATASOURCE_PASSWORD
+# JawsDB is in RDS eu-west-1. Trust its published regional roots for JDBC only.
+trustdir=$(mktemp -d)
+awk -v dir="$trustdir" '/BEGIN CERTIFICATE/{n++} n {print > (dir "/" n ".pem")}' bin/rds-eu-west-1.pem
+for cert in "$trustdir"/*.pem; do
+    keytool -importcert -noprompt -alias "$(basename "$cert")" -file "$cert" -storetype PKCS12 -keystore "$trustdir/rds.p12" -storepass changeit >/dev/null
+done
+export SPRING_DATASOURCE_URL="jdbc:mysql://${endpoint}?sslMode=VERIFY_IDENTITY&trustCertificateKeyStoreUrl=file:$trustdir/rds.p12&trustCertificateKeyStorePassword=changeit&trustCertificateKeyStoreType=PKCS12"
+export SERVER_PORT=${PORT:?}
+export PROMETHEUS_STUDY_SOURCEREVISION=${HEROKU_BUILD_COMMIT:-${HEROKU_SLUG_COMMIT:?Missing Heroku build metadata}}
+jar=target/prometheus-0.0.1-SNAPSHOT.jar
+if [[ ${STUDY_REHEARSAL:-false} == true ]]; then
+    export OPENAI_KEY=offline-test OPENAI_URL=http://127.0.0.1:9/no-provider OPENAI_MODEL=offline-study-fixture
+    export PROMETHEUS_STUDY_COLLECTIONENABLED=false PROMETHEUS_LIVE_ENABLED=false
+    exec java ${JAVA_OPTS:-} -Dloader.path=target/study-rehearsal -Dloader.main=fixtures.gptlive.HostedStudyRehearsal -cp "$jar" org.springframework.boot.loader.launch.PropertiesLauncher
+fi
+exec java ${JAVA_OPTS:-} -jar "$jar"

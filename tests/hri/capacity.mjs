@@ -4,7 +4,9 @@ import path from 'node:path';
 import {randomUUID} from 'node:crypto';
 import {completeAssessment} from './complete.mjs';
 const [directory,mode]=process.argv.slice(2),base=process.env.PROMETHEUS_BASE_URL;
-if(!/^http:\/\/(localhost|127\.0\.0\.1):\d+$/.test(base))throw Error('Owned loopback app required');
+const hosted=base==='https://coordination-04ee437b1a57.herokuapp.com' && process.env.PROMETHEUS_HOSTED_REHEARSAL==='whitetip';
+if(!hosted && !/^http:\/\/(localhost|127\.0\.0\.1):\d+$/.test(base))throw Error('Owned loopback app or explicitly selected coordination rehearsal required');
+const fixture=hosted?'/admin/study/rehearsal':'/__live-fixture';
 const admin={'X-Prometheus-Admin-Token':process.env.PROMETHEUS_ADMIN_TOKEN},seconds=Number(mode),recover=mode==='--recover';
 const camera=process.env.PROMETHEUS_STUDY_SENSING==='camera';
 const materials=JSON.parse(await fs.readFile('src/main/resources/hri-study/materials-'+(camera?'v4':'v2')+'.json','utf8'));
@@ -24,7 +26,7 @@ async function api(route,body,headers=admin,expected=200){
   return response.status===204?null:response.json();
 }
 async function metrics(){
-  const data=await api('/__live-fixture/capacity');
+  const data=await api(fixture+'/capacity');
   const at=Date.now();
   report.samples.push({...data,at,phase});
   assert.equal(data.pool.waiting,0);
@@ -33,7 +35,7 @@ async function metrics(){
     queries,requests:report.requests.length,pool:data.pool,errors:report.errors};
   if(camera)progress.visualObservations=clients.reduce((sum,c)=>sum+c.frames.length,0);
   await saved('capacity-progress.json',progress);
-  if(camera && seconds>=1800 && queries>14400){
+  if(!hosted && camera && seconds>=1800 && queries>14400){
     report.disqualification={phase,elapsedSeconds:progress.elapsedSeconds,queries,visualObservations:progress.visualObservations,allowance:14400};
     throw Error('Camera wave already exceeds the full-wave allowance of 14,400 queries');
   }
@@ -151,7 +153,7 @@ async function workload(){
     const wave=[...clients];const waiter=await create('context',waveSize,false);
     const full=await api('/api/study/forms/private',{private:waiter.private},waiter.headers,429);assert.match(full.message,/occupied/);
     assert.equal((await api('/api/study/page',undefined,waiter.headers)).session.stage,'PRIVATE');
-    await api('/__live-fixture/study-script',{replies:scripts(),delayMillis:1000});
+    await api(fixture+'/study-script',{replies:scripts(),delayMillis:1000});
     await Promise.all(wave.map(c=>refresh(c)));wave.forEach(connect);
     // Real idle SSE checkpoint, before any active action.
     await sleep(1000);await Promise.all(wave.map(c=>c.refreshing));const idle=await metrics();assert.equal(idle.pool.active,0);report.idlePool=idle.pool;
@@ -191,9 +193,10 @@ async function workload(){
     report.measuredMs=performance.now()-start;report.totalQueries=end.questions-before.questions;
     report.projectedHourIncludingTwoSetupsAndExports=report.totalQueries*2;
     report.activeQueriesPerHour=report.active.queries/report.active.ms*3600000;
-    report.numericHeadroomMet=report.projectedHourIncludingTwoSetupsAndExports<=28800&&report.activeQueriesPerHour<=28800;
+    report.queryAllowance=hosted?'Whitetip single tenant, no hourly question limit':36000;
+    report.numericHeadroomMet=hosted?null:report.projectedHourIncludingTwoSetupsAndExports<=28800&&report.activeQueriesPerHour<=28800;
     report.latency={};for(const name of ['setup','active','assessment','export']){
-      const rows=report.requests.filter(r=>r.phase===name&&!r.route.startsWith('/__live-fixture'));
+      const rows=report.requests.filter(r=>r.phase===name&&!r.route.startsWith(fixture));
       report.latency[name]={turn:distribution(rows.filter(r=>/\/(turns|vision|scene|sign)$/.test(r.route)).map(r=>r.ms)),other:distribution(rows.filter(r=>! /\/(turns|vision|scene|sign)$/.test(r.route)).map(r=>r.ms))};
     }
     report.queue=distribution(report.queueMs);report.queueCoverage=report.queue?'Instrumented agent_queue spans':'No agent_queue spans exposed on study routes; pool waiters sampled separately';
@@ -201,7 +204,7 @@ async function workload(){
     report.peakHeapBytes=Math.max(...report.samples.map(s=>s.heapUsed));report.peakThreads=Math.max(...report.samples.map(s=>s.threads));
     assert.equal(report.errors.length,0);for(const name of ['active','assessment']){const l=report.latency[name];if(l.turn){assert.ok(l.turn.p95<=5000);assert.ok(l.turn.max<=30000);}if(l.other){assert.ok(l.other.p95<=2000);assert.ok(l.other.max<=30000);}}
     await saved('recovery-private.json',[...wave.map(c=>({id:c.id,token:c.token})),{id:waiter.id,token:waiter.token,pending,last:waiter.last}]);
-    report.passed=true;report.qualified=seconds>=1800&&report.numericHeadroomMet;
+    report.passed=true;report.qualified=seconds>=1800&&(hosted||report.numericHeadroomMet);
     if(seconds>=1800)assert.equal(report.qualified,true,'Measured workload exceeds predeclared capacity bounds');
   }
 }
