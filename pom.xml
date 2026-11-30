@@ -83,7 +83,12 @@
 					<exclude>application*.yml</exclude>
 					<exclude>.DS_Store</exclude>
 				</excludes>
-			</resource></resources></build>
+			</resource>
+			<resource>
+				<directory>src/study-release/resources</directory>
+				<includes><include>config/application.properties</include></includes>
+			</resource>
+			</resources></build>
 		</profile>
 	</profiles>
 

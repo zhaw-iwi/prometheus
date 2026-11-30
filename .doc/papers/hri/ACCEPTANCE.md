@@ -61,8 +61,9 @@ be complete. Private answers in these artifacts are synthetic and operator-only.
 Do not commit participant exports, credentials, logs or raw provider captures.
 
 The `study-release` Maven profile excludes local application/OpenAI configuration
-and test fixture classes. Supply database/provider/study settings externally when
-running the JAR. Do not publish the ordinary development JAR with ignored local
+and test fixture classes. Its public text model and effort come from
+`src/study-release/resources/config/application.properties`. Supply the database,
+provider credentials/endpoint and private study settings externally when running the JAR. Do not publish the ordinary development JAR with ignored local
 properties inside it. The package smoke verifies DB health and the participant
 route; the full execution journeys run against the same compiled production code
 with test-only providers. Production deployment and human qualification are later

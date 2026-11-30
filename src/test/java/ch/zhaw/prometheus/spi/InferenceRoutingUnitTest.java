@@ -68,6 +68,19 @@ class InferenceRoutingUnitTest {
         assertEquals("azure-deployment", InferenceRouting.resolve(properties, InferencePurpose.DECISION).model());
     }
 
+    @Test void lunaAcceptsTheStudyEffortOnEveryPurpose() {
+        var properties = new OpenAIProperties();
+        properties.setUrl("http://localhost/chat");
+        properties.setModel("gpt-6-luna");
+        properties.setReasoningEffort("none");
+        for (var purpose : InferencePurpose.values()) {
+            var route = InferenceRouting.resolve(properties, purpose);
+            assertEquals("gpt-6-luna", route.model());
+            assertEquals("none", route.effort());
+            assertFalse(route.samplingParameters());
+        }
+    }
+
     @Test void structuredValuesCannotMasqueradeAsSuccess() {
         for (String raw : new String[] { "TRUE", "yes", "true because yes", "null", "\"false\"", "" }) {
             assertThrows(IllegalStateException.class, () -> InferenceResult.bool(raw));

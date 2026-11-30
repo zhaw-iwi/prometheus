@@ -40,6 +40,7 @@ eclipse-formatter.xml
 *.properties
 !.mvn/wrapper/maven-wrapper.properties
 !*-prod.properties
+!/src/study-release/resources/config/application.properties
 
 .web/participate/.env
 .web/participate/.tmp/

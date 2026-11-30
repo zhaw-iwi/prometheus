@@ -125,6 +125,7 @@ def main():
     root = Path(__file__).resolve().parents[2]
     os.chdir(root)
     recovery_fixture = escalation_cases(root)
+    study_defaults_file = root / 'src/study-release/resources/config/application.properties'
     provider_props = {}
     if args.paid_core:
         # Preflight before provisioning or billing: a worktree may lack ignored local config.
@@ -136,7 +137,13 @@ def main():
                         key, value = line.split('=', 1)
                         provider_props[key.strip()] = value.strip()
         key = os.environ.get('OPENAI_API_KEY') or provider_props.get('openai.key')
-        model = os.environ.get('OPENAI_MODEL') or provider_props.get('openai.model', '')
+        if args.study:
+            study_defaults = dict(line.split('=', 1) for line in study_defaults_file.read_text().splitlines()
+                                  if line.strip() and not line.lstrip().startswith('#'))
+            model = os.environ.get('OPENAI_MODEL') or study_defaults['openai.model']
+            effort = os.environ.get('OPENAI_REASONING_EFFORT') or study_defaults['openai.reasoning-effort']
+        else:
+            model = os.environ.get('OPENAI_MODEL') or provider_props.get('openai.model', '')
         if not key or key.startswith('${') or not re.fullmatch(r'[a-zA-Z0-9._:-]{1,128}', model):
             raise SystemExit('Paid core acceptance requires an API key and configured openai.model (or OPENAI_MODEL).')
         if repair and model != 'gpt-5.6-luna':
@@ -168,7 +175,7 @@ def main():
     if args.study:
         sources=[p for directory in ('src/main','src/test','tests/hri','tests/playwright') for p in (root/directory).rglob('*')
                  if p.is_file() and p.suffix in ('.java','.js','.mjs','.json','.html','.css')]
-        sources += [root/'pom.xml',root/'tests/gptlive/run_acceptance.py',root/'playwright.config.mjs']
+        sources += [study_defaults_file,root/'pom.xml',root/'tests/gptlive/run_acceptance.py',root/'playwright.config.mjs']
         manifest={'schema':'hri-acceptance-v1','sourceRevision':subprocess.check_output(['git','rev-parse','HEAD'],text=True).strip(),
                   'dirty':bool(subprocess.check_output(['git','status','--porcelain'],text=True).strip()),
                   'selection':{'java':args.java_tests,'browser':args.browser,'scenario':args.study_scenario,'paid':bool(args.paid_core),'camera':args.study_camera,'realModels':args.study_models,'integrated':args.study_acceptance,'capacitySeconds':args.study_capacity,'capacityWave':args.study_wave if args.study_capacity else None},
@@ -303,6 +310,10 @@ def main():
                 env.update(PROMETHEUS_LIVE_ENABLED='false', PROMETHEUS_PROVIDER_MAX_REQUESTS='20',
                     PROMETHEUS_PROVIDER_MAX_TOKENS='80000', PROMETHEUS_PROVIDER_MAX_SESSIONS='0',
                     OPENAI_MAX_COMPLETION_TOKENS='2048', OPENAI_REQUEST_TIMEOUT_MS='30000')
+                env['OPENAI_REASONINGEFFORT'] = effort
+                for purpose in ('BEHAVIOUR', 'NONVERBAL', 'DECISION', 'EXTRACTION', 'SUMMARY'):
+                    env['OPENAI_ROUTES_' + purpose + '_MODEL'] = model
+                    env['OPENAI_ROUTES_' + purpose + '_REASONINGEFFORT'] = effort
             elif args.embodiment:
                 env.update(PROMETHEUS_LIVE_ENABLED='false', PROMETHEUS_PROVIDER_MAX_REQUESTS='24',
                     PROMETHEUS_PROVIDER_MAX_TOKENS='200000', PROMETHEUS_PROVIDER_MAX_SESSIONS='0',

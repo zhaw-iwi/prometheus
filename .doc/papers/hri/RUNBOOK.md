@@ -20,7 +20,12 @@ java -jar target/hri-release/prometheus-0.0.1-SNAPSHOT.jar --spring.config.addit
 
 The explicit build directory keeps this package separate from the editor's
 `target/classes`. The private file must contain the settings below, including
-provider configuration; none is embedded in the release JAR.
+credentials and endpoint configuration. The release includes only public model
+defaults in `config/application.properties`: `gpt-6-luna` with effort `none`.
+External Spring settings can override these. Remove stale per-purpose model/effort
+overrides to use the study default. For a dedicated study process launched from
+source, add `src/study-release/resources/config/application.properties` as a
+Spring additional configuration location.
 
 Run one Java process against a dedicated MySQL schema. Supply settings through
 environment variables or a private external properties file; do not copy secrets

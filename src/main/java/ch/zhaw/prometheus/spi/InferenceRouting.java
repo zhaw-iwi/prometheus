@@ -41,7 +41,7 @@ public final class InferenceRouting {
         String lower = model.toLowerCase(Locale.ROOT);
         boolean reasoning = lower.startsWith("gpt-5") || lower.startsWith("gpt-6") || lower.matches("o[134].*");
         if (effort != null) {
-            Set<String> supported = lower.startsWith("gpt-5.6")
+            Set<String> supported = lower.startsWith("gpt-5.6") || lower.equals("gpt-6-luna") || lower.startsWith("gpt-6-luna-")
                     ? Set.of("none", "low", "medium", "high", "xhigh", "max")
                     : lower.startsWith("gpt-5.2") || lower.startsWith("gpt-5.1")
                     ? Set.of("none", "low", "medium", "high", "xhigh")

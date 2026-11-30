@@ -2107,6 +2107,7 @@ definition uses the shared Coordination graph with neutral English typed dialogu
 profile. Existing saved agents retain their definitions; create a fresh instance
 to use this profile. `/hri-study/` provides the resumable text study interface;
 entry requires an operator-issued invitation. Its public landing remains closed.
+The dedicated study release defaults to `gpt-6-luna` with reasoning effort `none` for text inference.
 New attempts default to `src/main/resources/hri-study/materials-v4.json`, combining
 typed dialogue with browser face/person/hand detectors. Camera permission is
 requested after preparation; the microphone stays off. Only derived observations

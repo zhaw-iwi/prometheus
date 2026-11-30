@@ -818,3 +818,30 @@ four finished exports and the pending fifth case. JAR SHA-256:
 `c8e61484fce4928cbf47b4a5489f9f7b04eb2cb211827956a60ff5dc5f9e8b15`.
 The real camera/device pilot, hosted capacity and institutional approval remain
 open. All automated sessions in this integration used offline inference.
+
+## GPT-6 Luna camera happy paths, 30 November 2026
+
+The dedicated study release defaults to `gpt-6-luna` with reasoning effort
+`none`. In three real OpenAI Chat Completions journeys, every inference trace
+recorded that route and a successful provider request. The synthetic participants
+used v4 materials and camera-derived event fixtures in an isolated local database.
+Each case ran once. Semantic review covered the canonical replies, saved terms,
+pending question, final outcome, and absence of private fixture markers from
+provider requests. Each completed export contained two accepted agreements, two
+private predictions, 21 assessment rows and zero unresolved requests.
+
+| Task | Run | Calls | Input / output tokens | Observed behavior |
+| --- | --- | ---: | ---: | --- |
+| Guessing game | `2af9ee70d3` | 8 | 32,969 / 700 | Clarified the rules, retained the pending question after the five-to-three revision and ended on budget exhaustion |
+| Fictional check-in | `1fbaf50bb6` | 5 | 30,396 / 795 | Asked whether the supported scene policy was acceptable, paused for the second person, revised only the no-answer wording and resumed the same question on explicit request |
+| Negotiated signs | `43dc0ce687` | 5 | 32,084 / 730 | Open palm held question two; fresh demonstrations, a prediction and renewed acceptance preceded applying the reversed mapping; final answers were YES, YES, NO |
+
+Total: 18 paid text requests and 97,674 tokens. Raw captures, exports and each
+`semantic-review.json` stay under the ignored run directories. These runs used
+synthetic visual observations and do not qualify student-device accuracy or
+deployment capacity.
+
+Offline verification: nine Java routing/material tests (`b9d4d44105`) and
+21 Python runner tests passed. The rebuilt study JAR loaded the packaged
+model/effort for all five inference purposes. An explicit environment model
+override took precedence in a second Spring binding smoke.

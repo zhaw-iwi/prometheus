@@ -52,3 +52,13 @@ misrepresented a fixed capability. Guidance now distinguishes example wording
 from fixed scene/departure/resumption rules. One final bounded matrix rerun is
 declared after context/shared offline checks, because this guidance is assembled
 into the shared study interpreter prompt. Earlier trials remain in RESULTS.md.
+
+## V4 camera matrix with GPT-6 Luna, 30 November 2026
+
+Run one synthetic participant per task using the real OpenAI text API and
+`--study --study-camera --java-tests none --paid-core coordination-text`.
+Select `--study-scenario guess`, `context`, and `signs` separately. The study
+release and runner use `gpt-6-luna` with effort `none`. Retain the OS-11 limits
+and criteria above. Inspect provider traces, canonical replies, predictions,
+accepted revisions and terminal exports. Synthetic camera inputs exercise the
+v4 procedure. Report incomplete trials and their cause.
