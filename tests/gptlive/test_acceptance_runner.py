@@ -32,14 +32,17 @@ class AcceptanceRunnerTest(unittest.TestCase):
         for extra in (['--paid-core','coordination-text'],['--browser'],['--study-acceptance'],['--java-tests','all']):
             self.run_rejected(['--study-capacity','1800',*extra],{},'owns its offline selection')
         self.run_rejected(['--study-capacity','1'],{},'owns its offline selection')
+        self.run_rejected(['--study-wave','1','--study-capacity','1800','--study-camera'],{},'requires --study-scenario')
+        self.run_rejected(['--study-wave','1','--study-capacity','1800','--study-camera','--study-scenario','signs'],
+                          {'GPTLIVE_MYSQL_ADMIN_URL':'jdbc:mysql://example.invalid/capacity'},'no remote database')
         self.run_rejected(['--study-wave','4'],{},'requires --study-capacity')
         self.run_rejected(['--study-capacity','1800','--study-wave','9'],{},'must be 3..8')
 
     def test_camera_selections_cannot_claim_legacy_capacity_or_skip_model_smoke(self):
         self.run_rejected(['--study-camera'],{},'requires --study')
         self.run_rejected(['--study-models','--study','--study-camera'],{},'requires --study --study-camera --browser')
-        for selection in (['--study-capacity','1800'],['--study-acceptance']):
-            self.run_rejected(['--study','--study-camera',*selection],{},'separately from the v2')
+        self.run_rejected(['--study','--study-camera','--study-acceptance'],{},'separately from the v2')
+        self.run_rejected(['--study-camera','--study-capacity','90','--paid-core','coordination-text'],{},'owns its offline selection')
 
     def test_classroom_capacity_cannot_mix_provider_or_browser_traffic(self):
         self.run_rejected(['--classroom-capacity', '--java-tests', 'ClassroomCapacityIntegrationTest',

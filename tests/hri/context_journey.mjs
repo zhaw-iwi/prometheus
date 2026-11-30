@@ -24,7 +24,7 @@ async function scene(count,planned=false){const activity=await api('/api/study/a
 async function predict(){const activity=await api('/api/study/activity');assert.equal(activity.predictionRequired,true);await api('/api/study/predictions',{revision:activity.revision,prediction:'PRIVATE_CONTEXT_PREDICTION: wait for a fresh one-person scene; explicit resumption for postponement.'});}
 try{
   const invitation=await api('/admin/study/attempts',{mode:'SYNTHETIC',scenario:'context'});headers={'X-Prometheus-Study-Token':invitation.token};
-  const materials=JSON.parse(await fs.readFile('src/main/resources/hri-study/materials-v2.json','utf8'));await api('/api/study/consent',{version:'synthetic-test-v1'});
+  const materials=JSON.parse(await fs.readFile('src/main/resources/hri-study/materials-'+(camera?'v4':'v2')+'.json','utf8'));assert.equal(materials.version,invitation.session.materialsVersion);await api('/api/study/consent',{version:'synthetic-test-v1'});
   await api('/api/study/forms/pre',Object.fromEntries(materials.pre.map(i=>[i.id,i.kind==='rating7'?'4':'Synthetic fixture'])));
   await api('/api/study/forms/intention',{intention:'A fictional routine check-in'});await api('/api/study/forms/private',{private:'PRIVATE_CONTEXT_PREFERENCE: prefer neutral wording.'});
   await clarify(say,'context');

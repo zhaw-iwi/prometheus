@@ -2107,7 +2107,7 @@ definition uses the shared Coordination graph with neutral English typed dialogu
 profile. Existing saved agents retain their definitions; create a fresh instance
 to use this profile. `/hri-study/` provides the resumable text study interface;
 entry requires an operator-issued invitation. Its public landing remains closed.
-New attempts default to `src/main/resources/hri-study/materials-v3.json`, combining
+New attempts default to `src/main/resources/hri-study/materials-v4.json`, combining
 typed dialogue with browser face/person/hand detectors. Camera permission is
 requested after preparation; the microphone stays off. Only derived observations
 are transmitted, with source, capture time and task scope. The contextual task

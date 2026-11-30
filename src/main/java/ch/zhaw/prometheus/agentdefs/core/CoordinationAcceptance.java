@@ -29,6 +29,9 @@ public final class CoordinationAcceptance {
                 + "run (it|the task|the saved proposal)|i accept( the (current|saved) proposal)?)"
                 + "|(ja )?(bitte )?(jetzt )?(starten|starten wir|lass uns starten|los gehts)( jetzt)?");
     }
+    static boolean incomplete(String text) {
+        return CoreTaskVoice.normalize(text).matches("(yes |okay |ok )?(i accept|accept) the( current| saved)?");
+    }
     static boolean uncertainStart(String text) {
         return text.contains("?") || text.stripLeading().matches("[\"'“‘].*")
                 || CoreTaskVoice.normalize(text).matches(".*\\b(not|dont|never|tomorrow|later|after|until|if|when|nicht|morgen|später|wenn|sobald)\\b.*");

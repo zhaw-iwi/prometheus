@@ -19,7 +19,7 @@ async function say(text){if(camera){
 async function predict(){const activity=await api('/api/study/activity');assert.equal(activity.predictionRequired,true);await api('/api/study/predictions',{revision:activity.revision,prediction:'Private fixture prediction: retain the pending question after revision, otherwise ask one yes/no question.'});}
 try{
   const invitation=await api('/admin/study/attempts',{mode:'SYNTHETIC',scenario:'guess'});headers={'X-Prometheus-Study-Token':invitation.token};
-  const materials=JSON.parse(await fs.readFile('src/main/resources/hri-study/materials-v2.json','utf8'));
+  const materials=JSON.parse(await fs.readFile('src/main/resources/hri-study/materials-'+(camera?'v4':'v2')+'.json','utf8'));assert.equal(materials.version,invitation.session.materialsVersion);
   await api('/api/study/consent',{version:'synthetic-test-v1'});
   await api('/api/study/forms/pre',Object.fromEntries(materials.pre.map(i=>[i.id,i.kind==='rating7'?'4':'Synthetic fixture'])));
   await api('/api/study/forms/intention',{intention:'A short guessing game'});await api('/api/study/forms/private',{private:'Hidden object: umbrella. I prefer short questions.'});

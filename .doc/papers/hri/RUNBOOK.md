@@ -148,6 +148,9 @@ Retention and withdrawal deletion procedures require institutional decisions.
 
 ## Human release and pilot checklist — all PENDING
 
+On 30 November 2026 the owner confirmed that institutional review and participant/helper
+information are still pending. No participant pilot has begun.
+
 The material manifest has all scenarios `ready:false`; `StudyMaterials.QUALIFIED`
 is empty and collection defaults off. Opening human provision is a reviewed source
 and configuration change, not a test command. Keep the distinction between
@@ -172,7 +175,7 @@ No automated test substitutes for these observed human and deployment gates.
 
 ## Camera condition
 
-New instances default to `prometheus.study.sensing=camera` and v3 materials.
+New instances default to `prometheus.study.sensing=camera` and v4 materials. Existing v3 camera invitations keep their original materials.
 `simulation` is for legacy synthetic regression only; it creates v2 attempts.
 Use HTTPS for participant camera access (localhost is sufficient in local tests).
 Camera permission and model availability are visible requirements. Permit the

@@ -6,9 +6,10 @@ import {completeAssessment} from './complete.mjs';
 const [directory,mode]=process.argv.slice(2),base=process.env.PROMETHEUS_BASE_URL;
 if(!/^http:\/\/(localhost|127\.0\.0\.1):\d+$/.test(base))throw Error('Owned loopback app required');
 const admin={'X-Prometheus-Admin-Token':process.env.PROMETHEUS_ADMIN_TOKEN},seconds=Number(mode),recover=mode==='--recover';
-const materials=JSON.parse(await fs.readFile('src/main/resources/hri-study/materials-v2.json','utf8'));
+const camera=process.env.PROMETHEUS_STUDY_SENSING==='camera';
+const materials=JSON.parse(await fs.readFile('src/main/resources/hri-study/materials-'+(camera?'v4':'v2')+'.json','utf8'));
 const waveSize=Number(process.env.PROMETHEUS_STUDY_WAVE??8);
-const report={passed:false,qualified:false,seconds,sessions:waveSize,samples:[],requests:[],errors:[],queueMs:[],sseConnections:0,sseFrames:0};
+const report={passed:false,qualified:false,materialsVersion:materials.version,seconds,sessions:waveSize,samples:[],requests:[],errors:[],queueMs:[],sseConnections:0,sseFrames:0};
 const clients=[],controllers=[],timers=[],background=[];
 const sleep=ms=>new Promise(resolve=>setTimeout(resolve,ms));
 const saved=(name,value)=>fs.writeFile(path.join(directory,name),JSON.stringify(value,null,2));
@@ -22,8 +23,33 @@ async function api(route,body,headers=admin,expected=200){
   assert.equal(response.status,expected,`${route}: ${response.status}, expected ${expected}`);
   return response.status===204?null:response.json();
 }
-async function metrics(){const data=await api('/__live-fixture/capacity');report.samples.push({...data,at:Date.now(),phase});assert.equal(data.pool.waiting,0);await saved('capacity-progress.json',{phase,at:Date.now(),elapsedSeconds:(Date.now()-report.samples[0].at)/1000,samples:report.samples.length,queries:data.questions-report.samples[0].questions,requests:report.requests.length,pool:data.pool,errors:report.errors});return data;}
-function track(promise){const handled=promise.catch(error=>{report.errors.push({background:error.message});});background.push(handled);return handled;}
+async function metrics(){
+  const data=await api('/__live-fixture/capacity');
+  const at=Date.now();
+  report.samples.push({...data,at,phase});
+  assert.equal(data.pool.waiting,0);
+  const queries=data.questions-report.samples[0].questions;
+  const progress={phase,elapsedSeconds:(at-report.samples[0].at)/1000,at,samples:report.samples.length,
+    queries,requests:report.requests.length,pool:data.pool,errors:report.errors};
+  if(camera)progress.visualObservations=clients.reduce((sum,c)=>sum+c.frames.length,0);
+  await saved('capacity-progress.json',progress);
+  if(camera && seconds>=1800 && queries>14400){
+    report.disqualification={...progress,allowance:14400};
+    throw Error('Camera wave already exceeds the full-wave allowance of 14,400 queries');
+  }
+  return data;
+}
+let rejectWorkload;
+const workloadFailure=new Promise((_,reject)=>{rejectWorkload=reject;});
+workloadFailure.catch(()=>{});
+function track(promise){
+  const handled=promise.catch(error=>{
+    report.errors.push({background:error.message});
+    rejectWorkload(error);
+  });
+  background.push(handled);
+  return handled;
+}
 function connect(client){
   client.stream?.abort();const controller=new AbortController();client.stream=controller;controllers.push(controller);report.sseConnections++;
   const task=(async()=>{const response=await fetch(base+'/api/study/stream',{headers:client.headers,signal:controller.signal});assert.equal(response.status,200);for await(const bytes of response.body){report.sseFrames++;if(Buffer.from(bytes).toString().includes('data:')&&!client.refreshing)await refresh(client);}})();
@@ -44,11 +70,28 @@ async function refresh(c,force=false){
 async function mutation(c,route,body){const result=await api('/api/study/'+route,body,c.headers);assert.equal(result.status,'COMMITTED');assert.deepEqual(await api('/api/study/'+route,body,c.headers),result);c.last={route,body,result};await refresh(c,true);return result;}
 async function say(c,text){return mutation(c,'turns',{requestId:randomUUID(),expectedTurn:c.cursor,text});}
 async function prediction(c){await refresh(c,true);assert.equal(c.activity.predictionRequired,true);await api('/api/study/predictions',{revision:c.activity.revision,prediction:c.private+' prediction'},c.headers);}
-async function scene(c,count,planned=false){await refresh(c);return mutation(c,'scene',{requestId:randomUUID(),expectedScene:c.activity.sceneVersion,humanCount:count,observedAt:new Date().toISOString(),...(planned?{probeStep:c.activity.sceneProbeStep}:{})});}
-async function sign(c,value){await refresh(c);const scope=JSON.parse(c.activity.signScope);delete scope.remaining;return mutation(c,'sign',{...scope,requestId:randomUUID(),expectedTurn:c.cursor,observationId:randomUUID(),sign:value,observedAt:new Date().toISOString()});}
+async function vision(c,count){
+  const observedAt=new Date().toISOString();
+  const body={requestId:randomUUID(),expectedScene:c.activity.sceneVersion,humanCount:count,
+    emotion:count===1?'neutral':null,confidence:count===1?.9:null,observedAt};
+  const result=await api('/api/study/vision',body,c.headers);
+  assert.equal(result.status,'COMMITTED');
+  c.count=count;c.last={route:'vision',body,result};c.frames.push(Date.parse(observedAt));
+  await refresh(c,true);
+}
+async function until(c,deadline){
+  while(camera && c.frames.length && c.frames.at(-1)+10000<=deadline){
+    await sleep(Math.max(0,c.frames.at(-1)+10000-Date.now()));
+    await vision(c,c.count);
+  }
+  await sleep(Math.max(0,deadline-Date.now()));
+}
+async function scene(c,count,planned=false){if(camera)return vision(c,count);await refresh(c);return mutation(c,'scene',{requestId:randomUUID(),expectedScene:c.activity.sceneVersion,humanCount:count,observedAt:new Date().toISOString(),...(planned?{probeStep:c.activity.sceneProbeStep}:{})});}
+async function sign(c,value){await refresh(c);const scope=JSON.parse(c.activity.signScope);delete scope.remaining;return mutation(c,'sign',{...scope,requestId:randomUUID(),expectedTurn:c.cursor,observationId:randomUUID(),sign:value,...(camera?{camera:true,confidence:.9,stabilityFrames:3}:{}),observedAt:new Date().toISOString()});}
 async function create(scenario,index,activate=true){
   const i=await api('/admin/study/attempts',{mode:'SYNTHETIC',scenario});
-  const c={id:i.session.id,token:i.token,headers:{'X-Prometheus-Study-Token':i.token},scenario,marker:'PUBLIC_CAPACITY_CLIENT_'+index+'_',private:'PRIVATE_CAPACITY_'+index+'_',displayed:new Set(),cursor:0};clients.push(c);
+  assert.equal(i.session.materialsVersion,materials.version);
+  const c={frames:[],id:i.session.id,token:i.token,headers:{'X-Prometheus-Study-Token':i.token},scenario,marker:'PUBLIC_CAPACITY_CLIENT_'+index+'_',private:'PRIVATE_CAPACITY_'+index+'_',displayed:new Set(),cursor:0};clients.push(c);
   await api('/api/study/consent',{version:'synthetic-test-v1'},c.headers);
   await api('/api/study/forms/pre',Object.fromEntries(materials.pre.map(i=>[i.id,i.kind==='rating7'?'4':'Synthetic fixture'])),c.headers);
   await api('/api/study/forms/intention',{intention:c.private+' intention'},c.headers);
@@ -104,7 +147,8 @@ try{
     await saved('capacity-recovery.json',{passed:true,completed:checkpoints.length-1,pendingRecovered:1,receiptReplay:true,assessmentAndExport:true});
   }else{
     const before=await metrics();const setupStart=performance.now();
-    await Promise.all(Array.from({length:waveSize},(_,i)=>create(['guess','context','signs'][i%3],i)));
+    const scenarios=waveSize===1?[process.env.PROMETHEUS_STUDY_SOLO_SCENARIO]:['guess','context','signs'];
+    await Promise.all(Array.from({length:waveSize},(_,i)=>create(scenarios[i%scenarios.length],i)));
     const wave=[...clients];const waiter=await create('context',waveSize,false);
     const full=await api('/api/study/forms/private',{private:waiter.private},waiter.headers,429);assert.match(full.message,/occupied/);
     assert.equal((await api('/api/study/page',undefined,waiter.headers)).session.stage,'PRIVATE');
@@ -116,19 +160,28 @@ try{
     phase='active';const start=performance.now(),activeStart=await metrics();
     timers.push(setInterval(()=>track(metrics()),10000));
     timers.push(setInterval(()=>track(Promise.all(wave.filter(c=>!c.done).map(c=>api('/api/study/presence',{},c.headers)))),30000));
-    const duration=seconds*1000,activeDuration=duration*.8;
-    await Promise.all(wave.map(async(c,index)=>{
+    const startWall=Date.now(),duration=seconds*1000,activeDuration=duration*.8;
+    await Promise.race([workloadFailure,Promise.all(wave.map(async(c,index)=>{
+      if(camera)await vision(c,1);
       const steps=actions(c);for(let step=0;step<steps.length;step++){
-        await sleep(Math.max(0,start+index*100+step*activeDuration/(steps.length-1)-performance.now()));
+        await until(c,startWall+index*100+step*activeDuration/(steps.length-1));
         if(step===Math.floor(steps.length/2)){connect(c);await refresh(c);}
         try{await steps[step]();}catch(error){throw new Error(`${c.scenario} step ${step}: ${error.message}`,{cause:error});}
       }
-    }));
+    }))]);
     const activeEnd=await metrics();report.active={ms:performance.now()-start,queries:activeEnd.questions-activeStart.questions};
-    phase='assessment';await sleep(Math.max(0,start+duration*.85-performance.now()));
+    phase='assessment';await Promise.all(wave.map(c=>until(c,startWall+duration*.85)));
+    if(camera){
+      report.cameraFrames=wave.map(c=>({scenario:c.scenario,observations:c.frames.length,
+        maxGapMs:Math.max(0,...c.frames.slice(1).map((t,i)=>t-c.frames[i]))}));
+      for(const row of report.cameraFrames){
+        assert.ok(row.observations>=Math.floor(duration*.85/12000),'Insufficient periodic camera observations');
+        assert.ok(row.maxGapMs<15000,'Camera observations expired during the workload');
+      }
+    }
     await Promise.all(wave.map(async c=>{c.done=true;await api('/api/study/finish',{reason:'ACTIVITY_ENDED'},c.headers);c.stream.abort();await completeAssessment((p,b)=>api(p,b,c.headers));}));
     // The formerly blocked participant now gets a slot and leaves a durable pending question for restart.
-    await api('/api/study/forms/private',{private:waiter.private},waiter.headers);await refresh(waiter);await say(waiter,waiter.propose);await prediction(waiter);await say(waiter,'I accept this proposal. Start now.');await scene(waiter,1,true);
+    await api('/api/study/forms/private',{private:waiter.private},waiter.headers);await refresh(waiter);if(camera)await vision(waiter,1);await say(waiter,waiter.propose);await prediction(waiter);await say(waiter,'I accept this proposal. Start now.');await scene(waiter,1,true);
     const pending=JSON.parse(waiter.activity.context).pending;assert.ok(pending);waiter.done=true;
     await sleep(Math.max(0,start+duration-performance.now()));phase='export';const exportStart=performance.now(),exportBefore=await metrics();
     const dataset=await api('/admin/study/export?mode=SYNTHETIC');await saved('capacity-export.json',dataset);
@@ -142,7 +195,7 @@ try{
     report.numericHeadroomMet=report.projectedHourIncludingTwoSetupsAndExports<=28800&&report.activeQueriesPerHour<=28800;
     report.latency={};for(const name of ['setup','active','assessment','export']){
       const rows=report.requests.filter(r=>r.phase===name&&!r.route.startsWith('/__live-fixture'));
-      report.latency[name]={turn:distribution(rows.filter(r=>/\/(turns|scene|sign)$/.test(r.route)).map(r=>r.ms)),other:distribution(rows.filter(r=>! /\/(turns|scene|sign)$/.test(r.route)).map(r=>r.ms))};
+      report.latency[name]={turn:distribution(rows.filter(r=>/\/(turns|vision|scene|sign)$/.test(r.route)).map(r=>r.ms)),other:distribution(rows.filter(r=>! /\/(turns|vision|scene|sign)$/.test(r.route)).map(r=>r.ms))};
     }
     report.queue=distribution(report.queueMs);report.queueCoverage=report.queue?'Instrumented agent_queue spans':'No agent_queue spans exposed on study routes; pool waiters sampled separately';
     report.cpuSeconds=(end.processCpuNanos-before.processCpuNanos)/1e9;

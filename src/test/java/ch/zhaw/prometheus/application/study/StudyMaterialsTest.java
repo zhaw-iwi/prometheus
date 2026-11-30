@@ -15,6 +15,24 @@ class StudyMaterialsTest {
         assertEquals(8, materials.manifest().post().size());
         assertThrows(IllegalArgumentException.class, () -> materials.scenario("unknown"));
     }
+    @Test void cameraCardUpgradePreservesEarlierInvitations() throws Exception {
+        StudyMaterials.Manifest previous;
+        try (var resource = getClass().getResourceAsStream("/hri-study/materials-v3.json")) {
+            previous = StudyMaterials.parse(new String(resource.readAllBytes(), java.nio.charset.StandardCharsets.UTF_8));
+        }
+        var current = new StudyMaterials("camera");
+        var attempt = new StudyAttempt();
+        attempt.materialsVersion = previous.version();
+        assertTrue(StudySessions.camera(attempt));
+        attempt.materialsVersion = current.manifest().version();
+        assertEquals("hri-text-v4-draft", attempt.materialsVersion);
+        assertTrue(StudySessions.camera(attempt));
+        attempt.materialsVersion = new StudyMaterials("simulation").manifest().version();
+        assertFalse(StudySessions.camera(attempt));
+        assertEquals(previous.scenarios().get(0), current.scenario("guess"));
+        assertEquals(previous.pre(), current.manifest().pre());
+        assertEquals(previous.post(), current.manifest().post());
+    }
     @Test void invalidIdsLanguageAndPrematureReadinessFailClosed() {
         String json = new Gson().toJson(new StudyMaterials().manifest());
         for (String invalid : new String[]{json.replace("\"ready\":false", "\"ready\":true"),

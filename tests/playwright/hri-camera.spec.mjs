@@ -7,8 +7,8 @@ const signTerms={goal:'A fictional preference check-in',humanRole:'Answer with t
   activity:{kind:'SIGN_ANSWERS',questions:['Would you like a short activity?','Would you prefer a quiet activity?','Would you like a break afterwards?'],yesSign:'THUMBS_UP',noSign:'THUMBS_DOWN',waitSign:'OPEN_PALM',resume:'EXPLICIT_TEXT',demonstrate:true}};
 async function invite(request,scenario){
   const r=await request.post('/admin/study/attempts',{headers:admin,data:{mode:'SYNTHETIC',scenario}});expect(r.ok()).toBeTruthy();const invitation=await r.json();
-  expect(invitation.session.materialsVersion).toBe('hri-text-v3-draft');const headers={'X-Prometheus-Study-Token':invitation.token};
-  const material=JSON.parse(await fs.readFile('src/main/resources/hri-study/materials-v3.json','utf8'));
+  expect(invitation.session.materialsVersion).toBe('hri-text-v4-draft');const headers={'X-Prometheus-Study-Token':invitation.token};
+  const material=JSON.parse(await fs.readFile('src/main/resources/hri-study/materials-v4.json','utf8'));
   for(const [path,data] of [['consent',{version:'synthetic-test-v1'}],['forms/pre',Object.fromEntries(material.pre.map(i=>[i.id,i.kind==='rating7'?'4':'None']))],['forms/intention',{intention:'PRIVATE_INTENT'}],['forms/private',{private:'PRIVATE_PREFERENCE'}]])
     expect((await request.post('/api/study/'+path,{headers,data})).ok()).toBeTruthy();
   return {...invitation,headers};

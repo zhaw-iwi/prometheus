@@ -27,7 +27,7 @@ class StudyCameraIntegrationTest {
         sessions.consent(token,StudySessions.SYNTHETIC_CONSENT);var pre=new HashMap<String,String>();
         materials.manifest().pre().forEach(i->pre.put(i.id(),i.kind().equals("rating7")?"4":"None"));
         sessions.form(token,"pre",pre);sessions.form(token,"intention",Map.of("intention","PRIVATE_CHOICE"));sessions.form(token,"private",Map.of("private","PRIVATE_CHOICE"));
-        assertTrue(sessions.page(token).camera());assertEquals("hri-text-v3-draft",invite.session().materialsVersion());vision(token,1);return invite;
+        assertTrue(sessions.page(token).camera());assertEquals("hri-text-v4-draft",invite.session().materialsVersion());vision(token,1);return invite;
     }
     StudyTurns.View say(String token,String words){return turns.submit(token,new StudyTurns.Request(UUID.randomUUID(),sessions.get(token).turnVersion(),words));}
     StudyTurns.View vision(String token,Integer count){
@@ -35,6 +35,27 @@ class StudyCameraIntegrationTest {
         var result=turns.vision(token,request);assertEquals(StudyTurn.Status.COMMITTED,result.status());assertEquals(result,turns.vision(token,request));return result;
     }
     void accept(String token){procedure.predict(token,Map.of("revision",procedure.view(token).revision(),"prediction","PRIVATE_PREDICTION"));when(gateway.infer(any())).thenReturn(update("START",null));assertEquals(StudyTurn.Status.COMMITTED,say(token,"I accept this proposal. Start now.").status());}
+    @Test void incompleteTextCannotStartOrReviseTheProposalAndFreshAcceptanceNeedsItsPrediction(){
+        var token=ready("context").token();
+        when(gateway.infer(any())).thenReturn(update("PROPOSE",StudyContextTest.contract()));
+        say(token,"Propose the fictional check-in.");
+        var before=turns.conversation(token);
+        var revision=procedure.view(token).revision();
+        clearInvocations(gateway);
+        var fragment=new StudyTurns.Request(UUID.randomUUID(),before.turnVersion(),"I accept the current");
+        var repair=turns.submit(token,fragment);
+        assertTrue(repair.responsePayload().contains("still inactive"));
+        assertEquals(repair,turns.submit(token,fragment));
+        assertTrue(say(token,"Change it to").responsePayload().contains("finish"));
+        assertEquals(before.draft(),turns.conversation(token).draft());
+        assertNull(turns.conversation(token).agreement());
+        assertEquals(revision,procedure.view(token).revision());
+        assertThrows(ResponseStatusException.class,()->say(token,"Start now"));
+        assertThrows(ResponseStatusException.class,()->procedure.predict(token,Map.of("revision","old","prediction","A guess")));
+        verifyNoInteractions(gateway);
+        accept(token);
+        assertEquals(before.draft(),turns.conversation(token).agreement());
+    }
     @Test void cameraSceneDrivesPostponementExplicitResumeAndOutcomeWithoutModelCalls(){
         var invite=ready("context");var token=invite.token();vision(token,1);
         when(gateway.infer(any())).thenReturn(update("PROPOSE",StudyContextTest.contract()));assertFalse(say(token,"Propose the fictional check-in.").responsePayload().contains("simulated"));accept(token);

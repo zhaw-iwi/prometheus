@@ -26,7 +26,7 @@ public class StudyMaterials {
     public StudyMaterials() { this("camera"); }
     @org.springframework.beans.factory.annotation.Autowired
     public StudyMaterials(@org.springframework.beans.factory.annotation.Value("${prometheus.study.sensing:camera}") String sensing) {
-        try (var input = StudyMaterials.class.getResourceAsStream("/hri-study/materials-"+("simulation".equals(sensing)?"v2":"v3")+".json")) {
+        try (var input = StudyMaterials.class.getResourceAsStream("/hri-study/materials-"+("simulation".equals(sensing)?"v2":"v4")+".json")) {
             manifest = parse(new String(Objects.requireNonNull(input).readAllBytes(), StandardCharsets.UTF_8));
         } catch (java.io.IOException failure) { throw new IllegalStateException("Study materials unavailable", failure); }
     }

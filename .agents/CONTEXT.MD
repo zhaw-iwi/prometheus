@@ -280,7 +280,7 @@ sensor input, rendered output or confirmed action completion.
 `experiment/hri-2027-coordination` adds the English typed-dialogue study application
 under `application/study`, `agentdefs/study` and `/hri-study/`. It reuses the shared
 Coordination graph and canonical events, with typed guessing, fictional contextual
-check-in and scoped-sign executors. New v3 attempts use browser camera detectors
+check-in and scoped-sign executors. New v4 attempts use browser camera detectors
 for face estimates, person counts and hand signs; v2 simulation fixtures remain
 separate. The contextual task uses a participant-arranged consenting adult helper.
 Raw camera images and audio are not uploaded or stored. Read

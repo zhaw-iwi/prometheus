@@ -33,6 +33,12 @@ public class CoordinationUpdateAction extends Action {
         var event = events.toList().getLast(); String text = event.getPayload(); Instant now = Instant.now();
         String revision = TaskMemory.text(storage, TaskMemory.REVISION, "0");
         CoordinationMemory.remove(storage, CoordinationSupport.LIVE_HELP);
+        if (runtime.externalSpeech() == null && storage.containsKey(CoordinationMemory.DRAFT) && CoordinationAcceptance.incomplete(text)) {
+            answer(CoordinationMemory.ready(storage)
+                    ? "The proposal is still inactive. Please finish your request if you want to accept it."
+                    : "The proposal is inactive. Complete preparation before accepting it.", runtime);
+            return;
+        }
         // Acoustic completion is not semantic completeness. These clear fragments cannot authorize a change.
         if (CoreTaskVoice.normalize(text).matches("(a|an|the)( dry)?|(please )?(tell me|make it|change it to|can you|i want)( a| an| the)?|(my|the) answer is|i think it is|(meine|die) antwort ist")) {
             answerSupport("Please finish that request.", runtime); return;

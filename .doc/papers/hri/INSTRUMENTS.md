@@ -1,8 +1,8 @@
-# Procedure and coding draft: hri-text-v3-draft
+# Procedure and coding draft: hri-text-v4-draft
 
 This is the software/pilot draft, not ethics approval or a validated coordination
 scale. Exact item wording, IDs and sections live in
-`src/main/resources/hri-study/materials-v3.json`; each invitation freezes that full
+`src/main/resources/hri-study/materials-v4.json`; each invitation freezes that full
 manifest and the participant information. Existing attempts never adopt later
 materials. Use a new version/build after a pilot change.
 
@@ -27,7 +27,7 @@ the total limit to three (five if the first accepted limit was already three);
 B advances the one–two–one scene script, revises the no-answer wording, explicitly
 resumes under one visible person and answers; C answers its first question, waits
 on the second with open palm, resumes and swaps yes/no mappings before answering.
-Demonstrations and private prediction precede each applicable acceptance. The
+The v4 sign card requests three participant-authored yes/no questions. Existing v3 invitations retain their earlier instructions. Demonstrations and private prediction precede each applicable acceptance. The
 revision card is fixed from the first acceptance and disappears after a second.
 Do not manufacture compliance: retain early endings, deviations and assistance.
 The task card and terms remain visible during understanding; this measures

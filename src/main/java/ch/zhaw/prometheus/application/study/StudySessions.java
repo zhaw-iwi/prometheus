@@ -228,7 +228,7 @@ public class StudySessions {
         return (lock?attempts.lockByHash(digest):attempts.findByTokenHash(digest))
                 .orElseThrow(() -> failure(HttpStatus.UNAUTHORIZED,"Invalid study credential"));
     }
-    static boolean camera(StudyAttempt attempt){return "hri-text-v3-draft".equals(attempt.materialsVersion);}
+    static boolean camera(StudyAttempt attempt){return "hri-text-v3-draft".equals(attempt.materialsVersion) || "hri-text-v4-draft".equals(attempt.materialsVersion);}
     static void open(StudyAttempt attempt) {
         if (attempt.closed()) throw failure(HttpStatus.CONFLICT,"Attempt is closed");
     }

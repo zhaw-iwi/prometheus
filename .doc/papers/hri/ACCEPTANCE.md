@@ -31,8 +31,14 @@ python tests/gptlive/run_acceptance.py --study --study-camera --java-tests none 
 Repeat the paid command with `context` and `signs`, then inspect canonical replies
 and agreements independently of the executable assertions. The second command
 downloads real detector assets and processes generated video; it does not test
-physical recognition accuracy. See CAMERA.md. Camera selection cannot be combined
-with the v2 integrated/capacity workload to imply a new capacity qualification.
+physical recognition accuracy. See CAMERA.md. Use the camera-specific capacity selection from CAPACITY.md:
+
+```powershell
+python tests/gptlive/run_acceptance.py --study-camera --study-capacity 90 --study-wave 4
+python tests/gptlive/run_acceptance.py --study-camera --study-capacity 1800 --study-wave 4
+```
+
+The default capacity and integrated selections continue to use v2 simulation.
 
 The evidence directory is printed as `target/gptlive-acceptance-<id>/`:
 

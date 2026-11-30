@@ -80,3 +80,27 @@ operating envelope only: one process, four concurrent sessions, at most two such
 waves/hour. The operator controls intake; admission alone does not cap starts/hour.
 External readiness gates above remain pending. See RESULTS.md for retained failures,
 resource measurements, exact commands and limitations.
+
+## Camera pilot candidate, 30 November 2026
+
+Measure four local participants (A, B, C, A), the blocked fifth invitation, two
+complete waves per hour, one-second synthetic inference, and the existing OS-12
+latency, recovery and quota criteria. Use current camera materials and camera
+HTTP routes. Each active client submits a derived observation every ten seconds,
+plus B's changing counts and C's scoped signs, through the assessment handoff.
+Record per-participant frame counts and maximum capture gaps. A gap of 15 seconds
+expires the evidence. Require at least one observation per 12 seconds on average.
+This measures server workload. Device CPU and recognition require physical rehearsal.
+
+Run a 90-second diagnostic first. Only a run of at least 1,800 seconds can pass.
+A sustained wave may fail early if the observed MySQL counter already exceeds
+14,400 queries, since two such waves exceed the 28,800/hour limit even if the
+remainder did no work. Preserve that counter and elapsed time as a lower bound.
+
+If four fails, test the minimum admission of one, starting with the contextual
+scenario and the identical cadence and thresholds. Use `--study-wave 1
+--study-scenario context` with the sustained camera command. A failure at one
+rules out general single-session qualification for this protocol. A pass for
+one task still requires separate guessing and sign runs before using that cap
+for randomly assigned participants. Each run includes the blocked extra session,
+exports and production restart. Keep participant-device performance separate.

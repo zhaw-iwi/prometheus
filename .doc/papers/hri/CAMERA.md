@@ -33,10 +33,10 @@ revision and interruption probes; missing probes are missing evidence, not succe
 
 ## Implementation boundaries
 
-- `materials-v3.json` is the draft camera condition; new instances default to
+- `materials-v4.json` is the current draft camera condition; new instances default to
   `prometheus.study.sensing=camera`. The `simulation` configuration selects v2
   solely for legacy synthetic regression. Every invitation freezes its materials;
-  existing v2 attempts keep their simulation UI and semantics. Neither material
+  existing v3 attempts keep their original camera cards and v2 attempts keep their simulation UI and semantics. Neither material
   version is ready for human collection.
 - `camera-models.js` uses the same detector families and versions as Valerian:
   face-api.js 0.22.2 (TinyFaceDetector and FaceExpressionNet), COCO-SSD 2.2.3

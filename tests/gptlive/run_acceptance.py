@@ -43,10 +43,10 @@ def main():
     parser.add_argument('--study', action='store_true', help='Select online-study fixtures/specs; real inference uses --paid-core coordination-text')
     parser.add_argument('--study-models', action='store_true', help='Network smoke for real detector model loading/inference on generated browser video')
     parser.add_argument('--study-camera', action='store_true', help='Use live-camera study materials and camera browser checks; media remains synthetic in automation')
-    parser.add_argument('--study-wave',type=int,default=8,help='Capacity candidate size, 3..8; initially eight, reduce only after measured failure')
-    parser.add_argument('--study-capacity',type=int,metavar='SECONDS',help='Dedicated eight-session offline workload; acceptance requires at least 1800 seconds')
+    parser.add_argument('--study-wave',type=int,default=8,help='Capacity wave size, 3..8 or one named camera scenario')
+    parser.add_argument('--study-capacity',type=int,metavar='SECONDS',help='Dedicated offline capacity workload; acceptance requires at least 1800 seconds')
     parser.add_argument('--study-acceptance', action='store_true', help='Complete offline study regression, analysis and configuration-free package smoke')
-    parser.add_argument('--study-scenario', choices=['foundation','guess','context','signs'],default='foundation',help='Bounded real-provider study journey')
+    parser.add_argument('--study-scenario', choices=['foundation','guess','context','signs'],default='foundation',help='Study provider journey or single-session camera capacity scenario')
     parser.add_argument('--embodiment', action='store_true', help='Robot browser regression or real-provider persisted-plan rendering smoke')
     parser.add_argument('--browser-grep', help='Optional Playwright title filter for focused reruns')
     parser.add_argument('--browser-mode', choices=['both', 'enabled', 'disabled'], default='both', help='Select fixture modes for focused browser checks')
@@ -65,13 +65,17 @@ def main():
                             or not (args.browser or args.paid_core == 'coordination-text')):
         parser.error('--embodiment requires --browser or --paid-core coordination-text, without study/capacity modes')
     if args.study_models and not (args.study_camera and args.study and args.browser) :parser.error('--study-models requires --study --study-camera --browser')
-    if args.study_camera and not args.study:parser.error('--study-camera requires --study')
-    if args.study_camera and (args.study_acceptance or args.study_capacity):
-        parser.error('Camera checks run separately from the v2 integrated/capacity workload')
+    if args.study_camera and not (args.study or args.study_capacity):parser.error('--study-camera requires --study or --study-capacity')
+    if args.study_camera and args.study_acceptance:
+        parser.error('Camera checks run separately from the v2 integrated workload')
     if args.study_wave!=8 and args.study_capacity is None:
         parser.error('--study-wave requires --study-capacity')
+    solo_camera = args.study_camera and args.study_capacity is not None and args.study_wave == 1
     if args.study_capacity is not None:
-        if not 3<=args.study_wave<=8:parser.error('--study-wave must be 3..8')
+        if solo_camera and args.study_scenario == 'foundation':
+            parser.error('Single-session camera capacity requires --study-scenario guess, context or signs')
+        if not solo_camera and not 3 <= args.study_wave <= 8:
+            parser.error('--study-wave must be 3..8 or one named camera scenario')
         if not 60<=args.study_capacity<=3600 or args.paid_core or args.browser or args.study_acceptance or args.java_tests!='LiveCockpitSmokeIntegrationTest':
             parser.error('--study-capacity requires 60..3600 seconds and owns its offline selection')
         args.study=True;args.java_tests='none'
@@ -81,7 +85,7 @@ def main():
         args.study=True;args.browser=True
         # Dedicated classroom capacity is a separately invoked measurement, not a skipped acceptance case.
         args.java_tests='*,!ClassroomCapacityIntegrationTest'
-    if args.study_scenario!='foundation' and not (args.study and args.paid_core):
+    if args.study_scenario!='foundation' and not (solo_camera or args.study and args.paid_core):
         parser.error('--study-scenario requires --study and --paid-core')
     if args.study:
         if args.paid_core and args.paid_core != 'coordination-text':
@@ -208,6 +212,7 @@ def main():
         PROMETHEUS_RUNTIME_TICK_ENABLED='false', SERVER_SHUTDOWN='immediate', PROMETHEUS_ADMIN_TOKEN=secrets.token_hex(20),
         PROMETHEUS_STUDY_MAX_ACTIVE=str(args.study_wave) if args.study_capacity else '4' if args.study and args.paid_core else '0',
         PROMETHEUS_STUDY_WAVE=str(args.study_wave),
+        PROMETHEUS_STUDY_SOLO_SCENARIO=args.study_scenario if solo_camera else '',
         PROMETHEUS_STUDY_SENSING='camera' if args.study_camera else 'simulation',
         SPRING_DATASOURCE_HIKARI_MAXIMUM_POOL_SIZE='10',
         PROMETHEUS_SKIP_WEBSERVER='true')

@@ -750,3 +750,21 @@ and the human pilot/freeze remain pending. The four-session/two-wave OS-12 resul
 qualifies **v2 simulations only**. Periodic v3 camera traffic and client detector
 CPU need a separate capacity qualification before release. No human, clinical,
 physical-robot, causal-comparison or universal reliability result is claimed.
+
+## Camera pilot integration, 30 November 2026
+
+New synthetic camera invitations use v4. B revises the no-answer wording while
+paused. C requests three participant-authored questions and reverses the mapping
+before answering question two. The executor still supports negotiated alternatives.
+A and the questionnaires retain their prior content. Older invitations read their
+frozen materials. Incomplete typed acceptance of a saved draft prompts repair
+before inference. The follow-up still goes through the prediction/revision guard.
+
+Local camera rehearsal `13bae2bc12`: four completed v4 synthetic sessions
+(A twice, B and C), two accepted agreement snapshots each, expected task outcomes,
+complete assessments/exports. A fifth contextual attempt recovered its pending
+question and replayed its receipt after production-JAR restart. The 90-second
+diagnostic used 13,426 queries; the largest camera capture gap was 11.092 seconds.
+The build excluded local configuration and fixture classes. This diagnostic
+cannot qualify a 30-minute wave or student hardware. Controlled media/browser
+check `10eea4b1cf`: eight Java checks and four Playwright checks passed.

@@ -339,7 +339,7 @@ changes with the brief. Stop for owner review without committing unless instruct
 
 ## Implemented assessment/procedure draft
 
-`hri-text-v2-draft` is the earlier simulation material snapshot; new camera attempts use `hri-text-v3-draft`. Neither is a human-study freeze. See
+`hri-text-v2-draft` is the earlier simulation material snapshot; new camera attempts use `hri-text-v4-draft`. Existing v3 camera attempts keep their snapshot. None is a human-study freeze. See
 [INSTRUMENTS.md](INSTRUMENTS.md) for exact instrument source/scoring, open-reference
 understanding, adaptive one-revision timing and coding worksheet. Balanced task
 allocation and separate participant/attempt denominators are implemented; failed,
