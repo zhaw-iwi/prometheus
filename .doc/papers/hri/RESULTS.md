@@ -845,3 +845,42 @@ Offline verification: nine Java routing/material tests (`b9d4d44105`) and
 21 Python runner tests passed. The rebuilt study JAR loaded the packaged
 model/effort for all five inference purposes. An explicit environment model
 override took precedence in a second Spring binding smoke.
+
+## Hosted Whitetip camera rehearsal
+
+On 1 December 2026, the public EU `coordination` app ran the v4 camera workload
+on one Eco web dyno with the attached Whitetip and schema validation. Only
+synthetic invitations and one-second scripted inference were used. Human
+collection stayed closed. The external client exercised consent, isolation,
+SSE, camera observations, revision, assessment, display receipts and export.
+
+Initial attempts exposed a repeatable-read deadlock while creating simultaneous
+agents, then connections retained by open event streams because the isolated
+release had excluded the shared JPA defaults. Read-committed transactions and
+restoring those defaults allowed all 20 sessions to open their streams.
+The 10-connection pool still queued a sampled burst. The tested pool maximum
+was 40 with minimum idle 4; the database reported 61 available server connections
+and no account hourly query limit. Another run stopped on a transport failure
+reading events. The hosted driver now records and retries a failed GET once
+within its original timeout.
+
+The sustained run (`target/coordination-wave-05`, server `813805b4`) finished
+20 cases (7 guessing, 7 check-in, 6 sign). A 21st invitation was held until a
+slot opened. All 20 exports had two agreements, 21 answer rows, zero unresolved
+requests and complete recording, procedure and display evidence. The export
+flag for model configuration was false: the scripted model inherited the real
+model's reasoning effort. The rehearsal launcher now clears that effort for the
+scripted route. Existing frozen records retain their original flag.
+
+| Hosted measurement | Result |
+| --- | --- |
+| Duration including final export | 1,833.2 seconds |
+| Participant camera frames / longest gap | 3,081 / 12.446 seconds |
+| Timed requests / failed requests / read retries | 20,156 / 0 / 0 |
+| Active p95 for turns and observations / other reads and forms | 477 ms / 221 ms |
+| Sampled peak active JDBC connections / waiting | 19 / 0 |
+| MySQL Questions including setup and export | 296,869 |
+| Final combined synthetic dataset request | 22.32 seconds |
+
+The throughput and latency cover this scripted workload. Student camera accuracy
+and real-provider concurrency are separate pilot checks.

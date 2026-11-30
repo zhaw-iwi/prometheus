@@ -108,3 +108,21 @@ exports and production restart. Keep participant-device performance separate.
 Both camera candidates failed the database allowance. See [the measured pilot
 workloads](RESULTS.md#sustained-server-workload) for counts and timing. No
 camera wave is qualified for the 36,000-query/hour reference deployment.
+
+## Dedicated coordination app
+
+The hosted Whitetip rehearsal uses the same 30-minute camera procedure with
+20 concurrent synthetic participants distributed across A/B/C and one additional
+invitation that must be denied while the wave is full. The client runs outside
+Heroku over the public HTTPS router. Camera observations are generated, and
+scripted model calls take one second. The JVM and database run on Heroku and
+JawsDB respectively. This measures the application and hosting path through
+assessment, export and restart. Participant devices and provider quotas require
+separate evidence.
+
+Use the existing HTTP latency, camera freshness, pool, isolation, completeness
+and recovery criteria. Record the MySQL Questions counter. The shared-plan
+hourly ceiling applies only to the shared reference, since Whitetip has no
+hourly query cap. Inspect sampled pool occupancy and server connection limits.
+See [the operator runbook](RUNBOOK.md#dedicated-heroku-deployment) for the
+deployment, rehearsal entry point and private recovery outputs.

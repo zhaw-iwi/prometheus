@@ -35,10 +35,10 @@ into this document, Git, invitation URLs, or screenshots. Required configuration
 | Setting | Study operating value |
 | --- | --- |
 | `spring.datasource.url/username/password` | Dedicated deployment schema/account; separately backed up |
-| `spring.datasource.hikari.maximum-pool-size` | 10, as tested |
+| `spring.datasource.hikari.maximum-pool-size` | 40 on the dedicated Whitetip host, minimum idle 4; 10 for the local reference |
 | `prometheus.runtime.tick.enabled` | false |
 | `prometheus.live.enabled` | false |
-| `prometheus.study.max-active` | 4 for the measured local workload; recheck deployment quotas |
+| `prometheus.study.max-active` | 20 for the hosted synthetic camera workload; set to the approved intake for human sessions |
 | `prometheus.study.presence-seconds` | 120 |
 | `prometheus.study.max-turns` | 50 new ingress requests per attempt |
 | `prometheus.study.interaction-minutes` | 45 after agent provisioning |
@@ -133,8 +133,10 @@ are not a complete runtime restore format.
    of three allocate tasks; do not redraw an inconvenient assignment. Invitation
    credentials are returned once. Save/distribute them securely. Batch retries
    return identities, not secrets; a lost invitation needs a linked replacement.
-4. Admit no more than the measured wave cap and at most two four-person waves
-   (eight interaction starts) per hour under the measured quota envelope. For
+4. Admit no more than the approved wave cap. The shared reference supports
+   two four-person waves/hour for simulation only. For the dedicated camera
+   host, use the [Whitetip measurements](RESULTS.md#hosted-whitetip-camera-rehearsal)
+   and the study's actual provider limits to choose the intake schedule. For
    asynchronous participation, the operator must enforce this intake schedule;
    the automatic cap limits simultaneous presence, not starts per hour. Leave
    time between waves for export and recovery, and name the available operator/support contact. An issued

@@ -12,14 +12,23 @@ const camera=process.env.PROMETHEUS_STUDY_SENSING==='camera';
 const materials=JSON.parse(await fs.readFile('src/main/resources/hri-study/materials-'+(camera?'v4':'v2')+'.json','utf8'));
 const waveSize=Number(process.env.PROMETHEUS_STUDY_WAVE??8);
 const report={passed:false,qualified:false,materialsVersion:materials.version,seconds,sessions:waveSize,samples:[],requests:[],errors:[],queueMs:[],sseConnections:0,sseFrames:0};
+const readRecoveries=[];
+if(hosted)report.readTransportRetries=readRecoveries;
 const clients=[],controllers=[],timers=[],background=[];
 const sleep=ms=>new Promise(resolve=>setTimeout(resolve,ms));
 const saved=(name,value)=>fs.writeFile(path.join(directory,name),JSON.stringify(value,null,2));
 let phase='setup';
 async function api(route,body,headers=admin,expected=200){
   const start=performance.now();let response;
-  try{response=await fetch(base+route,{method:body===undefined?'GET':'POST',headers:{...headers,'Content-Type':'application/json'},body:body===undefined?undefined:JSON.stringify(body),signal:AbortSignal.timeout(30000)});}
-  catch(error){report.errors.push({route,kind:error.name});throw error;}
+  const options={method:body===undefined?'GET':'POST',headers:{...headers,'Content-Type':'application/json'},body:body===undefined?undefined:JSON.stringify(body),signal:AbortSignal.timeout(30000)};
+  try{
+    try{response=await fetch(base+route,options);}
+    catch(error){
+      if(!hosted || options.method!=='GET' || error.name!=='TypeError' || options.signal.aborted)throw error;
+      readRecoveries.push({route,phase,at:Date.now(),cause:error.cause?.code??error.name});
+      response=await fetch(base+route,options);
+    }
+  }catch(error){report.errors.push({route,kind:error.name,cause:error.cause?.code});throw error;}
   const elapsed=performance.now()-start;report.requests.push({route:route.replace(/[0-9a-f]{8}(-[0-9a-f]{4}){3}-[0-9a-f]{12}/g,':id'),phase,status:response.status,ms:elapsed});
   const timing=response.headers.get('X-Prometheus-Timing');if(timing)try{const data=JSON.parse(Buffer.from(timing,'base64url').toString());for(const span of data.spans??[])if(span.stage==='agent_queue')report.queueMs.push(span.durationMs);}catch{}
   assert.equal(response.status,expected,`${route}: ${response.status}, expected ${expected}`);

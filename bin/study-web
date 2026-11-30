@@ -23,7 +23,7 @@ export SERVER_PORT=${PORT:?}
 export PROMETHEUS_STUDY_SOURCEREVISION=${HEROKU_BUILD_COMMIT:-${HEROKU_SLUG_COMMIT:?Missing Heroku build metadata}}
 jar=target/prometheus-0.0.1-SNAPSHOT.jar
 if [[ ${STUDY_REHEARSAL:-false} == true ]]; then
-    export OPENAI_KEY=offline-test OPENAI_URL=http://127.0.0.1:9/no-provider OPENAI_MODEL=offline-study-fixture
+    export OPENAI_KEY=offline-test OPENAI_URL=http://127.0.0.1:9/no-provider OPENAI_MODEL=offline-study-fixture OPENAI_REASONINGEFFORT=''
     export PROMETHEUS_STUDY_COLLECTIONENABLED=false PROMETHEUS_LIVE_ENABLED=false
     exec java ${JAVA_OPTS:-} -Dloader.path=target/study-rehearsal -Dloader.main=fixtures.gptlive.HostedStudyRehearsal -cp "$jar" org.springframework.boot.loader.launch.PropertiesLauncher
 fi
