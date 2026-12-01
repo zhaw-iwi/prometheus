@@ -195,6 +195,7 @@ information are still pending. No participant pilot has begun.
 On 1 December 2026 the deployed collection flag was false and the operator API
 reported zero PILOT and zero MAIN invitations. Use the [institutional review
 handoff](../../../.agents/HANDOFF_COORDINATION_2026-01-12.md) to prepare the next review packet.
+The [English review packet, draft 0.1](review/v0.1/REVIEW.md) contains the student and adult helper sheets and the decisions awaiting the study owner and institution.
 
 The material manifest has all scenarios `ready:false`; `StudyMaterials.QUALIFIED`
 is empty and collection defaults off. Opening human provision is a reviewed source

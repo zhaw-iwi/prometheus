@@ -7,8 +7,8 @@ simulation-only assumption. Work remains on `experiment/hri-2027-coordination`.
 
 ## Participant experience
 
-The landing page explains the camera, typed dialogue, approximate 20-minute duration,
-random assignment, helper requirement, voluntary participation and recorded data.
+The landing page introduces the three activities, approximate 20-minute duration,
+helper requirement, main steps and data recorded. The header opens the study privacy notice.
 The invitation's participant information remains the source of institution/contact,
 retention and withdrawal details. Human collection remains closed. Allocation is
 still balanced and persisted at invitation issuance; revisiting the page does not

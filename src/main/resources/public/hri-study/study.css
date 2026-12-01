@@ -160,7 +160,7 @@ p { margin: .7rem 0; }
 }
 .welcome > p { color: var(--muted); }
 .welcome form { margin-top: 1.5rem; border-top: 1px solid var(--line); padding-top: .75rem; }
-.welcome form button { width: 100%; }
+.welcome form button { width: 100%; margin-top: .75rem; }
 .badge, .eyebrow {
   color: var(--muted);
   font: 500 .72rem/1.4 var(--mono);

@@ -186,19 +186,27 @@ test('context check-in interrupts held output, revises and resumes a pending que
   expect(data.requests.some(r=>r.receipt.reason==='scene_changed')).toBe(true);expect(media).toEqual([]);
 });
 
-test('study preparation is clearly closed and text only', async ({page}, info) => {
-  const media = [];
-  page.on('request', r => { if (/\/(live|speech|transcription)\//.test(r.url())) media.push(r.url()); });
+test('study landing explains participation and accepts an invitation code', async ({page, request}, info) => {
+  const media = await noMedia(page);
   await page.goto('/hri-study/');
   await expect(page.getByRole('heading', {name: 'Coordinating an activity together'})).toBeVisible();
-  await expect(page.getByText('Preparation in progress')).toBeVisible();
-  await expect(page.locator('body')).toContainText('Participant sessions are not open yet');
-  expect(media).toEqual([]);
+  await expect(page.getByRole('heading', {name: 'What participation involves'})).toBeVisible();
+  await expect(page.getByText(/The contextual check-in needs a consenting adult helper/)).toBeVisible();
+  await expect(page.getByText(/Images and microphone audio are not uploaded or stored/)).toBeVisible();
+  const code = page.getByLabel('Session invitation');
+  await expect(code).toHaveAccessibleDescription('If you have an access code, paste it here to start the session.');
   for (const width of [1440, 390]) {
     await page.setViewportSize({width, height: 900});
     expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
     await page.screenshot({path: info.outputPath(`study-${width}.png`), fullPage: true});
   }
+  const invitation = await invite(request);
+  await code.fill(invitation.token);
+  await page.getByRole('button', {name: 'Start session'}).click();
+  await expect(page.getByRole('heading', {name: 'Before you begin'})).toBeVisible();
+  await expect(page.getByRole('checkbox')).not.toBeChecked();
+  expect(await page.evaluate(() => window.mediaRequests)).toBe(0);
+  expect(media).toEqual([]);
 });
 
 test('preparation, agreement, native SSE, refresh and finish use one persisted attempt',async({page,request},info)=>{
