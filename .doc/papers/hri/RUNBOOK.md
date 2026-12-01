@@ -234,7 +234,7 @@ backups have their own lifetimes.
 
 ## Camera condition
 
-New instances default to `prometheus.study.sensing=camera` and v5 materials. Existing v3 and v4 camera invitations keep their original materials.
+New camera invitations use v6 materials. Their hand-sign task card explains the roles and the pause and sign swap at question two. Existing v3, v4 and v5 camera invitations keep their original wording.
 `simulation` is for legacy synthetic regression only; it creates v2 attempts.
 Use HTTPS for participant camera access (localhost is sufficient in local tests).
 Camera permission and model availability are visible requirements. Permit the

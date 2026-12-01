@@ -7,8 +7,8 @@ const signTerms={goal:'A fictional preference check-in',humanRole:'Answer with t
   activity:{kind:'SIGN_ANSWERS',questions:['Would you like a short activity?','Would you prefer a quiet activity?','Would you like a break afterwards?'],yesSign:'THUMBS_UP',noSign:'THUMBS_DOWN',waitSign:'OPEN_PALM',resume:'EXPLICIT_TEXT',demonstrate:true}};
 async function invite(request,scenario){
   const r=await request.post('/admin/study/attempts',{headers:admin,data:{mode:'SYNTHETIC',scenario}});expect(r.ok()).toBeTruthy();const invitation=await r.json();
-  expect(invitation.session.materialsVersion).toBe('hri-text-v5');const headers={'X-Prometheus-Study-Token':invitation.token};
-  const material=JSON.parse(await fs.readFile('src/main/resources/hri-study/materials-v5.json','utf8'));
+  expect(invitation.session.materialsVersion).toBe('hri-text-v6');const headers={'X-Prometheus-Study-Token':invitation.token};
+  const material=JSON.parse(await fs.readFile('src/main/resources/hri-study/materials-v6.json','utf8'));
   for(const [path,data] of [['consent',{version:'synthetic-test-v1'}],['forms/pre',Object.fromEntries(material.pre.map(i=>[i.id,i.kind==='rating7'?'4':'None']))],['forms/intention',{intention:'PRIVATE_INTENT'}],['forms/private',{private:'PRIVATE_PREFERENCE'}]])
     expect((await request.post('/api/study/'+path,{headers,data})).ok()).toBeTruthy();
   return {...invitation,headers};
@@ -72,12 +72,26 @@ test('actual camera pipeline postpones for a second detected person and treats s
 
 test('camera gestures demonstrate, consume one held sign, wait, revise and lead to the locked questionnaire',async({page,request},info)=>{
   const i=await invite(request,'signs');await fixtures(page);await open(page,i);await expect(page.locator('#camera-status')).toContainText('all three detectors');
+  await expect(page.locator('#task-card')).toContainText('questions for the assistant to ask you');
+  await expect(page.locator('#task-card')).toContainText('You will answer by showing hand signs');
+  await expect(page.locator('#task-card')).toContainText('When the second question appears, show an open palm');
+  await page.setViewportSize({width:390,height:900});
+  const reminder=page.locator('#sign-question-steps');
+  await expect(reminder).toBeHidden();
   await model(request,'PROPOSE',signTerms);await send(page,'Propose the sign check-in with demonstrations.');
   for(const sign of ['Thumb_Up','Thumb_Down','Open_Palm'])await gesture(page,sign);await accept(page,request);
+  await expect(reminder).toBeHidden();
   await gesture(page,'Thumb_Up');await expect(page.locator('#sign-progress')).toContainText('1 answer(s)');await page.waitForTimeout(1700);await expect(page.locator('#sign-progress')).toContainText('1 answer(s)');
+  await expect(page.locator('#sign-status')).toContainText(signTerms.activity.questions[1]);
+  await expect(reminder).toBeVisible();
+  await expect(reminder.locator('p').first()).toContainText('open palm to pause');
+  await expect(reminder.locator('p').last()).toContainText('swap the yes and no signs');
   await gesture(page,'Open_Palm');await expect(page.locator('#activity-status')).toHaveText('Activity paused');await send(page,'Resume');
+  await expect(reminder).toContainText('type “Resume”');
   const revised=structuredClone(signTerms);revised.activity.yesSign='THUMBS_DOWN';revised.activity.noSign='THUMBS_UP';await model(request,'REPLACE',revised);await send(page,'Swap yes and no mappings, preserving the rest.');
   for(const sign of ['Thumb_Up','Thumb_Down','Open_Palm'])await gesture(page,sign);await accept(page,request);
+  await expect(reminder).toBeHidden();
+  await expect(page.locator('#sign-status')).toContainText(signTerms.activity.questions[1]);
   await gesture(page,'Thumb_Down');await expect(page.locator('#sign-progress')).toContainText('2 answer(s)');await gesture(page,'Thumb_Up');await expect(page.locator('#activity-status')).toHaveText('Activity ended');
   await page.getByRole('button',{name:'Continue to questionnaire'}).click();await page.getByRole('button',{name:'Save and finish'}).click();await expect(page.locator('#step-heading')).toHaveText('Your interaction is saved');
   expect(await page.evaluate(()=>window.cameraStream.getTracks().every(t=>t.readyState==='ended'))).toBe(true);

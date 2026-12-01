@@ -26,8 +26,17 @@ class StudyMaterialsTest {
         attempt.materialsVersion = previous.version();
         assertTrue(StudySessions.camera(attempt));
         attempt.materialsVersion = current.manifest().version();
-        assertEquals("hri-text-v5", attempt.materialsVersion);
+        assertEquals("hri-text-v6", attempt.materialsVersion);
         assertTrue(StudySessions.camera(attempt));
+        try (var resource = getClass().getResourceAsStream("/hri-study/materials-v5.json")) {
+            var issued = StudyMaterials.parse(new String(resource.readAllBytes(), java.nio.charset.StandardCharsets.UTF_8));
+            attempt.materialsVersion = issued.version();
+            assertTrue(StudySessions.camera(attempt));
+            for (var scenario : issued.scenarios()) {
+                if (!scenario.id().equals("signs")) assertEquals(scenario, current.scenario(scenario.id()));
+                else assertNotEquals(scenario.task(), current.scenario("signs").task());
+            }
+        }
         attempt.materialsVersion = new StudyMaterials("simulation").manifest().version();
         assertFalse(StudySessions.camera(attempt));
         assertFalse(previous.scenarios().get(0).ready());
@@ -37,7 +46,7 @@ class StudyMaterialsTest {
     }
     @Test void invalidIdsLanguageAndPrematureReadinessFailClosed() {
         String json = new Gson().toJson(new StudyMaterials().manifest());
-        for (String invalid : new String[]{json.replace("hri-text-v5", "hri-text-v4-draft"), json.replace("\"ready\":true", "\"ready\":false"),
+        for (String invalid : new String[]{json.replace("hri-text-v6", "hri-text-v4-draft"), json.replace("\"ready\":true", "\"ready\":false"),
                 json.replace("\"en\"", "\"de\""), json.replace("guess.roles", "guess.limit"),
                 json.replace("\"guess\"", "\"other\"")})
             assertThrows(IllegalArgumentException.class, () -> StudyMaterials.parse(invalid));

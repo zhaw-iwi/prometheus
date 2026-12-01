@@ -179,8 +179,6 @@ function renderActivity(activity) {
   $('prediction-form').hidden=!interactive.has(state.stage)||!activity.predictionRequired||activity.predictionSaved;
   const game=parse(activity.game);$('game-progress').hidden=!game;
   $('game-progress').textContent=game?`Questions and guesses spent: ${game.questions}. ${game.outcome?'Recorded result: '+game.outcome.replaceAll('_',' ').toLowerCase():game.pending?'Pending: '+game.pending.words:''}`:'';
-  $('study-instructions').hidden=!interactive.has(state.stage)||!activity.revisionInstruction;
-  $('revision-card').textContent=activity.revisionInstruction??'';$('probe-card').textContent=activity.probeInstruction??'';
   $('scene-panel').hidden=!interactive.has(state.stage)||state.page.session.scenario!=='context';
   const scene=parse(activity.scene),checkin=parse(activity.context);
   const count=scene?.humanCount;$('scene-status').textContent=(count==null?'Scene unknown':count===0?'Nobody visible':count===1?'One person visible':`${count} people visible`)+(activity.sceneApplied?'':' · change awaiting processing');
@@ -197,9 +195,24 @@ function renderActivity(activity) {
   $('scene-probe').disabled=(!state.admitted||state.limitReached)||!state.canProbe||state.pending?.kind==='scene';
   $('sign-panel').hidden=!interactive.has(state.stage)||state.page.session.scenario!=='signs';
   state.signScope=parse(activity.signScope);const signs=parse(activity.signs);
+  renderStudySteps(activity,signs);
   $('sign-status').textContent=state.signScope?.mode==='DEMONSTRATE'?'Demonstration only: show each remaining sign.':state.hasDraft?'Review and accept the proposal after completing its preparation.':signs?.pending?`Pending question: ${signs.pending.words}`:'No sign answer is currently expected.';
   $('sign-progress').textContent=signs?`${signs.answers.length} answer(s) recorded. ${signs.status==='WAITING'?'Waiting: type Resume to continue.':signs.outcome?'Recorded result: '+signs.outcome.toLowerCase().replaceAll('_',' '):''}`:'';
   signButtons();
+}
+function renderStudySteps(activity,signs) {
+  const cameraSigns=state.page.camera && state.page.session.scenario==='signs';
+  const showSteps=interactive.has(state.stage) && !!activity.revisionInstruction;
+  const atSecondQuestion=showSteps && cameraSigns && !!signs?.pending && signs.answers.length===1 && !state.hasDraft;
+  const inline=$('sign-question-steps'), sidebar=$('study-step-details');
+  const probe=$('probe-card'), revision=$('revision-card');
+  const location=atSecondQuestion?inline:sidebar;
+  const [first,last]=cameraSigns?[probe,revision]:[revision,probe];
+  if(location.lastElementChild!==last)location.append(first,last);
+  if(probe.textContent!==(activity.probeInstruction??''))probe.textContent=activity.probeInstruction??'';
+  if(revision.textContent!==(activity.revisionInstruction??''))revision.textContent=activity.revisionInstruction??'';
+  inline.hidden=!atSecondQuestion;
+  $('study-instructions').hidden=!showSteps || atSecondQuestion;
 }
 function signButtons(){document.querySelectorAll('[data-sign]').forEach(button=>button.disabled=(!state.admitted||state.limitReached)||!!state.pending||state.busy||!state.signScope
   ||(state.signScope.mode==='DEMONSTRATE'?!state.signScope.remaining.includes(button.dataset.sign):state.phase!=='EXECUTION'));}

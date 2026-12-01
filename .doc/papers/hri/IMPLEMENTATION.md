@@ -5,7 +5,7 @@ the evolving software contract; it is not a participant protocol or collection a
 
 ## Current boundary
 
-The participant release uses v5 materials and browser-derived observations by default;
+The participant release uses v6 materials and browser-derived observations by default;
 read [CAMERA.md](CAMERA.md) for the current source, lifecycle, freshness and resource
 contracts. The OS-04/07/08 descriptions below retain the v2 simulation behavior
 for existing attempts and regression fixtures. They do not describe the camera sensing

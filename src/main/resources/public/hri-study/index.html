@@ -75,7 +75,9 @@
           </div><p id="checkin-progress" class="hint"></p>
         </section>
         <section id="sign-panel" class="scene-panel" hidden><h3 id="sign-title">Simulated hand signs</h3><p id="sign-explanation" class="hint">No camera is used. Each click is one fresh simulated sign for the displayed demonstration or pending question. Signs cannot accept a proposal. Open palm waits; type Resume before answering again.</p>
-          <p id="sign-status" role="status"></p><div class="tools scene-buttons">
+          <p id="sign-status" role="status"></p>
+          <div id="sign-question-steps" class="task-text" aria-live="polite" hidden></div>
+          <div class="tools scene-buttons">
             <button type="button" class="secondary" data-sign="THUMBS_UP">Thumbs up</button><button type="button" class="secondary" data-sign="THUMBS_DOWN">Thumbs down</button><button type="button" class="secondary" data-sign="OPEN_PALM">Open palm</button>
           </div><p id="sign-progress" class="hint"></p>
         </section>

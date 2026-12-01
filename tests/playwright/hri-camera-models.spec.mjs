@@ -5,8 +5,8 @@ test('real detector assets load and process generated camera frames without uplo
   test.setTimeout(180000);
   const admin={'X-Prometheus-Admin-Token':process.env.PROMETHEUS_ADMIN_TOKEN};
   const r=await request.post('/admin/study/attempts',{headers:admin,data:{mode:'SYNTHETIC',scenario:'guess'}});expect(r.ok()).toBeTruthy();const i=await r.json();
-  expect(i.session.materialsVersion).toBe('hri-text-v5');const headers={'X-Prometheus-Study-Token':i.token};
-  const materials=JSON.parse(await fs.readFile('src/main/resources/hri-study/materials-v5.json','utf8'));
+  expect(i.session.materialsVersion).toBe('hri-text-v6');const headers={'X-Prometheus-Study-Token':i.token};
+  const materials=JSON.parse(await fs.readFile('src/main/resources/hri-study/materials-v6.json','utf8'));
   for(const [path,data] of [['consent',{version:'synthetic-test-v1'}],['forms/pre',Object.fromEntries(materials.pre.map(x=>[x.id,x.kind==='rating7'?'4':'None']))],['forms/intention',{intention:'Synthetic model-load check'}],['forms/private',{private:'Synthetic test'}]])
     expect((await request.post('/api/study/'+path,{headers,data})).ok()).toBeTruthy();
   const requests=[],errors=[];page.on('request',r=>requests.push({url:r.url().split('?')[0],method:r.method(),bytes:r.postDataBuffer()?.length??0}));page.on('pageerror',e=>errors.push(e.message));

@@ -20,12 +20,15 @@ public class StudyMaterials {
         public Manifest { scenarios = List.copyOf(scenarios); pre = List.copyOf(pre); post = List.copyOf(post); }
     }
     private static final Set<String> SCENARIOS = Set.of("guess", "context", "signs");
-    static final String RELEASE = "hri-text-v5";
+    private static final String CURRENT = "v6";
+    static boolean released(String version) {
+        return "hri-text-v5".equals(version) || ("hri-text-" + CURRENT).equals(version);
+    }
     private final Manifest manifest;
     public StudyMaterials() { this("camera"); }
     @org.springframework.beans.factory.annotation.Autowired
     public StudyMaterials(@org.springframework.beans.factory.annotation.Value("${prometheus.study.sensing:camera}") String sensing) {
-        try (var input = StudyMaterials.class.getResourceAsStream("/hri-study/materials-"+("simulation".equals(sensing)?"v2":"v5")+".json")) {
+        try (var input = StudyMaterials.class.getResourceAsStream("/hri-study/materials-"+("simulation".equals(sensing)?"v2":CURRENT)+".json")) {
             manifest = parse(new String(Objects.requireNonNull(input).readAllBytes(), StandardCharsets.UTF_8));
         } catch (java.io.IOException failure) { throw new IllegalStateException("Study materials unavailable", failure); }
     }
@@ -37,7 +40,7 @@ public class StudyMaterials {
     public static Manifest parse(String json) {
         try {
             Manifest value = new Gson().fromJson(json, Manifest.class);
-            boolean released = RELEASE.equals(value.version());
+            boolean released = released(value.version());
             require(value.version() != null && (released || value.version().matches("hri-text-v[0-9]+-draft")) && "en".equals(value.language()));
             var ids = new HashSet<String>(); var scenarios = new HashSet<String>();
             for (Scenario scenario : value.scenarios()) {
