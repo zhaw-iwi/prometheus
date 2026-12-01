@@ -208,7 +208,8 @@ public class StudyTurns {
             // Atomic commit may already have succeeded even when a later transport/publication fails.
             // Read durable truth; never retry inference here.
             transaction.executeWithoutResult(tx -> {
-                var attempt=attempts.lockById(claim.attemptId()).orElseThrow();
+                var attempt=attempts.lockById(claim.attemptId()).orElse(null);
+                if(attempt==null)return; // An operator erased this session during inference.
                 var receipt=receipts.findByAttemptIdAndRequestId(attempt.id,request.requestId()).orElseThrow();
                 if (receipt.status==StudyTurn.Status.PENDING) {
                     receipt.status=attempt.closed()?StudyTurn.Status.REJECTED:StudyTurn.Status.UNCERTAIN;

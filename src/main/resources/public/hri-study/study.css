@@ -246,6 +246,9 @@ button:disabled { opacity: .55; cursor: wait; }
 #operations { display: grid; grid-template-columns: minmax(0, 1fr); gap: 1.5rem; margin-top: 1.5rem; }
 #operations > .card { min-width: 0; }
 #selected-attempt, #receipt { overflow-wrap: anywhere; }
+.cohort-tasks { margin: 1rem 0; border: 1px solid var(--line); }
+.cohort-tasks input { width: auto; }
+#new-cohort { margin-top: 1rem; }
 .table-scroll { overflow-x: auto; margin: 1rem 0; }
 table { border-collapse: collapse; width: 100%; font-size: .85rem; }
 th, td { text-align: left; vertical-align: top; border-bottom: 1px solid var(--line); padding: .6rem; }

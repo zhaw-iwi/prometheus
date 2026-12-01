@@ -21,6 +21,7 @@ import ch.zhaw.prometheus.spi.LanguageModelGateway;
 class StudyTurnsIntegrationTest {
     @Autowired StudySessions sessions;
     @Autowired StudyTurns turns;
+    @Autowired StudyErasure erasure;
     @Autowired StudyMaterials materials;
     @Autowired StudyAttemptRepository attempts;
     @MockitoSpyBean AgentRepository agents;
@@ -72,6 +73,26 @@ class StudyTurnsIntegrationTest {
         }
         assertEquals(1,receipts.findByAttemptIdOrderByReceivedAt(invitation.session().id()).size());
         verify(gateway,times(1)).infer(any());
+    }
+    @Test void erasureRemovesCommittedAndPendingTurnsAndFencesLateInference() throws Exception {
+        var invite=ready();
+        var agent=attempts.findById(invite.session().id()).orElseThrow().agentId;
+        when(gateway.infer(any())).thenReturn(ANSWER);
+        turns.submit(invite.token(),request());
+        var waiting=new CountDownLatch(1);var reply=new CountDownLatch(1);
+        when(gateway.infer(any())).thenAnswer(call->{waiting.countDown();assertTrue(reply.await(25,TimeUnit.SECONDS));return ANSWER;});
+        var next=new StudyTurns.Request(UUID.randomUUID(),sessions.get(invite.token()).turnVersion(),"Continue with the activity.");
+        try(var pool=Executors.newSingleThreadExecutor()){
+            var inflight=pool.submit(()->turns.submit(invite.token(),next));
+            try{
+                assertTrue(waiting.await(20,TimeUnit.SECONDS));
+                erasure.session(invite.session().id());
+            }finally{reply.countDown();}
+            var error=assertThrows(ExecutionException.class,()->inflight.get(20,TimeUnit.SECONDS));
+            assertEquals(401,assertInstanceOf(ResponseStatusException.class,error.getCause()).getStatusCode().value());
+        }
+        assertFalse(agents.existsById(agent));
+        assertEquals(0,receipts.countByAttemptId(invite.session().id()));
     }
     @Test void failureBeforeCommitRollsBackAgentAndRequiresExplicitReconciliation() {
         var invitation=ready(); var request=request(); int before=history(invitation);

@@ -16,8 +16,19 @@ function pending(value) { state.pending=value;state.receipt=null;state.unknown=f
 function parse(value,fallback=null) { try{return JSON.parse(value)??fallback;}catch{return fallback;} }
 function node(tag,text,className) { const result=document.createElement(tag); if(text!==undefined)result.textContent=text; if(className)result.className=className; return result; }
 async function api(path,body,options={}) {
-  const response=await fetch('/api/study/'+path,{method:body===undefined?'GET':'POST',headers:{'X-Prometheus-Study-Token':state.token,'Content-Type':'application/json'},
+  const token=state.token;
+  const response=await fetch('/api/study/'+path,{method:body===undefined?'GET':'POST',headers:{'X-Prometheus-Study-Token':token,'Content-Type':'application/json'},
     body:body===undefined?undefined:JSON.stringify(body),signal:options.signal??AbortSignal.timeout(40000),cache:'no-store'});
+  if(response.status===401 && token && state.token===token) {
+    const previous=parse(local('hri.active'));
+    const id=state.page?.session.id??(previous?.token===token?previous.id:null);
+    state.token=null;local('hri.token',null);
+    if(id){
+      try { for(const k of Object.keys(sessionStorage))if(k.startsWith('hri.'+id+'.'))sessionStorage.removeItem(k); } catch {}
+      local('hri.active',null);local('hri.expired','1');
+      stopStream();location.replace(location.pathname);
+    }
+  }
   if(!response.ok) { const detail=response.status===429?await response.json().catch(()=>({})):{};const error=new Error(response.status===401?'This invitation is invalid. Reopen the session with your invitation.'
     :response.status===429?(detail.message??'The service is busy. Your text is saved; check the submission status.')
     :response.status===409?'The session has changed. Check its status before continuing.'
@@ -241,6 +252,7 @@ async function refresh() {
     const page=await api('page');const changed=state.page?.session.id!==page.session.id;
     if(changed) {
       state.stage=null;state.limitReached=false;state.lastVision=null;state.cameraRequest=null;state.agreementSignature=null;state.events.clear();state.displayed.clear();state.cursor=null;$('messages').replaceChildren();state.page=page;
+      local('hri.active',JSON.stringify({id:page.session.id,token:state.token}));
       state.pending=parse(local(key('pending')));$('message').value=local(key('draft'))??'';
     }
     if(changed&&(camera.running||camera.starting))camera.stop();
@@ -398,4 +410,5 @@ document.addEventListener('visibilitychange',()=>{if(document.visibilityState!==
 const fragment=new URLSearchParams(location.hash.slice(1));state.token=fragment.get('token')??local('hri.token');
 const compact=matchMedia('(max-width:760px)');function layout(){for(const id of ['task-details','agreement-details','study-step-details'])$(id).open=!compact.matches;requestAnimationFrame(()=>$('messages').scrollTop=$('messages').scrollHeight);}compact.addEventListener('change',layout);layout();
 if(fragment.has('token')){history.replaceState(null,'',location.pathname);local('hri.token',state.token);}
+if(local('hri.expired')){local('hri.expired',null);notice('This invitation is no longer valid.');}
 if(state.token)void refresh();

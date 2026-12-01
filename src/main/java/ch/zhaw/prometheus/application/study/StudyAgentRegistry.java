@@ -11,6 +11,7 @@ public class StudyAgentRegistry {
     private final Set<UUID> privateAgents=ConcurrentHashMap.newKeySet();
     public StudyAgentRegistry(StudyAttemptRepository attempts){privateAgents.addAll(attempts.agentIds());}
     public boolean contains(UUID id){return privateAgents.contains(id);}
+    void forget(UUID id){privateAgents.remove(id);}
     public Set<UUID> ids(){return Set.copyOf(privateAgents);}
     void provision(UUID id){
         if(!TransactionSynchronizationManager.isActualTransactionActive())throw new IllegalStateException("Ownership requires the provisioning transaction");

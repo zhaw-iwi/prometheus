@@ -6,7 +6,7 @@ import jakarta.persistence.*;
 
 /** Procedural research state; never an agent prompt or task state. */
 @Entity
-@Table(name = "study_attempt")
+@Table(name = "study_attempt", indexes={@Index(name="ix_study_attempt_cohort",columnList="cohort_id"),@Index(name="ix_study_attempt_participant",columnList="participant_id")})
 public class StudyAttempt {
     public enum Mode { SYNTHETIC, PILOT, MAIN }
     public enum Stage { INFORMATION, PRE, INTENTION, PRIVATE, COORDINATION, REVISION, TRIAL, ASSESSMENT, POST, DEBRIEF,
@@ -25,6 +25,7 @@ public class StudyAttempt {
     @Column(nullable=false) Instant updatedAt;
     UUID predecessorId;
     UUID participantId;
+    @Column(name="cohort_id") UUID cohortId;
     @Column(length=32) String allocationKind;
     Long allocationOrdinal;
     boolean foundation;

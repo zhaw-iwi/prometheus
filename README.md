@@ -3048,7 +3048,10 @@ Study assessment and operator workflows are available at `/hri-study/` and
 locked understanding/post forms, debrief and JSON/CSV exports are described in the
 [study implementation](.doc/papers/hri/IMPLEMENTATION.md) and
 [instrument/coding protocol](.doc/papers/hri/INSTRUMENTS.md). Use PILOT or MAIN for participants
-and SYNTHETIC for software validation.
+and SYNTHETIC for software validation. On the operator page, create a named
+cohort and select which tasks to balance across its invitations. You can export
+one cohort, delete a participant session with its replacements, or delete a
+whole cohort. See the [operator runbook](.doc/papers/hri/RUNBOOK.md#human-release-and-pilot-checklist).
 
 Run the complete offline study acceptance with
 `python tests/gptlive/run_acceptance.py --study-acceptance`.

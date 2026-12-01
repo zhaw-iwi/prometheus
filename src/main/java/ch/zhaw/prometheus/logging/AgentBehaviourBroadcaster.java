@@ -57,6 +57,11 @@ public class AgentBehaviourBroadcaster {
         return emitter;
     }
 
+    public void closeStreams(UUID agentId) {
+        var emitters=emittersByAgent.remove(agentId);
+        if(emitters!=null)for(var emitter:emitters)unsubscribeAndComplete(agentId,emitters,emitter);
+    }
+
     public void publish(UUID agentId, Event event) {
         if (agentId == null || event == null) {
             return;

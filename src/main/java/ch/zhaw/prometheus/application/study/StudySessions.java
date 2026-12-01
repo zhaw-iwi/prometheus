@@ -23,7 +23,7 @@ public class StudySessions {
     public static final String SYNTHETIC_INFORMATION="This is a synthetic software test, not research participation. Use invented information only. No microphone or camera is used. Private preparation answers are stored for testing and are not sent to the assistant.";
     public record View(UUID id, long version, Mode mode, String scenario, String materialsVersion,
             Stage stage, String consentVersion, Instant consentedAt, Instant createdAt, Instant updatedAt,
-            UUID predecessorId, long turnVersion, UUID pendingRequest, String finishReason,UUID participantId,String allocationKind,Long allocationOrdinal,Instant interactionStartedAt) {}
+            UUID predecessorId, long turnVersion, UUID pendingRequest, String finishReason,UUID participantId,String allocationKind,Long allocationOrdinal,Instant interactionStartedAt,UUID cohortId) {}
     public record Invitation(View session, String token) {
         @Override public String toString() { return "StudyInvitation[session="+session.id()+", credential=REDACTED]"; }
     }
@@ -71,17 +71,19 @@ public class StudySessions {
     }
     @Transactional
     public Invitation invite(Mode mode, String scenario, UUID predecessor,boolean foundation) {
+        return issue(mode,scenario,predecessor,foundation,null,null);
+    }
+    Invitation issue(Mode mode,String scenario,UUID predecessor,boolean foundation,UUID cohortId,StudyAllocator.Assignment allocation) {
         if (mode==null) throw failure(HttpStatus.BAD_REQUEST,"Attempt mode is required");
         if(foundation && mode!=Mode.SYNTHETIC)throw failure(HttpStatus.BAD_REQUEST,"Foundation fixtures are synthetic only");
         if (!invitationsOpen(mode)) throw failure(HttpStatus.CONFLICT,"Human collection is not open");
-        StudyAllocator.Assignment allocation=null;
-        if(predecessor!=null && scenario==null)scenario=attempts.findById(predecessor).orElseThrow(()->failure(HttpStatus.NOT_FOUND,"Unknown attempt")).scenario;
-        if(scenario==null){allocation=allocator.next(mode);scenario=allocation.scenario();}
-        else if(mode!=Mode.SYNTHETIC && predecessor==null)throw failure(HttpStatus.BAD_REQUEST,"Human attempts use balanced random allocation");
-        materials.scenario(scenario);
         UUID participant=UUID.randomUUID();
         if (predecessor!=null) {
+            var membership=attempts.membership(predecessor).orElseThrow(()->failure(HttpStatus.NOT_FOUND,"Unknown attempt"));
+            attempts.lockRoot(membership.getParticipant()).orElseThrow(()->failure(HttpStatus.NOT_FOUND,"Unknown session"));
             var previous=attempts.lockById(predecessor).orElseThrow(() -> failure(HttpStatus.NOT_FOUND,"Unknown attempt"));
+            if(scenario==null)scenario=previous.scenario;
+            cohortId=previous.cohortId;
             if (previous.stage==Stage.REPLACED) throw failure(HttpStatus.CONFLICT,"Attempt already replaced");
             if(previous.mode!=mode || !previous.scenario.equals(scenario))throw failure(HttpStatus.CONFLICT,"A replacement preserves participant mode and scenario");
             participant=previous.participantId==null?previous.id:previous.participantId;
@@ -90,12 +92,18 @@ public class StudySessions {
             attempts.saveAndFlush(previous); recorder.procedure(previous,"replaced");
             release(previous);
         }
+        if(scenario==null) {
+            if(allocation==null)allocation=allocator.next(mode);
+            scenario=allocation.scenario();
+        } else if(mode!=Mode.SYNTHETIC && predecessor==null)throw failure(HttpStatus.BAD_REQUEST,"Human attempts use balanced random allocation");
+        materials.scenario(scenario);
         byte[] secret=new byte[32]; new SecureRandom().nextBytes(secret);
         String token=Base64.getUrlEncoder().withoutPadding().encodeToString(secret);
         var attempt=new StudyAttempt(hash(token),mode,scenario,materials.manifest().version(),predecessor);
         attempt.foundation=foundation;
+        attempt.cohortId=cohortId;
         attempt.participantId=participant;attempt.informationVersion=mode==Mode.SYNTHETIC?SYNTHETIC_CONSENT:informationVersion;
-        attempt.allocationKind=predecessor!=null?"REPLACEMENT":allocation==null?"ASSIGNED_SYNTHETIC":"BALANCED_RANDOM";
+        attempt.allocationKind=predecessor!=null?"REPLACEMENT":cohortId!=null?"COHORT_BALANCED":allocation==null?"ASSIGNED_SYNTHETIC":"BALANCED_RANDOM";
         attempt.allocationOrdinal=allocation==null?null:allocation.ordinal();
         attempt.informationText=mode==Mode.SYNTHETIC?(camera(attempt)?"Synthetic camera software test: use invented information. Camera images are processed locally; only derived face/person/sign observations are transmitted and stored. No microphone is used. Private preparation is not shown to the assistant.":SYNTHETIC_INFORMATION):informationText;
         attempt=attempts.saveAndFlush(attempt);
@@ -131,8 +139,9 @@ public class StudySessions {
                 attempt.informationVersion==null?SYNTHETIC_CONSENT:attempt.informationVersion,kind,
                 Set.of(Stage.DEBRIEF,Stage.COMPLETE).contains(attempt.stage)?frozen.debrief():null,camera(attempt),Instant.now());
     }
+    @Transactional
     public org.springframework.web.servlet.mvc.method.annotation.SseEmitter stream(String token,String cursor) {
-        var attempt=require(token,false); open(attempt);
+        var attempt=require(token,true); open(attempt);
         if (attempt.agentId==null) throw failure(HttpStatus.CONFLICT,"Complete preparation first");
         if (cursor!=null && cursor.length()>64) throw failure(HttpStatus.BAD_REQUEST,"Invalid event cursor");
         var emitter=agents.subscribeBehaviour(attempt.agentId,cursor).orElseThrow(() -> failure(HttpStatus.NOT_FOUND,"Study conversation unavailable"));
@@ -254,7 +263,7 @@ public class StudySessions {
     View saved(StudyAttempt attempt) { return view(attempts.saveAndFlush(attempt)); }
     static View view(StudyAttempt a) {
         return new View(a.id,a.version,a.mode,a.scenario,a.materialsVersion,a.stage,a.consentVersion,a.consentedAt,
-                a.createdAt,a.updatedAt,a.predecessorId,a.turnVersion,a.pendingRequest,a.finishReason,a.participantId==null?a.id:a.participantId,a.allocationKind,a.allocationOrdinal,a.interactionStartedAt);
+                a.createdAt,a.updatedAt,a.predecessorId,a.turnVersion,a.pendingRequest,a.finishReason,a.participantId==null?a.id:a.participantId,a.allocationKind,a.allocationOrdinal,a.interactionStartedAt,a.cohortId);
     }
     static String hash(String token) {
         if (token==null || !token.matches("[A-Za-z0-9_-]{43}")) throw failure(HttpStatus.UNAUTHORIZED,"Invalid study credential");

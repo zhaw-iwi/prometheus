@@ -1,0 +1,90 @@
+package ch.zhaw.prometheus.application.study;
+
+import java.util.*;
+import org.junit.jupiter.api.Test;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.boot.test.context.SpringBootTest;
+import org.springframework.web.server.ResponseStatusException;
+import ch.zhaw.prometheus.repositories.AgentRepository;
+import static org.junit.jupiter.api.Assertions.*;
+import static ch.zhaw.prometheus.application.study.StudyAttempt.Mode.*;
+
+@SpringBootTest(properties={"prometheus.study.sensing=camera","prometheus.study.collection-enabled=true",
+        "prometheus.study.max-active=5","prometheus.study.information-version=test","prometheus.study.information-text=Test information",
+        "prometheus.runtime.tick.enabled=false"})
+class StudyCohortsIntegrationTest {
+    @Autowired StudyCohorts cohorts;
+    @Autowired StudyOperations ops;
+    @Autowired StudySessions sessions;
+    @Autowired StudyErasure erase;
+    @Autowired StudyAttemptRepository attempts;
+    @Autowired StudyRecordRepository records;
+    @Autowired StudyFormRepository forms;
+    @Autowired StudyTurnRepository turns;
+    @Autowired AgentRepository agents;
+    @Autowired StudyAgentRegistry ownership;
+    @Autowired StudyEvidence evidence;
+    @Autowired StudyMaterials materials;
+    @Autowired StudyBatchRepository batches;
+
+    @Test void selectiveAllocationSurvivesBatchesAndDeletionErasesOnlyTheSelectedFamily() {
+        var pair=cohorts.create(UUID.randomUUID(),new StudyCohorts.Definition(PILOT,"Without helper",List.of("signs","guess")));
+        var helper=cohorts.create(UUID.randomUUID(),new StudyCohorts.Definition(MAIN,"With helper",List.of("context")));
+        var first=ops.provision(new StudyOperations.BatchRequest(UUID.randomUUID(),PILOT,1,pair.id())).invitations().getFirst();
+        var request=new StudyOperations.BatchRequest(UUID.randomUUID(),PILOT,3,pair.id());
+        var more=ops.provision(request).invitations();
+        var before=ops.list(PILOT,0,50,pair.id()).attempts();
+        assertEquals(4,before.size());
+        assertEquals(2,before.stream().filter(a->a.session().scenario().equals("guess")).count());
+        assertEquals(2,before.stream().filter(a->a.session().scenario().equals("signs")).count());
+        var external=ops.provision(new StudyOperations.BatchRequest(UUID.randomUUID(),MAIN,2,helper.id())).invitations();
+        assertTrue(external.stream().allMatch(i->i.session().scenario().equals("context")));
+        assertThrows(ResponseStatusException.class,()->ops.provision(new StudyOperations.BatchRequest(UUID.randomUUID(),MAIN,1,pair.id())));
+        var removed=more.getFirst();
+        sessions.consent(removed.token(),"test");
+        var answers=new HashMap<String,String>();
+        materials.manifest().pre().forEach(i->answers.put(i.id(),i.kind().equals("rating7")?"4":"None"));
+        sessions.form(removed.token(),"pre",answers);
+        sessions.form(removed.token(),"intention",Map.of("intention","private test intention"));
+        sessions.form(removed.token(),"private",Map.of("private","private test answer"));
+        var agent=attempts.findById(removed.session().id()).orElseThrow().agentId;
+        assertTrue(ownership.contains(agent));
+        ops.assist(removed.session().id(),new StudyOperations.Assistance(UUID.randomUUID(),"TECHNICAL","Helped with camera"));
+        var replacement=sessions.invite(PILOT,null,removed.session().id());
+        assertEquals(pair.id(),replacement.session().cohortId());
+        erase.session(replacement.session().id());
+        erase.session(removed.session().id());
+        for(var i:List.of(removed,replacement)) {
+            UUID id=i.session().id();
+            assertThrows(ResponseStatusException.class,()->sessions.page(i.token()));
+            assertThrows(ResponseStatusException.class,()->evidence.export(id));
+            assertTrue(records.findByAttemptIdOrderByRecordedAt(id).isEmpty());
+            assertTrue(forms.findByAttemptIdOrderByCreatedAt(id).isEmpty());
+            assertEquals(0,turns.countByAttemptId(id));
+        }
+        assertFalse(agents.existsById(agent));
+        assertFalse(ownership.contains(agent));
+        assertEquals(2,ops.provision(request).invitations().size());
+        var refill=ops.provision(new StudyOperations.BatchRequest(UUID.randomUUID(),PILOT,1,pair.id())).invitations().getFirst();
+        assertEquals(removed.session().scenario(),refill.session().scenario());
+        assertEquals(4,ops.dataset(PILOT,pair.id()).path("attempts").size());
+        erase.cohort(pair.id());
+        erase.cohort(pair.id());
+        assertThrows(ResponseStatusException.class,()->sessions.get(first.token()));
+        assertThrows(ResponseStatusException.class,()->ops.provision(request));
+        assertFalse(batches.existsById(request.requestId()));
+        assertTrue(cohorts.list(PILOT).stream().noneMatch(c->c.id().equals(pair.id())));
+        assertEquals(2,ops.list(MAIN,0,50,helper.id()).total());
+        assertEquals(MAIN,sessions.get(external.getFirst().token()).mode());
+    }
+    @Test void validationAndLegacySessionErasure() {
+        for(var invalid:List.of(List.<String>of(),List.of("guess","guess"),List.of("unrecognized")))
+            assertThrows(ResponseStatusException.class,()->cohorts.create(UUID.randomUUID(),new StudyCohorts.Definition(PILOT,"Example",invalid)));
+        var request=new StudyOperations.BatchRequest(UUID.randomUUID(),SYNTHETIC,2);
+        var legacy=ops.provision(request).invitations();
+        erase.session(legacy.getFirst().session().id());
+        var replay=ops.provision(request);
+        assertTrue(replay.replay());
+        assertEquals(List.of(legacy.getLast().session().id()),replay.invitations().stream().map(i->i.session().id()).toList());
+    }
+}

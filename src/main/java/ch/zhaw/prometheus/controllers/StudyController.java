@@ -18,12 +18,32 @@ public class StudyController {
     private final StudyProcedure procedure;
     private final String adminToken;
     private final StudyOperations operations;
+    private final StudyCohorts cohorts;
+    private final StudyErasure erasure;
     public record Invite(StudyAttempt.Mode mode, String scenario, UUID predecessor,boolean foundation) {}
     public record Consent(String version) {}
     public record Finish(String reason) {}
-    public StudyController(StudySessions sessions, StudyTurns turns, StudyEvidence evidence, StudyProcedure procedure,StudyOperations operations,@Value("${prometheus.admin.token:}") String adminToken) {
+    public StudyController(StudySessions sessions, StudyTurns turns, StudyEvidence evidence, StudyProcedure procedure,StudyOperations operations,StudyCohorts cohorts,StudyErasure erasure,@Value("${prometheus.admin.token:}") String adminToken) {
         this.sessions=sessions; this.turns=turns; this.evidence=evidence; this.procedure=procedure;this.adminToken=adminToken;
-        this.operations=operations;
+        this.operations=operations;this.cohorts=cohorts;this.erasure=erasure;
+    }
+    @GetMapping("/admin/study/cohorts")
+    public java.util.List<StudyCohorts.View> cohorts(@RequestHeader(name=AdminAccessCodeController.ADMIN_TOKEN_HEADER,required=false) String token,
+            @RequestParam StudyAttempt.Mode mode) {
+        admin(token); return cohorts.list(mode);
+    }
+    @PutMapping("/admin/study/cohorts/{id}")
+    public StudyCohorts.View cohort(@RequestHeader(name=AdminAccessCodeController.ADMIN_TOKEN_HEADER,required=false) String token,
+            @PathVariable UUID id,@RequestBody StudyCohorts.Definition definition) {
+        admin(token); return cohorts.create(id,definition);
+    }
+    @DeleteMapping("/admin/study/cohorts/{id}")
+    public ResponseEntity<Void> deleteCohort(@RequestHeader(name=AdminAccessCodeController.ADMIN_TOKEN_HEADER,required=false) String token,@PathVariable UUID id) {
+        admin(token); erasure.cohort(id); return ResponseEntity.noContent().build();
+    }
+    @DeleteMapping("/admin/study/attempts/{id}")
+    public ResponseEntity<Void> deleteSession(@RequestHeader(name=AdminAccessCodeController.ADMIN_TOKEN_HEADER,required=false) String token,@PathVariable UUID id) {
+        admin(token); erasure.session(id); return ResponseEntity.noContent().build();
     }
     @PostMapping("/admin/study/attempts")
     public StudySessions.Invitation invite(@RequestHeader(name=AdminAccessCodeController.ADMIN_TOKEN_HEADER,required=false) String token,
@@ -32,15 +52,15 @@ public class StudyController {
     }
     @GetMapping("/admin/study/attempts")
     public StudyOperations.Listing list(@RequestHeader(name=AdminAccessCodeController.ADMIN_TOKEN_HEADER,required=false) String token,
-            @RequestParam StudyAttempt.Mode mode,@RequestParam(defaultValue="0")int page,@RequestParam(defaultValue="50")int size){admin(token);return operations.list(mode,page,size);}
+            @RequestParam StudyAttempt.Mode mode,@RequestParam(defaultValue="0")int page,@RequestParam(defaultValue="50")int size,@RequestParam(required=false)UUID cohortId){admin(token);return operations.list(mode,page,size,cohortId);}
     @PostMapping("/admin/study/batches")
     public StudyOperations.BatchResult provision(@RequestHeader(name=AdminAccessCodeController.ADMIN_TOKEN_HEADER,required=false)String token,@RequestBody StudyOperations.BatchRequest request){admin(token);return operations.provision(request);}
     @PostMapping("/admin/study/attempts/{id}/assistance")
     public ResponseEntity<Void> assist(@RequestHeader(name=AdminAccessCodeController.ADMIN_TOKEN_HEADER,required=false)String token,@PathVariable UUID id,@RequestBody StudyOperations.Assistance note){admin(token);operations.assist(id,note);return ResponseEntity.noContent().build();}
     @GetMapping("/admin/study/export")
-    public com.fasterxml.jackson.databind.JsonNode dataset(@RequestHeader(name=AdminAccessCodeController.ADMIN_TOKEN_HEADER,required=false)String token,@RequestParam StudyAttempt.Mode mode){admin(token);return operations.dataset(mode);}
+    public com.fasterxml.jackson.databind.JsonNode dataset(@RequestHeader(name=AdminAccessCodeController.ADMIN_TOKEN_HEADER,required=false)String token,@RequestParam StudyAttempt.Mode mode,@RequestParam(required=false)UUID cohortId){admin(token);return operations.dataset(mode,cohortId);}
     @GetMapping(value="/admin/study/assessments.csv",produces="text/csv")
-    public String csv(@RequestHeader(name=AdminAccessCodeController.ADMIN_TOKEN_HEADER,required=false)String token,@RequestParam StudyAttempt.Mode mode){admin(token);return StudyOperations.csv(operations.dataset(mode));}
+    public String csv(@RequestHeader(name=AdminAccessCodeController.ADMIN_TOKEN_HEADER,required=false)String token,@RequestParam StudyAttempt.Mode mode,@RequestParam(required=false)UUID cohortId){admin(token);return StudyOperations.csv(operations.dataset(mode,cohortId));}
     @GetMapping("/admin/study/attempts/{id}")
     public StudySessions.View inspect(@RequestHeader(name=AdminAccessCodeController.ADMIN_TOKEN_HEADER,required=false) String token,
             @PathVariable UUID id) { admin(token); return sessions.inspect(id); }

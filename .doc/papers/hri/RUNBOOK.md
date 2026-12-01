@@ -103,6 +103,11 @@ place of the duration, and return the admission cap to its approved operating va
 
 ## Schema and upgrade
 
+For an existing pre-cohort deployment using schema validation, apply the
+[additive cohort schema](schema-cohorts.sql) before starting the new build.
+The three statements create the cohort table and add nullable membership columns
+and lookup indexes. Existing sessions remain accessible in **All sessions in this dataset**.
+
 The repository uses Hibernate schema generation, with no migration framework.
 For a new empty dedicated schema, initialize with `spring.jpa.hibernate.ddl-auto=update`,
 inspect startup/health, then use `validate` for the frozen deployment. Back up and
@@ -110,7 +115,7 @@ rehearse any upgrade on a restored copy before changing a populated study schema
 No destructive migration or historical-data conversion has been authorized.
 
 Study tables are `study_attempt`, `study_form`, `study_turn`, `study_record`,
-`study_allocation`, and `study_batch`, alongside the existing agent runtime tables.
+`study_allocation`, `study_batch`, and `study_cohort`, alongside the existing agent runtime tables.
 Attempt ownership is unique; token hashes are unique; form kinds, turn request IDs
 and recorder keys are unique within attempts. OS-12 adds nullable
 `study_attempt.interaction_started_at` (microsecond timestamp), populated when a
@@ -131,8 +136,9 @@ are not a complete runtime restore format.
    assigned scenario, including prediction, acceptance, revision, probe and forms.
    Reload/reconnect; ensure the draft and receipt survive. Check JSON completeness
    and answer CSV. Do not call synthetic records participant results.
-3. Choose the dataset for the intended wave. Balanced blocks
-   of three allocate tasks; do not redraw an inconvenient assignment. Invitation
+3. Choose the dataset and cohort for the wave. Each cohort balances its own
+   selected tasks. Ungrouped invitations use balanced blocks of all three tasks.
+   Keep the assigned task when issuing a replacement. Invitation
    credentials are returned once. Save/distribute them securely. Batch retries
    return identities, not secrets; a lost invitation needs a linked replacement.
 4. Admit no more than the approved wave cap. The shared reference supports
@@ -184,7 +190,7 @@ off by restart is uncertain; absence of a saved commit is not permission to reru
 If the canonical agent is missing, export retained evidence and preserve
 `canonical_agent_missing`; do not fabricate continuity. Replace explicitly when
 appropriate and record assistance. Restore from a verified backup only with an
-operator-controlled recovery plan; no restore/deletion tool is implemented here.
+operator-controlled recovery plan. Session and cohort erasure are available on the operator page.
 Direct participant questions to Alexandre de Spindler using the privacy notice.
 
 ## Human release and pilot checklist
@@ -194,10 +200,24 @@ In the fictional check-in, the participant arranges the adult helper, shares the
 helper sheet and obtains agreement before the helper enters view.
 See the [participant and helper information](review/v0.1/REVIEW.md).
 
-Open the [operator page](https://coordination-04ee437b1a57.herokuapp.com/hri-study/operator.html),
-enter the operator credential and select PILOT or MAIN. The listing shows whether invitations
-are open for that dataset. Enter 1–50, choose **Create invitations**, then **Save invitation file**.
-Give each participant their own link. Keep pilot and main observations separate in exports.
+Open the [operator page](https://coordination-04ee437b1a57.herokuapp.com/hri-study/operator.html)
+and enter the operator credential. Choose PILOT or MAIN and expand **Create a cohort**.
+Name the cohort and select its tasks. For participants without a helper, select
+**Guessing game** and **Hand-sign questionnaire**. For a helper cohort, select only
+**Fictional check-in**. Choose **Create cohort**, enter 1–50, choose **Create invitations**,
+then **Save invitation file**. Give each participant their own link.
+
+Select the same cohort to add another batch, see its sessions or export its JSON or CSV.
+Each invitation goes to a randomly chosen least-assigned task in that cohort. Replacements
+keep their assignment. Deleted sessions stop counting toward future allocations.
+The dataset-wide selection also supports the original three-task invitation workflow.
+
+**Delete session** permanently removes the selected participant's attempt and all linked
+replacement attempts from the running study database. **Delete cohort** removes the
+cohort, its batches and all member sessions. Both actions require confirmation.
+Codes stop working and subsequent exports omit the erased records. **Revoke** remains
+available when the record should be kept. Previously downloaded files and independent
+backups have their own lifetimes.
 
 - [x] Rehearse the deployed Whitetip host with 20 synthetic camera sessions;
   verify HTTPS, admission, exports and recovery into the production entry point.

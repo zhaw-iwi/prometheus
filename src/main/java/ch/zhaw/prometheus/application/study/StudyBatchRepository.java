@@ -10,4 +10,7 @@ public interface StudyBatchRepository extends JpaRepository<StudyBatch,UUID> {
     void ensure(@Param("id")UUID id);
     @Lock(LockModeType.PESSIMISTIC_WRITE) @Query("select b from StudyBatch b where b.id=:id")
     Optional<StudyBatch> lock(@Param("id")UUID id);
+    @Query("select b.id from StudyBatch b where locate(:attempt,b.attemptIds)>0 order by b.id")
+    List<UUID> containing(@Param("attempt") String attempt);
+    void deleteByCohortId(UUID cohortId);
 }
