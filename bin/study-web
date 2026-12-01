@@ -1,5 +1,7 @@
 #!/usr/bin/env bash
 set -eu
+# Java decodes environment variables using the native locale, including the participant sheet.
+export LC_ALL=C.UTF-8
 # Read the current add-on attachment on every boot, including credential rotations.
 uri=${JAWSDB_URL:?The coordination app requires its JawsDB attachment}
 [[ $uri == mysql://* ]] || { echo 'Expected a MySQL attachment' >&2; exit 1; }

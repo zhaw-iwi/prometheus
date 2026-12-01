@@ -4,6 +4,7 @@ import java.util.HashSet;
 import java.util.Set;
 import java.util.UUID;
 import com.fasterxml.jackson.databind.ObjectMapper;
+import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.ValueSource;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -16,12 +17,29 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 
 @SpringBootTest(properties = {"prometheus.study.sensing=camera", "prometheus.study.collection-enabled=true",
         "prometheus.study.max-active=4", "prometheus.study.information-version=participant-fixture",
-        "prometheus.study.information-text=Participant information for the disposable test.",
+        "prometheus.study.information-text=Please tick “I have read the participant information and agree to participate.”",
         "prometheus.runtime.tick.enabled=false", "prometheus.admin.token=local-test-operator"})
 @AutoConfigureMockMvc
 class StudyHumanInvitationsIntegrationTest {
     @Autowired MockMvc http;
     @Autowired ObjectMapper mapper;
+    @Autowired StudySessions sessions;
+    @Autowired StudyAttemptRepository attempts;
+    private static final String LABEL = "I have read the participant information and agree to participate.";
+
+    @Test
+    void issuedInvitationWithDamagedQuotesDisplaysTheReviewedCheckboxWording() throws Exception {
+        var invitation = sessions.invite(StudyAttempt.Mode.PILOT, null, null);
+        var attempt = attempts.findById(invitation.session().id()).orElseThrow();
+        String damaged = "Please tick \uFFFD\uFFFD\uFFFD" + LABEL + "\uFFFD\uFFFD\uFFFD The helper decides separately.";
+        attempt.informationText = damaged;
+        attempts.saveAndFlush(attempt);
+
+        http.perform(get("/api/study/page").header("X-Prometheus-Study-Token", invitation.token()))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.information").value("Please tick “" + LABEL + "” The helper decides separately."));
+        assertEquals(damaged, attempts.findById(attempt.id).orElseThrow().informationText);
+    }
 
     @ParameterizedTest
     @ValueSource(strings = {"PILOT", "MAIN"})
@@ -40,7 +58,7 @@ class StudyHumanInvitationsIntegrationTest {
             String token = invitation.required("token").asText();
             http.perform(get("/api/study/page").header("X-Prometheus-Study-Token", token))
                     .andExpect(status().isOk()).andExpect(jsonPath("$.session.stage").value("INFORMATION"))
-                    .andExpect(jsonPath("$.information").value("Participant information for the disposable test."))
+                    .andExpect(jsonPath("$.information").value("Please tick “" + LABEL + "”"))
                     .andExpect(jsonPath("$.camera").value(true));
             http.perform(post("/api/study/consent").header("X-Prometheus-Study-Token", token)
                             .contentType("application/json").content("{\"version\":\"participant-fixture\"}"))

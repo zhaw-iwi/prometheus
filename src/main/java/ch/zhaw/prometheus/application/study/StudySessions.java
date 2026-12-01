@@ -20,6 +20,7 @@ import static ch.zhaw.prometheus.application.study.StudyAttempt.*;
 @Service
 public class StudySessions {
     public static final String SYNTHETIC_CONSENT = "synthetic-test-v1";
+    private static final String PARTICIPATION_LABEL = "I have read the participant information and agree to participate.";
     public static final String SYNTHETIC_INFORMATION="This is a synthetic software test, not research participation. Use invented information only. No microphone or camera is used. Private preparation answers are stored for testing and are not sent to the assistant.";
     public record View(UUID id, long version, Mode mode, String scenario, String materialsVersion,
             Stage stage, String consentVersion, Instant consentedAt, Instant createdAt, Instant updatedAt,
@@ -135,9 +136,16 @@ public class StudySessions {
         String task=Set.of(Stage.INFORMATION,Stage.PRE).contains(attempt.stage)?null:scenario.task();
         String kind=switch(attempt.stage){case PRE->"pre";case INTENTION->"intention";case PRIVATE->"private";case ASSESSMENT->"understanding";case POST->"post";default->null;};
         return new Page(view(attempt),scenario.title(),task,fields,
-                attempt.informationText==null?SYNTHETIC_INFORMATION:attempt.informationText,
+                participantInformation(attempt.informationText),
                 attempt.informationVersion==null?SYNTHETIC_CONSENT:attempt.informationVersion,kind,
                 Set.of(Stage.DEBRIEF,Stage.COMPLETE).contains(attempt.stage)?frozen.debrief():null,camera(attempt),Instant.now());
+    }
+    private static String participantInformation(String frozenText) {
+        if (frozenText == null) return SYNTHETIC_INFORMATION;
+        // Early hosted invitations decoded each of the three UTF-8 bytes per quote as U+FFFD.
+        // Correct their displayed checkbox wording while retaining the original consent record.
+        String damagedQuote = "\uFFFD\uFFFD\uFFFD";
+        return frozenText.replace(damagedQuote + PARTICIPATION_LABEL + damagedQuote, "“" + PARTICIPATION_LABEL + "”");
     }
     @Transactional
     public org.springframework.web.servlet.mvc.method.annotation.SseEmitter stream(String token,String cursor) {
