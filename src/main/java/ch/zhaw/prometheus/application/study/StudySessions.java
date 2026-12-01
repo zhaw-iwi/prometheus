@@ -64,17 +64,21 @@ public class StudySessions {
     public Invitation invite(Mode mode, String scenario, UUID predecessor) {
         return invite(mode,scenario,predecessor,false);
     }
+    public boolean invitationsOpen(Mode mode) {
+        return mode == Mode.SYNTHETIC || (collectionEnabled && admission.enabled()
+                && !informationText.isBlank() && !informationVersion.isBlank()
+                && materials.manifest().scenarios().stream().allMatch(StudyMaterials.Scenario::ready));
+    }
     @Transactional
     public Invitation invite(Mode mode, String scenario, UUID predecessor,boolean foundation) {
         if (mode==null) throw failure(HttpStatus.BAD_REQUEST,"Attempt mode is required");
         if(foundation && mode!=Mode.SYNTHETIC)throw failure(HttpStatus.BAD_REQUEST,"Foundation fixtures are synthetic only");
+        if (!invitationsOpen(mode)) throw failure(HttpStatus.CONFLICT,"Human collection is not open");
         StudyAllocator.Assignment allocation=null;
         if(predecessor!=null && scenario==null)scenario=attempts.findById(predecessor).orElseThrow(()->failure(HttpStatus.NOT_FOUND,"Unknown attempt")).scenario;
         if(scenario==null){allocation=allocator.next(mode);scenario=allocation.scenario();}
         else if(mode!=Mode.SYNTHETIC && predecessor==null)throw failure(HttpStatus.BAD_REQUEST,"Human attempts use balanced random allocation");
-        var task=materials.scenario(scenario);
-        if (mode!=Mode.SYNTHETIC && (!collectionEnabled || !admission.enabled() || informationVersion.isBlank() || informationText.isBlank() || !task.ready()))
-            throw failure(HttpStatus.CONFLICT,"Human collection is not open for this scenario");
+        materials.scenario(scenario);
         UUID participant=UUID.randomUUID();
         if (predecessor!=null) {
             var previous=attempts.lockById(predecessor).orElseThrow(() -> failure(HttpStatus.NOT_FOUND,"Unknown attempt"));
@@ -228,7 +232,7 @@ public class StudySessions {
         return (lock?attempts.lockByHash(digest):attempts.findByTokenHash(digest))
                 .orElseThrow(() -> failure(HttpStatus.UNAUTHORIZED,"Invalid study credential"));
     }
-    static boolean camera(StudyAttempt attempt){return "hri-text-v3-draft".equals(attempt.materialsVersion) || "hri-text-v4-draft".equals(attempt.materialsVersion);}
+    static boolean camera(StudyAttempt attempt){return "hri-text-v3-draft".equals(attempt.materialsVersion) || "hri-text-v4-draft".equals(attempt.materialsVersion) || StudyMaterials.RELEASE.equals(attempt.materialsVersion);}
     static void open(StudyAttempt attempt) {
         if (attempt.closed()) throw failure(HttpStatus.CONFLICT,"Attempt is closed");
     }

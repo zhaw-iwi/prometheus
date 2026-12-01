@@ -20,13 +20,12 @@ public class StudyMaterials {
         public Manifest { scenarios = List.copyOf(scenarios); pre = List.copyOf(pre); post = List.copyOf(post); }
     }
     private static final Set<String> SCENARIOS = Set.of("guess", "context", "signs");
-    // Executors alone do not qualify a scenario for the complete research procedure.
-    private static final Set<String> QUALIFIED = Set.of();
+    static final String RELEASE = "hri-text-v5";
     private final Manifest manifest;
     public StudyMaterials() { this("camera"); }
     @org.springframework.beans.factory.annotation.Autowired
     public StudyMaterials(@org.springframework.beans.factory.annotation.Value("${prometheus.study.sensing:camera}") String sensing) {
-        try (var input = StudyMaterials.class.getResourceAsStream("/hri-study/materials-"+("simulation".equals(sensing)?"v2":"v4")+".json")) {
+        try (var input = StudyMaterials.class.getResourceAsStream("/hri-study/materials-"+("simulation".equals(sensing)?"v2":"v5")+".json")) {
             manifest = parse(new String(Objects.requireNonNull(input).readAllBytes(), StandardCharsets.UTF_8));
         } catch (java.io.IOException failure) { throw new IllegalStateException("Study materials unavailable", failure); }
     }
@@ -38,11 +37,12 @@ public class StudyMaterials {
     public static Manifest parse(String json) {
         try {
             Manifest value = new Gson().fromJson(json, Manifest.class);
-            require(value.version() != null && value.version().matches("hri-text-v[0-9]+-draft") && "en".equals(value.language()));
+            boolean released = RELEASE.equals(value.version());
+            require(value.version() != null && (released || value.version().matches("hri-text-v[0-9]+-draft")) && "en".equals(value.language()));
             var ids = new HashSet<String>(); var scenarios = new HashSet<String>();
             for (Scenario scenario : value.scenarios()) {
                 require(SCENARIOS.contains(scenario.id()) && scenarios.add(scenario.id()));
-                require(!scenario.ready() || QUALIFIED.contains(scenario.id()));
+                require(scenario.ready() == released);
                 require(scenario.id().equals("context")?scenario.sceneProbe().equals(List.of(1,2,1)):scenario.sceneProbe().isEmpty());
                 require(nonempty(scenario.title()) && nonempty(scenario.task()) && nonempty(scenario.privatePrompt()));
                 item(scenario.revision(), ids); item(scenario.probe(), ids);

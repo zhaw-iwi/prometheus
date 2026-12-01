@@ -9,9 +9,8 @@ simulation-only assumption. Work remains on `experiment/hri-2027-coordination`.
 
 The landing page introduces the three activities, approximate 20-minute duration,
 helper requirement, main steps and data recorded. The header opens the study privacy notice.
-The invitation's participant information remains the source of institution/contact,
-retention and withdrawal details. Human collection remains closed. Allocation is
-still balanced and persisted at invitation issuance; revisiting the page does not
+The linked helper sheet can be read before camera access. The privacy notice includes
+the study contact. Allocation is balanced and persisted at invitation issuance; revisiting the page does not
 redraw a task. Private preparation and assessments remain outside model prompts.
 
 After preparation creates the assigned agent, the participant page connects and
@@ -33,11 +32,9 @@ revision and interruption probes; missing probes are missing evidence, not succe
 
 ## Implementation boundaries
 
-- `materials-v4.json` is the current draft camera condition; new instances default to
-  `prometheus.study.sensing=camera`. The `simulation` configuration selects v2
-  solely for legacy synthetic regression. Every invitation freezes its materials;
-  existing v3 attempts keep their original camera cards and v2 attempts keep their simulation UI and semantics. Neither material
-  version is ready for human collection.
+- `materials-v5.json` contains the released camera tasks. New instances default to
+  `prometheus.study.sensing=camera`. Existing v3 and v4 attempts retain their frozen
+  camera materials. The `simulation` configuration selects v2 for synthetic regression.
 - `camera-models.js` uses the same detector families and versions as Valerian:
   face-api.js 0.22.2 (TinyFaceDetector and FaceExpressionNet), COCO-SSD 2.2.3
   (lite_mobilenet_v2, TensorFlow.js 1.7.4), and MediaPipe Tasks Vision 0.10.35

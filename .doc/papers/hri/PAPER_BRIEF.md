@@ -41,7 +41,7 @@ Directions established with the owner:
   framework primitives and implemented coordination patterns.
 - Explain flexible interaction enabled by generative models together with the
   explicit control needed to constrain their effects.
-- Use the availability of **40-50 students** for online interaction studies.
+- Use the availability of **40-50 participants** for online interaction studies.
 - Develop three healthcare-inspired scenarios: a guessing game, a contextual
   medication check-in, and negotiated hand signs for yes/no/wait.
 - Record participants' specifications, the interactions, and the accepted task
@@ -52,7 +52,7 @@ Directions established with the owner:
 Recommended protocol choices, **not yet frozen or approved as a study protocol**:
 
 - One system configuration; balanced random assignment to one of three scenarios.
-- Target 48 students, approximately 16 per scenario; 20-25 minutes per session.
+- Target 48 participants, approximately 16 per scenario; 20-25 minutes per session.
 - Private intention capture, free negotiation, initial acceptance, one requested
   revision, understanding checks, and a short bounded execution probe.
 - Agreement fidelity as the primary outcome; descriptive and qualitative analysis.
@@ -247,7 +247,7 @@ as continuing participants; human involvement alone cannot distinguish the work.
 ### 4.3 What the preliminary paper can establish
 
 - Feasibility of expressing and executing the covered coordination patterns.
-- Fidelity and comprehensibility of agreements produced with students in the
+- Fidelity and comprehensibility of agreements produced with participants in the
   selected scenarios; interaction effort and observed breakdowns.
 - Lessons for designing the connection between generation, state, observations,
   and behavior, with reproducible definitions and scenario materials.
@@ -255,7 +255,7 @@ as continuing participants; human involvement alone cannot distinguish the work.
 It cannot yet establish broad framework validity, authoring efficiency for other
 designers, therapeutic efficacy, medication-adherence improvement, general
 patient usability, physical robot success, or superiority over another system.
-Students interacting with one application do not constitute a developer study.
+Participants interacting with one application do not constitute a developer study.
 One revision does not establish long-term adaptation or learning from reflection.
 
 ## 5. Current implementation mental model
@@ -311,7 +311,7 @@ The two substantive candidate reusable additions are **contextual interruptions
 of dialogue** and **question-scoped multimodal answers**. They are not prompt-only
 changes and are not implemented by writing this brief.
 
-## 6. Proposed student study
+## 6. Proposed participant study
 
 ### 6.1 Research question and design
 
@@ -325,7 +325,7 @@ Secondary questions: Do participants understand what behavior is authorized?
 Which clarification, revision, and grounding breakdowns occur? What interaction
 effort is required? Which abstractions would address recurring failures?
 
-Recommended design: one configuration, three scenario assignments, 40-50 students
+Recommended design: one configuration, three scenario assignments, 40-50 participants
 (target 48), balanced random assignment, one scenario per participant. These are
 complementary diagnostic cases, not three controlled treatments. They differ in
 demands; raw success differences cannot isolate the effect of a modality.
@@ -390,7 +390,7 @@ means empty-to-occupied, not an additional person entering an occupied view.
 An explicitly accepted threshold such as at least two visible people is a
 different condition and must not be silently substituted. Missing/stale camera
 data is not a confirmed absence. Controlled, disclosed observation sequences may
-be preferable to requiring additional people in students' rooms; that validates
+be preferable to requiring additional people in participants' rooms; that validates
 interaction logic, not detector accuracy.
 
 ### 6.4 Scenario C: negotiated gesture answers
@@ -513,7 +513,7 @@ misunderstands, and correct internal state with misleading communication.
   agreement versions are nested observations, not additional participants.
 - Initial/revised comparisons describe responses to a particular challenge;
   they do not establish the causal benefit of the framework.
-- One configuration cannot show superiority over another approach. Student
+- One configuration cannot show superiority over another approach. Participant
   role-play supports preliminary interaction findings, not patient/clinical
   generalization, therapeutic efficacy, or professional designer productivity.
 - Bounded online tasks do not establish long-horizon physical robot performance.
@@ -521,10 +521,7 @@ misunderstands, and correct internal state with misleading communication.
 
 ### 6.8 Ethics, data, and practical delivery
 
-Confirm the institutional review/approval or applicable exemption route before
-recruitment/data collection. Student participation must be voluntary, separate
-from grading, and have an equivalent alternative if course credit is involved.
-Consider recruitment/consent arrangements that reduce instructor pressure.
+Participation is voluntary. The participant reads the information sheet before consenting and arranges an adult helper for the fictional check-in. Refer to the [privacy statement](https://coordination-04ee437b1a57.herokuapp.com/hri-study/privacy.html) for contact and data handling.
 Use fictional health circumstances and collect only data needed for the study.
 Define retention, withdrawal, access, pseudonymization, and any release procedure.
 Raw microphone/camera recordings require a justified analysis purpose and consent;
@@ -536,7 +533,7 @@ analysis, consent, ethics status, autonomy, and any Wizard-of-Oz setup. See the
 Keep a record of generative-AI assistance in research design, coding, data or
 analysis so the methods disclosure follows the current venue policy accurately.
 
-Schedule in waves after capacity checks; 50 available students do not imply 50
+Schedule in waves after capacity checks; 50 available participants do not imply 50
 simultaneous supported sessions. Use scoped participant instances and avoid
 shared mutable task state. Freeze deployment/configuration for the main study;
 record and explain any change rather than pooling versions silently.
@@ -590,7 +587,7 @@ conversation-managed agreements versus state-enforced agreements, with the same
 model, available actions, information, speech path, and low-level safeguards.
 An indicative 24 cases x 3 repetitions x 2 configurations (144 episodes) was
 considered. **This is an optional earlier proposal, not the default workload now
-that a student study is planned.** A credible comparison can support a mechanism
+that a participant study is planned.** A credible comparison can support a mechanism
 claim, but an intentionally weak baseline would not. Removing enforcement for an
 experiment should occur in an isolated harness, not in deployed physical control.
 
@@ -765,7 +762,7 @@ Resolve or present concrete defaults for these decisions first:
    English text-to-text is the selected primary mode (see STUDY.md).
    Keep presentation consistent or record deviations.
 3. **Institutional and study arrangements:** ethics route, voluntary recruitment,
-   teaching/grading separation, dates, data handling, raters, and author team.
+   dates, data handling, raters, and author team.
 4. **Operational protocol:** mandatory requirements, optional preferences,
    revision type, time/budget limits, probe timing, failed-session route, and rubric.
 5. **Study deployment:** recorder, independent participant instances, browser/device

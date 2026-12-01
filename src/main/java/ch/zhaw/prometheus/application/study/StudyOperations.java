@@ -16,7 +16,7 @@ public class StudyOperations {
     public record BatchResult(UUID requestId,boolean replay,List<Invitation> invitations){}
     public record Assistance(UUID id,String kind,String note){}
     public record Summary(View session,long agreements,long unresolved,long assistance){}
-    public record Listing(int page,int size,long total,List<Summary> attempts){}
+    public record Listing(int page,int size,long total,boolean invitationsOpen,List<Summary> attempts){}
     private final StudySessions sessions;private final StudyAttemptRepository attempts;private final StudyBatchRepository batches;
     private final StudyRecordRepository records;private final StudyTurnRepository turns;private final StudyRecorder recorder;
     private final StudyEvidence evidence;private final ObjectMapper json;
@@ -41,7 +41,7 @@ public class StudyOperations {
     public Listing list(StudyAttempt.Mode mode,int page,int size){
         if(mode==null || page<0 || size<1 || size>100)throw failure(HttpStatus.BAD_REQUEST,"Choose a mode and valid page size");
         var found=attempts.findByModeOrderByCreatedAtDesc(mode,PageRequest.of(page,size));
-        return new Listing(page,size,found.getTotalElements(),found.stream().map(a->new Summary(view(a),records.countByAttemptIdAndKind(a.id,"ACCEPTANCE"),
+        return new Listing(page,size,found.getTotalElements(),sessions.invitationsOpen(mode),found.stream().map(a->new Summary(view(a),records.countByAttemptIdAndKind(a.id,"ACCEPTANCE"),
                 turns.findByAttemptIdOrderByReceivedAt(a.id).stream().filter(t->Set.of(StudyTurn.Status.PENDING,StudyTurn.Status.UNCERTAIN).contains(t.status)).count(),records.countByAttemptIdAndKind(a.id,"ASSISTANCE"))).toList());
     }
     @Transactional

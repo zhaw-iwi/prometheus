@@ -1,8 +1,8 @@
 # Study operator and pilot handoff
 
 Read PAPER_BRIEF.md and STUDY.md for the research purpose; INSTRUMENTS.md defines
-assessment/coding. This file covers operating the implementation. Human collection
-is still closed. Software tests use invented SYNTHETIC records only.
+assessment/coding. The dedicated coordination deployment supports PILOT and MAIN
+invitations. Software tests use invented SYNTHETIC records only.
 
 ## Build and configuration
 
@@ -44,8 +44,8 @@ into this document, Git, invitation URLs, or screenshots. Required configuration
 | `prometheus.study.interaction-minutes` | 45 after agent provisioning |
 | `prometheus.admin.token` | Dedicated secret; enter only into operator UI |
 | `prometheus.study.source-revision/source-dirty` | Actual deployed commit / false for frozen build |
-| `prometheus.study.collection-enabled` | false until the human release gates below |
-| `prometheus.study.information-version/information-text` | Institutionally reviewed information, contact, withdrawal and retention terms |
+| `prometheus.study.collection-enabled` | true on the dedicated coordination host, false by default elsewhere |
+| `prometheus.study.information-version/information-text` | Participant sheet as plain text and its internal consent identifier, frozen for each invitation |
 | `openai.*` and optional purpose routes | Exact reviewed model/effort from PROVIDER_MATRIX/RESULTS; 30-second timeout, 2,048 completion-token cap |
 
 The observed bounded A/B/C live scripts used 5-8 calls and about 29,500-31,900
@@ -78,8 +78,7 @@ deploys the experiment branch. The [study entry](https://coordination-04ee437b1a
 and [operator page](https://coordination-04ee437b1a57.herokuapp.com/hri-study/operator.html)
 use the same origin. The operator credential is the app's `PROMETHEUS_ADMIN_TOKEN`.
 Both pages offer the [study privacy statement](https://coordination-04ee437b1a57.herokuapp.com/hri-study/privacy.html)
-in the header. It explains the application's data flows. Each human invitation
-also needs the reviewed study contact, retention period and withdrawal terms.
+in the header, including the study contact. Configure the [participant sheet](review/v0.1/PARTICIPANT.md) as the information text for new invitations.
 For simultaneous agent creation, configure this app's Hikari pool with
 `SPRING_DATASOURCE_HIKARI_TRANSACTION_ISOLATION=TRANSACTION_READ_COMMITTED`.
 
@@ -132,7 +131,7 @@ are not a complete runtime restore format.
    assigned scenario, including prediction, acceptance, revision, probe and forms.
    Reload/reconnect; ensure the draft and receipt survive. Check JSON completeness
    and answer CSV. Do not call synthetic records participant results.
-3. Provision PILOT or MAIN only after the relevant release gate. Balanced blocks
+3. Choose the dataset for the intended wave. Balanced blocks
    of three allocate tasks; do not redraw an inconvenient assignment. Invitation
    credentials are returned once. Save/distribute them securely. Batch retries
    return identities, not secrets; a lost invitation needs a linked replacement.
@@ -186,51 +185,40 @@ If the canonical agent is missing, export retained evidence and preserve
 `canonical_agent_missing`; do not fabricate continuity. Replace explicitly when
 appropriate and record assistance. Restore from a verified backup only with an
 operator-controlled recovery plan; no restore/deletion tool is implemented here.
-Retention and withdrawal deletion procedures require institutional decisions.
+Direct participant questions to Alexandre de Spindler using the privacy notice.
 
 ## Human release and pilot checklist
 
-On 30 November 2026 the owner confirmed that institutional review and participant/helper
-information are still pending. No participant pilot has begun.
-On 1 December 2026 the deployed collection flag was false and the operator API
-reported zero PILOT and zero MAIN invitations. Use the [institutional review
-handoff](../../../.agents/HANDOFF_COORDINATION_2026-01-12.md) to prepare the next review packet.
-The [English review packet, draft 0.1](review/v0.1/REVIEW.md) contains the student and adult helper sheets and the decisions awaiting the study owner and institution.
+On 1 December 2026 the study owner requested opening both PILOT and MAIN to participants.
+In the fictional check-in, the participant arranges the adult helper, shares the
+helper sheet and obtains agreement before the helper enters view.
+See the [participant and helper information](review/v0.1/REVIEW.md).
 
-The material manifest has all scenarios `ready:false`; `StudyMaterials.QUALIFIED`
-is empty and collection defaults off. Opening human provision is a reviewed source
-and configuration change, not a test command. Keep the distinction between
-software qualification, pilot authorization and main-study readiness.
+Open the [operator page](https://coordination-04ee437b1a57.herokuapp.com/hri-study/operator.html),
+enter the operator credential and select PILOT or MAIN. The listing shows whether invitations
+are open for that dataset. Enter 1–50, choose **Create invitations**, then **Save invitation file**.
+Give each participant their own link. Keep pilot and main observations separate in exports.
 
-- [ ] Institutional/ethics arrangements; voluntary student participation and an
-  alternative without academic disadvantage; consent/contact/retention/withdrawal.
-- [ ] Review English task cards, clinical fiction, private preparation, probes,
-  questions, scoring/coding rules, session limits and support procedure.
 - [x] Rehearse the deployed Whitetip host with 20 synthetic camera sessions;
   verify HTTPS, admission, exports and recovery into the production entry point.
 - [x] Install the study's provider credential in the dedicated Heroku app.
 - [ ] Verify the provider budget and model RPM/TPM, and smoke-test the three tasks
   on the hosted app with real text inference.
-  Freeze the tested code, materials and configuration before issuing invitations.
-- [ ] Authorize and enable PILOT with reviewed information and versioned materials.
 - [ ] Run an actual 4-6-person pilot across all three scenarios. Observe role
   comprehension, task wording, revision/probe timing, physical sign recognition, person detection and helper feasibility,
   questionnaire clarity, duration, accessibility, admission/reconnect and export.
 - [ ] Review unsuccessful/uncertain cases and operator help, resolve pilot issues,
   version changed code/materials and repeat affected automated/live checks.
 - [ ] Freeze analysis/inclusion/missingness and coding rules; train human coders.
-- [ ] Separately approve MAIN invitations and the final 40-50-student schedule.
-
-No automated test substitutes for these observed human and deployment gates.
+- [ ] Set intake times for the main cohort using the provider capacity and pilot observations.
 
 ## Camera condition
 
-New instances default to `prometheus.study.sensing=camera` and v4 materials. Existing v3 camera invitations keep their original materials.
+New instances default to `prometheus.study.sensing=camera` and v5 materials. Existing v3 and v4 camera invitations keep their original materials.
 `simulation` is for legacy synthetic regression only; it creates v2 attempts.
 Use HTTPS for participant camera access (localhost is sufficient in local tests).
 Camera permission and model availability are visible requirements. Permit the
 Valerian detector asset hosts documented in CAMERA.md. Do not expose raw recordings.
 The shared reference exceeded its database budget. The [dedicated Whitetip
 rehearsal](RESULTS.md#hosted-whitetip-camera-rehearsal) covers 20 simultaneous
-synthetic camera sessions. Human pilot authorization and physical-device
-verification remain open.
+synthetic camera sessions. Physical-device verification with participants remains to be done.

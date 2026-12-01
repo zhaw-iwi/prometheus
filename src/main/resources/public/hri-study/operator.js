@@ -7,7 +7,12 @@ async function api(path,body,raw=false){const response=await fetch('/admin/study
   return response.status===204?null:raw?response.text():response.json();}
 function download(name,text,type='application/json'){const url=URL.createObjectURL(new Blob([text],{type})),a=element('a');a.href=url;a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);}
 function showInvitations(values){invitations=values;$('invitations').hidden=!values.some(i=>i.token);$('invitation-links').value=values.filter(i=>i.token).map(i=>`${i.session.id} ${i.session.scenario}: ${location.origin}/hri-study/#token=${i.token}`).join('\n');}
-async function refresh(){const listing=await api(`attempts?mode=${$('dataset-mode').value}&page=${page}&size=50`);$('attempt-rows').replaceChildren();$('listing-count').textContent=`${listing.total} attempt(s). Page ${page+1}. Replacements retain participant identity and task.`;
+async function refresh(){
+  const mode=$('dataset-mode').value, requestedPage=page;
+  const listing=await api(`attempts?mode=${mode}&page=${requestedPage}&size=50`);
+  if(mode!==$('dataset-mode').value || requestedPage!==page)return;
+  $('attempt-rows').replaceChildren();
+  $('listing-count').textContent=`${mode} invitations are ${listing.invitationsOpen?'open':'closed'}. ${listing.total} attempt(s). Page ${page+1}. Replacements retain participant identity and task.`;
   $('previous-page').disabled=page===0;$('next-page').disabled=(page+1)*50>=listing.total;
   for(const row of listing.attempts){const session=row.session,tr=element('tr');
     for(const value of [session.id,session.scenario,session.stage,session.finishReason??'—',row.agreements,row.unresolved,row.assistance])tr.append(element('td',String(value)));

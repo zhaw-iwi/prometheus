@@ -2,7 +2,7 @@
 
 Start with [PAPER_BRIEF.md](PAPER_BRIEF.md). It captures the research direction
 developed with the project owner on 15 November 2026: motivation, contribution,
-proposed student study, implementation boundaries, and the next decisions.
+coordination study with participants, implementation boundaries, and the next decisions.
 
 [STUDY.md](STUDY.md) is the implementation handoff for the online text-to-text
 study system: participant flow, task readiness, recording, assessments, recovery,
@@ -21,7 +21,7 @@ preprints, owner-supplied manuscripts, and engineering sources. The supplied PDF
 remain outside the repository; public links are provided where known.
 
 Software milestones OS-01 through OS-12 are complete on
-`experiment/hri-2027-coordination`; human-readiness gates remain pending.
+`experiment/hri-2027-coordination`. The dedicated coordination host supports PILOT and MAIN invitations.
 [RESULTS.md](RESULTS.md) records engineering evidence and remaining limitations.
 [IMPLEMENTATION.md](IMPLEMENTATION.md) describes the current API and persistence.
 [SCENARIOS.md](SCENARIOS.md) records executable scenario boundaries and coding notes.
@@ -54,4 +54,4 @@ and review criteria. A technical script pass does not replace the separate revie
 
 [CAPACITY.md](CAPACITY.md) predeclares workload and numeric thresholds.
 [RUNBOOK.md](RUNBOOK.md) covers deployment configuration, schema, operator recovery,
-exports and the still-pending institutional, deployment and human pilot gates.
+exports, invitation creation and the participant pilot.

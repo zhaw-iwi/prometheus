@@ -109,7 +109,7 @@ the measured session.
 
 ## 4. Task materials and scenario readiness
 
-Use the scenario definitions in [brief section 6](PAPER_BRIEF.md#6-proposed-student-study).
+Use the scenario definitions in [brief section 6](PAPER_BRIEF.md#6-proposed-participant-study).
 For each enabled scenario, prepare a versioned bundle: participant card, private
 choice form, revision card, probe script, comprehension questions, and researcher
 rubric. Separate mandatory requirements, participant preferences, and acceptable
@@ -217,7 +217,7 @@ Additional implementation requirements:
   approval or unresolved participant-information placeholders.
 
 Provide operator procedures for provisioning, session recovery, export, failure
-triage, and closure. Do not require students to create agents or choose from the
+triage, and closure. Do not require participants to create agents or choose from the
 developer catalog. A reused participant link resumes its session; a deliberate
 replacement attempt receives an explicit linked attempt identity, not an erased
 history.
@@ -225,7 +225,7 @@ history.
 Measure capacity using the actual text study journey, realistic turn pacing,
 recording, concurrent inference, and reconnects. Existing eight-client browser
 coverage and the six-client sensor-heavy capacity probe are not proof that 50
-students can interact concurrently. Record deployment-specific limits, provider
+participants can interact concurrently. Record deployment-specific limits, provider
 rate limits/cost, latency, database load, and failures, then choose a supported
 concurrency cap or waves. Freeze the main-study configuration; record deviations.
 

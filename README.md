@@ -2106,18 +2106,17 @@ and [verification evidence](.doc/papers/hri/RESULTS.md). Its `study.coordination
 definition uses the shared Coordination graph with neutral English typed dialogue
 profile. Existing saved agents retain their definitions; create a fresh instance
 to use this profile. `/hri-study/` provides the resumable text study interface;
-entry requires an operator-issued invitation. Its public landing remains closed.
+entry requires an operator-issued invitation.
 The dedicated study release defaults to `gpt-6-luna` with reasoning effort `none` for text inference.
-New attempts default to `src/main/resources/hri-study/materials-v4.json`, combining
+New attempts default to `src/main/resources/hri-study/materials-v5.json`, combining
 typed dialogue with browser face/person/hand detectors. Camera permission is
 requested after preparation; the microphone stays off. Only derived observations
 are transmitted, with source, capture time and task scope. The contextual task
 uses a participant-arranged consenting adult helper. See the
 [camera implementation and test boundary](.doc/papers/hri/CAMERA.md).
 `prometheus.study.sensing=simulation` selects the earlier v2 synthetic fixtures;
-existing frozen attempts retain their materials. All versions remain drafts and
-their human-collection readiness flags remain false. Pilot and main attempts are distinct persisted
-designations; neither is authorized for human collection by a material manifest.
+existing frozen attempts retain their materials. The dedicated coordination deployment
+supports PILOT and MAIN as separate datasets using the released camera tasks.
 Preparation forms, conversation, saved-term review, recovery and finish/withdraw
 controls are implemented alongside the session API and research recorder; see the
 [study API contract](.doc/papers/hri/IMPLEMENTATION.md). Synthetic attempts are
@@ -2146,8 +2145,8 @@ Admission defaults to four with 120-second presence leases; new interaction is
 bounded to 50 message/sign receipts or 45 minutes, while finishing/assessments stay
 available. Camera observations have a separate bound of 400 receipts.
 Read the [operator runbook](.doc/papers/hri/RUNBOOK.md) and
-[capacity evidence](.doc/papers/hri/RESULTS.md) before operation. Human collection,
-remote-hosting/provider checks and the actual pilot remain separate pending gates.
+[capacity evidence](.doc/papers/hri/RESULTS.md) before operation. The 20-session hosted rehearsal
+used scripted inference. Participant-device performance and hosted real-provider capacity still need observation.
 
 Study-only checks use the existing disposable local MySQL runner:
 `python tests/gptlive/run_acceptance.py --study --browser`.
@@ -3048,8 +3047,8 @@ Study assessment and operator workflows are available at `/hri-study/` and
 `/hri-study/operator.html`. Balanced allocation, replacement links, assistance notes,
 locked understanding/post forms, debrief and JSON/CSV exports are described in the
 [study implementation](.doc/papers/hri/IMPLEMENTATION.md) and
-[instrument/coding protocol](.doc/papers/hri/INSTRUMENTS.md). Human collection stays
-closed; use synthetic invitations for software validation.
+[instrument/coding protocol](.doc/papers/hri/INSTRUMENTS.md). Use PILOT or MAIN for participants
+and SYNTHETIC for software validation.
 
 Run the complete offline study acceptance with
 `python tests/gptlive/run_acceptance.py --study-acceptance`.

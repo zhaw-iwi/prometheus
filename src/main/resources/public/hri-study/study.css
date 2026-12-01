@@ -224,6 +224,7 @@ button.quiet { border-color: transparent; }
 button.secondary:hover, button.quiet:hover { background: var(--tint); border-color: var(--accent); }
 button:disabled { opacity: .55; cursor: wait; }
 .wide { width: 100%; }
+#information { white-space: pre-line; }
 .preparation { max-width: 760px; margin: auto; }
 #fields > div { margin: 1.3rem 0; }
 #fields input[type=checkbox] { width: auto; margin-right: .6rem; }

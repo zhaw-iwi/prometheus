@@ -75,6 +75,10 @@ and regulation diagnostics remain future work.
 
 ### Current milestone state
 
+- HRI participant release (1 December 2026). The study owner requested PILOT and MAIN
+  code creation on the dedicated coordination host, with participant-arranged adult
+  helpers and contact via the privacy notice. See the [operator runbook](.doc/papers/hri/RUNBOOK.md#human-release-and-pilot-checklist).
+
 - HRI camera pilot integration (2026-11-30): v4 B/C instructions and text
   acceptance repair passed synthetic A/B/C rehearsal. The four-session camera
   workload and single contextual session exceeded the database budget. Human

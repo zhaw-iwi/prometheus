@@ -5,7 +5,7 @@ the evolving software contract; it is not a participant protocol or collection a
 
 ## Current boundary
 
-The camera pilot build uses v4 materials and browser-derived observations by default;
+The participant release uses v5 materials and browser-derived observations by default;
 read [CAMERA.md](CAMERA.md) for the current source, lifecycle, freshness and resource
 contracts. The OS-04/07/08 descriptions below retain the v2 simulation behavior
 for existing attempts and regression fixtures. They do not describe the camera sensing
@@ -13,8 +13,7 @@ condition. There is no raw-media upload or storage, and text remains the output.
 
 OS-01–09 implement all three executable text scenarios, resumable sessions,
 private forms, durable turns, research evidence, assessments and operations.
-Human collection stays closed pending institutional, deployment and pilot readiness;
-software qualification is recorded in RESULTS.md.
+The dedicated coordination host supports PILOT and MAIN invitations. The authenticated attempt listing reports whether its dataset is open for new codes. Software verification is recorded in RESULTS.md.
 Study procedural stages own one agent after preparation; Coordination retains
 agreement and task authority.
 

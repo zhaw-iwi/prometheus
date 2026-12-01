@@ -66,6 +66,7 @@ function renderPreparation(page) {
   $('step-heading').textContent=({INFORMATION:'Before you begin',PRE:'A little background',INTENTION:'Your initial intention',PRIVATE:'Your private choices',ASSESSMENT:'Your interaction is saved',POST:'Your experience'})[stage]??'Preparation';
   $('information').textContent=stage==='INFORMATION'?page.information:stage==='PRIVATE'?'These answers are saved separately and are not shown to the assistant.':assessmentStages.has(stage)
     ?'Your answers are private and lock when submitted. You may review the saved conversation and terms below. Use “I don’t know” or “Not applicable” when needed. Feedback follows after both forms.':'Use fictional information. You can write “prefer not to say” for background questions.';
+  $('helper-information').hidden = !page.camera || page.session.scenario !== 'context' || !['INFORMATION', 'PRIVATE'].includes(stage);
   $('preparation-task').textContent=page.task??''; $('preparation-task').hidden=!page.task;
   $('fields').replaceChildren(); const saved=parse(local(key('form.'+stage)),{});
   if(stage==='INFORMATION') {

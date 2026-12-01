@@ -15,6 +15,8 @@ test('study navbar preserves drafts and shares the privacy notice and theme acro
   const dialog = page.getByRole('dialog', {name: 'Privacy statement'});
   await expect(dialog.getByRole('heading', {name: 'What the assistant receives'})).toBeVisible();
   await expect(dialog).toContainText('Camera images stay in your browser');
+  await expect(dialog.getByRole('link', {name: 'Alexandre de Spindler'})).toHaveAttribute('href', 'mailto:alexandre.despindler@zhaw.ch');
+  await expect(dialog).toContainText('über Teams kontaktieren');
   await page.keyboard.press('Escape');
   await expect(privacy).toBeFocused();
   await expect(page.getByLabel('Session invitation')).toHaveValue('unfinished invitation');
@@ -29,6 +31,8 @@ test('study navbar preserves drafts and shares the privacy notice and theme acro
   await page.goto('/hri-study/privacy.html');
   await expect(page.getByRole('heading', {name: 'Privacy statement'})).toBeVisible();
   await expect(page.getByRole('heading', {name: 'Withdrawal and questions'})).toBeVisible();
+  await page.goto('/hri-study/helper.html');
+  await expect(page.getByText(/The participant will ask whether you agree before you enter the camera view/)).toBeVisible();
 });
 
 const agreement={goal:'Write a brief greeting',humanRole:'Judge the wording',agentRole:'Write a greeting',success:'The participant accepts the wording',questions:[],checks:[],dialogueLimit:5,reactions:null};

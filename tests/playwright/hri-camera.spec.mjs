@@ -7,8 +7,8 @@ const signTerms={goal:'A fictional preference check-in',humanRole:'Answer with t
   activity:{kind:'SIGN_ANSWERS',questions:['Would you like a short activity?','Would you prefer a quiet activity?','Would you like a break afterwards?'],yesSign:'THUMBS_UP',noSign:'THUMBS_DOWN',waitSign:'OPEN_PALM',resume:'EXPLICIT_TEXT',demonstrate:true}};
 async function invite(request,scenario){
   const r=await request.post('/admin/study/attempts',{headers:admin,data:{mode:'SYNTHETIC',scenario}});expect(r.ok()).toBeTruthy();const invitation=await r.json();
-  expect(invitation.session.materialsVersion).toBe('hri-text-v4-draft');const headers={'X-Prometheus-Study-Token':invitation.token};
-  const material=JSON.parse(await fs.readFile('src/main/resources/hri-study/materials-v4.json','utf8'));
+  expect(invitation.session.materialsVersion).toBe('hri-text-v5');const headers={'X-Prometheus-Study-Token':invitation.token};
+  const material=JSON.parse(await fs.readFile('src/main/resources/hri-study/materials-v5.json','utf8'));
   for(const [path,data] of [['consent',{version:'synthetic-test-v1'}],['forms/pre',Object.fromEntries(material.pre.map(i=>[i.id,i.kind==='rating7'?'4':'None']))],['forms/intention',{intention:'PRIVATE_INTENT'}],['forms/private',{private:'PRIVATE_PREFERENCE'}]])
     expect((await request.post('/api/study/'+path,{headers,data})).ok()).toBeTruthy();
   return {...invitation,headers};
@@ -35,7 +35,7 @@ async function capture(page,info,name,width){await page.setViewportSize({width,h
 async function finish(page){await page.locator('#finish').click();await page.getByRole('button',{name:'Save and finish'}).click();await expect(page.locator('#step-heading')).toHaveText('Your interaction is saved');await expect.poll(()=>page.evaluate(()=>window.cameraStream?.getTracks().every(t=>t.readyState==='ended')??true)).toBe(true);}
 
 test('landing is accurate and permission denial or detector failure leaves finish available',async({page,request},info)=>{
-  await page.goto('/hri-study/');await expect(page.locator('#entry')).toContainText('typed conversation and your camera');
+  await page.goto('/hri-study/');await expect(page.locator('#entry')).toContainText('Face, person and hand detectors process images in your browser.');
   for(const failure of [{denied:true},{modelFailure:true}]){
     const i=await invite(request,'guess');await fixtures(page,failure);await open(page,i);
     await expect(page.locator('#camera-status')).toContainText(failure.denied?'permission was denied':'startup failed');await expect(page.locator('#send')).toBeDisabled();

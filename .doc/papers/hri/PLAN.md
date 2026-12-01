@@ -1,4 +1,4 @@
-# Online student study system: implementation roadmap
+# Online participant study system: implementation roadmap
 
 Prepared **15 November 2026**. Status: **OS-01–13 software complete; camera capacity and human-readiness gates pending**.
 Actual verification is recorded in [RESULTS.md](RESULTS.md). Read [STUDY.md](STUDY.md) for requirements and

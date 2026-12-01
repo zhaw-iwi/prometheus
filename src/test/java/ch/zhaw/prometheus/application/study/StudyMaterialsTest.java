@@ -8,16 +8,17 @@ import ch.zhaw.prometheus.agentdefs.study.StudyCoordinationAgent;
 import ch.zhaw.prometheus.model.event.Event;
 
 class StudyMaterialsTest {
-    @Test void versionedMaterialsKeepAllScenariosUnreadyUntilImplemented() {
+    @Test void releaseOpensThreeCameraTasksAndKeepsSimulationSynthetic() {
         var materials = new StudyMaterials();
         assertEquals(3, materials.manifest().scenarios().size());
-        assertTrue(materials.manifest().scenarios().stream().noneMatch(StudyMaterials.Scenario::ready));
+        assertTrue(materials.manifest().scenarios().stream().allMatch(StudyMaterials.Scenario::ready));
+        assertTrue(new StudyMaterials("simulation").manifest().scenarios().stream().noneMatch(StudyMaterials.Scenario::ready));
         assertEquals(8, materials.manifest().post().size());
         assertThrows(IllegalArgumentException.class, () -> materials.scenario("unknown"));
     }
     @Test void cameraCardUpgradePreservesEarlierInvitations() throws Exception {
         StudyMaterials.Manifest previous;
-        try (var resource = getClass().getResourceAsStream("/hri-study/materials-v3.json")) {
+        try (var resource = getClass().getResourceAsStream("/hri-study/materials-v4.json")) {
             previous = StudyMaterials.parse(new String(resource.readAllBytes(), java.nio.charset.StandardCharsets.UTF_8));
         }
         var current = new StudyMaterials("camera");
@@ -25,17 +26,18 @@ class StudyMaterialsTest {
         attempt.materialsVersion = previous.version();
         assertTrue(StudySessions.camera(attempt));
         attempt.materialsVersion = current.manifest().version();
-        assertEquals("hri-text-v4-draft", attempt.materialsVersion);
+        assertEquals("hri-text-v5", attempt.materialsVersion);
         assertTrue(StudySessions.camera(attempt));
         attempt.materialsVersion = new StudyMaterials("simulation").manifest().version();
         assertFalse(StudySessions.camera(attempt));
-        assertEquals(previous.scenarios().get(0), current.scenario("guess"));
+        assertFalse(previous.scenarios().get(0).ready());
+        assertEquals(previous.scenarios().get(0).task(), current.scenario("guess").task());
         assertEquals(previous.pre(), current.manifest().pre());
         assertEquals(previous.post(), current.manifest().post());
     }
     @Test void invalidIdsLanguageAndPrematureReadinessFailClosed() {
         String json = new Gson().toJson(new StudyMaterials().manifest());
-        for (String invalid : new String[]{json.replace("\"ready\":false", "\"ready\":true"),
+        for (String invalid : new String[]{json.replace("hri-text-v5", "hri-text-v4-draft"), json.replace("\"ready\":true", "\"ready\":false"),
                 json.replace("\"en\"", "\"de\""), json.replace("guess.roles", "guess.limit"),
                 json.replace("\"guess\"", "\"other\"")})
             assertThrows(IllegalArgumentException.class, () -> StudyMaterials.parse(invalid));
