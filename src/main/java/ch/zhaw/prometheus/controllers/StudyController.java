@@ -86,6 +86,9 @@ public class StudyController {
     @PostMapping("/api/study/finish")
     public StudySessions.View finish(@RequestHeader(name=TOKEN_HEADER,required=false) String token,
             @RequestBody Finish request) { return sessions.finish(token,request.reason()); }
+    @PostMapping(value="/api/study/finish",params="page=true")
+    public StudySessions.Page finishPage(@RequestHeader(name=TOKEN_HEADER,required=false) String token,
+            @RequestBody Finish request) { return sessions.finishPage(token,request.reason()); }
     @PostMapping("/api/study/complete")
     public StudySessions.View complete(@RequestHeader(name=TOKEN_HEADER,required=false) String token){return sessions.complete(token);}
     @PostMapping("/api/study/consent")

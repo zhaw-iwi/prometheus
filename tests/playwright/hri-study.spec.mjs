@@ -336,6 +336,27 @@ for(const status of [429,503,400]) test(`HTTP ${status} preserves text and offer
   }
 });
 
+test('Finish preserves the selected reason after a failed save and recovers a lost confirmation',async({page,request})=>{
+  const invitation=await invite(request,true,'guess');await open(page,invitation);
+  let attempts=0;
+  await page.route('**/api/study/finish?*',async route=>{
+    if(++attempts===1)return route.fulfill({status:503,body:''});
+    await route.fetch();await route.abort('connectionreset');
+  });
+  await page.locator('#finish').click();await page.locator('#finish-reason').selectOption('TECHNICAL');
+  const save=page.getByRole('button',{name:'Save and finish'});
+  await save.click();
+  await expect(page.locator('#finish-dialog')).toBeVisible();
+  await expect(page.locator('#finish-status')).toContainText('try again');
+  await expect(page.locator('#finish-reason')).toHaveValue('TECHNICAL');
+  await save.click();
+  await expect(page.getByRole('heading',{name:'Your interaction is saved'})).toBeVisible();
+  await expect(page.locator('#finish-dialog')).toBeHidden();
+  const data=await exported(request,invitation);
+  expect(data.session.finishReason).toBe('TECHNICAL');
+  expect(data.records.filter(r=>r.key==='procedure:finish')).toHaveLength(1);
+});
+
 test('slow inference keeps help and withdrawal reachable and fences the late result',async({page,request},info)=>{
   const invitation=await invite(request,true);await model(request,'KEEP','Late response must not be committed.');await open(page,invitation);
   await request.post('/__live-fixture/inference/hold');

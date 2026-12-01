@@ -126,7 +126,10 @@ public class StudySessions {
     public View inspect(UUID id) { return view(attempts.findById(id).orElseThrow(() -> failure(HttpStatus.NOT_FOUND,"Unknown attempt"))); }
     @Transactional(readOnly=true)
     public Page page(String token) {
-        var attempt=require(token,false); var scenario=protocol.scenario(attempt);var frozen=protocol.materials(attempt);
+        return page(require(token,false));
+    }
+    private Page page(StudyAttempt attempt) {
+        var scenario=protocol.scenario(attempt);var frozen=protocol.materials(attempt);
         var fields=switch(attempt.stage) {
             case PRE -> frozen.pre();
             case INTENTION -> List.of(new StudyMaterials.Item("intention","In your own words, what would you like the assistant to do?","text"));
@@ -162,11 +165,18 @@ public class StudySessions {
     }
     @Transactional
     public View finish(String token,String reason) {
+        return view(finishInteraction(token,reason));
+    }
+    @Transactional
+    public Page finishPage(String token,String reason) {
+        return page(finishInteraction(token,reason));
+    }
+    private StudyAttempt finishInteraction(String token,String reason) {
         var attempt=require(token,true); open(attempt);
         if (reason==null || !Set.of("ACTIVITY_ENDED","NO_AGREEMENT","TECHNICAL","TIMEOUT").contains(reason))
             throw failure(HttpStatus.BAD_REQUEST,"Choose an interaction outcome");
         if (Set.of(Stage.ASSESSMENT,Stage.POST,Stage.DEBRIEF).contains(attempt.stage)) {
-            if(!reason.equals(attempt.finishReason))throw failure(HttpStatus.CONFLICT,"Interaction ending already recorded");return view(attempt);
+            if(!reason.equals(attempt.finishReason))throw failure(HttpStatus.CONFLICT,"Interaction ending already recorded");return attempt;
         }
         if (!Set.of(Stage.COORDINATION,Stage.REVISION,Stage.TRIAL).contains(attempt.stage))
             throw failure(HttpStatus.CONFLICT,"Complete preparation first");
@@ -179,7 +189,7 @@ public class StudySessions {
             attempt.pendingRequest=null; attempt.turnVersion++;
         }
         attempt.finishReason=reason; attempt.advance(Stage.ASSESSMENT);
-        var result=saved(attempt); recorder.procedure(attempt,"finish");recorder.assessment(attempt);release(attempt); return result;
+        attempts.saveAndFlush(attempt);recorder.procedure(attempt,"finish");recorder.assessment(attempt);release(attempt);return attempt;
     }
     @Transactional
     public View consent(String token, String version) {

@@ -45,7 +45,7 @@
     </div>
     <p id="progress" class="progress" role="status"></p>
     <section id="preparation" class="card preparation" hidden>
-      <h2 id="step-heading"></h2><p id="information"></p><p id="preparation-task" class="task-text"></p>
+      <h2 id="step-heading" tabindex="-1"></h2><p id="information"></p><p id="preparation-task" class="task-text"></p>
       <p id="helper-information" hidden><a href="helper.html" target="_blank" rel="noopener">Information to share with your adult helper</a></p>
       <form id="step-form"><div id="fields"></div><button id="continue" type="submit">Continue</button></form>
     </section>
@@ -112,7 +112,7 @@
   <form id="finish-form"><label for="finish-reason">What best describes the ending?</label><select id="finish-reason" required>
     <option value="ACTIVITY_ENDED">The activity has ended</option><option value="NO_AGREEMENT">We could not agree an activity</option>
     <option value="TECHNICAL">A technical problem prevented progress</option><option value="TIMEOUT">I ran out of time</option>
-  </select><div class="tools"><button type="submit">Save and finish</button><button type="button" id="keep-working" class="secondary">Keep working</button></div></form>
+  </select><p id="finish-status" role="status" hidden></p><div class="tools"><button type="submit">Save and finish</button><button type="button" id="keep-working" class="secondary">Keep working</button></div></form>
 </dialog>
 <dialog id="withdraw-dialog"><h2>Withdraw from this session?</h2><p>Further interaction will stop. The session will be recorded as withdrawn.</p>
   <div class="tools"><button id="confirm-withdraw">Withdraw from session</button><button id="stay" class="secondary">Stay in session</button></div>

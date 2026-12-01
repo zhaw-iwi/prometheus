@@ -3,7 +3,9 @@ const $=id=>document.getElementById(id);
 const interactive=new Set(['COORDINATION','REVISION','TRIAL']);
 const assessmentStages=new Set(['ASSESSMENT','POST']);
 const closed=new Set(['WITHDRAWN','REVOKED','REPLACED','COMPLETE']);
-const state={token:null,page:null,pending:null,busy:false,admitted:false,syncing:false,again:false,stage:null,events:new Set(),displayed:new Set(),stream:null,cursor:null};
+// Finish can deliver the next page before an older conversation refresh returns.
+let pageEpoch=0;
+const state={token:null,page:null,pending:null,busy:false,admitted:false,activeRefreshEpoch:null,again:false,stage:null,events:new Set(),displayed:new Set(),stream:null,cursor:null};
 function notice(text='') { $('notice').textContent=text; $('notice').hidden=!text; }
 function problem(error) { return !navigator.onLine?'You are offline. Your draft is saved in this tab.':error.status?error.message:'Connection lost. Your draft is saved. Check the saved result before sending again.'; }
 function local(key,value) {
@@ -125,7 +127,12 @@ function renderPage(page) {
   if(interactive.has(session.stage)||assessmentStages.has(session.stage)) { $('task-title').textContent=page.title;$('task-card').textContent=page.task;if(interactive.has(session.stage))void stream();else stopStream(); }
   else stopStream();
   if(previous!==session.stage){state.admitted=false;if(interactive.has(session.stage))void renewPresence();}
-  if(assessmentStages.has(session.stage))$('connection').textContent='Saved conversation';
+  if(assessmentStages.has(session.stage)){
+    $('connection').textContent='Saved conversation';
+    if(state.pending)pending(null);
+    for(const id of ['prediction-form','pending-panel','scene-panel','sign-panel','game-progress','study-instructions','finish-ready','finish-next'])$(id).hidden=true;
+    if(previous!==session.stage)$('step-heading').focus();
+  }
   $('camera-panel').hidden=!page.camera||!interactive.has(session.stage);
   if(page.camera&&interactive.has(session.stage)&&state.cameraAttempt!==session.id){state.cameraAttempt=session.id;void camera.start();}
   else if(!interactive.has(session.stage)&&(camera.running||camera.starting)){camera.stop('Camera off. Your interaction has ended.');}
@@ -239,7 +246,7 @@ function renderEvents(events) {
 }
 function renderPending(receipt=state.receipt,unknown=state.unknown) {
   state.receipt=receipt;state.unknown=unknown;
-  $('pending-panel').hidden=!state.pending;$('send').disabled=state.busy||!!state.pending||!state.admitted||state.limitReached||state.cameraSending||(state.page?.camera&&(!state.cameraReady||!state.lastVision||Date.parse(observationTime())-Date.parse(state.lastVision.observedAt)>15000));
+  $('pending-panel').hidden=!state.pending||!interactive.has(state.stage);$('send').disabled=state.busy||!!state.pending||!state.admitted||state.limitReached||state.cameraSending||(state.page?.camera&&(!state.cameraReady||!state.lastVision||Date.parse(observationTime())-Date.parse(state.lastVision.observedAt)>15000));
   document.querySelectorAll('[data-scene]').forEach(button=>button.disabled=(!state.admitted||state.limitReached)||state.pending?.kind==='scene');
   $('scene-probe').disabled=(!state.admitted||state.limitReached)||!state.canProbe||state.pending?.kind==='scene';
   signButtons();
@@ -261,9 +268,13 @@ function reconcile(receipt) {
   renderPending(receipt);
 }
 async function refresh() {
-  if(!state.token)return;if(state.syncing){state.again=true;return;}state.syncing=true;
+  const epoch=pageEpoch,token=state.token,current=()=>pageEpoch===epoch&&state.token===token;
+  if(!token)return;
+  if(state.activeRefreshEpoch===epoch){state.again=true;return;}
+  state.activeRefreshEpoch=epoch;state.again=false;
   try {
-    const page=await api('page');const changed=state.page?.session.id!==page.session.id;
+    const page=await api('page');if(!current())return;
+    const changed=state.page?.session.id!==page.session.id;
     if(changed) {
       state.stage=null;state.limitReached=false;state.lastVision=null;state.cameraRequest=null;state.agreementSignature=null;state.events.clear();state.displayed.clear();state.cursor=null;$('messages').replaceChildren();state.page=page;
       local('hri.active',JSON.stringify({id:page.session.id,token:state.token}));
@@ -272,7 +283,11 @@ async function refresh() {
     if(changed&&(camera.running||camera.starting))camera.stop();
     renderPage(page);
     if(interactive.has(page.session.stage)||assessmentStages.has(page.session.stage)) {
-      const [conversation,events,activity]=await Promise.all([api('conversation'),api('events'),api('activity')]);renderAgreement(conversation);renderEvents(events);renderActivity(activity);
+      const [conversation,events,activity]=await Promise.all([api('conversation'),api('events'),interactive.has(page.session.stage)?api('activity'):null]);
+      if(!current())return;
+      renderAgreement(conversation);renderEvents(events);
+      if(!activity)return;
+      renderActivity(activity);
       if(!state.pending&&page.session.pendingRequest) {
         const entry=conversation.turns.find(t=>t.receipt.requestId===page.session.pendingRequest);
         if(entry) {
@@ -287,13 +302,13 @@ async function refresh() {
         }
       }
       if(state.pending) {
-        try {reconcile(await api('turns/'+state.pending.requestId));}
-        catch(error){if(error.status===404)renderPending(null,true);else throw error;}
+        try {const receipt=await api('turns/'+state.pending.requestId);if(current())reconcile(receipt);}
+        catch(error){if(!current())return;if(error.status===404)renderPending(null,true);else throw error;}
       } else renderPending();
     }
     if(closed.has(page.session.stage))pending(null);
-  } catch(error) {notice(problem(error));}
-  finally {state.syncing=false;if(state.again){state.again=false;void refresh();}}
+  } catch(error) {if(current())notice(problem(error));}
+  finally {if(state.activeRefreshEpoch===epoch){state.activeRefreshEpoch=null;if(state.again)void refresh();}}
 }
 function rejectedSubmission(error){
   // A 429 is issued before claiming a new request; no uncertain inference needs polling.
@@ -304,7 +319,7 @@ function rejectedSubmission(error){
 async function sendSaved() {
   if(state.busy||!state.pending)return;state.busy=true;renderPending();notice();
   try {reconcile(await api(state.pending.kind==='scene'?'scene':state.pending.kind==='sign'?'sign':'turns',state.pending));}
-  catch(error) {rejectedSubmission(error);notice(problem(error));telemetry('ERROR',String(error.status??'network'));}
+  catch(error) {if(interactive.has(state.stage)){rejectedSubmission(error);notice(problem(error));telemetry('ERROR',String(error.status??'network'));}}
   finally {state.busy=false;await refresh();renderPending();}
 }
 $('entry-form').addEventListener('submit',event=>{event.preventDefault();stopStream();state.token=$('credential').value.trim();local('hri.token',state.token);state.page=null;notice();void refresh();});
@@ -326,14 +341,14 @@ document.querySelectorAll('[data-sign]').forEach(button=>button.addEventListener
     sign:button.dataset.sign,mode,revision,run,question,observedAt:new Date().toISOString(),text:'Simulated sign: '+button.textContent});void sendSaved();
 }));
 $('step-form').addEventListener('submit',async event=>{
-  event.preventDefault();if(state.busy)return;state.busy=true;$('continue').disabled=true;notice();
+  event.preventDefault();if($('continue').disabled)return;$('continue').disabled=true;notice();
   try {
     const stage=state.page.session.stage;
     if(stage==='INFORMATION')await api('consent',{version:state.page.informationVersion});
     else await api('forms/'+state.page.formKind,Object.fromEntries(new FormData($('step-form'))));
     local(key('form.'+stage),null);await refresh();
   }catch(error){notice(problem(error));}
-  finally{state.busy=false;$('continue').disabled=false;}
+  finally{$('continue').disabled=false;}
 });
 $('message').addEventListener('input',()=>local(key('draft'),$('message').value));
 $('message').addEventListener('keydown',event=>{if(event.key==='Enter'&&!event.shiftKey&&!event.isComposing){event.preventDefault();if(!state.pending&&!state.busy)$('composer').requestSubmit();}});
@@ -347,7 +362,34 @@ $('cancel').addEventListener('click',async()=>{if(!state.pending)return;const id
 $('help').addEventListener('click',()=>{$('help-dialog').showModal();telemetry('HELP','interface');});
 $('finish-next').addEventListener('click',()=>{$('finish-reason').value='ACTIVITY_ENDED';$('finish-dialog').showModal();});
 $('finish').addEventListener('click',()=>$('finish-dialog').showModal());$('keep-working').addEventListener('click',()=>$('finish-dialog').close());
-$('finish-form').addEventListener('submit',async event=>{event.preventDefault();try{await api('finish',{reason:$('finish-reason').value});$('finish-dialog').close();notice();await refresh();}catch(error){notice(problem(error));}});
+$('finish-form').addEventListener('submit',async event=>{
+  event.preventDefault();
+  const submit=event.currentTarget.querySelector('[type=submit]'),status=$('finish-status');
+  if(submit.disabled)return;
+  const reason=$('finish-reason').value,token=state.token;
+  submit.disabled=true;$('finish-reason').disabled=true;$('keep-working').disabled=true;
+  status.textContent='Saving and opening the questionnaire…';status.hidden=false;
+  try {
+    let page;
+    try {
+      page=await api('finish?page=true',{reason});
+      if(!page.session)page=await api('page'); // An older server returned only the session view.
+    }
+    catch(error) {
+      if(error.status && error.status<500)throw error;
+      // A dropped response can follow a successful commit. Read the saved stage before retrying.
+      page=await api('page');
+      if(!assessmentStages.has(page.session.stage)&&page.session.stage!=='COMPLETE')throw error;
+    }
+    if(state.token!==token)return;
+    ++pageEpoch;
+    $('finish-dialog').close();status.hidden=true;notice();
+    renderPage(page);
+    void refresh();
+  }catch(error){
+    status.textContent=error.status && error.status<500?problem(error):'Could not confirm the transition. Check your connection and select Save and finish to try again.';
+  }finally{submit.disabled=false;$('finish-reason').disabled=false;$('keep-working').disabled=false;}
+});
 $('withdraw').addEventListener('click',()=>$('withdraw-dialog').showModal());$('stay').addEventListener('click',()=>$('withdraw-dialog').close());
 $('confirm-withdraw').addEventListener('click',async()=>{try{await api('withdraw',{});$('withdraw-dialog').close();notice();await refresh();}catch(error){notice(problem(error));}});
 window.addEventListener('online',()=>{telemetry('RECONNECT','network');void refresh();void stream();});

@@ -45,6 +45,40 @@ test('landing is accurate and permission denial or detector failure leaves finis
   }
 });
 
+test('finishing with an unanswered guessing-game prediction opens the questionnaire during a delayed refresh',async({page,request})=>{
+  const i=await invite(request,'guess');await fixtures(page);await open(page,i);
+  const terms={goal:'Guess an everyday object',humanRole:'Keep the secret and answer',agentRole:'Ask and guess',success:'The human confirms a specific guess',
+    questions:[],checks:[],reactions:null,dialogueLimit:6,activity:{kind:'GUESSING',secretOwner:'HUMAN',answers:['YES','NO','UNKNOWN'],questionLimit:5,guessesCount:true}};
+  await model(request,'PROPOSE',terms);await send(page,'Propose the guessing game with five questions.');
+  await expect(page.locator('#prediction-form')).toBeVisible();
+
+  let signalCaptured,release,signalDelivered;
+  const captured=new Promise(resolve=>signalCaptured=resolve), gate=new Promise(resolve=>release=resolve);
+  const delivered=new Promise(resolve=>signalDelivered=resolve);
+  await page.route('**/api/study/page',async route=>{
+    const old=await route.fetch();signalCaptured();
+    await gate;await route.fulfill({response:old});signalDelivered();
+  },{times:1});
+  await page.evaluate(()=>document.dispatchEvent(new Event('visibilitychange')));
+  await captured;
+  try {
+    await page.getByRole('button',{name:'Finish interaction'}).click();
+    await page.getByRole('button',{name:'Save and finish'}).click();
+    await expect(page.getByRole('heading',{name:'Your interaction is saved'})).toBeInViewport();
+    await expect(page.locator('#step-heading')).toBeFocused();
+    await expect(page.locator('#prediction-form')).toBeHidden();
+    await expect(page.locator('#camera-panel')).toBeHidden();
+    await page.locator('#fields textarea').first().fill('Test answer');
+    expect(await page.evaluate(()=>window.cameraStream.getTracks().every(t=>t.readyState==='ended'))).toBe(true);
+  } finally {release();}
+  await delivered;
+  await page.evaluate(()=>new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve))));
+  await expect(page.locator('#composer')).toBeHidden();
+  await expect(page.locator('#fields textarea').first()).toHaveValue('Test answer');
+  const current=await (await request.get('/api/study/page',{headers:i.headers})).json();
+  expect(current.session.stage).toBe('ASSESSMENT');
+});
+
 test('camera face estimates reach the assigned agent and withdrawal stops all capture',async({page,request},info)=>{
   const i=await invite(request,'guess');await fixtures(page);await open(page,i);await expect(page.locator('#camera-status')).toContainText('all three detectors');
   await expect(page.locator('#detector-status')).toContainText('People: 1');

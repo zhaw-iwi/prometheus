@@ -165,8 +165,11 @@ and database replays agree. No uncertain model request is retried automatically.
 
 `POST /api/study/finish` takes `{ "reason":"ACTIVITY_ENDED" }`; other reasons are
 `NO_AGREEMENT`, `TECHNICAL`, `TIMEOUT`. It durably enters ASSESSMENT, fences pending
-work and records the reason without claiming task success. Assessment, questionnaire
-and debrief follow. Finish differs from an agreed task Stop; withdrawal
+work and records the reason without claiming task success. The participant page requests
+`?page=true` to receive and display the saved assessment in that same response, even
+while an earlier conversation refresh is pending. Omitting the parameter returns the
+session view. Submitting the final questionnaire completes the study. Finish differs
+from an agreed task Stop; withdrawal
 closes the attempt. Human information and collection remain gated pending reviewed
 materials and the owner's study arrangements. Compact study status wording preserves the
 shared control rules, including unsupported proposals; baseline wording is unchanged.
