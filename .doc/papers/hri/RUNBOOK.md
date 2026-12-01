@@ -192,6 +192,9 @@ Retention and withdrawal deletion procedures require institutional decisions.
 
 On 30 November 2026 the owner confirmed that institutional review and participant/helper
 information are still pending. No participant pilot has begun.
+On 1 December 2026 the deployed collection flag was false and the operator API
+reported zero PILOT and zero MAIN invitations. Use the [institutional review
+handoff](../../../.agents/HANDOFF_COORDINATION_2026-01-12.md) to prepare the next review packet.
 
 The material manifest has all scenarios `ready:false`; `StudyMaterials.QUALIFIED`
 is empty and collection defaults off. Opening human provision is a reviewed source
@@ -204,8 +207,9 @@ software qualification, pilot authorization and main-study readiness.
   questions, scoring/coding rules, session limits and support procedure.
 - [x] Rehearse the deployed Whitetip host with 20 synthetic camera sessions;
   verify HTTPS, admission, exports and recovery into the production entry point.
-- [ ] Install the study's provider credential, verify budget and model RPM/TPM,
-  and smoke-test the three tasks on the hosted app with real text inference.
+- [x] Install the study's provider credential in the dedicated Heroku app.
+- [ ] Verify the provider budget and model RPM/TPM, and smoke-test the three tasks
+  on the hosted app with real text inference.
   Freeze the tested code, materials and configuration before issuing invitations.
 - [ ] Authorize and enable PILOT with reviewed information and versioned materials.
 - [ ] Run an actual 4-6-person pilot across all three scenarios. Observe role
