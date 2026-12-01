@@ -2,6 +2,35 @@ import { test, expect } from './fixtures/offline-ui-assets.mjs';
 import fs from 'node:fs/promises';
 
 const admin={'X-Prometheus-Admin-Token':process.env.PROMETHEUS_ADMIN_TOKEN};
+test('study navbar preserves drafts and shares the privacy notice and theme across pages', async ({page}) => {
+  await page.setViewportSize({width: 320, height: 700});
+  await page.goto('/hri-study/index.html');
+  const nav = page.getByRole('navigation', {name: 'Study tools'});
+  await nav.getByRole('button', {name: 'Use light mode'}).click();
+  await expect(page.locator('html')).toHaveAttribute('data-theme', 'light');
+  await page.getByLabel('Session invitation').fill('unfinished invitation');
+  const privacy = nav.getByRole('link', {name: 'Privacy'});
+  await privacy.focus();
+  await page.keyboard.press('Enter');
+  const dialog = page.getByRole('dialog', {name: 'Privacy statement'});
+  await expect(dialog.getByRole('heading', {name: 'What the assistant receives'})).toBeVisible();
+  await expect(dialog).toContainText('Camera images stay in your browser');
+  await page.keyboard.press('Escape');
+  await expect(privacy).toBeFocused();
+  await expect(page.getByLabel('Session invitation')).toHaveValue('unfinished invitation');
+
+  await page.goto('/hri-study/operator.html');
+  await expect(nav.getByRole('button', {name: 'Use dark mode'})).toBeVisible();
+  await privacy.click();
+  await expect(dialog).toContainText('Previously saved records remain');
+  await dialog.getByRole('button', {name: 'Close'}).click();
+  await expect(privacy).toBeFocused();
+  expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
+  await page.goto('/hri-study/privacy.html');
+  await expect(page.getByRole('heading', {name: 'Privacy statement'})).toBeVisible();
+  await expect(page.getByRole('heading', {name: 'Withdrawal and questions'})).toBeVisible();
+});
+
 const agreement={goal:'Write a brief greeting',humanRole:'Judge the wording',agentRole:'Write a greeting',success:'The participant accepts the wording',questions:[],checks:[],dialogueLimit:5,reactions:null};
 test('capacity feedback preserves drafts and limits keep finishing available',async({page,request},info)=>{
   const invitation=await invite(request,true);let full=true;

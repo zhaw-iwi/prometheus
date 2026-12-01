@@ -1,16 +1,31 @@
 <!doctype html>
-<html lang="en">
+<html lang="en" data-theme="dark">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="referrer" content="no-referrer">
   <title>Coordination study</title>
+  <link rel="icon" href="favicon.svg" type="image/svg+xml">
+  <script src="study-header.js"></script>
   <link rel="stylesheet" href="study.css">
   <script type="module" src="study.js"></script>
 </head>
 <body>
-<header class="topbar"><a href="index.html" class="brand">Coordination study</a><span>Typed conversation + camera · English</span></header>
-<main>
+<a class="skip-link" href="#main-content">Skip to main content</a>
+<header class="site-header">
+  <div class="site-header-inner">
+    <a class="brand" href="index.html">
+      <span class="brand-mark" aria-hidden="true">S</span>
+      <span class="brand-text"><strong>ZHAW SIRA Lab</strong><small>Coordination study</small></span>
+    </a>
+    <nav class="header-actions" aria-label="Study tools">
+      <a class="utility privacy-link" href="privacy.html" title="Privacy" target="_blank" rel="noopener">
+        <svg aria-hidden="true"><use href="study-icons.svg#shield"></use></svg><span>Privacy</span>
+      </a>
+    </nav>
+  </div>
+</header>
+<main id="main-content" tabindex="-1">
   <div id="notice" class="notice" role="alert" hidden></div>
   <section id="entry" class="welcome card">
     <span class="badge">Preparation in progress</span>

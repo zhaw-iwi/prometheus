@@ -77,6 +77,9 @@ adds the remote, then `git push coordination experiment/hri-2027-coordination:ma
 deploys the experiment branch. The [study entry](https://coordination-04ee437b1a57.herokuapp.com/)
 and [operator page](https://coordination-04ee437b1a57.herokuapp.com/hri-study/operator.html)
 use the same origin. The operator credential is the app's `PROMETHEUS_ADMIN_TOKEN`.
+Both pages offer the [study privacy statement](https://coordination-04ee437b1a57.herokuapp.com/hri-study/privacy.html)
+in the header. It explains the application's data flows. Each human invitation
+also needs the reviewed study contact, retention period and withdrawal terms.
 For simultaneous agent creation, configure this app's Hikari pool with
 `SPRING_DATASOURCE_HIKARI_TRANSACTION_ISOLATION=TRANSACTION_READ_COMMITTED`.
 
