@@ -45,7 +45,7 @@
 <section class="card"><h2>Create invitations</h2><form id="batch-form">
 <label for="batch-count">Number of invitations</label><input id="batch-count" type="number" min="1" max="50" value="3" required><p class="hint">Save the invitations as soon as they appear. Each access code is shown once.</p>
 <button id="provision">Create invitations</button><button id="retry-batch" type="button" class="secondary" hidden>Check the same provisioning request</button></form>
-<div id="invitations" hidden><h3>New invitations</h3><textarea id="invitation-links" rows="4" readonly aria-label="Participant invitation links"></textarea><button id="save-invitations" class="secondary">Save invitation file</button></div></section>
+<div id="invitations" hidden><label for="access-codes">Participant access codes</label><textarea id="access-codes" rows="4" readonly wrap="off" spellcheck="false"></textarea><button id="save-invitations" class="secondary">Download access codes</button></div></section>
 <section class="card"><h2>Progress and failures</h2><div class="tools"><button id="refresh-attempts" class="secondary">Refresh sessions</button><button id="export-json" class="secondary">Export dataset JSON</button><button id="export-csv" class="secondary">Export assessment CSV</button></div><p id="listing-count" class="hint"></p>
 <div class="table-scroll"><table><thead><tr><th>Attempt</th><th>Cohort</th><th>Task</th><th>Stage</th><th>Ending</th><th>Agreements</th><th>Unresolved</th><th>Assistance</th><th>Actions</th></tr></thead><tbody id="attempt-rows"></tbody></table></div>
 <div class="tools"><button id="previous-page" class="secondary">Previous page</button><button id="next-page" class="secondary">Next page</button></div></section>

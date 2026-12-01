@@ -205,7 +205,8 @@ and enter the operator credential. Choose PILOT or MAIN and expand **Create a co
 Name the cohort and select its tasks. For participants without a helper, select
 **Guessing game** and **Hand-sign questionnaire**. For a helper cohort, select only
 **Fictional check-in**. Choose **Create cohort**, enter 1–50, choose **Create invitations**,
-then **Save invitation file**. Give each participant their own link.
+then copy the codes or choose **Download access codes** for a plain-text file with
+one code per line. Share the study URL separately and give each participant one code to enter.
 
 Select the same cohort to add another batch, see its sessions or export its JSON or CSV.
 Each invitation goes to a randomly chosen least-assigned task in that cohort. Replacements

@@ -8,7 +8,11 @@ async function api(path,body,raw=false,method=body===undefined?'GET':'POST'){con
   if(!response.ok)throw Error(response.status===401?'The operator credential was not accepted.':response.status===409?'The requested action is unavailable. Human collection may be closed, or the attempt/request has changed.':`The request failed (${response.status}). Check the same request before creating another.`);
   return response.status===204?null:raw?response.text():response.json();}
 function download(name,text,type='application/json'){const url=URL.createObjectURL(new Blob([text],{type})),a=element('a');a.href=url;a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);}
-function showInvitations(values){invitations=values;$('invitations').hidden=!values.some(i=>i.token);$('invitation-links').value=values.filter(i=>i.token).map(i=>`${i.session.id} ${i.session.scenario}: ${location.origin}/hri-study/#token=${i.token}`).join('\n');}
+function showInvitations(values){
+  invitations=values.filter(invitation=>invitation.token);
+  $('access-codes').value=invitations.map(invitation=>invitation.token).join('\n');
+  $('invitations').hidden=invitations.length===0;
+}
 function scopeQuery(mode,cohortId){
   const query=new URLSearchParams({mode});
   if(cohortId)query.set('cohortId',cohortId);
@@ -46,7 +50,7 @@ async function refresh(preferred=$('cohort-select').value){
 }
 async function provision(retry=false){if(busy)return;busy=true;$('provision').disabled=true;notice();
   if(!retry)lastBatch={requestId:crypto.randomUUID(),mode:$('dataset-mode').value,count:Number($('batch-count').value),cohortId:$('cohort-select').value||null};
-  try{const result=await api('batches',lastBatch);showInvitations(result.invitations);notice(result.replay?'This batch already exists. Its credentials were returned only on creation. Use explicit replacements for lost invitations.':'Invitations created. Save the invitation file before leaving this page.');$('retry-batch').hidden=true;await refresh();}
+  try{const result=await api('batches',lastBatch);showInvitations(result.invitations);notice(result.replay?'This batch already exists. Its credentials were returned only on creation. Use explicit replacements for lost invitations.':'Invitations created. Copy or download the access codes before leaving this page.');$('retry-batch').hidden=true;await refresh();}
   catch(error){notice(error.message);$('retry-batch').hidden=false;}finally{busy=false;$('provision').disabled=false;}}
 $('operator-login').addEventListener('submit',async event=>{event.preventDefault();credential=$('admin-credential').value;$('admin-credential').value='';try{await refresh();$('operations').hidden=false;notice();}catch(error){credential='';$('operations').hidden=true;notice(error.message);}});
 $('batch-form').addEventListener('submit',event=>{event.preventDefault();void provision();});$('retry-batch').addEventListener('click',()=>void provision(true));
@@ -59,7 +63,7 @@ $('dataset-mode').addEventListener('change',()=>{ $('cohort-select').replaceChil
 $('cohort-select').addEventListener('change',()=>switchScope($('cohort-select').value));
 $('refresh-attempts').addEventListener('click',()=>void refresh().catch(error=>notice(error.message)));
 $('previous-page').addEventListener('click',()=>{page--;void refresh().catch(error=>notice(error.message));});$('next-page').addEventListener('click',()=>{page++;void refresh().catch(error=>notice(error.message));});
-$('save-invitations').addEventListener('click',()=>download('study-invitations.json',JSON.stringify(invitations,null,2)));
+$('save-invitations').addEventListener('click',()=>download('access-codes.txt',$('access-codes').value,'text/plain;charset=utf-8'));
 for(const format of ['json','csv'])$('export-'+format).addEventListener('click',async()=>{try{const mode=$('dataset-mode').value,cohort=$('cohort-select').value;const value=await api((format==='json'?'export':'assessments.csv')+'?'+scopeQuery(mode,cohort),undefined,format==='csv');download(`study-${mode.toLowerCase()}${cohort?'-'+cohort:''}.${format}`,format==='json'?JSON.stringify(value,null,2):value,format==='csv'?'text/csv':'application/json');notice('Dataset exported, including failed and replacement attempts.');}catch(error){notice(error.message);}});
 $('assistance-form').addEventListener('submit',async event=>{event.preventDefault();if(!selected||busy)return;busy=true;
   const value={kind:$('assistance-kind').value,note:$('assistance-note').value};

@@ -14,14 +14,23 @@ test('operator balances selected cohort tasks and permanently deletes only confi
   const cohortId=await page.locator('#cohort-select').inputValue();
   await page.getByLabel('Number of invitations').fill('2');
   await page.getByRole('button',{name:'Create invitations',exact:true}).click();
-  const lines=page.getByLabel('Participant invitation links');
-  await expect(lines).toHaveValue(/guess:/);
-  const links=(await lines.inputValue()).split('\n');
-  expect(links.some(l=>l.includes('signs:'))).toBe(true);
-  const [id,,url]=links[0].split(' '),token=new URL(url).hash.slice(7);
+  const lines=page.getByLabel('Participant access codes');
+  await expect(lines).toHaveValue(/^[A-Za-z0-9_-]{43}\n[A-Za-z0-9_-]{43}$/);
+  const codes=await lines.inputValue(), [token,otherCode]=codes.split('\n');
+  const downloadPromise=page.waitForEvent('download');
+  await page.getByRole('button',{name:'Download access codes'}).click();
+  const file=await downloadPromise;
+  expect(file.suggestedFilename()).toBe('access-codes.txt');
+  expect(await fs.readFile(await file.path(),'utf8')).toBe(codes);
+  const rows=page.locator('#attempt-rows tr');
+  await expect(rows).toHaveCount(2);
+  expect(await rows.locator('td:nth-child(3)').allTextContents()).toEqual(expect.arrayContaining(['guess','signs']));
   const participant=await context.newPage();
-  await participant.goto(url);
+  await participant.goto('/hri-study/');
+  await participant.getByLabel('Session invitation').fill(token);
+  await participant.getByRole('button',{name:'Start session'}).click();
   await expect(participant.getByRole('heading',{name:'Before you begin'})).toBeVisible();
+  const id=await participant.locator('#heading').getAttribute('data-session');
   await participant.getByRole('checkbox').check();
   await participant.getByRole('button',{name:'Continue with synthetic test'}).click();
   await participant.locator('#fields textarea').first().fill('draft to erase');
@@ -37,7 +46,7 @@ test('operator balances selected cohort tasks and permanently deletes only confi
   await participant.reload();
   await expect(participant.getByRole('alert')).toContainText('no longer valid');
   expect(await participant.evaluate(()=>JSON.stringify(sessionStorage))).not.toContain('draft to erase');
-  await expect(lines).toHaveValue(links[1]);
+  await expect(lines).toHaveValue(otherCode);
   await expect(page.locator('#attempt-rows tr')).toHaveCount(1);
   expect((await request.delete('/admin/study/cohorts/'+cohortId)).status()).toBe(401);
   page.once('dialog',dialog=>dialog.accept());
@@ -398,9 +407,14 @@ for(const reason of ['NO_AGREEMENT','TECHNICAL'])test(`unsuccessful ${reason} co
 test('operator provisions balanced invitations, records help and exports retained failures',async({page,request},info)=>{
   await page.goto('/hri-study/operator.html');await page.getByLabel('Operator credential').fill(process.env.PROMETHEUS_ADMIN_TOKEN);await page.getByRole('button',{name:'Open operations'}).click();
   await expect(page.locator('#operations')).toBeVisible();await page.locator('#batch-count').fill('3');await page.getByRole('button',{name:'Create invitations'}).click();
-  await expect(page.locator('#invitation-links')).toHaveValue(/guess[\s\S]*|signs[\s\S]*|context[\s\S]*/);
-  const links=await page.locator('#invitation-links').inputValue();for(const task of ['guess','context','signs'])expect(links).toContain(task+':');
-  const id=links.split(' ')[0],row=page.locator('#attempt-rows tr').filter({hasText:id});await row.getByRole('button',{name:'Record help'}).click();
+  const codes=page.getByLabel('Participant access codes');
+  await expect(codes).toHaveValue(/^(?:[A-Za-z0-9_-]{43}\n){2}[A-Za-z0-9_-]{43}$/);
+  const sessions=await Promise.all((await codes.inputValue()).split('\n').map(async token=>{
+    const response=await request.get('/api/study/session',{headers:{'X-Prometheus-Study-Token':token}});
+    expect(response.ok()).toBe(true);return response.json();
+  }));
+  expect(sessions.map(session=>session.scenario).sort()).toEqual(['context','guess','signs']);
+  const row=page.locator('#attempt-rows tr').filter({hasText:sessions[0].id});await row.getByRole('button',{name:'Record help'}).click();
   await page.locator('#assistance-note').fill('Explained the invitation and refresh procedure.');await page.getByRole('button',{name:'Save assistance record'}).click();await expect(page.locator('#operator-notice')).toContainText('Assistance recorded');
   await row.getByRole('button',{name:'Revoke',exact:true}).click();await expect(row).toContainText('REVOKED');
   const download=page.waitForEvent('download');await page.getByRole('button',{name:'Export assessment CSV'}).click();expect((await download).suggestedFilename()).toBe('study-synthetic.csv');
