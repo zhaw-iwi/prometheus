@@ -89,6 +89,34 @@ test('study navbar preserves drafts and shares the privacy notice and theme acro
 });
 
 const agreement={goal:'Write a brief greeting',humanRole:'Judge the wording',agentRole:'Write a greeting',success:'The participant accepts the wording',questions:[],checks:[],dialogueLimit:5,reactions:null};
+test('participants can exit, switch access codes and resume their own drafts',async({page,request})=>{
+  const first=await invite(request),second=await invite(request);
+  await page.setViewportSize({width:320,height:700});
+  await page.goto('/hri-study/');
+  const code=page.getByLabel('Session invitation');
+  const start=page.getByRole('button',{name:'Start session'});
+  const exit=page.getByRole('navigation').getByRole('button',{name:'Exit session'});
+  const draft=page.locator('#fields textarea').first();
+  async function enter(invitation){
+    await code.fill(invitation.token);await start.click();
+    await expect(page.locator('#heading')).toHaveAttribute('data-session',invitation.session.id);
+  }
+  async function consent(){
+    await page.getByRole('checkbox').check();await page.getByRole('button',{name:'Continue with synthetic test'}).click();
+    await expect(page.getByRole('heading',{name:'A little background'})).toBeVisible();
+  }
+  await expect(exit).toBeHidden();
+  await enter(first);await consent();await draft.fill('A private draft for the first invitation');
+  expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth)).toBe(true);
+  await exit.click();await expect(code).toBeVisible();await expect(code).toHaveValue('');
+  await page.reload();await expect(code).toBeVisible();await expect(exit).toBeHidden();
+  expect(await page.evaluate(()=>[sessionStorage.getItem('hri.token'),sessionStorage.getItem('hri.active')])).toEqual([null,null]);
+  await code.fill('mistyped-code');await start.click();
+  await expect(page.getByRole('alert')).toContainText('Check your access code');
+  await enter(second);await consent();await expect(draft).toHaveValue('');
+  await exit.click();await enter(first);
+  await expect(draft).toHaveValue('A private draft for the first invitation');
+});
 test('capacity feedback preserves drafts and limits keep finishing available',async({page,request},info)=>{
   const invitation=await invite(request,true);let full=true;
   await page.route('**/api/study/presence',route=>full?route.fulfill({status:429,contentType:'application/json',body:JSON.stringify({code:'CAPACITY',message:'All study places are occupied.'})}):route.continue());
@@ -147,6 +175,7 @@ async function assessment(page,request,invitation,info,missing=false) {
   await expect(page.locator('#main-content button:visible')).toHaveCount(0);
   await expect(page.locator('#receipt')).toBeHidden();
   await screenshot(page,info,'completion-mobile',390);await page.reload();await expect(complete).toBeVisible();
+  await expect(page.getByRole('button',{name:'Exit session'})).toBeVisible();
   const data=await exported(request,invitation);expect(data.manifest.procedureComplete).toBe(true);expect(data.manifest.recordingComplete).toBe(true);
   expect(data.assessment.umuxLite.raw0to100).toBe(missing?null:50);
   expect(data.records.filter(r=>r.kind==='ASSESSMENT_REFERENCE')).toHaveLength(1);
@@ -255,7 +284,7 @@ test('study landing explains participation and accepts an invitation code', asyn
   await expect(page.getByText(/The contextual check-in needs a consenting adult helper/)).toBeVisible();
   await expect(page.getByText(/Images and microphone audio are not uploaded or stored/)).toBeVisible();
   const code = page.getByLabel('Session invitation');
-  await expect(code).toHaveAccessibleDescription('If you have an access code, paste it here to start the session.');
+  await expect(code).toHaveAccessibleDescription('Enter your access code to start or resume your session.');
   for (const width of [1440, 390]) {
     await page.setViewportSize({width, height: 900});
     expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
@@ -405,7 +434,13 @@ for(const reason of ['NO_AGREEMENT','TECHNICAL'])test(`unsuccessful ${reason} co
   await assessment(page,request,invitation,info,true);const data=await exported(request,invitation);expect(data.session.finishReason).toBe(reason);expect(data.agreements).toHaveLength(0);
 });
 test('operator provisions balanced invitations, records help and exports retained failures',async({page,request},info)=>{
-  await page.goto('/hri-study/operator.html');await page.getByLabel('Operator credential').fill(process.env.PROMETHEUS_ADMIN_TOKEN);await page.getByRole('button',{name:'Open operations'}).click();
+  await page.goto('/hri-study/operator.html');
+  const login=page.getByLabel('Operator credential'),submit=page.getByRole('button',{name:'Open operations'});
+  const logout=page.getByRole('navigation').getByRole('button',{name:'Log out'});
+  await expect(logout).toBeHidden();await login.fill('wrong-credential');await submit.click();
+  await expect(page.locator('#operator-notice')).toContainText('credential was not accepted');
+  await expect(logout).toBeHidden();await login.fill(process.env.PROMETHEUS_ADMIN_TOKEN);await submit.click();
+  await expect(login).toBeHidden();await expect(logout).toBeVisible();
   await expect(page.locator('#operations')).toBeVisible();await page.locator('#batch-count').fill('3');await page.getByRole('button',{name:'Create invitations'}).click();
   const codes=page.getByLabel('Participant access codes');
   await expect(codes).toHaveValue(/^(?:[A-Za-z0-9_-]{43}\n){2}[A-Za-z0-9_-]{43}$/);
@@ -421,4 +456,9 @@ test('operator provisions balanced invitations, records help and exports retaine
   const dataset=await request.get('/admin/study/export?mode=SYNTHETIC',{headers:admin});expect(dataset.ok()).toBe(true);await fs.writeFile(info.outputPath('dataset.json'),JSON.stringify(await dataset.json(),null,2));
   expect(await page.evaluate(()=>JSON.stringify([localStorage,sessionStorage]))).not.toContain(process.env.PROMETHEUS_ADMIN_TOKEN);
   await screenshot(page,info,'operator-desktop');await screenshot(page,info,'operator-mobile',390);
+  await logout.click();
+  await expect(login).toBeVisible();await expect(login).toHaveValue('');await expect(logout).toBeHidden();
+  await expect(page.locator('#operations')).toBeHidden();
+  await login.fill(process.env.PROMETHEUS_ADMIN_TOKEN);await submit.click();
+  await expect(logout).toBeVisible();await expect(page.locator('#access-codes')).toHaveValue('');
 });

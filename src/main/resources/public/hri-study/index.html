@@ -19,6 +19,9 @@
       <span class="brand-text"><strong>ZHAW SIRA Lab</strong><small>Coordination study</small></span>
     </a>
     <nav class="header-actions" aria-label="Study tools">
+      <button id="session-exit" class="utility exit-button" type="button" aria-label="Exit session" title="Exit session and return to code entry" hidden>
+        <svg aria-hidden="true"><use href="study-icons.svg#exit"></use></svg>
+      </button>
       <a class="utility privacy-link" href="privacy.html" title="Privacy" target="_blank" rel="noopener">
         <svg aria-hidden="true"><use href="study-icons.svg#shield"></use></svg><span>Privacy</span>
       </a>
@@ -34,7 +37,7 @@
     <p>Read the participant information, make a few private choices, coordinate and try your activity, then answer a short questionnaire.</p>
     <p>Face, person and hand detectors process images in your browser. Only derived observations, your conversation, saved agreements and study answers are transmitted and recorded. Images and microphone audio are not uploaded or stored.</p>
     <form id="entry-form"><label for="credential">Session invitation</label>
-      <p id="invitation-hint" class="hint">If you have an access code, paste it here to start the session.</p>
+      <p id="invitation-hint" class="hint">Enter your access code to start or resume your session.</p>
       <input id="credential" type="password" autocomplete="off" required maxlength="43" aria-describedby="invitation-hint">
       <button type="submit">Start session</button>
     </form>

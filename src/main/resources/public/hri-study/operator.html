@@ -19,6 +19,9 @@
       <span class="brand-text"><strong>ZHAW SIRA Lab</strong><small>Coordination study · Operations</small></span>
     </a>
     <nav class="header-actions" aria-label="Study tools">
+      <button id="operator-logout" class="utility exit-button" type="button" aria-label="Log out" title="Log out" hidden>
+        <svg aria-hidden="true"><use href="study-icons.svg#exit"></use></svg>
+      </button>
       <a class="utility privacy-link" href="privacy.html" title="Privacy" target="_blank" rel="noopener">
         <svg aria-hidden="true"><use href="study-icons.svg#shield"></use></svg><span>Privacy</span>
       </a>
@@ -28,7 +31,7 @@
 <main id="main-content" tabindex="-1">
 <h1>Study sessions</h1><p>Provision invitations, record assistance and export complete research records. Synthetic, pilot and main datasets stay separate.</p>
 <p id="operator-notice" class="notice" role="status" hidden></p>
-<section class="card"><form id="operator-login"><label for="admin-credential">Operator credential</label><input id="admin-credential" type="password" autocomplete="off" required><p class="hint">Held only in this page’s memory. Never give it to a participant.</p><button>Open operations</button></form></section>
+<section id="operator-entry" class="card"><form id="operator-login"><label for="admin-credential">Operator credential</label><input id="admin-credential" type="password" autocomplete="off" required><p class="hint">Held only in this page’s memory. Never give it to a participant.</p><button>Open operations</button></form></section>
 <div id="operations" hidden>
 <section class="card"><h2>Cohorts</h2>
 <label for="dataset-mode">Dataset</label><select id="dataset-mode"><option>SYNTHETIC</option><option>PILOT</option><option>MAIN</option></select>

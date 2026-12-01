@@ -128,7 +128,7 @@ a { text-underline-offset: .18em; }
   stroke-linecap: round;
   stroke-linejoin: round;
 }
-.theme-toggle { width: 2.35rem; padding: 0; }
+.theme-toggle, .exit-button { width: 2.35rem; padding: 0; }
 [data-theme="light"] .theme-toggle .sun, [data-theme="dark"] .theme-toggle .moon { display: none; }
 
 main { max-width: 77rem; margin: auto; padding: 2rem 1.25rem 4rem; }

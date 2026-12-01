@@ -52,7 +52,23 @@ async function provision(retry=false){if(busy)return;busy=true;$('provision').di
   if(!retry)lastBatch={requestId:crypto.randomUUID(),mode:$('dataset-mode').value,count:Number($('batch-count').value),cohortId:$('cohort-select').value||null};
   try{const result=await api('batches',lastBatch);showInvitations(result.invitations);notice(result.replay?'This batch already exists. Its credentials were returned only on creation. Use explicit replacements for lost invitations.':'Invitations created. Copy or download the access codes before leaving this page.');$('retry-batch').hidden=true;await refresh();}
   catch(error){notice(error.message);$('retry-batch').hidden=false;}finally{busy=false;$('provision').disabled=false;}}
-$('operator-login').addEventListener('submit',async event=>{event.preventDefault();credential=$('admin-credential').value;$('admin-credential').value='';try{await refresh();$('operations').hidden=false;notice();}catch(error){credential='';$('operations').hidden=true;notice(error.message);}});
+$('operator-login').addEventListener('submit',async event=>{
+  event.preventDefault();
+  const field=$('admin-credential');
+  if(field.disabled)return;
+  credential=field.value;field.value='';field.disabled=true;
+  try{
+    await refresh();
+    $('operator-entry').hidden=true;$('operations').hidden=false;$('operator-logout').hidden=false;
+    notice();$('dataset-mode').focus();
+  }catch(error){credential='';notice(error.message);}
+  finally{field.disabled=false;}
+});
+$('operator-logout').addEventListener('click',()=>{
+  credential='';showInvitations([]);$('operations').hidden=true;
+  location.replace(location.pathname);
+});
+window.addEventListener('pageshow',event=>{if(event.persisted&&credential)location.reload();});
 $('batch-form').addEventListener('submit',event=>{event.preventDefault();void provision();});$('retry-batch').addEventListener('click',()=>void provision(true));
 function switchScope(preferred){
   page=0;lastBatch=null;$('retry-batch').hidden=true;$('attempt-rows').replaceChildren();

@@ -34,6 +34,23 @@ async function gesture(page,category){await page.evaluate(()=>{window.cameraFram
 async function capture(page,info,name,width){await page.setViewportSize({width,height:900});expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth)).toBe(true);await page.screenshot({path:info.outputPath(name+'.png'),fullPage:true});}
 async function finish(page){await page.locator('#finish').click();await page.getByRole('button',{name:'Save and finish'}).click();await expect(page.locator('#step-heading')).toHaveText('Your interaction is saved');await expect.poll(()=>page.evaluate(()=>window.cameraStream?.getTracks().every(t=>t.readyState==='ended')??true)).toBe(true);}
 
+test('exiting an active camera session stops capture and resumes the same interaction by code',async({page,request})=>{
+  const invitation=await invite(request,'guess');await fixtures(page);await open(page,invitation);
+  await expect(page.locator('#send')).toBeEnabled();
+  await page.evaluate(()=>{
+    window.addEventListener('pagehide',()=>{
+      sessionStorage.setItem('test.captureStopped',String(window.cameraStream.getTracks().every(track=>track.readyState==='ended')&&window.detectorsClosed>0));
+    },{once:true});
+  });
+  await page.getByRole('button',{name:'Exit session'}).click();
+  const code=page.getByLabel('Session invitation');await expect(code).toBeVisible();
+  expect(await page.evaluate(()=>sessionStorage.getItem('test.captureStopped'))).toBe('true');
+  expect(await page.evaluate(()=>window.cameraRequests.length)).toBe(0);
+  await code.fill(invitation.token);await page.getByRole('button',{name:'Start session'}).click();
+  await expect(page.locator('#send')).toBeEnabled();
+  await expect(page.locator('#heading')).toHaveAttribute('data-session',invitation.session.id);
+});
+
 test('landing is accurate and permission denial or detector failure leaves finish available',async({page,request},info)=>{
   await page.goto('/hri-study/');await expect(page.locator('#entry')).toContainText('Face, person and hand detectors process images in your browser.');
   for(const failure of [{denied:true},{modelFailure:true}]){

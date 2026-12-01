@@ -208,6 +208,11 @@ Name the cohort and select its tasks. For participants without a helper, select
 then copy the codes or choose **Download access codes** for a plain-text file with
 one code per line. Share the study URL separately and give each participant one code to enter.
 
+After copying any newly issued codes, use **Log out** in the operator navbar to return to
+the credential field. Participants can use **Exit session** in their navbar at any stage.
+The landing page accepts the same code to resume saved progress or a different code to
+open its session. Unsent drafts stay with the original session in the same browser tab.
+
 Select the same cohort to add another batch, see its sessions or export its JSON or CSV.
 Each invitation goes to a randomly chosen least-assigned task in that cohort. Replacements
 keep their assignment. Deleted sessions stop counting toward future allocations.

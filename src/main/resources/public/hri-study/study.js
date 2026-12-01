@@ -29,7 +29,7 @@ async function api(path,body,options={}) {
       try { for(const k of Object.keys(sessionStorage))if(k.startsWith('hri.'+id+'.'))sessionStorage.removeItem(k); } catch {}
       local('hri.active',null);local('hri.expired','1');
       stopStream();location.replace(location.pathname);
-    }
+    }else notice('This invitation is invalid. Check your access code and try again.');
   }
   if(!response.ok) { const detail=response.status===429?await response.json().catch(()=>({})):{};const error=new Error(response.status===401?'This invitation is invalid. Reopen the session with your invitation.'
     :response.status===429?(detail.message??'The service is busy. Your text is saved; check the submission status.')
@@ -113,7 +113,7 @@ function renderPage(page) {
   state.clock={server:Date.parse(page.serverTime),local:performance.now()};
   const previous=state.stage;state.page=page;const session=page.session;state.stage=session.stage;
   const complete=session.stage==='COMPLETE';
-  $('entry').hidden=true;$('workspace').hidden=complete;$('completion').hidden=!complete;
+  $('entry').hidden=true;$('session-exit').hidden=false;$('workspace').hidden=complete;$('completion').hidden=!complete;
   if(complete && previous!==session.stage){notice();$('completion-title').focus();}
   $('mode').textContent=session.mode==='SYNTHETIC'?'Synthetic test session':session.mode==='PILOT'?'Pilot session':'Study session';
   $('heading').textContent=page.title;$('heading').dataset.session=session.id;
@@ -277,6 +277,7 @@ async function refresh() {
     const changed=state.page?.session.id!==page.session.id;
     if(changed) {
       state.stage=null;state.limitReached=false;state.lastVision=null;state.cameraRequest=null;state.agreementSignature=null;state.events.clear();state.displayed.clear();state.cursor=null;$('messages').replaceChildren();state.page=page;
+      $('credential').value='';
       local('hri.active',JSON.stringify({id:page.session.id,token:state.token}));
       state.pending=parse(local(key('pending')));$('message').value=local(key('draft'))??'';
     }
@@ -323,6 +324,15 @@ async function sendSaved() {
   finally {state.busy=false;await refresh();renderPending();}
 }
 $('entry-form').addEventListener('submit',event=>{event.preventDefault();stopStream();state.token=$('credential').value.trim();local('hri.token',state.token);state.page=null;notice();void refresh();});
+$('session-exit').addEventListener('click',()=>{
+  state.token=null;state.stage=null;state.admitted=false;
+  local('hri.token',null);local('hri.active',null);
+  stopStream();camera.stop('Camera off.');
+  location.replace(location.pathname);
+});
+window.addEventListener('pageshow',event=>{
+  if(event.persisted&&state.token!==local('hri.token'))location.reload();
+});
 $('prediction').addEventListener('input',()=>local(state.predictionKey,$('prediction').value));
 $('prediction-form').addEventListener('submit',async event=>{event.preventDefault();try{await api('predictions',{revision:state.activity.revision,prediction:$('prediction').value});notice('Your prediction is saved. You may now accept the proposal in the conversation.');await refresh();}catch(error){notice(problem(error));}});
 async function changeScene(humanCount,probeStep) {
