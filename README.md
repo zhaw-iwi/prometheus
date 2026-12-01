@@ -2136,7 +2136,7 @@ uses negotiated question/response wording and observed person counts, with
 privacy postponement, explicit resumption and departure ending. Scene changes
 fence pending old-scene responses. Negotiated sign answers add optional preparation
 demonstrations, question-bound camera thumbs/open palm, wait/resume and renewed
-acceptance for mapping changes. Locked assessments, debrief, balanced allocation,
+acceptance for mapping changes. Locked assessments, completion on final submission, balanced allocation,
 operator workflows and analysis exports are implemented. A sustained local test
 qualifies four concurrent v2 simulation sessions at up to two such waves/hour on its bounded
 workload; the eight-session candidate exceeded the documented query allowance.
@@ -3045,7 +3045,7 @@ its original Gala trial evidence and references to files on the `agents` branch.
 
 Study assessment and operator workflows are available at `/hri-study/` and
 `/hri-study/operator.html`. Balanced allocation, replacement links, assistance notes,
-locked understanding/post forms, debrief and JSON/CSV exports are described in the
+locked understanding/post forms, completion on final submission and JSON/CSV exports are described in the
 [study implementation](.doc/papers/hri/IMPLEMENTATION.md) and
 [instrument/coding protocol](.doc/papers/hri/INSTRUMENTS.md). Use PILOT or MAIN for participants
 and SYNTHETIC for software validation. On the operator page, create a named

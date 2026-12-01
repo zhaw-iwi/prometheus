@@ -355,13 +355,15 @@ forms and cards use that snapshot on resume. Read [INSTRUMENTS.md](INSTRUMENTS.m
 for item sources, scoring, protocol timing and human coding rules.
 
 After `/finish`, immutable `ASSESSMENT_REFERENCE` captures the accepted terms,
-run/revision and outcome. Stages are ASSESSMENT -> POST -> DEBRIEF -> COMPLETE.
+run/revision and outcome. Stages are ASSESSMENT -> POST -> COMPLETE.
 `forms/understanding` and `forms/post` require exact versioned keys; submitted
 answers cannot change. Identical retries return the saved result. Optional ratings
 support explicit SKIP; exploratory ratings also support NOT_APPLICABLE in the UI.
 Understanding is open-reference with explicit unknown/not-applicable answers.
-`POST /api/study/complete` saves the completion receipt. Completion means procedure
-completion, not task success. JSON exports include transparent UMUX-LITE scores,
+Saving the final questionnaire records completion in the same transaction. The participant sees
+a thank-you. Older sessions waiting at DEBRIEF with a saved post form complete on startup.
+`POST /api/study/complete` remains available to earlier clients and is idempotent.
+Completion indicates that the participant finished the study procedure. JSON exports include transparent UMUX-LITE scores,
 missingness and separately named exploratory ratings; free text needs human coding.
 
 `/hri-study/operator.html` holds the admin credential only in page memory.

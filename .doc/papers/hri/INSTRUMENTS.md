@@ -16,7 +16,7 @@ attempt ID and does not consume another allocation. Report both denominators.
 
 Information/consent → background → initial intention → private choices →
 coordination → prediction before each acceptance → bounded trial and one revision
-→ open-reference understanding → experience questionnaire → debrief → receipt.
+→ open-reference understanding → submit the experience questionnaire → thank-you.
 No agreement and technical/time endings use the same applicable assessments;
 withdrawal closes immediately and remains in the dataset. An ending is not task
 success. Intention, secret, predictions and assessments never enter model context.
@@ -31,8 +31,8 @@ The v4 sign card requests three participant-authored yes/no questions. Existing 
 revision card is fixed from the first acceptance and disappears after a second.
 Do not manufacture compliance: retain early endings, deviations and assistance.
 The task card and terms remain visible during understanding; this measures
-interpretation with reference access, not unaided recall. Answers lock before
-debrief; optional missing responses are explicit. An operator cannot edit answers.
+interpretation with reference access, not unaided recall. Answers lock on submission.
+Optional missing responses are explicit. An operator cannot edit answers.
 
 ## Questionnaire
 

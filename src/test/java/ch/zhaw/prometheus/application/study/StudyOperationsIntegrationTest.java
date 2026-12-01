@@ -27,19 +27,35 @@ class StudyOperationsIntegrationTest {
         var answers=new HashMap<String,String>();materials.manifest().pre().forEach(i->answers.put(i.id(),i.kind().equals("rating7")?"4":"None"));sessions.form(token,"pre",answers);
         sessions.form(token,"intention",Map.of("intention","Private intention"));sessions.form(token,"private",Map.of("private","Private secret"));return invitation;}
     Map<String,String> postAnswers(){var answers=new HashMap<String,String>();materials.manifest().post().forEach(i->answers.put(i.id(),i.kind().equals("rating7")?"4":""));return answers;}
-    @Test void unsuccessfulAttemptCompletesLockedAssessmentsBeforeDebrief(){
+    @Test void finalQuestionnaireCompletesTheAttemptAndLocksItsAnswers(){
         var invite=ready();String token=invite.token();assertThrows(ResponseStatusException.class,()->sessions.form(token,"post",postAnswers()));
         sessions.finish(token,"NO_AGREEMENT");assertNull(sessions.page(token).debrief());assertThrows(ResponseStatusException.class,()->sessions.complete(token));
         var understanding=new HashMap<String,String>();sessions.page(token).fields().forEach(i->understanding.put(i.id(),"Not applicable."));
         sessions.form(token,"understanding",understanding);assertEquals(Stage.POST,sessions.page(token).session().stage());assertNull(sessions.page(token).debrief());
         sessions.form(token,"understanding",understanding);var changed=new HashMap<>(understanding);changed.put(changed.keySet().iterator().next(),"Changed after submission");assertThrows(ResponseStatusException.class,()->sessions.form(token,"understanding",changed));
-        var post=postAnswers();post.put("post.umux.capabilities","SKIP");post.put("post.effort","NOT_APPLICABLE");sessions.form(token,"post",post);
-        assertEquals(Stage.DEBRIEF,sessions.get(token).stage());assertTrue(sessions.page(token).debrief().contains("controlled simulations"));
-        sessions.complete(token);sessions.complete(token);assertEquals(Stage.COMPLETE,sessions.get(token).stage());
+        var post=postAnswers();post.put("post.umux.capabilities","SKIP");post.put("post.effort","NOT_APPLICABLE");
+        var complete=sessions.form(token,"post",post);assertEquals(Stage.COMPLETE,complete.stage());
+        assertEquals(complete.version(),sessions.form(token,"post",post).version());
+        post.put("post.effort","5");assertThrows(ResponseStatusException.class,()->sessions.form(token,"post",post));
+        assertEquals(complete.version(),sessions.complete(token).version());
         assertThrows(ResponseStatusException.class,()->turns.submit(token,new StudyTurns.Request(UUID.randomUUID(),0,"Resume")));
         var data=evidence.export(invite.session().id());assertTrue(data.path("manifest").path("procedureComplete").asBoolean());assertTrue(data.path("manifest").path("recordingComplete").asBoolean());
+        assertEquals(1,data.path("records").findValuesAsText("key").stream().filter("procedure:complete"::equals).count());
         assertEquals("NO_AGREEMENT",data.path("assessment").path("finishReason").asText());assertFalse(data.path("assessment").path("agreementAssessmentApplicable").asBoolean());assertTrue(data.path("assessment").path("umuxLite").path("raw0to100").isNull());
         assertTrue(data.path("records").toString().contains("ASSESSMENT_REFERENCE"));verifyNoInteractions(gateway);
+    }
+    @Test void earlierSubmittedQuestionnairesCompleteWithoutReopeningTheSession(){
+        var invitation=ready();
+        var attempt=attempts.findById(invitation.session().id()).orElseThrow();
+        attempt.advance(Stage.DEBRIEF);
+        attempts.saveAndFlush(attempt);
+        sessions.completeSubmittedDebriefs();
+        assertEquals(Stage.DEBRIEF,sessions.get(invitation.token()).stage());
+        forms.saveAndFlush(new StudyForm(attempt,"post",new Gson().toJson(postAnswers())));
+        sessions.completeSubmittedDebriefs();
+        sessions.completeSubmittedDebriefs();
+        assertEquals(Stage.COMPLETE,sessions.get(invitation.token()).stage());
+        assertEquals(1,evidence.export(attempt.id).path("records").findValuesAsText("key").stream().filter("procedure:complete"::equals).count());
     }
     @Test void frozenMaterialSnapshotSurvivesCurrentMaterialChange(){
         var invite=ready();String original=sessions.page(invite.token()).task();var modified=new Gson().toJsonTree(materials.manifest()).getAsJsonObject();

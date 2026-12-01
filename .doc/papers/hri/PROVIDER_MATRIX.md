@@ -22,7 +22,7 @@ are separately declared finite runs, not part of the initial sample.
 | `signs_journey.mjs` | Sign check-in requested with questions/mappings still missing; clarify then specify three questions and mappings | Paraphrased initial acceptance; swap only yes/no sign mappings, preserving questions and all other fields | Demonstrate before each acceptance; first answer, open-palm wait, Resume, revision retaining second question; fresh signs yield YES/YES/NO and finish |
 
 All rows include immutable private predictions, durable same-ID replay, private
-understanding/post questionnaires, debrief and COMPLETE receipt. API scripts submit
+understanding/post questionnaires and a COMPLETE record on final submission. API scripts submit
 synthetic display reports; actual rendering is covered separately by Playwright.
 
 ```powershell

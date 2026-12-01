@@ -5,7 +5,9 @@ import java.security.*;
 import java.time.Instant;
 import java.util.*;
 import com.google.gson.Gson;
+import org.springframework.boot.context.event.ApplicationReadyEvent;
 import org.springframework.beans.factory.annotation.Value;
+import org.springframework.context.event.EventListener;
 import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -221,13 +223,27 @@ public class StudySessions {
             ownership.provision(agent.getId());
             attempt.advance(Stage.COORDINATION);
             attempts.saveAndFlush(attempt); recorder.provisioned(attempt,agent);
-        } else attempt.advance(switch(expected){case PRE->Stage.INTENTION;case INTENTION->Stage.PRIVATE;case ASSESSMENT->Stage.POST;case POST->Stage.DEBRIEF;default->throw new IllegalStateException();});
-        var result=saved(attempt); recorder.procedure(attempt,"form:"+kind); return result;
+        } else attempt.advance(switch(expected){case PRE->Stage.INTENTION;case INTENTION->Stage.PRIVATE;case ASSESSMENT->Stage.POST;case POST->Stage.COMPLETE;default->throw new IllegalStateException();});
+        var result=saved(attempt);
+        recorder.procedure(attempt,"form:"+kind);
+        if (expected==Stage.POST) recorder.procedure(attempt,"complete");
+        return result;
+    }
+    // Earlier releases saved the final form before asking for a separate completion click.
+    @EventListener(ApplicationReadyEvent.class)
+    @Transactional
+    public void completeSubmittedDebriefs() {
+        for (UUID id : attempts.withSubmittedPostFormAt(Stage.DEBRIEF)) {
+            attempts.lockById(id).filter(a -> a.stage==Stage.DEBRIEF).ifPresent(this::completeDebrief);
+        }
     }
     @Transactional
     public View complete(String token){
         var attempt=require(token,true);if(attempt.stage==Stage.COMPLETE)return view(attempt);
-        open(attempt);stage(attempt,Stage.DEBRIEF);attempt.advance(Stage.COMPLETE);
+        open(attempt);stage(attempt,Stage.DEBRIEF);return completeDebrief(attempt);
+    }
+    private View completeDebrief(StudyAttempt attempt) {
+        attempt.advance(Stage.COMPLETE);
         var result=saved(attempt);recorder.procedure(attempt,"complete");return result;
     }
     @Transactional

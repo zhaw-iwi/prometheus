@@ -131,9 +131,13 @@ async function assessment(page,request,invitation,info,missing=false) {
   for(const field of await page.locator('#fields select').all())await field.selectOption(missing?'SKIP':'4');
   await screenshot(page,info,'questionnaire-desktop');await screenshot(page,info,'questionnaire-mobile',390);
   await page.reload();await expect(page.locator('#fields select').first()).toHaveValue(missing?'SKIP':'4');
-  await page.getByRole('button',{name:'Save questionnaire'}).click();await expect(page.locator('#terminal-title')).toHaveText('About this study');
-  await screenshot(page,info,'debrief-mobile',390);await page.getByRole('button',{name:'Finish study and save receipt'}).click();
-  await expect(page.locator('#terminal-title')).toHaveText('Your study is complete');await page.reload();await expect(page.locator('#receipt')).toContainText(invitation.session.id);
+  await page.getByRole('button',{name:'Submit questionnaire and finish'}).click();
+  const complete=page.getByRole('heading',{name:'Your study is complete'});
+  await expect(complete).toBeFocused();
+  await expect(page.getByText('Thank you for participating.',{exact:true})).toBeVisible();
+  await expect(page.locator('#main-content button:visible')).toHaveCount(0);
+  await expect(page.locator('#receipt')).toBeHidden();
+  await screenshot(page,info,'completion-mobile',390);await page.reload();await expect(complete).toBeVisible();
   const data=await exported(request,invitation);expect(data.manifest.procedureComplete).toBe(true);expect(data.manifest.recordingComplete).toBe(true);
   expect(data.assessment.umuxLite.raw0to100).toBe(missing?null:50);
   expect(data.records.filter(r=>r.kind==='ASSESSMENT_REFERENCE')).toHaveLength(1);
@@ -361,7 +365,7 @@ test('offline drafts survive reconnect and long untrusted text renders safely',a
   expect(media).toEqual([]);expect(await page.evaluate(()=>window.mediaRequests)).toBe(0);
 });
 
-for(const reason of ['NO_AGREEMENT','TECHNICAL'])test(`unsuccessful ${reason} reaches assessment and debrief`,async({page,request},info)=>{
+for(const reason of ['NO_AGREEMENT','TECHNICAL'])test(`unsuccessful ${reason} completes after the questionnaire`,async({page,request},info)=>{
   const invitation=await invite(request,true);await open(page,invitation);
   if(reason==='TECHNICAL'){
     await page.route('**/api/study/turns',r=>r.fulfill({status:503,body:'Fault fixture'}),{times:1});

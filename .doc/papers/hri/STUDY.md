@@ -93,8 +93,8 @@ their time limits and exact wording after the pilot.
 | Task preparation | Show the assigned task card; capture initial free-form intention before a detailed checklist, then any private preferences. Keep these records out of the model context |
 | Coordination | Let the participant specify the task in their own words. Record proposals, clarifications, acceptance, and the committed agreement snapshot |
 | Revision and trial | Present one standardized revision at the defined point; capture the revised agreement and unchanged terms. Run only the authorized bounded trial/probe |
-| Assessment | Capture understanding, usability, experience, and open comments before a researcher-provided corrective explanation |
-| Completion/debrief | Persist completion and export status, provide a receipt, explain the simulation where applicable, and close the session without deleting its record |
+| Assessment | Capture understanding, usability, experience, and open comments |
+| Completion | Save the final questionnaire and completion record together, then thank the participant |
 
 Every relevant stage needs a path for task failure, technical failure, timeout,
 and voluntary withdrawal. A participant who cannot reach agreement should still

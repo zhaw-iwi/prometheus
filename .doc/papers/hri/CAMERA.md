@@ -27,7 +27,8 @@ does not finish participation. Reflection offers **Continue to questionnaire**;
 the participant confirms the ending reason. Manual finishing remains available
 without agreement or after technical failure. Understanding questions are answered
 with saved terms available, followed by two UMUX-LITE items, four separate exploratory
-ratings and two optional comments. Answers lock before debrief. Keep the planned
+ratings and two optional comments. Submitting the questionnaire locks the answers
+and completes the session. Keep the planned
 revision and interruption probes; missing probes are missing evidence, not success.
 
 ## Implementation boundaries

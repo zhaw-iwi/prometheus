@@ -76,7 +76,7 @@ function renderPreparation(page) {
   const stage=page.session.stage;
   $('step-heading').textContent=({INFORMATION:'Before you begin',PRE:'A little background',INTENTION:'Your initial intention',PRIVATE:'Your private choices',ASSESSMENT:'Your interaction is saved',POST:'Your experience'})[stage]??'Preparation';
   $('information').textContent=stage==='INFORMATION'?page.information:stage==='PRIVATE'?'These answers are saved separately and are not shown to the assistant.':assessmentStages.has(stage)
-    ?'Your answers are private and lock when submitted. You may review the saved conversation and terms below. Use “I don’t know” or “Not applicable” when needed. Feedback follows after both forms.':'Use fictional information. You can write “prefer not to say” for background questions.';
+    ?'Your answers are private and lock when submitted. You may review the saved conversation and terms below. Use “I don’t know” or “Not applicable” when needed.':'Use fictional information. You can write “prefer not to say” for background questions.';
   $('helper-information').hidden = !page.camera || page.session.scenario !== 'context' || !['INFORMATION', 'PRIVATE'].includes(stage);
   $('preparation-task').textContent=page.task??''; $('preparation-task').hidden=!page.task;
   $('fields').replaceChildren(); const saved=parse(local(key('form.'+stage)),{});
@@ -104,18 +104,21 @@ function renderPreparation(page) {
       }
       $('fields').append(wrapper);
     }
-    $('continue').textContent=stage==='PRIVATE'?'Begin conversation':stage==='ASSESSMENT'?'Save understanding answers':stage==='POST'?'Save questionnaire':'Save and continue';
+    $('continue').textContent=stage==='PRIVATE'?'Begin conversation':stage==='ASSESSMENT'?'Save understanding answers':stage==='POST'?'Submit questionnaire and finish':'Save and continue';
   }
 }
 function renderPage(page) {
   state.clock={server:Date.parse(page.serverTime),local:performance.now()};
   const previous=state.stage;state.page=page;const session=page.session;state.stage=session.stage;
-  $('entry').hidden=true;$('workspace').hidden=false;$('mode').textContent=session.mode==='SYNTHETIC'?'Synthetic test session':session.mode==='PILOT'?'Pilot session':'Study session';
+  const complete=session.stage==='COMPLETE';
+  $('entry').hidden=true;$('workspace').hidden=complete;$('completion').hidden=!complete;
+  if(complete && previous!==session.stage){notice();$('completion-title').focus();}
+  $('mode').textContent=session.mode==='SYNTHETIC'?'Synthetic test session':session.mode==='PILOT'?'Pilot session':'Study session';
   $('heading').textContent=page.title;$('heading').dataset.session=session.id;
   $('progress').textContent=interactive.has(session.stage)?'Conversation · Review and coordinate the activity in your own words.'
-    :assessmentStages.has(session.stage)?'Assessment · Task interaction has ended.':session.stage==='DEBRIEF'?'Answers saved · Debrief':closed.has(session.stage)?'Session closed':'Preparation · Your progress is saved after each step.';
+    :assessmentStages.has(session.stage)?'Assessment · Task interaction has ended.':closed.has(session.stage)?'Session closed':'Preparation · Your progress is saved after each step.';
   $('preparation').hidden=!['INFORMATION','PRE','INTENTION','PRIVATE','ASSESSMENT','POST'].includes(session.stage);
-  $('interaction').hidden=!interactive.has(session.stage)&&!assessmentStages.has(session.stage);$('terminal').hidden=!closed.has(session.stage)&&session.stage!=='DEBRIEF';
+  $('interaction').hidden=!interactive.has(session.stage)&&!assessmentStages.has(session.stage);$('terminal').hidden=!closed.has(session.stage)||complete;
   $('composer').hidden=!interactive.has(session.stage);$('finish').hidden=!interactive.has(session.stage);
   $('withdraw').hidden=closed.has(session.stage);
   if(!$('preparation').hidden&&previous!==session.stage)renderPreparation(page);
@@ -128,11 +131,9 @@ function renderPage(page) {
   else if(!interactive.has(session.stage)&&(camera.running||camera.starting)){camera.stop('Camera off. Your interaction has ended.');}
   shield();
   if(!$('terminal').hidden) {
-    $('terminal-title').textContent=session.stage==='WITHDRAWN'?'You have withdrawn':session.stage==='DEBRIEF'?'About this study':session.stage==='COMPLETE'?'Your study is complete':'This session is closed';
-    $('terminal-copy').textContent=['DEBRIEF','COMPLETE'].includes(session.stage)?page.debrief
-      :session.stage==='WITHDRAWN'?'Further interaction has stopped. The session is recorded as withdrawn.':'Your saved record is retained. Further task messages are unavailable in this session.';
+    $('terminal-title').textContent=session.stage==='WITHDRAWN'?'You have withdrawn':'This session is closed';
+    $('terminal-copy').textContent=session.stage==='WITHDRAWN'?'Further interaction has stopped. The session is recorded as withdrawn.':'Your saved record is retained. Further task messages are unavailable in this session.';
     $('receipt').textContent='Session receipt: '+session.id;
-    $('complete').hidden=session.stage!=='DEBRIEF';
   }
   if(previous!==session.stage && previous!=null && session.stage!=='INFORMATION'){window.scrollTo(0,0);telemetry('STAGE_VIEW',session.stage);}
 }
@@ -349,7 +350,6 @@ $('finish').addEventListener('click',()=>$('finish-dialog').showModal());$('keep
 $('finish-form').addEventListener('submit',async event=>{event.preventDefault();try{await api('finish',{reason:$('finish-reason').value});$('finish-dialog').close();notice();await refresh();}catch(error){notice(problem(error));}});
 $('withdraw').addEventListener('click',()=>$('withdraw-dialog').showModal());$('stay').addEventListener('click',()=>$('withdraw-dialog').close());
 $('confirm-withdraw').addEventListener('click',async()=>{try{await api('withdraw',{});$('withdraw-dialog').close();notice();await refresh();}catch(error){notice(problem(error));}});
-$('complete').addEventListener('click',async()=>{try{await api('complete',{});notice();await refresh();}catch(error){notice(problem(error));}});
 window.addEventListener('online',()=>{telemetry('RECONNECT','network');void refresh();void stream();});
 window.addEventListener('offline',()=>{state.wasOffline=true;$('connection').textContent='Offline · draft saved';notice('You are offline. Your draft is saved in this tab.');stopStream();});
 document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')void refresh();});

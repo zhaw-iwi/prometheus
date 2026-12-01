@@ -96,8 +96,8 @@ test('camera gestures demonstrate, consume one held sign, wait, revise and lead 
   await page.getByRole('button',{name:'Continue to questionnaire'}).click();await page.getByRole('button',{name:'Save and finish'}).click();await expect(page.locator('#step-heading')).toHaveText('Your interaction is saved');
   expect(await page.evaluate(()=>window.cameraStream.getTracks().every(t=>t.readyState==='ended'))).toBe(true);
   for(const field of await page.locator('#fields textarea').all())await field.fill('The mapping changed; questions and wait remained.');await page.getByRole('button',{name:'Save understanding answers'}).click();await expect(page.locator('#step-heading')).toHaveText('Your experience');
-  for(const field of await page.locator('#fields select').all())await field.selectOption('4');await capture(page,info,'camera-post',390);await page.getByRole('button',{name:'Save questionnaire'}).click();
-  await expect(page.locator('#terminal-copy')).toContainText('browser-based estimates');await page.locator('#complete').click();
+  for(const field of await page.locator('#fields select').all())await field.selectOption('4');await capture(page,info,'camera-post',390);await page.getByRole('button',{name:'Submit questionnaire and finish'}).click();
+  await expect(page.getByText('Thank you for participating.',{exact:true})).toBeVisible();
   const data=await (await request.get(`/admin/study/attempts/${i.session.id}/export`,{headers:admin})).json();expect(data.manifest.procedureComplete).toBe(true);expect(data.manifest.recordingComplete).toBe(true);expect(data.agreements).toHaveLength(2);
   expect(JSON.stringify(data)).not.toContain('data:image');expect(await page.evaluate(()=>window.cameraRequests.every(r=>r.audio===false))).toBe(true);
   await fs.writeFile(info.outputPath('camera-export.json'),JSON.stringify(data,null,2));
