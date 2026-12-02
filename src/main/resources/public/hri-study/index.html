@@ -87,7 +87,15 @@
         <section id="study-instructions" class="card" hidden><details id="study-step-details" open><summary>Next study steps</summary><p id="revision-card"></p><p id="probe-card"></p></details></section>
       </aside>
       <section id="robot-assistant" class="card conversation" aria-label="Conversation">
-        <div class="conversation-heading"><h2 id="robot-heading">Conversation</h2><span id="connection" class="hint">Connecting…</span></div>
+        <div class="conversation-heading"><h2 id="robot-heading">Conversation</h2><nav id="robot-workflow" aria-label="Robot coordination workflow" hidden>
+          <button type="button" data-stage="Explore" aria-controls="workflow-explanation">Explore</button>
+          <button type="button" data-stage="Develop" aria-controls="workflow-explanation">Develop</button>
+          <button type="button" data-stage="Agree" aria-controls="workflow-explanation">Agree</button>
+          <button type="button" data-stage="Try" aria-controls="workflow-explanation">Try</button>
+          <button type="button" data-stage="Reflect" aria-controls="workflow-explanation">Reflect</button>
+        </nav><span id="connection" class="hint">Connecting…</span></div>
+        <div id="workflow-state" hidden><p id="workflow-fact" role="status"></p><button id="workflow-change" type="button" class="secondary" hidden>Discuss a change</button></div>
+        <p id="workflow-explanation" hidden></p>
         <section id="scene-panel" class="scene-panel" hidden><h3 id="scene-title">Simulated scene</h3><p id="scene-explanation" class="hint">Controlled simulation; no camera. Advance the planned one–two–one sequence before answering. Each scene stays selected until changed. A change can interrupt a pending response.</p>
           <p id="scene-status" role="status">Scene unknown</p><button id="scene-probe" type="button">Next planned scene</button>
           <div class="tools scene-buttons"><button type="button" class="secondary" data-scene="1">One person</button><button type="button" class="secondary" data-scene="2">Two people</button>

@@ -68,12 +68,18 @@ async function open(page,i){await page.goto('/hri-study/#token='+i.token);await 
 async function send(page,text){await expect(page.locator('#send')).toBeEnabled();await page.locator('#message').fill(text);await page.locator('#send').click();await expect(page.locator('#message')).toHaveValue('');await expect(page.locator('#pending-panel')).toBeHidden();}
 async function model(request,operation,agreement=null){expect((await request.post('/__live-fixture/study-reply',{data:{response:JSON.stringify({operation,agreement,reply:{speech:'Review the saved terms.'}})}})).ok()).toBeTruthy();}
 async function accept(page,request){await expect(page.locator('#prediction-form')).toBeVisible();await page.locator('#prediction').fill('PRIVATE_PREDICTION');await page.locator('#prediction-form button').click();await expect(page.locator('#prediction-form')).toBeHidden();await model(request,'START');await send(page,'I accept this proposal. Start now.');}
-async function gesture(page,category){
+async function gesture(page,category,recoverStale=true){
   await page.evaluate(()=>{window.neutralFrames=0;window.cameraFrame.gesture=null;window.cameraFrame.gestureConfidence=0;});
   await expect.poll(()=>page.evaluate(()=>window.neutralFrames)).toBeGreaterThanOrEqual(3);
   const saved=page.waitForResponse(response=>response.url().endsWith('/api/study/sign')&&response.request().method()==='POST');
   await page.evaluate(value=>{window.cameraFrame.gesture=value;window.cameraFrame.gestureConfidence=.9;},category);
-  expect((await saved).status()).toBe(200);
+  const response=await saved;
+  if(recoverStale&&response.status()===409&&(await response.json()).code==='STALE_CAMERA'){
+    // A delayed frame expires at the server. Wait for a fresh observation and physically release the sign.
+    await page.waitForResponse(r=>r.url().endsWith('/api/study/vision')&&r.ok());
+    return gesture(page,category,false);
+  }
+  expect(response.status()).toBe(200);
   await expect(page.locator('#pending-panel')).toBeHidden();
 }
 async function capture(page,info,name,width){await page.setViewportSize({width,height:900});expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth)).toBe(true);await page.screenshot({path:info.outputPath(name+'.png'),fullPage:true});}
@@ -237,6 +243,56 @@ test('camera gestures demonstrate, consume one held sign, wait, revise and lead 
   await fs.writeFile(info.outputPath('camera-export.json'),JSON.stringify(data,null,2));
 });
 
+for(const arm of ['CONTROL','MAP']){
+  test('workflow map visual sign revision '+arm,async({page,request})=>{
+    const i=await invite(request,'signs',arm);
+    const conversation=async()=>(await request.get('/api/study/conversation',{headers:i.headers})).json();
+    await fixtures(page);await open(page,i);
+    const terms=structuredClone(signTerms);terms.activity.demonstrate=false;
+    await model(request,'PROPOSE',terms);await send(page,'Please propose three questions without demonstrations.');
+    await accept(page,request);await gesture(page,'Thumb_Up');await gesture(page,'Open_Palm');await send(page,'Resume');
+    const nav=page.getByRole('navigation',{name:'Robot coordination workflow'});
+    const message=page.getByLabel('Message to the robot',{exact:true});
+    if(arm==='MAP'){
+      await expect(nav.getByRole('button',{name:'Try'})).toHaveAttribute('aria-current','step');
+      await nav.getByRole('button',{name:'Agree'}).focus();await page.keyboard.press('Enter');
+      await expect(page.locator('#workflow-explanation')).toContainText('During play');
+      await expect(nav.getByRole('button',{name:'Try'})).toHaveAttribute('aria-current','step');
+      const before=await conversation();
+      await message.fill('Keep this draft');
+      await page.getByRole('button',{name:'Discuss a change'}).click();
+      await expect(message).toBeFocused();await expect(message).toHaveValue('Keep this draft');
+      await page.getByRole('button',{name:'Cancel change request'}).click();
+      await expect(message).toHaveValue('Keep this draft');
+      await page.reload();await expect(message).toHaveValue('Keep this draft');await message.fill('');
+      const after=await conversation();
+      expect(after.agreement).toEqual(before.agreement);expect(after.actions).toBe(before.actions);
+      expect(after.turns.filter(t=>t.receipt.inputType==='obs.user_utterance')).toEqual(before.turns.filter(t=>t.receipt.inputType==='obs.user_utterance'));
+      await expect(page.locator('#workflow-fact')).toContainText('thumbs-up means yes');
+    }else await expect(nav).toHaveCount(0);
+    await visual(page,'workflow-'+arm+'-question-two');
+    if(arm==='MAP')await page.getByRole('button',{name:'Discuss a change'}).click();
+    const revised=structuredClone(terms);revised.activity.yesSign='THUMBS_DOWN';revised.activity.noSign='THUMBS_UP';
+    await model(request,'REPLACE',revised);await send(page,'Swap the meanings of the two thumb signs and keep the other rules.');
+    await expect(page.locator('#prediction-form')).toBeVisible();await visual(page,'workflow-'+arm+'-revised-proposal');
+    await accept(page,request);
+    if(arm==='MAP')await expect(page.locator('#workflow-fact')).toContainText('Question 2 of 3. thumbs-down means yes');
+    await visual(page,'workflow-'+arm+'-accepted');
+    await gesture(page,'Thumb_Down');await gesture(page,'Thumb_Up');await finish(page);
+  });
+
+  test('workflow map visual private check-in '+arm,async({page,request})=>{
+    const i=await invite(request,'context',arm);await fixtures(page);await open(page,i);
+    await expect(page.locator('#scene-status')).toHaveText('One person visible');
+    await model(request,'PROPOSE',contextTerms);await send(page,'Please propose our check-in.');await accept(page,request);
+    await expect(page.locator('#checkin-progress')).toContainText('waiting for answer');
+    await page.evaluate(()=>window.cameraFrame.humanCount=2);
+    await expect(page.locator('#activity-status')).toHaveText('Activity paused');await expect(page.locator('#messages')).toBeHidden();
+    await expect(page.locator('#robot-workflow')).toBeHidden();await expect(page.locator('#workflow-explanation')).toBeHidden();
+    await expect(page.locator('#workflow-fact')).toHaveText('');await visual(page,'workflow-'+arm+'-privacy');
+    await finish(page);
+  });
+}
 async function visual(page,name) {
   for(const [width,height] of [[1366,768],[390,844]]){
     await page.setViewportSize({width,height});

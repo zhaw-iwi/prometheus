@@ -102,6 +102,8 @@ function renderWorkflow(page) {
   const cockpit=redesigned && interactive.has(session.stage);
   document.body.classList.toggle('guided-session',cockpit);
   $('numbered-guide').hidden=!cockpit;
+  document.body.classList.toggle('workflow-session',cockpit&&session.workflowCondition==='MAP');
+  if(!cockpit||session.workflowCondition!=='MAP'){state.inspectedStage=null;$('robot-workflow').hidden=true;$('workflow-state').hidden=true;$('workflow-explanation').hidden=true;}
   $('robot-heading').textContent=redesigned?'Robot assistant':'Conversation';
   $('robot-assistant').setAttribute('aria-label',$('robot-heading').textContent);
   $('composer').querySelector('label').textContent=redesigned?'Message to the robot':'Your message';
@@ -283,6 +285,7 @@ function renderActivity(activity) {
   state.signScope=parse(activity.signScope);const signs=parse(activity.signs);
   if(activity.guideProgress){
     renderCurrentInstruction(activity,signs,checkin);
+    renderRobotWorkflow();
     requestAnimationFrame(()=>{if(!readingEarlier)log.scrollTop=log.scrollHeight;});
   }
   else renderStudySteps(activity,signs);
@@ -290,6 +293,47 @@ function renderActivity(activity) {
   $('sign-progress').textContent=signs?`${signs.answers.length} answer(s) recorded. ${signs.status==='WAITING'?'Waiting: the current question is still unanswered.':signs.outcome?'Recorded result: '+signs.outcome.toLowerCase().replaceAll('_',' '):''}`:'';
   signButtons();
 }
+const stageExplanations={
+  Explore:'Ask what the robot can do or describe an idea.',
+  Develop:'Explain the goal, roles and rules in your own words.',
+  Agree:'Review a proposal and decide whether to accept it. During play you can discuss a change.',
+  Try:'Use the rules you have accepted. You can pause or discuss a change while a question is open.',
+  Reflect:'Discuss what happened and what you would change next time.'
+};
+function renderRobotWorkflow(){
+  const workflow=state.activity?.workflow;
+  const show=state.page?.session.workflowCondition==='MAP' && interactive.has(state.stage) && !!workflow;
+  const privateScene=state.shielded || workflow?.status==='PRIVATE';
+  $('robot-workflow').hidden=!show||privateScene;
+  $('workflow-state').hidden=!show||privateScene;
+  if(!show||privateScene)state.inspectedStage=null;
+  const detail=$('workflow-explanation');
+  detail.hidden=!show||privateScene||!state.inspectedStage;
+  detail.textContent=detail.hidden?'':stageExplanations[state.inspectedStage];
+  for(const button of $('robot-workflow').children){
+    const current=show&&!privateScene&&button.dataset.stage===workflow.stage;
+    if(current)button.setAttribute('aria-current','step');else button.removeAttribute('aria-current');
+    button.setAttribute('aria-expanded',String(!detail.hidden&&button.dataset.stage===state.inspectedStage));
+  }
+  const fact=show&&!privateScene?workflow.fact:'';
+  if($('workflow-fact').textContent!==fact)$('workflow-fact').textContent=fact;
+  const change=$('workflow-change');
+  change.hidden=!show||privateScene||!workflow.discussChange||state.limitReached;
+  const drafting=!!local(key('change-draft'));
+  change.textContent=drafting?'Cancel change request':'Discuss a change';
+  $('message').placeholder=show&&drafting&&!privateScene?'What would you like to change?':'';
+}
+$('robot-workflow').addEventListener('click',event=>{
+  const stage=event.target.closest('button')?.dataset.stage;
+  if(!stage||!stageExplanations[stage]||state.shielded)return;
+  state.inspectedStage=stage===state.inspectedStage?null:stage;
+  renderRobotWorkflow();
+});
+$('workflow-change').addEventListener('click',()=>{
+  if(!state.activity?.workflow?.discussChange||state.shielded)return;
+  local(key('change-draft'),local(key('change-draft'))?null:'1');
+  state.inspectedStage=null;renderRobotWorkflow();$('message').focus();
+});
 function renderCurrentInstruction(activity,signs,context) {
   const guide=state.page.guide, progress=activity.guideProgress, scenario=state.page.session.scenario;
   const ended=state.phase==='REFLECTION'||!!signs?.outcome||!!context?.outcome||!!parse(activity.game)?.outcome;
@@ -398,7 +442,7 @@ function reconcile(receipt) {
   if(!state.pending||receipt.requestId!==state.pending.requestId)return;
   if(receipt.status==='COMMITTED'||receipt.status==='REJECTED') {
     if(receipt.status==='COMMITTED'){state.page.session.turnVersion=receipt.committedTurn;local(key('recovery'),null);notice();}
-    if(receipt.status==='COMMITTED'&&$('message').value===state.pending.text) { $('message').value='';local(key('draft'),''); }
+    if(receipt.status==='COMMITTED'&&$('message').value===state.pending.text) { $('message').value='';local(key('draft'),'');local(key('change-draft'),null); }
     if(receipt.status==='REJECTED')notice('The pending submission was not applied. Your draft is preserved.');
     if(state.pending.kind==='scene')state.again=true;
     pending(null);
@@ -591,9 +635,11 @@ window.addEventListener('online',()=>void renewPresence());
 document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')void renewPresence();});
 function observationTime(){return new Date((state.clock?.server??Date.now())+performance.now()-(state.clock?.local??performance.now())).toISOString();}
 function shield(){
+  const previous=state.shielded;
   state.shielded=!!(state.page?.camera&&interactive.has(state.stage)&&state.page.session.scenario==='context'&&(!state.cameraReady||state.cameraCount!==1));
   if(numberedGuide(state.page?.session)){
     $('guide-prediction').hidden=state.shielded;
+    if(previous!==state.shielded&&state.page.session.workflowCondition==='MAP')renderRobotWorkflow();
     $('pending-text').hidden=state.shielded;
     $('composer').classList.toggle('private-scene',state.shielded);
   }
