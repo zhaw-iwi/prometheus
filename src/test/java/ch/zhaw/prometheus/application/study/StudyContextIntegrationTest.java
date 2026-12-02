@@ -28,8 +28,11 @@ class StudyContextIntegrationTest {
         materials.manifest().pre().forEach(i->pre.put(i.id(),i.kind().equals("rating7")?"4":"None"));sessions.form(token,"pre",pre);
         sessions.form(token,"intention",Map.of("intention","A fictional routine"));sessions.form(token,"private",Map.of("private","private-context-preference"));
         when(gateway.infer(any())).thenReturn(update("PROPOSE",StudyContextTest.contract()));say(token,"Propose my fictional check-in.");
+        String accept="Those conditions sound right. Let us start.";
+        assertThrows(StudySubmissionConflict.class,()->say(token,accept));
         procedure.predict(token,Map.of("revision",procedure.view(token).revision(),"prediction","private-context-prediction"));
-        when(gateway.infer(any())).thenReturn(update("START",null));say(token,"Start now");return invite;
+        when(gateway.infer(any())).thenReturn(update("SUPPORT",null));say(token,accept);
+        assertEquals("EXECUTION",turns.conversation(token).phase());return invite;
     }
     StudyTurns.View say(String token,String text){var result=turns.submit(token,new StudyTurns.Request(UUID.randomUUID(),sessions.get(token).turnVersion(),text));assertEquals(StudyTurn.Status.COMMITTED,result.status());return result;}
     StudyTurns.SceneRequest sceneRequest(String token,Integer count){return new StudyTurns.SceneRequest(UUID.randomUUID(),procedure.view(token).sceneVersion(),count,Instant.now().toString());}
@@ -57,11 +60,30 @@ class StudyContextIntegrationTest {
         }
         assertEquals("PAUSED",turns.conversation(token).phase());assertFalse(evidence.participantEvents(token).toString().contains("SENSITIVE_LATE_REPLY"));
         assertTrue(procedure.view(token).context().contains("POSTPONED"));
+        var status=say(token,"Where are we?").responsePayload();
+        assertTrue(status.contains("one-person"));assertFalse(status.contains("medication"));
         scene(token,1);assertEquals("PAUSED",turns.conversation(token).phase());say(token,"Resume");
         var beforePending=com.google.gson.JsonParser.parseString(before).getAsJsonObject().get("pending");
         assertEquals(beforePending,com.google.gson.JsonParser.parseString(procedure.view(token).context()).getAsJsonObject().get("pending"));
         say(token,"No");assertEquals("REFLECTION",turns.conversation(token).phase());
         assertTrue(evidence.export(invite.session().id()).path("manifest").path("recordingComplete").asBoolean());
+    }
+    @Test void shorterSupportIsAcceptedWhilePausedAndUsedOnlyAfterExplicitResume(){
+        var invitation=ready();String token=invitation.token();
+        scene(token,1);scene(token,2);scene(token,1);
+        var pending=com.google.gson.JsonParser.parseString(procedure.view(token).context()).getAsJsonObject().get("pending");
+        var changed=StudyContextTest.contract();
+        changed.getAsJsonObject("activity").addProperty("noReply","A reminder may help.");
+        when(gateway.infer(any())).thenReturn(update("REPLACE",changed));say(token,"Replace the support wording with a shorter, neutral reply.");
+        procedure.predict(token,Map.of("revision",procedure.view(token).revision(),"prediction","PRIVATE_CONTEXT"));
+        when(gateway.infer(any())).thenReturn(update("START",null));say(token,"Start now");
+        assertEquals("PAUSED",turns.conversation(token).phase());
+        scene(token,1);say(token,"Resume");
+        assertEquals(pending,com.google.gson.JsonParser.parseString(procedure.view(token).context()).getAsJsonObject().get("pending"));
+        assertTrue(say(token,"No").responsePayload().contains("A reminder may help."));
+        var score=evidence.export(invitation.session().id()).at("/assessment/revision");
+        assertTrue(score.path("assignedAccepted").asBoolean());assertTrue(score.path("revisedTermsUsed").asBoolean());
+        assertTrue(score.path("paused").asBoolean());assertTrue(score.path("resumed").asBoolean());
     }
     @Test void delayedDisplayIsWithheldButConfirmedPriorDisplayAndRawResearchEvidenceSurvive() {
         var invite=ready();String token=invite.token();var first=scene(token,1);

@@ -119,7 +119,7 @@ public class StudyTurns {
             if(visual)limits.checkCamera(attempt);else limits.check(attempt);
             admission.acquire(attempt.id);
             if(scene) {
-                if(!visual && !"context".equals(attempt.scenario) || request.expectedTurn()!=attempt.sceneVersion) throw failure(HttpStatus.CONFLICT,"Refresh the scene first");
+                if(!visual && !"context".equals(attempt.scenario) || request.expectedTurn()!=attempt.sceneVersion) throw new StudySubmissionConflict(StudySubmissionConflict.Reason.STALE_CAMERA);
                 var payload=com.google.gson.JsonParser.parseString(request.text()).getAsJsonObject();
                 if(!ch.zhaw.prometheus.model.event.ObservationEvidence.fresh(ch.zhaw.prometheus.model.event.ObservationEvidence.observed(payload),Instant.now(),15,2))
                     throw failure(HttpStatus.BAD_REQUEST,"The observation is no longer current");
@@ -128,7 +128,7 @@ public class StudyTurns {
                     var old=com.google.gson.JsonParser.parseString(attempt.scenePayload).getAsJsonObject();
                     boolean changed=!java.util.Objects.equals(old.get("humanCount"),payload.get("humanCount"));
                     if(attempt.pendingRequest!=null && (!"context".equals(attempt.scenario) || !changed))
-                        throw failure(HttpStatus.CONFLICT,"Wait for the pending text before refreshing observations");
+                        throw new StudySubmissionConflict(StudySubmissionConflict.Reason.PENDING_REQUEST);
                 }
                 // Claim the changed environment before waiting on the agent's serial
                 // turn lock. The old inference can no longer commit or publish.
@@ -140,17 +140,17 @@ public class StudyTurns {
                 attempt.sceneVersion++;attempt.scenePayload=request.text();
                 recorder.append(attempt.id,"scene:"+request.requestId(),"SCENE_REQUEST",json.valueToTree(request));
             }
-            if (attempt.pendingRequest!=null) throw failure(HttpStatus.CONFLICT,"Reconcile the pending request first");
-            if (!scene && request.expectedTurn()!=attempt.turnVersion) throw failure(HttpStatus.CONFLICT,"Refresh the conversation before submitting");
+            if (attempt.pendingRequest!=null) throw new StudySubmissionConflict(StudySubmissionConflict.Reason.PENDING_REQUEST);
+            if (!scene && request.expectedTurn()!=attempt.turnVersion) throw new StudySubmissionConflict(StudySubmissionConflict.Reason.STALE_TURN);
             if(camera(attempt) && !scene && !request.text().strip().matches("(?i)(please )?(stop|pause)[.!]?")
                     && (attempt.scenePayload==null || !StudyVision.fresh(com.google.gson.JsonParser.parseString(attempt.scenePayload).getAsJsonObject(),Instant.now())))
-                throw failure(HttpStatus.CONFLICT,"Start the camera and wait for current observations before continuing");
+                throw new StudySubmissionConflict(StudySubmissionConflict.Reason.STALE_CAMERA);
             if(sign)procedure.validateSign(attempt,com.google.gson.JsonParser.parseString(request.text()).getAsJsonObject());
-            if(!scene && !procedure.sceneApplied(attempt))throw failure(HttpStatus.CONFLICT,"Apply a current scene before continuing");
+            if(!scene && !procedure.sceneApplied(attempt))throw new StudySubmissionConflict(StudySubmissionConflict.Reason.STALE_CAMERA);
             boolean predicted=scene || procedure.permitsStart(attempt);
             if (!predicted && (ch.zhaw.prometheus.agentdefs.core.CoordinationAcceptance.explicit(request.text())
                     || ch.zhaw.prometheus.agentdefs.core.CoordinationAcceptance.assent(request.text())))
-                throw failure(HttpStatus.CONFLICT,"Save your private prediction before starting");
+                throw new StudySubmissionConflict(StudySubmissionConflict.Reason.PREDICTION_REQUIRED);
             var receipt=receipts.saveAndFlush(new StudyTurn(attempt,request.requestId(),request.expectedTurn(),request.text(),Instant.now()));
             receipt.inputType=type;receipt.sceneVersion=attempt.sceneVersion;receipts.saveAndFlush(receipt);
             attempt.pendingRequest=request.requestId(); attempts.saveAndFlush(attempt);

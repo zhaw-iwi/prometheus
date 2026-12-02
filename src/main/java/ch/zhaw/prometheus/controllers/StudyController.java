@@ -134,6 +134,8 @@ public class StudyController {
     public ResponseEntity<Void> invalid() { return ResponseEntity.badRequest().build(); }
     @ExceptionHandler(ResponseStatusException.class)
     public ResponseEntity<?> rejected(ResponseStatusException failure) {
+        if(failure instanceof StudySubmissionConflict conflict) return ResponseEntity.status(409).body(Map.of(
+                "code",conflict.reason.name(),"message",Objects.requireNonNull(conflict.getReason())));
         // Only our bounded, participant-facing admission/limit messages are exposed.
         return failure.getStatusCode().value()==429
                 ? ResponseEntity.status(429).body(Map.of("message",Objects.requireNonNullElse(failure.getReason(),"Study capacity reached."),"code",Objects.requireNonNullElse(failure.getReason(),"").startsWith("This interaction")?"INTERACTION_LIMIT":"CAPACITY"))

@@ -84,6 +84,9 @@ public final class CoordinationSupport {
         var draft = CoordinationMemory.agreement(storage, CoordinationMemory.DRAFT);
         if (draft == null) return "";
         var evidence = CoordinationMemory.evidence(storage);
+        if (draft.activity()!=null && "SIGN_ANSWERS".equals(draft.activity().get("kind").getAsString())) {
+            return String.join(", ", SignAnswerContract.parse(draft.activity()).remaining(evidence)).toLowerCase(java.util.Locale.ROOT).replace('_',' ');
+        }
         return java.util.stream.IntStream.range(0, draft.checks().size())
                 .filter(i -> !evidence.has(Integer.toString(i)))
                 .mapToObj(i -> draft.checks().get(i).value().getAsString())

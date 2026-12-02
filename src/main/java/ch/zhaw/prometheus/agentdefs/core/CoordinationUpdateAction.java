@@ -134,7 +134,7 @@ public class CoordinationUpdateAction extends Action {
                     // Explicit acceptance owns activation. A first contribution labelled STEP
                     // by inference cannot turn a ready proposal into a rejected control update.
                     // Other operations or replacement terms still fail closed.
-                    if (!Set.of("START", "STEP").contains(operation) || proposed != null)
+                    if (!acceptsStartInterpretation(operation) || proposed != null)
                         throw new IllegalArgumentException("Expected the first contribution for the selected start");
                     operation = "START";
                 }
@@ -187,6 +187,7 @@ public class CoordinationUpdateAction extends Action {
     }
     protected BehaviourPlan applyActivity(String operation,BehaviourPlan reply,Event event,PolicyRuntime runtime) { return reply; }
     protected String additionalInstructions() { return ""; }
+    protected boolean acceptsStartInterpretation(String operation) { return Set.of("START", "STEP").contains(operation); }
     protected BehaviourPlan interpretationReply(String operation,JsonElement raw) { return controlReply(operation,raw); }
     protected boolean replacementRequested(String text) {
         return CoreTaskVoice.normalize(text).matches(

@@ -27,6 +27,8 @@ public final class CoordinationAcceptance {
         return CoreTaskVoice.normalize(text).matches("(yes |okay |ok )?(please )?"
                 + "((lets|let) start( it| the task| the saved proposal)?( now)?|start( it| the task| the saved proposal)?( now)?|"
                 + "run (it|the task|the saved proposal)|i accept( the (current|saved) proposal)?)"
+                + "|(those (conditions|terms) (sound right|work for me) )?(let us|lets) (start|begin)( now)?"
+                + "|i (accept|agree to) (this|the) (revised )?proposal start (it )?now"
                 + "|(ja )?(bitte )?(jetzt )?(starten|starten wir|lass uns starten|los gehts)( jetzt)?");
     }
     static boolean incomplete(String text) {

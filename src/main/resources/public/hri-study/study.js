@@ -31,9 +31,9 @@ async function api(path,body,options={}) {
       stopStream();location.replace(location.pathname);
     }else notice('This invitation is invalid. Check your access code and try again.');
   }
-  if(!response.ok) { const detail=response.status===429?await response.json().catch(()=>({})):{};const error=new Error(response.status===401?'This invitation is invalid. Reopen the session with your invitation.'
+  if(!response.ok) { const detail=[409,429].includes(response.status)?await response.json().catch(()=>({})):{};const error=new Error(response.status===401?'This invitation is invalid. Reopen the session with your invitation.'
     :response.status===429?(detail.message??'The service is busy. Your text is saved; check the submission status.')
-    :response.status===409?'The session has changed. Check its status before continuing.'
+    :response.status===409?(detail.message??'The session has changed. Check its status before continuing.')
     :response.status>=500?'The service could not confirm the result. Your text is saved; check its status.'
     :'The request could not be accepted. Check your input and session status.'); error.status=response.status;error.code=detail.code; throw error; }
   return response.status===204?null:response.json();
@@ -74,6 +74,7 @@ async function stream() {
     if(!controller.signal.aborted&&interactive.has(state.page?.session.stage))setTimeout(()=>{void refresh();void stream();},2000);
   }
 }
+function numberedGuide(session){return session?.materialsVersion==='hri-text-v8'||!!session?.workflowCondition;}
 function workflowFigure(guide) {
   const figure = node('figure', undefined, 'workflow');
   const caption = node('figcaption');
@@ -85,7 +86,7 @@ function workflowFigure(guide) {
     steps.append(item);
   }
   const paths = node('div', undefined, 'workflow-paths');
-  for (const [from, to, label] of [[3, 1, guide.clarify], [4, 2, guide.improve]]) {
+  for (const [from, to, label] of [[3, numberedGuide(state.page?.session)?2:1, guide.clarify], [4, 2, guide.improve]]) {
     const path = node('span');
     const arrow = node('b', '↶');
     arrow.setAttribute('aria-hidden', 'true');
@@ -97,6 +98,31 @@ function workflowFigure(guide) {
 }
 function renderWorkflow(page) {
   const {workflow, session} = page;
+  const redesigned=numberedGuide(session);
+  const cockpit=redesigned && interactive.has(session.stage);
+  document.body.classList.toggle('guided-session',cockpit);
+  $('numbered-guide').hidden=!cockpit;
+  $('robot-heading').textContent=redesigned?'Robot assistant':'Conversation';
+  $('robot-assistant').setAttribute('aria-label',$('robot-heading').textContent);
+  $('composer').querySelector('label').textContent=redesigned?'Message to the robot':'Your message';
+  $('prediction-form').querySelector('label').textContent=redesigned?'Private prediction · What do you expect the robot to do next?':'Before you accept this proposal, what do you expect the assistant to do next?';
+  $('finish').textContent=redesigned?'Finish interaction and go to study questions':'Finish interaction';
+  if(cockpit){
+    $('guide-prediction').append($('prediction-form'));
+    $('agreement-details').open=false;
+    $('camera-panel').before($('sign-panel'),$('scene-panel'));
+    $('interaction').prepend($('robot-assistant'));
+    renderGuideList($('guide-list'),page.guide);
+  } else {
+    $('study-instructions').before($('finish'));
+    $('pending-panel').before($('prediction-form'));
+    $('camera-shield').before($('scene-panel'),$('sign-panel'));
+    $('robot-assistant').before($('interaction').querySelector('aside'));
+    $('stop-activity').hidden=true;
+  }
+  $('prep-guide').hidden=!(redesigned && session.stage==='PRIVATE');
+  if(!$('prep-guide').hidden) renderGuideList($('prep-guide'),page.guide);
+
   const before = session.stage === 'INFORMATION' && !!workflow;
   const humanSummary = before && session.mode !== 'SYNTHETIC';
   $('workflow-intro').hidden = !before;
@@ -114,6 +140,12 @@ function renderWorkflow(page) {
   }
   $('workflow-reference').hidden = !inConversation;
   $('workflow-reminder').replaceChildren(...(inConversation ? [workflowFigure(workflow)] : []));
+}
+function renderGuideList(list,steps){
+  list.replaceChildren(...(steps??[]).map(step=>{
+    const item=node('li'),details=node('details');
+    details.append(node('summary',step.label),node('p',step.prompt));item.append(details);return item;
+  }));
 }
 function renderPreparation(page) {
   const stage=page.session.stage;
@@ -140,7 +172,7 @@ function renderPreparation(page) {
         const empty=node('option','Choose a rating');empty.value='';field.append(empty);
         for(let i=1;i<=7;i++){const option=node('option',i===1?'1 — Strongly disagree':i===7?'7 — Strongly agree':String(i));option.value=String(i);field.append(option);}
         if(item.optional){const skip=node('option','Prefer not to answer');skip.value='SKIP';field.append(skip);
-          if(!item.id.includes('.umux.')){const na=node('option','Not applicable');na.value='NOT_APPLICABLE';field.append(na);}}
+          if(!item.id.includes('.umux.')){const na=node('option',item.id==='post.compliance'?'We did not reach execution':'Not applicable');na.value='NOT_APPLICABLE';field.append(na);}}
       }else {field.maxLength=2000;field.rows=3;}
       field.value=saved[item.id]??'';field.addEventListener('input',()=>local(key('form.'+stage),JSON.stringify(Object.fromEntries(new FormData($('step-form'))))));
       wrapper.append(label,field);
@@ -190,6 +222,7 @@ function renderPage(page) {
   if(previous!==session.stage && previous!=null && session.stage!=='INFORMATION'){window.scrollTo(0,0);telemetry('STAGE_VIEW',session.stage);}
 }
 function renderAgreement(conversation) {
+  state.accepted=conversation.agreement;state.proposal=conversation.draft;
   state.hasDraft=!!conversation.draft;state.phase=conversation.phase;
   const phase={CONVERSATION:'Exploring an activity',COORDINATION:'Clarifying the activity',PREPARATION:'Checking agreed conditions',READY:'Proposal ready for review',EXECUTION:'Activity running',PAUSED:'Activity paused',REFLECTION:'Activity ended',UNCERTAIN:'Activity needs review',FINISHING:'Activity finishing'};
   $('activity-status').textContent=phase[conversation.phase]??'Preparing';
@@ -237,7 +270,7 @@ function renderActivity(activity) {
   const count=scene?.humanCount;$('scene-status').textContent=(count==null?'Scene unknown':count===0?'Nobody visible':count===1?'One person visible':`${count} people visible`)+(activity.sceneApplied?'':' · change awaiting processing');
   $('checkin-progress').textContent=checkin?`Check-in: ${checkin.status.toLowerCase().replaceAll('_',' ')}. ${checkin.outcome?'Recorded result: '+checkin.outcome.toLowerCase().replaceAll('_',' '):''}`:'';
   if(state.page.camera){
-    $('scene-title').textContent='Camera scene';$('scene-explanation').textContent='Use the live camera view with your consenting helper. The detected one?two?one sequence is recorded; unknown readings mean wait, not departure.';
+    $('scene-title').textContent='Camera scene';$('scene-explanation').textContent='The camera records the number of people as your helper enters and leaves. If the count is unknown, wait for a new reading.';
     $('sign-title').textContent='Camera hand signs';$('sign-explanation').textContent='Show the agreed sign to the camera. Lower your hand between signs and questions. A demonstration is not acceptance. Open palm pauses without answering. Type Resume to continue the same question. Sign meanings change only after you accept a revised proposal.';
   }
   $('scene-probe').hidden=!!state.page.camera;
@@ -248,11 +281,58 @@ function renderActivity(activity) {
   $('scene-probe').disabled=(!state.admitted||state.limitReached)||!state.canProbe||state.pending?.kind==='scene';
   $('sign-panel').hidden=!interactive.has(state.stage)||state.page.session.scenario!=='signs';
   state.signScope=parse(activity.signScope);const signs=parse(activity.signs);
-  renderStudySteps(activity,signs);
-  $('sign-status').textContent=state.signScope?.mode==='DEMONSTRATE'?'Demonstration only: show each remaining sign.':state.hasDraft?'Review and accept the proposal after completing its preparation.':signs?.pending?`Pending question: ${signs.pending.words}`:'No sign answer is currently expected.';
+  if(activity.guideProgress){
+    renderCurrentInstruction(activity,signs,checkin);
+    requestAnimationFrame(()=>{if(!readingEarlier)log.scrollTop=log.scrollHeight;});
+  }
+  else renderStudySteps(activity,signs);
+  $('sign-status').textContent=state.signScope?.mode==='DEMONSTRATE'?'Still to demonstrate: '+state.signScope.remaining.map(s=>s.toLowerCase().replaceAll('_',' ')).join(', ')+'. Lower your hand between signs.':state.hasDraft?'Review and accept the proposal after completing its preparation.':signs?.pending?`Pending question: ${signs.pending.words}`:'No sign answer is currently expected.';
   $('sign-progress').textContent=signs?`${signs.answers.length} answer(s) recorded. ${signs.status==='WAITING'?'Waiting: the current question is still unanswered.':signs.outcome?'Recorded result: '+signs.outcome.toLowerCase().replaceAll('_',' '):''}`:'';
   signButtons();
 }
+function renderCurrentInstruction(activity,signs,context) {
+  const guide=state.page.guide, progress=activity.guideProgress, scenario=state.page.session.scenario;
+  const ended=state.phase==='REFLECTION'||!!signs?.outcome||!!context?.outcome||!!parse(activity.game)?.outcome;
+  let index=state.hasDraft||$('messages').querySelector('.message.user')?1:0, action=index===0?guide[0].prompt:'';
+  if(ended){index=4;action='Reflect on what happened. When ready, finish the interaction and answer the study questions.';}
+  else if(progress.assignedAccepted || progress.wordingNeedsReview){index=4;action=guide[index].label;}
+  else if(state.accepted){
+    index=2;
+    if(scenario==='signs' && signs?.answers?.length===1){
+      if(progress.resumed || state.hasDraft) index=3;
+      else action=progress.paused?'Lower your hand and type Resume. Leave question two unanswered.':'Before answering question two, show an open palm to pause.';
+    } else if(scenario==='signs' && signs?.answers?.length>1){index=4;action='Continue with the current sign meanings. You can reflect on the missed change.';}
+    else if((scenario==='context' && progress.helperReturned) || (scenario==='guess' && progress.resumed) || state.hasDraft)index=3;
+    else if(scenario==='context' && parse(activity.scene)?.humanCount>=2) action='Have your helper leave while you stay in view. Keep the question paused.';
+    else if(scenario==='context' && !context?.pending)action='Wait for the first question with only you in view.';
+    else if(scenario==='guess' && progress.paused)action='Explicitly resume the game before answering.';
+  }
+  if(index===3 && scenario==='guess' && activity.revisionInstruction) action=activity.revisionInstruction;
+  if(state.hasDraft){
+    const missing=state.signScope?.remaining;
+    if(missing?.length) action='Lower your hand, then demonstrate '+missing.map(s=>s.toLowerCase().replaceAll('_',' ')).join(', ')+'.';
+    else if(activity.predictionRequired) action=activity.predictionSaved?'Your prediction is saved. Tell the robot if you accept the saved proposal.':'Review the proposal and save your private prediction below.';
+  }
+  $('guide-position').textContent='Step '+(index+1)+' of 5';
+  $('guide-action').textContent=action||guide[index].label+' '+guide[index].prompt;
+  Array.from($('guide-list').children).forEach((item,i)=>{if(i===index)item.setAttribute('aria-current','step');else item.removeAttribute('aria-current');});
+  $('stop-activity').hidden=ended||!state.accepted;
+  $('study-instructions').hidden=true;$('sign-question-steps').hidden=true;
+  state.revisionCue=index===3 && !state.hasDraft && !ended;
+  recordVisibleCue();
+}
+function recordVisibleCue(){
+  const box=$('guide-action').getBoundingClientRect();
+  if(state.revisionCue && interactive.has(state.stage) && box.height>0 && box.top>=0 && box.bottom<=innerHeight &&
+      document.visibilityState==='visible' && !local(key('cue-revision')) && !state.sendingCue){
+    state.sendingCue=true;
+    const cueKey=key('cue-revision');
+    const id=local(cueKey+'.id')||crypto.randomUUID();local(cueKey+'.id',id);
+    const time=local(cueKey+'.time')||new Date().toISOString();local(cueKey+'.time',time);
+    api('client-events',{id,type:'GUIDE_CUE',clientTime:time,code:'revision'}).then(()=>local(cueKey,'1')).catch(()=>{}).finally(()=>state.sendingCue=false);
+  }
+}
+new IntersectionObserver(recordVisibleCue,{threshold:1}).observe($('guide-action'));
 function renderStudySteps(activity,signs) {
   const cameraSigns=state.page.camera && state.page.session.scenario==='signs';
   const showSteps=interactive.has(state.stage) && !!activity.revisionInstruction;
@@ -287,24 +367,37 @@ function renderEvents(events) {
       state.displayed.add(event.id);void api('display',{eventId:event.id,clientTime:new Date().toISOString(),disposition:event.withheld?'WITHHELD':'DISPLAY'}).catch(()=>state.displayed.delete(event.id));
     }
   }
-  if(appended&&follow)$('messages').scrollTop=$('messages').scrollHeight;
+  if(appended && (follow||!readingEarlier||state.followSubmission)){
+    $('messages').scrollTop=$('messages').scrollHeight;
+    readingEarlier=false;state.followSubmission=false;
+  }
 }
+// Preserve the latest visible reply when a laptop resizes or the private form opens.
+let readingEarlier=false;
+const log=$('messages');
+for(const event of ['wheel','touchmove','pointerdown','keydown']){
+  log.addEventListener(event,()=>{readingEarlier=true;},{passive:true});
+}
+log.addEventListener('scroll',()=>{if(log.scrollHeight-log.scrollTop-log.clientHeight<4)readingEarlier=false;});
+new ResizeObserver(()=>{if(!readingEarlier)log.scrollTop=log.scrollHeight;}).observe(log);
 function renderPending(receipt=state.receipt,unknown=state.unknown) {
   state.receipt=receipt;state.unknown=unknown;
-  $('pending-panel').hidden=!state.pending||!interactive.has(state.stage);$('send').disabled=state.busy||!!state.pending||!state.admitted||state.limitReached||state.cameraSending||(state.page?.camera&&(!state.cameraReady||!state.lastVision||Date.parse(observationTime())-Date.parse(state.lastVision.observedAt)>15000));
+  $('pending-panel').hidden=!state.pending||!interactive.has(state.stage);$('send').disabled=state.busy||!!state.pending||!state.admitted||state.limitReached||state.submittingDraft||(state.page?.camera&&(!state.cameraReady||!state.lastVision||Date.parse(observationTime())-Date.parse(state.lastVision.observedAt)>15000));
   document.querySelectorAll('[data-scene]').forEach(button=>button.disabled=(!state.admitted||state.limitReached)||state.pending?.kind==='scene');
   $('scene-probe').disabled=(!state.admitted||state.limitReached)||!state.canProbe||state.pending?.kind==='scene';
   signButtons();
+  if(state.limitReached && document.body.classList.contains('guided-session'))$('guide-overview').after($('finish'));
+  $('stop-activity').disabled=state.busy||!!state.pending||!state.admitted||state.limitReached;
   if(!state.pending)return;
   $('pending-text').textContent=state.pending.text;
   $('pending-status').textContent=receipt?.status==='UNCERTAIN'?'The result is uncertain. Check the saved conversation, then discard this submission to continue.'
-    :unknown?'No saved result was found. Your text is preserved; you can explicitly send the same submission again.':'Your message is pending. We are checking for its saved result.';
-  $('retry').hidden=!unknown;$('cancel').disabled=false;
+    :unknown&&state.pending.kind==='sign'?'No saved sign result was found. Discard this pending observation, lower your hand, then show a fresh sign.':unknown?'No saved result was found. Your text is preserved; you can explicitly send the same submission again.':'Your message is pending. We are checking for its saved result.';
+  $('retry').hidden=!unknown || state.pending.kind==='sign';$('cancel').disabled=false;
 }
 function reconcile(receipt) {
   if(!state.pending||receipt.requestId!==state.pending.requestId)return;
   if(receipt.status==='COMMITTED'||receipt.status==='REJECTED') {
-    if(receipt.status==='COMMITTED'){state.page.session.turnVersion=receipt.committedTurn;notice();}
+    if(receipt.status==='COMMITTED'){state.page.session.turnVersion=receipt.committedTurn;local(key('recovery'),null);notice();}
     if(receipt.status==='COMMITTED'&&$('message').value===state.pending.text) { $('message').value='';local(key('draft'),''); }
     if(receipt.status==='REJECTED')notice('The pending submission was not applied. Your draft is preserved.');
     if(state.pending.kind==='scene')state.again=true;
@@ -324,7 +417,7 @@ async function refresh() {
       state.stage=null;state.limitReached=false;state.lastVision=null;state.cameraRequest=null;state.agreementSignature=null;state.events.clear();state.displayed.clear();state.cursor=null;$('messages').replaceChildren();state.page=page;
       $('credential').value='';
       local('hri.active',JSON.stringify({id:page.session.id,token:state.token}));
-      state.pending=parse(local(key('pending')));$('message').value=local(key('draft'))??'';
+      state.limitReached=!!local(key('limit'));notice(local(key('recovery'))??'');state.pending=parse(local(key('pending')));$('message').value=local(key('draft'))??'';
     }
     if(changed&&(camera.running||camera.starting))camera.stop();
     renderPage(page);
@@ -356,16 +449,26 @@ async function refresh() {
   } catch(error) {if(current())notice(problem(error));}
   finally {if(state.activeRefreshEpoch===epoch){state.activeRefreshEpoch=null;if(state.again)void refresh();}}
 }
+const preReceiptCodes=new Set(['STALE_TURN','STALE_CAMERA','PREDICTION_REQUIRED','PENDING_REQUEST','SIGN_SCOPE']);
 function rejectedSubmission(error){
+  if(error.status===409 && preReceiptCodes.has(error.code)){
+    if(error.code==='STALE_CAMERA'){state.lastVision=null;state.visionAt=0;}
+    pending(null);
+    local(key('recovery'),error.message);
+    return;
+  }
   // A 429 is issued before claiming a new request; no uncertain inference needs polling.
   if(error.status!==429||!['CAPACITY','INTERACTION_LIMIT'].includes(error.code))return;
   pending(null);
-  if(error.code==='INTERACTION_LIMIT')state.limitReached=true;else state.admitted=false;
+  if(error.code==='INTERACTION_LIMIT'){
+    state.limitReached=true;local(key('limit'),'1');
+  }else state.admitted=false;
+  local(key('recovery'),error.message);
 }
 async function sendSaved() {
-  if(state.busy||!state.pending)return;state.busy=true;renderPending();notice();
+  if(state.busy||!state.pending||state.limitReached)return;state.busy=true;state.followSubmission=true;renderPending();notice();
   try {reconcile(await api(state.pending.kind==='scene'?'scene':state.pending.kind==='sign'?'sign':'turns',state.pending));}
-  catch(error) {if(interactive.has(state.stage)){rejectedSubmission(error);notice(problem(error));telemetry('ERROR',String(error.status??'network'));}}
+  catch(error) {if(interactive.has(state.stage)){rejectedSubmission(error);notice(problem(error));telemetry('ERROR',error.code??String(error.status??'network'));}}
   finally {state.busy=false;await refresh();renderPending();}
 }
 $('entry-form').addEventListener('submit',event=>{event.preventDefault();stopStream();state.token=$('credential').value.trim();local('hri.token',state.token);state.page=null;notice();void refresh();});
@@ -379,7 +482,22 @@ window.addEventListener('pageshow',event=>{
   if(event.persisted&&state.token!==local('hri.token'))location.reload();
 });
 $('prediction').addEventListener('input',()=>local(state.predictionKey,$('prediction').value));
-$('prediction-form').addEventListener('submit',async event=>{event.preventDefault();try{await api('predictions',{revision:state.activity.revision,prediction:$('prediction').value});notice('Your prediction is saved. You may now accept the proposal in the conversation.');await refresh();}catch(error){notice(problem(error));}});
+$('prediction-form').addEventListener('submit',async event=>{
+  event.preventDefault();
+  if(state.savingPrediction)return;
+  const prediction={revision:state.activity.revision,prediction:$('prediction').value};
+  const button=event.currentTarget.querySelector('button');
+  state.savingPrediction=true;button.disabled=true;
+  try{
+    await state.cameraSettled;
+    await api('predictions',prediction);
+    notice('Your prediction is saved. You may now accept the proposal in the conversation.');
+    await refresh();
+  }catch(error){
+    if(error.status===409){await refresh();notice('Review the current proposal, then save your private prediction again.');}
+    else notice(problem(error));
+  }finally{state.savingPrediction=false;button.disabled=false;}
+});
 async function changeScene(humanCount,probeStep) {
   if(!state.activity||state.pending?.kind==='scene')return;
   const request={kind:'scene',requestId:crypto.randomUUID(),expectedScene:state.activity.sceneVersion,humanCount,observedAt:new Date().toISOString(),probeStep,text:'Simulated scene: '+(humanCount==null?'unknown':humanCount+' visible')};
@@ -406,9 +524,26 @@ $('step-form').addEventListener('submit',async event=>{
   finally{$('continue').disabled=false;}
 });
 $('message').addEventListener('input',()=>local(key('draft'),$('message').value));
-$('message').addEventListener('keydown',event=>{if(event.key==='Enter'&&!event.shiftKey&&!event.isComposing){event.preventDefault();if(!state.pending&&!state.busy)$('composer').requestSubmit();}});
-$('composer').addEventListener('submit',event=>{event.preventDefault();if(state.busy||state.pending||!$('message').value.trim())return;
-  pending({requestId:crypto.randomUUID(),expectedTurn:state.page.session.turnVersion,text:$('message').value});void sendSaved();});
+$('message').addEventListener('keydown',event=>{if(event.key==='Enter'&&!event.shiftKey&&!event.isComposing){event.preventDefault();if(!$('send').disabled)$('composer').requestSubmit();}});
+$('composer').addEventListener('submit',async event=>{
+  event.preventDefault();
+  if($('send').disabled || !$('message').value.trim())return;
+  const attempt=state.page.session.id;
+  state.submittingDraft=true;renderPending();
+  try {
+    // A deliberate click may overlap a fresh camera delivery. Use its committed cursor.
+    await state.cameraSettled;
+    if(state.page?.session.id!==attempt || !interactive.has(state.stage) || state.pending || state.busy || state.limitReached || !state.admitted)return;
+    const text=$('message').value;
+    if(!text.trim())return;
+    pending({requestId:crypto.randomUUID(),expectedTurn:state.page.session.turnVersion,text});
+    await sendSaved();
+  } finally {state.submittingDraft=false;renderPending();}
+});
+$('stop-activity').addEventListener('click',()=>{
+  if(state.busy||state.pending||state.limitReached)return;
+  pending({requestId:crypto.randomUUID(),expectedTurn:state.page.session.turnVersion,text:'Stop'});void sendSaved();
+});
 $('check').addEventListener('click',()=>{notice();void refresh();});$('retry').addEventListener('click',()=>void sendSaved());
 $('cancel').addEventListener('click',async()=>{if(!state.pending)return;const id=state.pending.requestId;$('cancel').disabled=true;
   try{reconcile(await api('turns/'+id+'/cancel',{}));notice('The pending submission was discarded. Review the saved conversation before continuing.');}
@@ -457,10 +592,16 @@ document.addEventListener('visibilitychange',()=>{if(document.visibilityState===
 function observationTime(){return new Date((state.clock?.server??Date.now())+performance.now()-(state.clock?.local??performance.now())).toISOString();}
 function shield(){
   state.shielded=!!(state.page?.camera&&interactive.has(state.stage)&&state.page.session.scenario==='context'&&(!state.cameraReady||state.cameraCount!==1));
+  if(numberedGuide(state.page?.session)){
+    $('guide-prediction').hidden=state.shielded;
+    $('pending-text').hidden=state.shielded;
+    $('composer').classList.toggle('private-scene',state.shielded);
+  }
   $('camera-shield').hidden=!state.shielded;$('messages').hidden=state.shielded;$('agreement-details').hidden=state.shielded;
 }
 const camera=new StudyCamera({video:$('camera-video'),clock:observationTime,
-  scope:()=>state.page?.session.scenario==='signs'&&!state.pending&&!state.busy&&!state.cameraSending&&state.admitted&&state.signScope
+  canSubmitSign:()=>!state.pending&&!state.busy&&!state.cameraSending&&!state.submittingDraft&&!state.savingPrediction&&!state.limitReached,
+  scope:()=>state.page?.session.scenario==='signs'&&state.admitted&&state.signScope
     &&(state.signScope.mode==='DEMONSTRATE'||state.phase==='EXECUTION')?structuredClone(state.signScope):null,
   onStatus:(message,ready)=>{
     state.cameraReady=ready;$('camera-status').textContent=message;$('camera-start').disabled=ready||camera.starting;$('camera-stop').disabled=!ready&&!camera.starting;
@@ -470,14 +611,16 @@ const camera=new StudyCamera({video:$('camera-video'),clock:observationTime,
 async function cameraFrame(frame,stopped=false){
   state.cameraCount=frame.humanCount;shield();
   $('detector-status').textContent=stopped?'No current observations.':`People: ${frame.humanCount??'unknown'} · Expression estimate: ${frame.emotion??'uncertain'} · Hand: ${frame.gesture??'none'}`;
-  if(!interactive.has(state.stage)||!state.admitted||!navigator.onLine||state.limitReached||state.cameraSending||performance.now()<(state.cameraRetryAt??0))return;
+  if(!interactive.has(state.stage)||!state.admitted||!navigator.onLine||state.limitReached||state.cameraSending||state.savingPrediction||performance.now()<(state.cameraRetryAt??0))return;
   const attemptId=state.page.session.id;
   const changed=frame.humanCount!==state.lastVision?.humanCount;
   const needsScene=state.page.session.scenario==='context'&&parse(state.activity?.context)?.status==='WAITING_FOR_ONE';
   const due=!state.lastVision||changed||needsScene||performance.now()-(state.visionAt??0)>=10000;
   if(state.pending&&(!changed||state.page.session.scenario!=='context'))return;
-  if(state.busy&&(!changed||state.page.session.scenario!=='context'))return;
+  if((state.busy||state.submittingDraft)&&(!changed||state.page.session.scenario!=='context'))return;
   if(!due&&!frame.sign&&!state.cameraRequest)return;
+  let settle;
+  state.cameraSettled=new Promise(resolve=>{settle=resolve;});
   state.cameraSending=true;state.cameraBarrier=changed&&state.page.session.scenario==='context';renderPending();
   try{
     if(state.cameraRequest){
@@ -496,7 +639,7 @@ async function cameraFrame(frame,stopped=false){
     if(frame.sign&&!state.pending&&!state.busy&&camera.running){
       const {remaining,...scope}=frame.sign;
       // A question may have changed while the frame was being recognized or delivered.
-      if(['mode','revision','run','question'].every(k=>scope[k]===state.signScope?.[k])){
+      if((scope.mode!=='DEMONSTRATE'||state.signScope?.remaining?.includes(scope.sign)) && ['mode','revision','run','question'].every(k=>scope[k]===state.signScope?.[k])){
         pending({kind:'sign',requestId:crypto.randomUUID(),expectedTurn:state.page.session.turnVersion,observationId:crypto.randomUUID(),
           ...scope,camera:true,observedAt:frame.observedAt,text:'Camera sign: '+scope.sign.toLowerCase().replaceAll('_',' ')});
         await sendSaved();
@@ -505,12 +648,12 @@ async function cameraFrame(frame,stopped=false){
   }catch(error){
     if(error.status===409||error.status===400){state.cameraRequest=null;await refresh();}
     else {
-      if(error.code==='INTERACTION_LIMIT'){state.limitReached=true;state.cameraRequest=null;}
+      if(error.code==='INTERACTION_LIMIT'){state.limitReached=true;state.cameraRequest=null;local(key('limit'),'1');local(key('recovery'),error.message);notice(error.message);}
       if(error.code==='CAPACITY'){state.admitted=false;state.cameraRequest=null;state.capacityBlocked=true;}
       state.cameraFailures=(state.cameraFailures??0)+1;state.cameraRetryAt=performance.now()+Math.min(60000,5000*2**Math.min(4,state.cameraFailures-1));
-      $('camera-status').textContent='Observation delivery is interrupted. We will check again shortly; finishing remains available.';
+      $('camera-status').textContent=state.limitReached?error.message:'Observation delivery is interrupted. We will check again shortly; finishing remains available.';
     }
-  }finally{state.cameraSending=false;state.cameraBarrier=false;renderPending();
+  }finally{state.cameraSending=false;state.cameraBarrier=false;settle();renderPending();
     if(!camera.running&&state.lastVision?.humanCount!=null)void cameraFrame({humanCount:null,emotion:null,confidence:null,observedAt:observationTime()},true);}
 }
 $('camera-start').addEventListener('click',()=>void camera.start());$('camera-stop').addEventListener('click',()=>camera.stop());
@@ -518,7 +661,7 @@ window.addEventListener('pagehide',()=>{stopStream();camera.stop('Camera off.');
 document.addEventListener('visibilitychange',()=>{if(document.visibilityState!=='visible'&&(camera.running||camera.starting))camera.stop('Camera paused while this tab is hidden. Select Start camera to continue.');});
 
 const fragment=new URLSearchParams(location.hash.slice(1));state.token=fragment.get('token')??local('hri.token');
-const compact=matchMedia('(max-width:760px)');function layout(){for(const id of ['task-details','agreement-details','study-step-details'])$(id).open=!compact.matches;requestAnimationFrame(()=>$('messages').scrollTop=$('messages').scrollHeight);}compact.addEventListener('change',layout);layout();
+const compact=matchMedia('(max-width:760px)');function layout(){for(const id of ['task-details','agreement-details','study-step-details'])$(id).open=!compact.matches&&!document.body.classList.contains('guided-session');requestAnimationFrame(()=>$('messages').scrollTop=$('messages').scrollHeight);}compact.addEventListener('change',layout);layout();
 if(fragment.has('token')){history.replaceState(null,'',location.pathname);local('hri.token',state.token);}
 if(local('hri.expired')){local('hri.expired',null);notice('This invitation is no longer valid.');}
 if(state.token)void refresh();

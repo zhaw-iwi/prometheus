@@ -15,6 +15,10 @@ The first wave motivates three specific acceptance cases. Of 20 classroom sessio
 
 Use the existing **Explore → Develop → Agree → Try → Reflect** figure in the introduction and as the basis for the task guide. Show the return from **Try** to **Agree** and back to the same activity. The guide may prompt the assigned change prominently. It must allow the participant to continue or finish without performing it. Opening a step only changes what the participant is reading. The robot may explain options or act on an explicit request. Supply the prescribed change through the study guide and keep private text and assessment answers outside the robot’s context. [Poster design guidelines](../.doc/posters/human-robot-coordination/POSTER.md) · [Study procedure](../.doc/papers/hri/STUDY.md)
 
+### Findings from both classroom waves
+
+The two consent windows share one stored MAIN cohort. Both used v7 and assigned guessing and hand signs. The repeated failure to accept the assigned change supports the early, optional cue in all three tasks. Preserve the original pending question and the distinction between a new game and an in-game revision. Extend M2 to explain the allowed typed answer choices when a participant asks for another option. Extend M4 to suppress repeat sends after a study limit, keep the finish route visible after reload and prompt for a fresh sign when the earlier observation has expired. Compare self-reported changes with immutable accepted terms in M5. Counts, inclusion rules and limitations are in the [wave comparison](COORDINATION_UPDATE_RESULTS.md).
+
 ## M1 · Version the materials and write the three numbered guides
 
 Create the next camera-materials version for the new cohort, planned as `hri-text-v8`. Reuse the existing frozen per-attempt materials snapshot. Make cohort selection explicit so issuing additional invitations or replacements in an existing cohort cannot silently assign the redesign. Existing cohorts need no code exchange, data rewrite or operator cleanup. Verify version behavior with local fixtures.

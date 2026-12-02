@@ -458,3 +458,13 @@ See RUNBOOK.md for configuration, additive schema, operator recovery and pilot g
 CAPACITY.md defines the measurement criteria. `--study-capacity 1800 --study-wave 4` selects the
 owned-DB sustained workload and a restart of the configuration-free production JAR
 with Hibernate schema validation. A shorter run is a diagnostic probe only.
+
+## Numbered camera guides and export interpretation
+
+On creation, a cohort can select `materialsVersion: "hri-text-v8"`. Existing camera cohorts with no version column value use the earlier v7 condition on the camera release. Page reload reads the attempt’s frozen metadata. A replacement copies its predecessor’s materials. The free-form intention precedes disclosure of the task checklist. The Study guide contains the private prediction and assigned change. Robot turns receive the saved task contract, observations and conversation.
+
+The export field `assessment.revision` replays ordered committed turns. A matching change requires continuity of the pending question across acceptance and preservation of the remaining terms. A new game has a new pending-question ID. Sign swaps compare both thumb meanings on question two. Guessing compares the assigned total, including the five-question variant. For the contextual check-in, the measurable change is shorter support after a request for neutral wording while the original question is paused. `wordingNeedsReview` flags the tone for human assessment. New support is used when the revised no response is actually delivered. The CSV includes these distinctions and the recorded version on each answer row.
+
+A `DISPLAY_REPORTED` guide cue means the client reported that the current revision instruction fitted in the visible viewport. Earlier materials report `NOT_INSTRUMENTED`. Free-text turns with an unrecognized operation are available by request ID in the export for manual review. A participant’s reported finish reason, the task executor’s recorded outcome and final questionnaire submission each have separate fields.
+
+For submissions, known pre-receipt conflicts return a content-free reason code. A lost HTTP response is reconciled by original request ID. Reuse of a camera observation for a later question is rejected. The browser preserves the draft and an exhausted-limit notice across reload in the same tab.

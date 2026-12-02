@@ -18,7 +18,6 @@ import ch.zhaw.prometheus.spi.*;
 public class StudyRecorder {
     public static final String SCHEMA="hri-record-v1";
     private final StudyRecordRepository records;
-    private final StudyMaterials materials;
     private final ObjectMapper json;
     private final OpenAIProperties inference;
     private final String sourceRevision;
@@ -26,20 +25,21 @@ public class StudyRecorder {
     private final ch.zhaw.prometheus.repositories.AgentRepository agents;
     private final StudyLimits limits;
     private final StudyAdmission admission;
-    public StudyRecorder(StudyRecordRepository records,StudyMaterials materials,ObjectMapper json,OpenAIProperties inference,
+    public StudyRecorder(StudyRecordRepository records,ObjectMapper json,OpenAIProperties inference,
             @Value("${prometheus.study.source-revision:UNKNOWN}") String revision,
             @Value("${prometheus.study.source-dirty:true}") boolean dirty,ch.zhaw.prometheus.repositories.AgentRepository agents,StudyLimits limits,StudyAdmission admission) {
-        this.records=records; this.materials=materials; this.json=json; this.inference=inference;
+        this.records=records; this.json=json; this.inference=inference;
         sourceRevision=revision; sourceDirty=dirty;
         this.agents=agents;
         this.limits=limits;this.admission=admission;
     }
-    public void created(StudyAttempt attempt) {
+    public void created(StudyAttempt attempt,StudyMaterials.Manifest selected) {
         var metadata=json.createObjectNode(); metadata.put("schema",SCHEMA);
         metadata.put("sourceRevision",sourceRevision); metadata.put("sourceDirty",sourceDirty);
         metadata.put("language","en"); metadata.put("definition",StudyCoordinationAgent.KEY);
         metadata.put("persona",StudyCoordinationAgent.VOICE);
         metadata.put("foundationFixture",attempt.foundation);
+        if(attempt.workflowCondition!=null)metadata.put("workflowCondition",attempt.workflowCondition.name());
         if(StudySessions.camera(attempt)) {
             var sensing=metadata.putObject("sensing");sensing.put("mode","BROWSER_CAMERA");sensing.put("rawMediaStored",false);
             sensing.put("face","face-api.js@0.22.2/tinyFaceDetector+faceExpressionNet");sensing.put("people","coco-ssd@2.2.3/lite_mobilenet_v2");
@@ -48,7 +48,7 @@ public class StudyRecorder {
         }
         metadata.set("interactionBounds",json.valueToTree(limits.bounds()));metadata.set("admission",json.valueToTree(admission.status()));
         metadata.put("informationVersion",attempt.informationVersion);metadata.put("informationText",attempt.informationText);
-        metadata.set("materials",json.valueToTree(materials.manifest()));
+        metadata.set("materials",json.valueToTree(selected));
         metadata.put("provider",Objects.toString(inference.getOpenaivsazureopenai(),"unconfigured"));
         var routes=metadata.putObject("configuredRoutes");
         for (InferencePurpose purpose:InferencePurpose.values()) {
@@ -92,6 +92,11 @@ public class StudyRecorder {
             if (value.has("sourcePosition") && value.get("sourcePosition").getAsLong()>=sourcePosition)
                 journal.add(parse(value.toString()));
         }
+        if(StudyMaterials.numberedGuide(attempt.materialsVersion)){
+            var progress=progress(attempt);
+            progress.observe(record);
+            attempt.guideProgress=json.valueToTree(progress).toString();
+        }
         append(attempt.id,"turn:"+receipt.requestId,"TURN",record);
         boolean accepted=false;
         for (var entry:journal) if ("START".equals(entry.path("operation").asText())) accepted=true;
@@ -109,6 +114,9 @@ public class StudyRecorder {
     StudyRecord append(UUID attempt,String key,String kind,JsonNode value) {
         if (!TransactionSynchronizationManager.isActualTransactionActive()) throw new IllegalStateException("Research evidence requires a commit transaction");
         return records.saveAndFlush(new StudyRecord(attempt,key,kind,value.toString()));
+    }
+    StudyRevision progress(StudyAttempt attempt){
+        return attempt.guideProgress==null?new StudyRevision():json.convertValue(parse(attempt.guideProgress),StudyRevision.class);
     }
     JsonNode parse(String value) {
         try { return json.readTree(value); }

@@ -51,6 +51,8 @@ public class StudyErasure {
             eraseFamily(root.participantId==null?root.id:root.participantId);
         }
         batches.deleteByCohortId(cohortId);
+        db.createQuery("delete from StudyAllocation a where a.id like :prefix")
+                .setParameter("prefix","workflow:"+cohortId+":%").executeUpdate();
         cohorts.delete(cohort);
     }
 

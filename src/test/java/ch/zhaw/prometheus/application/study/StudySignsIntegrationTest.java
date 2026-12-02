@@ -31,7 +31,11 @@ class StudySignsIntegrationTest {
     void accept(String token){procedure.predict(token,Map.of("revision",procedure.view(token).revision(),"prediction","PRIVATE_SIGN_PREDICTION"));operation=update("START",null);say(token,"I accept the proposal. Start now.");}
     @Test void reloadWaitRevisionSingleConsumptionAndExactSnapshots(){
         var invite=ready();String token=invite.token();operation=update("PROPOSE",contract(true,false));say(token,"Propose my sign check-in.");
-        assertFalse(procedure.view(token).predictionRequired());demonstrate(token);accept(token);sign(token,"THUMBS_UP");
+        assertFalse(procedure.view(token).predictionRequired());
+        sign(token,"THUMBS_UP");sign(token,"THUMBS_DOWN");
+        for(int i=0;i<2;i++) assertTrue(say(token,"What is missing?").responsePayload().contains("open palm"));
+        assertNull(turns.conversation(token).agreement());
+        sign(token,"OPEN_PALM");assertTrue(say(token,"Where are we?").responsePayload().contains("prediction"));accept(token);sign(token,"THUMBS_UP");
         var old=request(token,"THUMBS_DOWN");sign(token,"OPEN_PALM");var paused=procedure.view(token).signs();
         assertEquals("PAUSED",turns.conversation(token).phase());assertEquals(paused,procedure.view(token).signs());
         assertThrows(ResponseStatusException.class,()->turns.sign(token,request(token,"THUMBS_DOWN")));say(token,"Resume");
@@ -41,6 +45,8 @@ class StudySignsIntegrationTest {
         assertThrows(ResponseStatusException.class,()->turns.sign(token,stale));sign(token,"THUMBS_DOWN");sign(token,"THUMBS_UP");
         assertEquals("REFLECTION",turns.conversation(token).phase());sessions.finish(token,"ACTIVITY_ENDED");var data=evidence.export(invite.session().id());
         assertTrue(data.path("manifest").path("recordingComplete").asBoolean());assertEquals(2,data.path("agreements").size());
+        assertTrue(data.at("/assessment/revision/assignedAccepted").asBoolean());
+        assertTrue(data.at("/assessment/revision/revisedTermsUsed").asBoolean());
         assertEquals(3,data.path("agreements").get(1).path("evidence").size());assertFalse(evidence.participantEvents(token).toString().contains("PRIVATE_SIGN"));
         var answers=JsonParser.parseString(procedure.view(token).signs()).getAsJsonObject().getAsJsonArray("answers");assertEquals(3,answers.size());assertEquals("YES",answers.get(1).getAsJsonObject().get("answer").getAsString());
     }

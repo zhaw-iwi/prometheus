@@ -43,7 +43,7 @@ public class StudyOperations {
             for(int i=0;i<request.count();i++)invitations.add(sessions.invite(request.mode(),null,null));
         } else {
             for(var assignment:allocator.forCohort(cohort,request.count()))
-                invitations.add(sessions.issue(request.mode(),null,null,false,cohort.id,assignment));
+                invitations.add(sessions.issue(request.mode(),null,null,false,cohort,assignment));
             batch.cohortId=cohort.id;
         }
         batch.mode=request.mode();batch.requested=request.count();batch.createdAt=Instant.now();
@@ -91,14 +91,17 @@ public class StudyOperations {
         result.put("interpretation","Includes existing attempts in the selected dataset or cohort. Replacement attempts share participant identity. No automatic fidelity or comprehension judgment.");return result;
     }
     public static String csv(JsonNode dataset){
-        var rows=new StringBuilder("participant_id,attempt_id,predecessor_id,mode,scenario,materials_version,stage,finish_reason,accepted_agreements,recording_complete,procedure_complete,umux_lite_raw_0_100,umux_lite_adjusted_2013,item,form,value,cohort_id\r\n");
+        var rows=new StringBuilder("participant_id,attempt_id,predecessor_id,mode,scenario,materials_version,stage,finish_reason,accepted_agreements,recording_complete,procedure_complete,umux_lite_raw_0_100,umux_lite_adjusted_2013,item,form,value,cohort_id,revision_opportunity,guide_cue,revision_request,revised_proposal,assigned_change_accepted,revised_terms_used,task_outcome,questionnaire_complete,wording_needs_review\r\n");
         for(var attempt:dataset.path("attempts")){
             var session=attempt.path("session");var assessment=attempt.path("assessment");var prefix=new ArrayList<String>();
             for(String key:List.of("participantId","id","predecessorId","mode","scenario","materialsVersion","stage","finishReason"))prefix.add(cell(session.path(key)));
             prefix.add(cell(assessment.path("acceptedAgreements")));prefix.add(cell(attempt.path("manifest").path("recordingComplete")));prefix.add(cell(attempt.path("manifest").path("procedureComplete")));
             prefix.add(cell(assessment.path("umuxLite").path("raw0to100")));prefix.add(cell(assessment.path("umuxLite").path("regressionAdjusted2013")));
-            if(attempt.path("answers").isEmpty())rows.append(String.join(",",prefix)).append(",,,,").append(cell(session.path("cohortId"))).append("\r\n");
-            for(var answer:attempt.path("answers"))rows.append(String.join(",",prefix)).append(',').append(cell(answer.path("item"))).append(',').append(cell(answer.path("form"))).append(',').append(cell(answer.path("value"))).append(',').append(cell(session.path("cohortId"))).append("\r\n");
+            var suffix=new ArrayList<String>();
+            suffix.add(cell(session.path("cohortId")));
+            for(String key:List.of("opportunity","guideCue","request","revisedProposal","assignedAccepted","revisedTermsUsed","taskOutcome","questionnaireComplete","wordingNeedsReview")) suffix.add(cell(assessment.path("revision").path(key)));
+            if(attempt.path("answers").isEmpty())rows.append(String.join(",",prefix)).append(",,,,").append(String.join(",",suffix)).append("\r\n");
+            for(var answer:attempt.path("answers"))rows.append(String.join(",",prefix)).append(',').append(cell(answer.path("item"))).append(',').append(cell(answer.path("form"))).append(',').append(cell(answer.path("value"))).append(',').append(String.join(",",suffix)).append("\r\n");
         }return rows.toString();
     }
     private static String cell(JsonNode value){

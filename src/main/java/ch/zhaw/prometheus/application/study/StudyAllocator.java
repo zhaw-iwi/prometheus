@@ -31,6 +31,17 @@ public class StudyAllocator {
         }
         return assignments;
     }
+    // Each cohort/task owns its own shuffled pairs. The caller holds the cohort lock until commit.
+    StudyAttempt.WorkflowCondition nextCondition(StudyCohort cohort,String scenario) {
+        String key="workflow:"+cohort.id+":"+scenario;
+        allocations.ensure(key);
+        var row=allocations.lock(key).orElseThrow();
+        if (row.index%2==0) row.blockOrder=random.nextBoolean()?"MAP,CONTROL":"CONTROL,MAP";
+        String selected=row.blockOrder.split(",")[(int)(row.index%2)];
+        row.index++;
+        return StudyAttempt.WorkflowCondition.valueOf(selected);
+    }
+
     @Transactional
     public Assignment next(StudyAttempt.Mode mode){
         var manifest=materials.manifest();var available=manifest.scenarios().stream().filter(s->mode==StudyAttempt.Mode.SYNTHETIC || s.ready()).map(StudyMaterials.Scenario::id).sorted().toList();

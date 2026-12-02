@@ -8,6 +8,8 @@ import jakarta.persistence.*;
 @Entity
 @Table(name = "study_attempt", indexes={@Index(name="ix_study_attempt_cohort",columnList="cohort_id"),@Index(name="ix_study_attempt_participant",columnList="participant_id")})
 public class StudyAttempt {
+    public enum WorkflowCondition { CONTROL, MAP }
+    @Enumerated(EnumType.STRING) @Column(length=16) WorkflowCondition workflowCondition;
     public enum Mode { SYNTHETIC, PILOT, MAIN }
     public enum Stage { INFORMATION, PRE, INTENTION, PRIVATE, COORDINATION, REVISION, TRIAL, ASSESSMENT, POST, DEBRIEF,
         COMPLETE, WITHDRAWN, REVOKED, REPLACED }
@@ -38,6 +40,7 @@ public class StudyAttempt {
     int sceneProbeStep;
     @Column(columnDefinition="text") String scenePayload;
     @Column(length=24) String finishReason;
+    @Column(columnDefinition="text") String guideProgress;
     protected StudyAttempt() {}
     StudyAttempt(String tokenHash, Mode mode, String scenario, String materialsVersion, UUID predecessorId) {
         this.tokenHash=tokenHash; this.mode=mode; this.scenario=scenario;

@@ -26,12 +26,12 @@ public class StudySessions {
     public static final String SYNTHETIC_INFORMATION="This is a synthetic software test, not research participation. Use invented information only. No microphone or camera is used. Private preparation answers are stored for testing and are not sent to the assistant.";
     public record View(UUID id, long version, Mode mode, String scenario, String materialsVersion,
             Stage stage, String consentVersion, Instant consentedAt, Instant createdAt, Instant updatedAt,
-            UUID predecessorId, long turnVersion, UUID pendingRequest, String finishReason,UUID participantId,String allocationKind,Long allocationOrdinal,Instant interactionStartedAt,UUID cohortId) {}
+            UUID predecessorId, long turnVersion, UUID pendingRequest, String finishReason,UUID participantId,String allocationKind,Long allocationOrdinal,Instant interactionStartedAt,UUID cohortId,StudyAttempt.WorkflowCondition workflowCondition) {}
     public record Invitation(View session, String token) {
         @Override public String toString() { return "StudyInvitation[session="+session.id()+", credential=REDACTED]"; }
     }
     public record Page(View session,String title,String task,List<StudyMaterials.Item> fields,String information,
-            String informationVersion,String formKind,String debrief,boolean camera,Instant serverTime,StudyMaterials.Workflow workflow) {}
+            String informationVersion,String formKind,String debrief,boolean camera,Instant serverTime,StudyMaterials.Workflow workflow,List<StudyMaterials.WorkflowStep> guide) {}
     private final StudyAttemptRepository attempts;
     private final StudyFormRepository forms;
     private final StudyMaterials materials;
@@ -76,17 +76,22 @@ public class StudySessions {
     public Invitation invite(Mode mode, String scenario, UUID predecessor,boolean foundation) {
         return issue(mode,scenario,predecessor,foundation,null,null);
     }
-    Invitation issue(Mode mode,String scenario,UUID predecessor,boolean foundation,UUID cohortId,StudyAllocator.Assignment allocation) {
+    Invitation issue(Mode mode,String scenario,UUID predecessor,boolean foundation,StudyCohort cohort,StudyAllocator.Assignment allocation) {
         if (mode==null) throw failure(HttpStatus.BAD_REQUEST,"Attempt mode is required");
         if(foundation && mode!=Mode.SYNTHETIC)throw failure(HttpStatus.BAD_REQUEST,"Foundation fixtures are synthetic only");
         if (!invitationsOpen(mode)) throw failure(HttpStatus.CONFLICT,"Human collection is not open");
         UUID participant=UUID.randomUUID();
+        UUID cohortId=cohort==null?null:cohort.id;
+        StudyAttempt.WorkflowCondition condition=null;
+        var selected=materials.select(cohort==null?null:cohort.materialsVersion);
         if (predecessor!=null) {
             var membership=attempts.membership(predecessor).orElseThrow(()->failure(HttpStatus.NOT_FOUND,"Unknown attempt"));
             attempts.lockRoot(membership.getParticipant()).orElseThrow(()->failure(HttpStatus.NOT_FOUND,"Unknown session"));
             var previous=attempts.lockById(predecessor).orElseThrow(() -> failure(HttpStatus.NOT_FOUND,"Unknown attempt"));
             if(scenario==null)scenario=previous.scenario;
             cohortId=previous.cohortId;
+            selected=protocol.materials(previous);
+            condition=previous.workflowCondition;
             if (previous.stage==Stage.REPLACED) throw failure(HttpStatus.CONFLICT,"Attempt already replaced");
             if(previous.mode!=mode || !previous.scenario.equals(scenario))throw failure(HttpStatus.CONFLICT,"A replacement preserves participant mode and scenario");
             participant=previous.participantId==null?previous.id:previous.participantId;
@@ -102,15 +107,18 @@ public class StudySessions {
         materials.scenario(scenario);
         byte[] secret=new byte[32]; new SecureRandom().nextBytes(secret);
         String token=Base64.getUrlEncoder().withoutPadding().encodeToString(secret);
-        var attempt=new StudyAttempt(hash(token),mode,scenario,materials.manifest().version(),predecessor);
+        var attempt=new StudyAttempt(hash(token),mode,scenario,selected.version(),predecessor);
         attempt.foundation=foundation;
         attempt.cohortId=cohortId;
+        if (predecessor==null && StudyMaterials.WORKFLOW_COMPARISON.equals(selected.version()))
+            condition=allocator.nextCondition(Objects.requireNonNull(cohort),scenario);
+        attempt.workflowCondition=condition;
         attempt.participantId=participant;attempt.informationVersion=mode==Mode.SYNTHETIC?SYNTHETIC_CONSENT:informationVersion;
         attempt.allocationKind=predecessor!=null?"REPLACEMENT":cohortId!=null?"COHORT_BALANCED":allocation==null?"ASSIGNED_SYNTHETIC":"BALANCED_RANDOM";
         attempt.allocationOrdinal=allocation==null?null:allocation.ordinal();
         attempt.informationText=mode==Mode.SYNTHETIC?(camera(attempt)?"Synthetic camera software test: use invented information. Camera images are processed locally; only derived face/person/sign observations are transmitted and stored. No microphone is used. Private preparation is not shown to the assistant.":SYNTHETIC_INFORMATION):informationText;
         attempt=attempts.saveAndFlush(attempt);
-        recorder.created(attempt); recorder.procedure(attempt,"created");
+        recorder.created(attempt,selected); recorder.procedure(attempt,"created");
         return new Invitation(view(attempt),token);
     }
     @Transactional(readOnly=true)
@@ -144,7 +152,7 @@ public class StudySessions {
         return new Page(view(attempt),scenario.title(),task,fields,
                 participantInformation(attempt.informationText),
                 attempt.informationVersion==null?SYNTHETIC_CONSENT:attempt.informationVersion,kind,
-                Set.of(Stage.DEBRIEF,Stage.COMPLETE).contains(attempt.stage)?frozen.debrief():null,camera(attempt),Instant.now(),frozen.workflow());
+                Set.of(Stage.DEBRIEF,Stage.COMPLETE).contains(attempt.stage)?frozen.debrief():null,camera(attempt),Instant.now(),frozen.workflow(), Set.of(Stage.INFORMATION,Stage.PRE,Stage.INTENTION).contains(attempt.stage)?null:scenario.guide());
     }
     private static String participantInformation(String frozenText) {
         if (frozenText == null) return SYNTHETIC_INFORMATION;
@@ -300,7 +308,7 @@ public class StudySessions {
     View saved(StudyAttempt attempt) { return view(attempts.saveAndFlush(attempt)); }
     static View view(StudyAttempt a) {
         return new View(a.id,a.version,a.mode,a.scenario,a.materialsVersion,a.stage,a.consentVersion,a.consentedAt,
-                a.createdAt,a.updatedAt,a.predecessorId,a.turnVersion,a.pendingRequest,a.finishReason,a.participantId==null?a.id:a.participantId,a.allocationKind,a.allocationOrdinal,a.interactionStartedAt,a.cohortId);
+                a.createdAt,a.updatedAt,a.predecessorId,a.turnVersion,a.pendingRequest,a.finishReason,a.participantId==null?a.id:a.participantId,a.allocationKind,a.allocationOrdinal,a.interactionStartedAt,a.cohortId,a.workflowCondition);
     }
     static String hash(String token) {
         if (token==null || !token.matches("[A-Za-z0-9_-]{43}")) throw failure(HttpStatus.UNAUTHORIZED,"Invalid study credential");

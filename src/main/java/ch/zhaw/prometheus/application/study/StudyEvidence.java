@@ -51,7 +51,7 @@ public class StudyEvidence {
     @Transactional
     public void client(String token,ClientEvent event) {
         var attempt=sessions.require(token,true); open(attempt);
-        if (event==null || event.id()==null || event.type()==null || !Set.of("DISCONNECT","RECONNECT","HELP","ERROR","STAGE_VIEW").contains(event.type())
+        if (event==null || event.id()==null || event.type()==null || !Set.of("DISCONNECT","RECONNECT","HELP","ERROR","STAGE_VIEW","GUIDE_CUE").contains(event.type())
                 || event.code()==null || !event.code().matches("[a-zA-Z0-9_.-]{0,80}"))
             throw failure(HttpStatus.BAD_REQUEST,"Invalid client evidence");
         clientTime(event.clientTime()); String key="client:"+event.id();
@@ -88,6 +88,7 @@ public class StudyEvidence {
         var result=json.createObjectNode(); result.put("schema",StudyRecorder.SCHEMA); result.put("exportedAt",Instant.now().toString());
         result.set("session",json.valueToTree(view(attempt)));
         var manifest=result.putObject("manifest"); manifest.put("materialsVersion",attempt.materialsVersion);
+        if(attempt.workflowCondition!=null)manifest.put("workflowCondition",attempt.workflowCondition.name());
         var list=result.putArray("records"); var snapshots=result.putArray("agreements");
         var issues=manifest.putArray("issues"); var recordedRequests=new HashSet<String>();
         var acceptedRequests=new HashSet<String>(); var expectedAcceptances=new HashSet<String>();

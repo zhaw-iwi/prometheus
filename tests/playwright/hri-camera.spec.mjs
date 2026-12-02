@@ -1,22 +1,46 @@
 import {test,expect} from '@playwright/test';
 import fs from 'node:fs/promises';
+import {scenarioInvitation,workflowInvitations,workflowMaterials} from '../hri/complete.mjs';
 const admin={'X-Prometheus-Admin-Token':process.env.PROMETHEUS_ADMIN_TOKEN};
 const contextTerms={goal:'A fictional routine check-in',humanRole:'Report yes or no in the fictional scenario',agentRole:'Ask once and offer the agreed response',success:'The agreed fictional response is delivered',questions:[],checks:[],dialogueLimit:2,reactions:null,
   activity:{kind:'CONTEXT_CHECKIN',question:'In this fictional scenario, was the medication routine completed?',yesReply:'Thank you for letting me know.',noReply:'A reminder may help.',startCount:1,postponeAt:2,departure:'END',resume:'EXPLICIT_WHEN_ONE'}};
 const signTerms={goal:'A fictional preference check-in',humanRole:'Answer with the agreed signs',agentRole:'Ask the saved questions in order',success:'Every agreed question has an answer',questions:[],checks:[],dialogueLimit:4,reactions:null,
   activity:{kind:'SIGN_ANSWERS',questions:['Would you like a short activity?','Would you prefer a quiet activity?','Would you like a break afterwards?'],yesSign:'THUMBS_UP',noSign:'THUMBS_DOWN',waitSign:'OPEN_PALM',resume:'EXPLICIT_TEXT',demonstrate:true}};
-async function invite(request,scenario){
-  const r=await request.post('/admin/study/attempts',{headers:admin,data:{mode:'SYNTHETIC',scenario}});expect(r.ok()).toBeTruthy();const invitation=await r.json();
-  expect(invitation.session.materialsVersion).toBe('hri-text-v7');const headers={'X-Prometheus-Study-Token':invitation.token};
-  const material=JSON.parse(await fs.readFile('src/main/resources/hri-study/materials-v7.json','utf8'));
+async function invite(request,scenario,redesign=false){
+  const api=async(path,data,method='POST')=>{
+    const response=await request.fetch(path,{headers:admin,data,method});expect(response.ok()).toBeTruthy();return response.json();
+  };
+  const invitation=await scenarioInvitation(api,scenario,redesign);
+  const version=redesign?'v8':'v7';
+  expect(invitation.session.materialsVersion).toBe('hri-text-'+version);
+  const headers={'X-Prometheus-Study-Token':invitation.token};
+  const material=JSON.parse(await fs.readFile('src/main/resources/hri-study/materials-'+version+'.json','utf8'));
   for(const [path,data] of [['consent',{version:'synthetic-test-v1'}],['forms/pre',Object.fromEntries(material.pre.map(i=>[i.id,i.kind==='rating7'?'4':'None']))],['forms/intention',{intention:'PRIVATE_INTENT'}],['forms/private',{private:'PRIVATE_PREFERENCE'}]])
     expect((await request.post('/api/study/'+path,{headers,data})).ok()).toBeTruthy();
   return {...invitation,headers};
 }
+async function comparisonPair(request,scenario){
+  return workflowInvitations(async(path,body,method='POST')=>{
+    const response=await request.fetch(path,{method,headers:admin,data:body});
+    expect(response.ok()).toBe(true);return response.json();
+  },scenario);
+}
+test('workflow comparison freezes the same study materials in both invitation arms',async({request})=>{
+  const pair=await comparisonPair(request,'signs');
+  const exports=[];
+  for(const [arm,invitation] of Object.entries(pair)){
+    const page=await (await request.get('/api/study/page',{headers:{'X-Prometheus-Study-Token':invitation.token}})).json();
+    expect(page.session).toMatchObject({materialsVersion:workflowMaterials,workflowCondition:arm});
+    const exported=await (await request.get('/admin/study/attempts/'+invitation.session.id+'/export',{headers:admin})).json();
+    expect(exported.manifest.workflowCondition).toBe(arm);
+    exports.push(exported.records.find(row=>row.data?.materials)?.data.materials);
+  }
+  expect(exports[0]?.version).toBe(workflowMaterials);expect(exports[0]).toEqual(exports[1]);
+});
 async function fixtures(page,{denied=false,modelFailure=false}={}){
   await page.route('**/hri-study/camera-models.js',route=>route.fulfill({contentType:'application/javascript',body:modelFailure
     ?'export async function loadVisualModels(){throw Error("fixture download failure");}'
-    :'export async function loadVisualModels(){return {async sample(){return structuredClone(window.cameraFrame);},close(){window.detectorsClosed++;}};}'}));
+    :'export async function loadVisualModels(){return {async sample(){if(!window.cameraFrame.gesture)window.neutralFrames=(window.neutralFrames??0)+1;return structuredClone(window.cameraFrame);},close(){window.detectorsClosed++;}};}'}));
   await page.addInitScript(({denied})=>{
     window.cameraFrame={humanCount:1,emotion:'neutral',confidence:.9,gesture:null,gestureConfidence:0};window.cameraRequests=[];window.detectorsClosed=0;
     navigator.mediaDevices.getUserMedia=async constraints=>{
@@ -30,7 +54,14 @@ async function open(page,i){await page.goto('/hri-study/#token='+i.token);await 
 async function send(page,text){await expect(page.locator('#send')).toBeEnabled();await page.locator('#message').fill(text);await page.locator('#send').click();await expect(page.locator('#message')).toHaveValue('');await expect(page.locator('#pending-panel')).toBeHidden();}
 async function model(request,operation,agreement=null){expect((await request.post('/__live-fixture/study-reply',{data:{response:JSON.stringify({operation,agreement,reply:{speech:'Review the saved terms.'}})}})).ok()).toBeTruthy();}
 async function accept(page,request){await expect(page.locator('#prediction-form')).toBeVisible();await page.locator('#prediction').fill('PRIVATE_PREDICTION');await page.locator('#prediction-form button').click();await expect(page.locator('#prediction-form')).toBeHidden();await model(request,'START');await send(page,'I accept this proposal. Start now.');}
-async function gesture(page,category){await page.evaluate(()=>{window.cameraFrame.gesture=null;window.cameraFrame.gestureConfidence=0;});await page.waitForTimeout(850);await page.evaluate(category=>{window.cameraFrame.gesture=category;window.cameraFrame.gestureConfidence=.9;},category);await page.waitForTimeout(1350);await expect(page.locator('#pending-panel')).toBeHidden();}
+async function gesture(page,category){
+  await page.evaluate(()=>{window.neutralFrames=0;window.cameraFrame.gesture=null;window.cameraFrame.gestureConfidence=0;});
+  await expect.poll(()=>page.evaluate(()=>window.neutralFrames)).toBeGreaterThanOrEqual(3);
+  const saved=page.waitForResponse(response=>response.url().endsWith('/api/study/sign')&&response.request().method()==='POST');
+  await page.evaluate(value=>{window.cameraFrame.gesture=value;window.cameraFrame.gestureConfidence=.9;},category);
+  expect((await saved).status()).toBe(200);
+  await expect(page.locator('#pending-panel')).toBeHidden();
+}
 async function capture(page,info,name,width){await page.setViewportSize({width,height:900});expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth)).toBe(true);await page.screenshot({path:info.outputPath(name+'.png'),fullPage:true});}
 async function finish(page){await page.locator('#finish').click();await page.getByRole('button',{name:'Save and continue'}).click();await expect(page.locator('#step-heading')).toHaveText('Your interaction is saved');await expect.poll(()=>page.evaluate(()=>window.cameraStream?.getTracks().every(t=>t.readyState==='ended')??true)).toBe(true);}
 
@@ -146,10 +177,12 @@ test('camera face estimates reach the assigned agent and withdrawal stops all ca
 });
 
 test('actual camera pipeline postpones for a second detected person and treats stopped camera as unknown',async({page,request},info)=>{
-  const i=await invite(request,'context');await fixtures(page);await open(page,i);await expect(page.locator('#scene-status')).toHaveText('One person visible');
+  const i=await invite(request,'context',true);await fixtures(page);await open(page,i);await expect(page.locator('#scene-status')).toHaveText('One person visible');
   await expect(page.getByRole('button',{name:'Two people',exact:true})).toBeHidden();await model(request,'PROPOSE',contextTerms);await send(page,'Propose the fictional check-in.');await accept(page,request);
   await expect(page.locator('#checkin-progress')).toContainText('waiting for answer');
   await page.evaluate(()=>window.cameraFrame.humanCount=2);await expect(page.locator('#activity-status')).toHaveText('Activity paused');await expect(page.locator('#messages')).toBeHidden();
+  await visual(page,'privacy-pause');
+  await expect(page.locator('#guide-prediction')).toBeHidden();
   await capture(page,info,'camera-two-people',1440);await page.evaluate(()=>window.cameraFrame.humanCount=1);await expect(page.locator('#scene-status')).toHaveText('One person visible');
   await expect(page.locator('#activity-status')).toHaveText('Activity paused');await send(page,'Resume');await expect(page.locator('#activity-status')).toHaveText('Activity running');
   await page.locator('#camera-stop').click();await expect(page.locator('#camera-status')).toContainText('Camera stopped');await expect(page.locator('#activity-status')).toHaveText('Activity paused');
@@ -158,26 +191,26 @@ test('actual camera pipeline postpones for a second detected person and treats s
 });
 
 test('camera gestures demonstrate, consume one held sign, wait, revise and lead to the locked questionnaire',async({page,request},info)=>{
-  const i=await invite(request,'signs');await fixtures(page);await open(page,i);await expect(page.locator('#camera-status')).toContainText('all three detectors');
-  await expect(page.locator('#task-card')).toContainText('questions for the assistant to ask you');
-  await expect(page.locator('#task-card')).toContainText('You will answer by showing hand signs');
-  await expect(page.locator('#task-card')).toContainText('When the second question appears, show an open palm');
-  await page.setViewportSize({width:390,height:900});
-  const reminder=page.locator('#sign-question-steps');
-  await expect(reminder).toBeHidden();
+  const i=await invite(request,'signs',true);await fixtures(page);await open(page,i);
+  const reminder=page.locator('#guide-action');
+  const version=async()=>(await (await request.get('/api/study/conversation',{headers:i.headers})).json());
+  const before=await version();await page.locator('#guide-overview summary').first().click();await page.locator('#guide-list li').nth(3).locator('summary').click();
+  const after=await version();expect(after.agreement).toEqual(before.agreement);expect(after.draft).toEqual(before.draft);
+  expect(after.turns.filter(t=>t.receipt.inputType==='obs.user_utterance')).toEqual(before.turns.filter(t=>t.receipt.inputType==='obs.user_utterance'));
+  await page.locator('#guide-overview summary').first().click();
   await model(request,'PROPOSE',signTerms);await send(page,'Propose the sign check-in with demonstrations.');
-  for(const sign of ['Thumb_Up','Thumb_Down','Open_Palm'])await gesture(page,sign);await accept(page,request);
-  await expect(reminder).toBeHidden();
+  await gesture(page,'Thumb_Up');await gesture(page,'Thumb_Down');
+  await expect(reminder).toContainText('open palm');await send(page,"What's missing?");await expect(page.locator('#messages .message').last()).toContainText('open palm');await visual(page,'missing-open-palm');
+  await gesture(page,'Open_Palm');await visual(page,'private-prediction');await accept(page,request);
   await gesture(page,'Thumb_Up');await expect(page.locator('#sign-progress')).toContainText('1 answer(s)');await page.waitForTimeout(1700);await expect(page.locator('#sign-progress')).toContainText('1 answer(s)');
   await expect(page.locator('#sign-status')).toContainText(signTerms.activity.questions[1]);
   await expect(reminder).toBeVisible();
-  await expect(reminder.locator('p').first()).toContainText('open palm to pause');
-  await expect(reminder.locator('p').last()).toContainText('swap the yes and no signs');
+  await expect(reminder).toContainText('open palm');
   await gesture(page,'Open_Palm');await expect(page.locator('#activity-status')).toHaveText('Activity paused');await send(page,'Resume');
-  await expect(reminder).toContainText('type “Resume”');
+  await expect(reminder).toContainText('swap');await visual(page,'question-two');
   const revised=structuredClone(signTerms);revised.activity.yesSign='THUMBS_DOWN';revised.activity.noSign='THUMBS_UP';await model(request,'REPLACE',revised);await send(page,'Swap yes and no mappings, preserving the rest.');
-  for(const sign of ['Thumb_Up','Thumb_Down','Open_Palm'])await gesture(page,sign);await accept(page,request);
-  await expect(reminder).toBeHidden();
+  for(const sign of ['Thumb_Up','Thumb_Down','Open_Palm'])await gesture(page,sign);
+  await accept(page,request);await expect(reminder).toContainText('new meanings');
   await expect(page.locator('#sign-status')).toContainText(signTerms.activity.questions[1]);
   await gesture(page,'Thumb_Down');await expect(page.locator('#sign-progress')).toContainText('2 answer(s)');await gesture(page,'Thumb_Up');await expect(page.locator('#activity-status')).toHaveText('Activity ended');
   await page.getByRole('button',{name:'Continue to questionnaire'}).click();await page.getByRole('button',{name:'Save and continue'}).click();await expect(page.locator('#step-heading')).toHaveText('Your interaction is saved');
@@ -185,7 +218,78 @@ test('camera gestures demonstrate, consume one held sign, wait, revise and lead 
   for(const field of await page.locator('#fields textarea').all())await field.fill('The mapping changed; questions and wait remained.');await page.getByRole('button',{name:'Save understanding answers'}).click();await expect(page.locator('#step-heading')).toHaveText('Your experience');
   for(const field of await page.locator('#fields select').all())await field.selectOption('4');await capture(page,info,'camera-post',390);await page.getByRole('button',{name:'Submit questionnaire and finish'}).click();
   await expect(page.getByText('Thank you for participating.',{exact:true})).toBeVisible();
-  const data=await (await request.get(`/admin/study/attempts/${i.session.id}/export`,{headers:admin})).json();expect(data.manifest.procedureComplete).toBe(true);expect(data.manifest.recordingComplete).toBe(true);expect(data.agreements).toHaveLength(2);
+  const data=await (await request.get(`/admin/study/attempts/${i.session.id}/export`,{headers:admin})).json();expect(data.manifest.procedureComplete).toBe(true);expect(data.manifest.recordingComplete).toBe(true);expect(data.agreements).toHaveLength(2);expect(data.assessment.revision).toMatchObject({assignedAccepted:true,revisedTermsUsed:true,guideCue:"DISPLAY_REPORTED"});
   expect(JSON.stringify(data)).not.toContain('data:image');expect(await page.evaluate(()=>window.cameraRequests.every(r=>r.audio===false))).toBe(true);
   await fs.writeFile(info.outputPath('camera-export.json'),JSON.stringify(data,null,2));
+});
+
+async function visual(page,name) {
+  for(const [width,height] of [[1366,768],[390,844]]){
+    await page.setViewportSize({width,height});
+    await page.evaluate(async()=>{await document.fonts.ready;window.scrollTo(0,0);});
+    await expect(page.locator('#guide-action')).toBeInViewport();
+    expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth)).toBe(true);
+    if(width===1366){
+      for(const id of ['composer','send']) await expect(page.locator('#'+id)).toBeInViewport({ratio:1});
+      const latest=page.locator('#messages .message:not(.user)').last();
+      if(await latest.isVisible() && (await latest.innerText()).length<250)await expect(latest).toBeInViewport({ratio:1});
+    } else {
+      const controls=await page.locator('#message,#send,#finish').evaluateAll(nodes=>nodes.map(n=>n.id));
+      expect(controls).toEqual(['message','send','finish']);
+    }
+    await expect(page).toHaveScreenshot(name+'-'+width+'.png',{mask:[page.locator('#camera-video')],animations:'disabled',caret:'hide'});
+  }
+  await page.setViewportSize({width:1366,height:768});
+}
+
+test('v8 guessing revision stays optional through submission recovery and final questionnaire',async({page,request})=>{
+  const i=await invite(request,'guess',true);await fixtures(page);await open(page,i);
+  const terms={goal:'Guess an everyday object',humanRole:'Keep the secret and answer',agentRole:'Ask and guess',success:'The human confirms a specific guess',
+    questions:[],checks:[],reactions:null,dialogueLimit:6,activity:{kind:'GUESSING',secretOwner:'HUMAN',answers:['YES','NO','UNKNOWN'],questionLimit:5,guessesCount:true}};
+  await model(request,'PROPOSE',terms);await send(page,'Please propose a five-question game.');
+  await page.locator('#message').fill('Start');await page.locator('#send').click();
+  await expect(page.locator('#notice')).toContainText('private prediction');await expect(page.locator('#pending-panel')).toBeHidden();
+  await expect(page.locator('#message')).toHaveValue('Start');await page.reload();await expect(page.locator('#message')).toHaveValue('Start');
+  await request.post('/__live-fixture/game-reply',{data:{response:JSON.stringify({kind:'GUESS',words:'Is it a pencil?'})}});
+  await accept(page,request);await send(page,'Pause');await send(page,'Resume');
+  await expect(page.locator('#guide-action')).toContainText('three');await visual(page,'guess-revision');
+  await page.route('**/api/study/turns',async route=>{
+    const activity=await (await request.get('/api/study/activity',{headers:i.headers})).json();
+    expect((await request.post('/api/study/vision',{headers:i.headers,data:{requestId:crypto.randomUUID(),expectedScene:activity.sceneVersion,humanCount:1,emotion:'neutral',confidence:.9,observedAt:new Date().toISOString()}})).ok()).toBe(true);
+    await route.continue();
+  },{times:1});
+  await page.getByLabel('Message to the robot').fill('It is!');await page.locator('#send').click();
+  await expect(page.locator('#notice')).toContainText('conversation changed');await expect(page.locator('#pending-panel')).toBeHidden();
+  await expect(page.locator('#message')).toHaveValue('It is!');await visual(page,'submission-recovery');
+  await page.reload();await expect(page.locator('#message')).toHaveValue('It is!');await expect(page.locator('#send')).toBeEnabled();
+  await page.route('**/api/study/turns',async route=>{await route.fetch();await route.abort('connectionreset');},{times:1});
+  await page.locator('#send').click();await expect(page.locator('#pending-panel')).toBeHidden();await expect(page.locator('#activity-status')).toHaveText('Activity ended');
+  await finish(page);
+  for(const field of await page.locator('#fields textarea').all())await field.fill('I kept the initial rules.');
+  await page.getByRole('button',{name:'Save understanding answers'}).click();
+  await expect(page.locator('#step-heading')).toHaveText('Your experience');
+  for(const field of await page.locator('#fields select').all())await field.selectOption('4');
+  await page.getByRole('button',{name:'Submit questionnaire and finish'}).click();await expect(page.locator('#completion')).toBeVisible();
+  const data=await (await request.get('/admin/study/attempts/'+i.session.id+'/export',{headers:admin})).json();
+  expect(data.requests.filter(r=>r.input==='It is!' && r.receipt.status==='COMMITTED')).toHaveLength(1);
+  expect(data.assessment.revision).toMatchObject({opportunity:true,guideCue:'DISPLAY_REPORTED',assignedAccepted:false,taskOutcome:'HUMAN_CONFIRMED_GUESS',questionnaireComplete:true});
+  expect(data.manifest.unresolvedRequests).toBe(0);
+});
+
+test('a stale camera recovers a saved draft and a 429 remains actionable after reload',async({page,request})=>{
+  const invitation=await invite(request,'guess',true);await fixtures(page);await open(page,invitation);
+  let frames=0;
+  page.on('response',r=>{if(r.url().endsWith('/api/study/vision') && r.ok())frames++;});
+  await expect(page.locator('#send')).toBeEnabled();const before=frames;
+  await page.route('**/api/study/turns',route=>route.fulfill({status:409,json:{code:'STALE_CAMERA',message:'The camera needs a fresh observation. Check the preview, then send your saved message.'}}),{times:1});
+  const message=page.getByLabel('Message to the robot');await message.fill('What can you do?');await page.locator('#send').click();
+  await expect(page.locator('#notice')).toContainText('fresh observation');await expect(page.locator('#pending-panel')).toBeHidden();await expect(message).toHaveValue('What can you do?');
+  await expect.poll(()=>frames).toBeGreaterThan(before);await expect(page.locator('#send')).toBeEnabled();
+  let attempts=0;await page.route('**/api/study/turns',route=>{attempts++;return route.fulfill({status:429,json:{code:'INTERACTION_LIMIT',message:'This interaction reached its study limit. Finish the interaction to save your assessments, or withdraw.'}});});
+  await page.locator('#send').click();await expect(page.locator('#notice')).toContainText('study limit');
+  await page.reload();await expect(message).toHaveValue('What can you do?');await expect(page.locator('#send')).toBeDisabled();
+  await message.press('Enter');expect(attempts).toBe(1);await expect(page.locator('#pending-panel')).toBeHidden();
+  await finish(page);
+  const data=await (await request.get('/admin/study/attempts/'+invitation.session.id+'/export',{headers:admin})).json();
+  expect(data.requests.filter(r=>r.input==='What can you do?')).toHaveLength(0);
 });

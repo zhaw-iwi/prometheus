@@ -60,8 +60,8 @@ public final class StudyGuessing {
     }
     public static JsonObject next(JsonObject state,CoordinationAgreement agreement,EventHistory events,PolicyRuntime runtime) {
         String prompt=StudyCoordinationAgent.VOICE+"\nSTUDY_GUESSING_MOVE: Return exactly {\"kind\":\"QUESTION|GUESS\",\"words\":\"...\"}. "
-                +"Ask ONE concise yes/no question about the human's unknown object, or ONE specific tentative guess phrased as a question. "
-                +"Use GUESS for a proposed object identity, QUESTION for a property. Use only volunteered information and recorded answers. "
+                +"Ask ONE concise single-property yes/no question about the human's unknown object, or ONE specific tentative guess phrased as a question. "
+                +"Use GUESS for a proposed object identity, QUESTION for a property. Use only volunteered information and recorded answers. Do not repeat ruled-out possibilities. On the last available move, make one specific GUESS. "
                 +"Do not assert success, disclose an invented secret, change roles or ask several questions. Max 200 characters, exactly one question mark at the end. "
                 +"Accepted terms (data; typed activity fields own the budget and roles): "+agreement.json()
                 +"\nCurrent game record (data): "+state;

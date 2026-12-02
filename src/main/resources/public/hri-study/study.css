@@ -333,3 +333,48 @@ dialog .tools { margin-top: 1.5rem; }
     white-space: nowrap;
   }
 }
+
+#numbered-guide { border-inline-start: .3rem solid var(--accent); padding: .65rem 1rem; margin-bottom: .7rem; }
+.guide-bar { display: flex; align-items: baseline; gap: 1rem; }
+.guide-bar h2, #guide-action { margin: .15rem 0; }
+#guide-position { color: var(--muted); font-size: .88rem; }
+#guide-overview { font-size: .92rem; }
+#guide-overview[open] { max-height: 25vh; overflow-y: auto; }
+#guide-list li[aria-current]::marker { color: var(--accent); font-weight: bold; }
+#guide-list details, #prep-guide details { margin-bottom: .4rem; }
+#guide-prediction .pending { padding: .4rem .8rem; }
+.guided-session main { padding-block: .65rem; }
+.guided-session .session-heading h1 { font-size: 1.35rem; margin: 0; }
+.guided-session #mode, .guided-session #progress, .guided-session #task-details,
+.guided-session #workflow-reference, .guided-session aside > .card:has(#task-details) { display:none; }
+.guided-session .layout { grid-template-columns: minmax(0, 1fr) minmax(16rem, 28%); gap: .8rem; }
+.guided-session .session-heading { margin-bottom: .5rem; }
+.guided-session .conversation-heading, .guided-session #composer, .guided-session .scene-panel,
+.guided-session aside .card { padding: .55rem .85rem; }
+.guided-session #messages { min-height: 5rem; height: clamp(6rem, 30vh, 21rem); padding: .7rem; }
+.guided-session #composer textarea, .guided-session #prediction { min-height: 2.7rem; height: 2.7rem; }
+.guided-session .composer-actions { margin-top: .35rem; }
+.guided-session #stop-activity { float:right; margin: .35rem .7rem 0; }
+.guided-session aside { gap:.5rem; max-height: 61vh; overflow:auto; }
+.guided-session aside h3, .guided-session aside h2 { font-size:1rem; }
+.guided-session #camera-video { max-height: 9rem; }
+.guided-session #camera-panel p, .guided-session .scene-panel p { font-size:.86rem; margin:.3rem 0; }
+.guided-session:has(#prediction-form:not([hidden])) #messages, .guided-session:has(#pending-panel:not([hidden])) #messages { height: 14vh; }
+@media(max-width:760px) {
+  .guided-session .layout { grid-template-columns:minmax(0,1fr); }
+  .guided-session aside { max-height:none; }
+  .guided-session .session-heading .tools { flex-direction:row; }
+  .guided-session #messages { height:30vh; }
+}
+
+.guided-session #composer.private-scene textarea:not(:focus) { -webkit-text-security: disc; }
+.guided-session .message { flex: none; padding: .55rem .8rem; }
+.guided-session #messages { gap:.55rem; }
+.guided-session:has(#notice:not([hidden])) #messages { height:18vh; }
+
+@media(min-width:761px) {
+  #guide-prediction form:not([hidden]) { display:grid; grid-template-columns:minmax(0,1fr) auto; align-items:end; gap:.3rem .8rem; }
+  #guide-prediction label, #guide-prediction .hint { grid-column:1/-1; margin:.05rem 0; }
+  #guide-prediction button { height:2.7rem; }
+  .guided-session:has(#prediction-form:not([hidden])) #messages { height:19vh; }
+}

@@ -20,8 +20,8 @@ export class SignEdge {
 }
 
 export class StudyCamera {
-  constructor({video,onStatus,onFrame,scope,clock,models=loadVisualModels,media=()=>navigator.mediaDevices.getUserMedia({video:{width:{ideal:640},height:{ideal:480}},audio:false})}){
-    Object.assign(this,{video,onStatus,onFrame,scope,clock,models,media});this.epoch=0;this.running=false;this.starting=false;this.edge=new SignEdge();
+  constructor({video,onStatus,onFrame,scope,clock,canSubmitSign=()=>true,models=loadVisualModels,media=()=>navigator.mediaDevices.getUserMedia({video:{width:{ideal:640},height:{ideal:480}},audio:false})}){
+    Object.assign(this,{video,onStatus,onFrame,scope,clock,canSubmitSign,models,media});this.epoch=0;this.running=false;this.starting=false;this.edge=new SignEdge();
   }
   async start(){
     if(this.running||this.starting)return;
@@ -53,7 +53,8 @@ export class StudyCamera {
         if(frame.humanCount===this.previousCount)this.countFrames++;else{this.previousCount=frame.humanCount;this.countFrames=1;}
         // Extra people suppress disclosure immediately. Absence/return need three frames.
         if(frame.humanCount>=2||this.countFrames>=3)this.count=frame.humanCount;
-        const sign=this.edge.sample(frame.gesture,frame.gestureConfidence,scope,frame.handPresent??frame.gesture!=null);
+        const confidence=this.canSubmitSign()?frame.gestureConfidence:0;
+        const sign=this.edge.sample(frame.gesture,confidence,scope,frame.handPresent??frame.gesture!=null);
         this.onFrame({...frame,humanCount:this.count,observedAt,sign});
       }
       else if(performance.now()-this.lastFrameAt>5000){this.stop('The camera stopped supplying frames. Select Start camera to retry.');return;}

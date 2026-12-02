@@ -90,7 +90,7 @@ $('assistance-form').addEventListener('submit',async event=>{event.preventDefaul
 $('cohort-form').addEventListener('submit',async event=>{
   event.preventDefault();
   if(busy)return;
-  const definition={mode:$('dataset-mode').value,name:$('cohort-name').value.trim(),tasks:new FormData(event.target).getAll('task')};
+  const definition={mode:$('dataset-mode').value,name:$('cohort-name').value.trim(),materialsVersion:$('cohort-materials').value || null,tasks:new FormData(event.target).getAll('task')};
   if(!definition.name || !definition.tasks.length){notice('Enter a cohort name and choose at least one task.');return;}
   if(!cohortRequest || JSON.stringify(definition)!==JSON.stringify(cohortRequest.definition))
     cohortRequest={id:crypto.randomUUID(),definition};

@@ -22,7 +22,18 @@ public final class StudyAssessment {
         var missing=result.putObject("missingness");for(String id:List.of("post.umux.capabilities","post.umux.ease","post.clarity","post.correction","post.control","post.effort")){
             String value=values.get(id);if(rating(value)==null)missing.put(id,value==null?"NOT_SUBMITTED":value.isBlank()?"EMPTY":value);
         }
-        result.put("acceptedAgreements",exported.path("agreements").size());result.put("revisionAccepted",exported.path("agreements").size()>=2);
+        var revision=new StudyRevision();
+        boolean cue=false;
+        for(var record:exported.path("records")){
+            var data=record.path("data");
+            if("TURN".equals(record.path("kind").asText())) revision.observe(data);
+            if("CLIENT".equals(record.path("kind").asText()) && "GUIDE_CUE".equals(data.path("type").asText()) && "revision".equals(data.path("code").asText())) cue=true;
+        }
+        var progress=revision.summary();
+        progress.put("guideCue",cue?"DISPLAY_REPORTED":StudyMaterials.numberedGuide(exported.at("/session/materialsVersion").asText())?"NO_REPORT":"NOT_INSTRUMENTED");
+        progress.put("questionnaireComplete",exported.path("answers").findValuesAsText("form").contains("post"));
+        result.set("revision",progress);
+        result.put("acceptedAgreements",exported.path("agreements").size());result.put("revisionAccepted",revision.accepted);
         result.put("agreementAssessmentApplicable",!exported.path("agreements").isEmpty());
         result.put("finishReason",exported.path("session").path("finishReason").asText("NOT_FINISHED"));
         return result;

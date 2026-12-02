@@ -21,3 +21,14 @@ test('dataset rehearsal preserves replacement denominators and rejects broken li
   assert.equal(summarize(dataset).participants,1);dataset.attempts[1].session.scenario='signs';assert.throws(()=>summarize(dataset));
   dataset.attempts[1].session.scenario='guess';dataset.counts.participants=2;assert.throws(()=>summarize(dataset));
 });
+
+test('mixed classroom materials retain separate denominators and assigned changes',()=>{
+  const attempts=['hri-text-v7','hri-text-v8'].map((v,i)=>({
+    session:{id:v,participantId:v,materialsVersion:v,mode:'SYNTHETIC',stage:'COMPLETE',scenario:'guess'},
+    answers:[{materialsVersion:v}],agreements:[],records:[{kind:'METADATA'}],manifest:{recordingComplete:true},
+    assessment:{acceptedAgreements:0,revision:{assignedAccepted:false},umuxLite:{complete:false}}
+  }));
+  const summary=summarize({schema:'hri-dataset-v1',mode:'SYNTHETIC',attempts,
+    counts:{attempts:2,participants:2,attemptStages:{COMPLETE:2},initialAssignments:{guess:2}}});
+  assert.deepEqual(summary.materials,{'hri-text-v7':{attempts:1,assignedAccepted:0},'hri-text-v8':{attempts:1,assignedAccepted:0}});
+});

@@ -14,7 +14,7 @@ import ch.zhaw.prometheus.model.task.*;
 @Component
 public class StudyCoordinationAgent extends CoordinationAgent {
     public static final String KEY = "study.coordination";
-    public static final String ACCEPTANCE_INVITATION = "Review the proposal and save your private prediction below. "
+    public static final String ACCEPTANCE_INVITATION = "Review the proposal and save your private prediction in the study form. "
             + "Then, if you agree, tell me in the conversation that you accept. The activity has not started yet.";
     public static final String VOICE = """
             You are the Coordination Assistant in an English text-based research study.

@@ -60,7 +60,13 @@
       </section>
       <p id="information"></p><p id="preparation-task" class="task-text"></p>
       <p id="helper-information" hidden><a href="helper.html" target="_blank" rel="noopener">Information to share with your adult helper</a></p>
-      <form id="step-form"><div id="fields"></div><button id="continue" type="submit">Continue</button></form>
+      <ol id="prep-guide" hidden></ol><form id="step-form"><div id="fields"></div><button id="continue" type="submit">Continue</button></form>
+    </section>
+    <section id="numbered-guide" class="card" aria-labelledby="guide-heading" hidden>
+      <div class="guide-bar"><h2 id="guide-heading">Study guide</h2><span id="guide-position"></span></div>
+      <p id="guide-action" aria-live="polite"></p>
+      <details id="guide-overview"><summary>All five steps</summary><ol id="guide-list"></ol></details>
+      <div id="guide-prediction"></div>
     </section>
     <div id="interaction" class="layout" hidden>
       <aside>
@@ -80,8 +86,8 @@
         <button id="finish" class="secondary wide">Finish interaction</button>
         <section id="study-instructions" class="card" hidden><details id="study-step-details" open><summary>Next study steps</summary><p id="revision-card"></p><p id="probe-card"></p></details></section>
       </aside>
-      <section class="card conversation" aria-label="Conversation">
-        <div class="conversation-heading"><h2>Conversation</h2><span id="connection" class="hint">Connecting…</span></div>
+      <section id="robot-assistant" class="card conversation" aria-label="Conversation">
+        <div class="conversation-heading"><h2 id="robot-heading">Conversation</h2><span id="connection" class="hint">Connecting…</span></div>
         <section id="scene-panel" class="scene-panel" hidden><h3 id="scene-title">Simulated scene</h3><p id="scene-explanation" class="hint">Controlled simulation; no camera. Advance the planned one–two–one sequence before answering. Each scene stays selected until changed. A change can interrupt a pending response.</p>
           <p id="scene-status" role="status">Scene unknown</p><button id="scene-probe" type="button">Next planned scene</button>
           <div class="tools scene-buttons"><button type="button" class="secondary" data-scene="1">One person</button><button type="button" class="secondary" data-scene="2">Two people</button>
@@ -106,6 +112,7 @@
           <div class="tools"><button id="check" class="secondary">Check status</button><button id="retry" class="secondary" hidden>Send saved message</button>
             <button id="cancel" class="quiet">Discard pending submission</button></div>
         </div>
+        <button type="button" id="stop-activity" class="quiet" hidden>Stop activity</button>
         <form id="composer"><label for="message">Your message</label><textarea id="message" rows="3" maxlength="2000" required aria-describedby="composer-hint"></textarea>
           <div class="composer-actions"><span id="composer-hint" class="hint">Enter to send · Shift + Enter for a new line</span><button id="send" type="submit">Send message</button></div>
         </form>
