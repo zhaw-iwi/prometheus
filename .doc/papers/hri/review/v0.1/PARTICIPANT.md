@@ -4,7 +4,7 @@ Participant information and consent
 
 ## What am I being asked to do?
 
-We are studying how people explain what they want an assistant to do, check what it has understood and change an agreement after trying it. Allow about 20 minutes. You will type to the assistant and use your camera. Chance determines which activity you receive. You might play a guessing game, arrange a fictional routine check-in, or use hand signs to answer questions. You will make some private choices, predict what the assistant will do, try the activity, and answer questions about your experience. We want to hear about misunderstandings and technical problems as well as things that work.
+We are studying how people explain what they want an assistant to do, check what it has understood and change an agreement after trying it. You will type to the assistant and use your camera. Chance determines which activity you receive. You might play a guessing game, arrange a fictional routine check-in, or use hand signs to answer questions. You will make some private choices, predict what the assistant will do, try the activity, and answer questions about your experience. We want to hear about misunderstandings and technical problems as well as things that work.
 
 If you are assigned the fictional check-in, arrange an adult helper. Share the helper sheet, ask them in private, and wait for their agreement before they enter the camera view. Use fictional details and leave names, personal medical information and identifying details out of your answers.
 

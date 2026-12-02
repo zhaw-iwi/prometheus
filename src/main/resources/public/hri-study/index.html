@@ -31,8 +31,8 @@
 <main id="main-content" tabindex="-1">
   <div id="notice" class="notice" role="alert" hidden></div>
   <section id="entry" class="welcome card">
-    <h1>Coordinating an activity together</h1>
-    <p>We want to explore how people specify, review and revise a shared activity with a robotic assistant. Allow about 20 minutes. You will be assigned one of three fictional activities. The contextual check-in needs a <a href="helper.html" target="_blank" rel="noopener">consenting adult helper</a> who can briefly enter and leave the camera view.</p>
+    <h1>Coordinating an activity with a robotic assistant</h1>
+    <p>We are exploring how people specify, review and revise a shared activity with a robotic assistant You will be assigned one out of a set of fictional activities. Some activities may need a <a href="helper.html" target="_blank" rel="noopener">consenting adult helper</a> who can briefly enter and leave the camera view.</p>
     <h2>What participation involves</h2>
     <p>Read the participant information, make a few private choices, coordinate and try your activity, then answer a short questionnaire.</p>
     <p>Face, person and hand detectors process images in your browser. Only derived observations, your conversation, saved agreements and study answers are transmitted and recorded. Images and microphone audio are not uploaded or stored.</p>
@@ -87,7 +87,7 @@
         <p id="camera-shield" class="notice" hidden>The check-in conversation and saved terms are hidden while the camera view is unknown or does not show exactly one person.</p>
         <div id="messages" role="log" aria-live="polite" aria-label="Conversation messages"></div>
         <p id="game-progress" class="hint" hidden></p>
-        <form id="prediction-form" class="pending" hidden><label for="prediction">Before starting, what do you expect the assistant to do next?</label>
+        <form id="prediction-form" class="pending" hidden><label for="prediction">Before you accept this proposal, what do you expect the assistant to do next?</label>
           <p class="hint">This prediction is private and cannot be changed after submission. You can still ask the assistant to clarify or revise the proposal.</p>
           <textarea id="prediction" rows="2" maxlength="2000" required></textarea><button type="submit">Save private prediction</button>
         </form>
@@ -115,7 +115,7 @@
   <form id="finish-form"><label for="finish-reason">What best describes the ending?</label><select id="finish-reason" required>
     <option value="ACTIVITY_ENDED">The activity has ended</option><option value="NO_AGREEMENT">We could not agree an activity</option>
     <option value="TECHNICAL">A technical problem prevented progress</option><option value="TIMEOUT">I ran out of time</option>
-  </select><p id="finish-status" role="status" hidden></p><div class="tools"><button type="submit">Save and finish</button><button type="button" id="keep-working" class="secondary">Keep working</button></div></form>
+  </select><p id="finish-status" role="status" hidden></p><div class="tools"><button type="submit">Save and continue</button><button type="button" id="keep-working" class="secondary">Keep working</button></div></form>
 </dialog>
 <dialog id="withdraw-dialog"><h2>Withdraw from this session?</h2><p>Further interaction will stop. The session will be recorded as withdrawn.</p>
   <div class="tools"><button id="confirm-withdraw">Withdraw from session</button><button id="stay" class="secondary">Stay in session</button></div>

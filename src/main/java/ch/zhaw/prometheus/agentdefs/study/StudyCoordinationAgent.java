@@ -14,6 +14,8 @@ import ch.zhaw.prometheus.model.task.*;
 @Component
 public class StudyCoordinationAgent extends CoordinationAgent {
     public static final String KEY = "study.coordination";
+    public static final String ACCEPTANCE_INVITATION = "Review the proposal and save your private prediction below. "
+            + "Then, if you agree, tell me in the conversation that you accept. The activity has not started yet.";
     public static final String VOICE = """
             You are the Coordination Assistant in an English text-based research study.
             Use concise, respectful, neutral language. Do not claim to be a clinician or a physical robot.
@@ -47,12 +49,14 @@ public class StudyCoordinationAgent extends CoordinationAgent {
                         List.of(AgentInteractionProfile.MODALITY_SPEECH), List.of("study.hri", "study.text")), false, false);
         ((TaskPolicy)agent.getCurrentState().ownPolicy()).storage().put(
                 ch.zhaw.prometheus.model.coordination.CoordinationMemory.CONCISE_CONTROLS,new com.google.gson.JsonPrimitive(true));
+        ((TaskPolicy)agent.getCurrentState().ownPolicy()).storage().put(
+                ch.zhaw.prometheus.model.coordination.CoordinationMemory.ACCEPTANCE_INVITATION,new com.google.gson.JsonPrimitive(ACCEPTANCE_INVITATION));
         return agent;
     }
     @Override public AgentCreationResult createInstance(AgentCreationContext context) {
         var agent = createAgent();
         ((TaskPolicy) agent.getCurrentState().ownPolicy()).storage().put(TaskMemory.REPLY,
-                BehaviourPlan.speechOnly("What would you like us to do together? Describe the task in your own words.").toJsonObject());
+                BehaviourPlan.speechOnly("Describe what you would like me to do in this activity, in your own words. We’ll agree the details before starting.").toJsonObject());
         return new AgentCreationResult(agent, agent.start(context.runtime()));
     }
 }

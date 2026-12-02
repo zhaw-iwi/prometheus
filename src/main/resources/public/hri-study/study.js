@@ -77,7 +77,7 @@ async function stream() {
 function renderPreparation(page) {
   const stage=page.session.stage;
   $('step-heading').textContent=({INFORMATION:'Before you begin',PRE:'A little background',INTENTION:'Your initial intention',PRIVATE:'Your private choices',ASSESSMENT:'Your interaction is saved',POST:'Your experience'})[stage]??'Preparation';
-  $('information').textContent=stage==='INFORMATION'?page.information:stage==='PRIVATE'?'These answers are saved separately and are not shown to the assistant.':assessmentStages.has(stage)
+  $('information').textContent=stage==='INFORMATION'?page.information:stage==='PRE'?'Please answer about your own experience. You can write “prefer not to say” for the first three questions.':stage==='PRIVATE'?'These answers are saved for the study and are not shown to the assistant. During the conversation, explain any preferences you want it to follow. If you are playing the guessing game, keep the object secret.':assessmentStages.has(stage)
     ?'Your answers are private and lock when submitted. You may review the saved conversation and terms below. Use “I don’t know” or “Not applicable” when needed.':'Use fictional information. You can write “prefer not to say” for background questions.';
   $('helper-information').hidden = !page.camera || page.session.scenario !== 'context' || !['INFORMATION', 'PRIVATE'].includes(stage);
   $('preparation-task').textContent=page.task??''; $('preparation-task').hidden=!page.task;
@@ -173,7 +173,7 @@ function renderAgreement(conversation) {
     if(agreement.activity?.kind==='SIGN_ANSWERS') {
       const task=agreement.activity;
       for(const [term,value] of [['Yes sign',task.yesSign.replaceAll('_',' ').toLowerCase()],['No sign',task.noSign.replaceAll('_',' ').toLowerCase()],
-        ['Wait and resume','Open palm preserves the question. Type Resume before answering again.'],['Demonstrations',task.demonstrate?'All three signs before acceptance':'Not required'],
+        ['Wait and resume','Open palm pauses the current question. Type Resume to continue it with the accepted sign meanings. Changing the meanings requires a revised proposal and your acceptance.'],['Demonstrations',task.demonstrate?'All three signs before acceptance':'Not required'],
         ['Questions in order',task.questions.map((q,i)=>`${i+1}. ${q}`).join(' ')]] )list.append(node('dt',term),node('dd',value));
     }
     $('agreement').append(list);
@@ -193,7 +193,7 @@ function renderActivity(activity) {
   $('checkin-progress').textContent=checkin?`Check-in: ${checkin.status.toLowerCase().replaceAll('_',' ')}. ${checkin.outcome?'Recorded result: '+checkin.outcome.toLowerCase().replaceAll('_',' '):''}`:'';
   if(state.page.camera){
     $('scene-title').textContent='Camera scene';$('scene-explanation').textContent='Use the live camera view with your consenting helper. The detected one?two?one sequence is recorded; unknown readings mean wait, not departure.';
-    $('sign-title').textContent='Camera hand signs';$('sign-explanation').textContent='Show the agreed sign to the camera. Lower your hand between signs and questions. A demonstration is not acceptance. Open palm waits; type Resume before answering again.';
+    $('sign-title').textContent='Camera hand signs';$('sign-explanation').textContent='Show the agreed sign to the camera. Lower your hand between signs and questions. A demonstration is not acceptance. Open palm pauses without answering. Type Resume to continue the same question. Sign meanings change only after you accept a revised proposal.';
   }
   $('scene-probe').hidden=!!state.page.camera;
   document.querySelectorAll('[data-scene],[data-sign]').forEach(button=>button.hidden=!!state.page.camera);
@@ -205,7 +205,7 @@ function renderActivity(activity) {
   state.signScope=parse(activity.signScope);const signs=parse(activity.signs);
   renderStudySteps(activity,signs);
   $('sign-status').textContent=state.signScope?.mode==='DEMONSTRATE'?'Demonstration only: show each remaining sign.':state.hasDraft?'Review and accept the proposal after completing its preparation.':signs?.pending?`Pending question: ${signs.pending.words}`:'No sign answer is currently expected.';
-  $('sign-progress').textContent=signs?`${signs.answers.length} answer(s) recorded. ${signs.status==='WAITING'?'Waiting: type Resume to continue.':signs.outcome?'Recorded result: '+signs.outcome.toLowerCase().replaceAll('_',' '):''}`:'';
+  $('sign-progress').textContent=signs?`${signs.answers.length} answer(s) recorded. ${signs.status==='WAITING'?'Waiting: the current question is still unanswered.':signs.outcome?'Recorded result: '+signs.outcome.toLowerCase().replaceAll('_',' '):''}`:'';
   signButtons();
 }
 function renderStudySteps(activity,signs) {
@@ -397,7 +397,7 @@ $('finish-form').addEventListener('submit',async event=>{
     renderPage(page);
     void refresh();
   }catch(error){
-    status.textContent=error.status && error.status<500?problem(error):'Could not confirm the transition. Check your connection and select Save and finish to try again.';
+    status.textContent=error.status && error.status<500?problem(error):'Could not confirm the transition. Check your connection and select Save and continue to try again.';
   }finally{submit.disabled=false;$('finish-reason').disabled=false;$('keep-working').disabled=false;}
 });
 $('withdraw').addEventListener('click',()=>$('withdraw-dialog').showModal());$('stay').addEventListener('click',()=>$('withdraw-dialog').close());

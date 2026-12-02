@@ -128,7 +128,7 @@ test('capacity feedback preserves drafts and limits keep finishing available',as
   await page.route('**/api/study/turns',route=>route.fulfill({status:429,contentType:'application/json',body:JSON.stringify({code:'INTERACTION_LIMIT',message:'This interaction reached its study limit. Finish the interaction to save your assessments, or withdraw.'})}));
   await page.locator('#send').click();await expect(page.locator('#notice')).toContainText('study limit');
   await expect(page.locator('#pending-panel')).toBeHidden();await expect(page.locator('#message')).toHaveValue('My saved specification.');await expect(page.locator('#send')).toBeDisabled();
-  await screenshot(page,info,'limit-mobile',390);await page.locator('#finish').click();await page.getByRole('button',{name:'Save and finish'}).click();
+  await screenshot(page,info,'limit-mobile',390);await page.locator('#finish').click();await page.getByRole('button',{name:'Save and continue'}).click();
   await expect(page.getByRole('heading',{name:'Your interaction is saved'})).toBeVisible();
 });
 async function invite(request,ready=false,scenario='guess',foundation=true) {
@@ -207,7 +207,7 @@ test('guessing game predicts, plays, revises and ends with a reported result',as
   await expect(page.locator('#activity-status')).toHaveText('Activity running');await send('Yes');
   await expect(page.locator('#activity-status')).toHaveText('Activity ended');await expect(page.locator('#game-progress')).toContainText('human confirmed guess');
   await screenshot(page,info,'guess-ended-mobile',390);
-  await page.getByRole('button',{name:'Finish interaction'}).click();await page.getByRole('button',{name:'Save and finish'}).click();
+  await page.getByRole('button',{name:'Finish interaction'}).click();await page.getByRole('button',{name:'Save and continue'}).click();
   await expect(page.getByRole('heading',{name:'Your interaction is saved'})).toBeVisible();
   await assessment(page,request,invitation,info);
   const data=await exported(request,invitation);expect(data.agreements).toHaveLength(2);expect(data.manifest.recordingComplete).toBe(true);
@@ -235,7 +235,7 @@ test('negotiated signs demonstrate, wait, revise and answer each question once',
   await demonstrate();await accept();await expect(page.locator('#sign-status')).toContainText('quiet');await expect(page.locator('#sign-progress')).toContainText('1 answer(s)');
   await sign('Thumbs down');await expect(page.locator('#sign-progress')).toContainText('2 answer(s)');await sign('Thumbs up');
   await expect(page.locator('#activity-status')).toHaveText('Activity ended');await expect(page.locator('#sign-progress')).toContainText('answers recorded');await screenshot(page,info,'signs-ended-mobile',390);
-  await page.getByRole('button',{name:'Finish interaction'}).click();await page.getByRole('button',{name:'Save and finish'}).click();await expect(page.getByRole('heading',{name:'Your interaction is saved'})).toBeVisible();
+  await page.getByRole('button',{name:'Finish interaction'}).click();await page.getByRole('button',{name:'Save and continue'}).click();await expect(page.getByRole('heading',{name:'Your interaction is saved'})).toBeVisible();
   await assessment(page,request,invitation,info);
   const data=await exported(request,invitation);expect(data.agreements).toHaveLength(2);expect(Object.keys(data.agreements[1].evidence)).toHaveLength(3);expect(data.manifest.recordingComplete).toBe(true);
   const value=data.records.filter(r=>r.kind==='TURN').at(-1).data;
@@ -270,7 +270,7 @@ test('context check-in interrupts held output, revises and resumes a pending que
   await expect(page.locator('#activity-status')).toHaveText('Activity running');await send('No');
   await expect(page.locator('#messages').getByText(revised.activity.noReply,{exact:true})).toBeVisible();await expect(page.locator('#activity-status')).toHaveText('Activity ended');
   await screenshot(page,info,'context-ended-desktop',1440);await scene('Nobody visible');await scene('One person');await expect(page.locator('#activity-status')).toHaveText('Activity ended');
-  await page.getByRole('button',{name:'Finish interaction'}).click();await page.getByRole('button',{name:'Save and finish'}).click();
+  await page.getByRole('button',{name:'Finish interaction'}).click();await page.getByRole('button',{name:'Save and continue'}).click();
   await assessment(page,request,invitation,info);
   const data=await exported(request,invitation);expect(data.agreements).toHaveLength(2);expect(data.manifest.recordingComplete).toBe(true);
   expect(data.requests.some(r=>r.receipt.reason==='scene_changed')).toBe(true);expect(media).toEqual([]);
@@ -336,7 +336,7 @@ test('preparation, agreement, native SSE, refresh and finish use one persisted a
   await screenshot(page,info,'agreement-mobile',390);
   await page.getByRole('button',{name:'Help',exact:true}).focus();await page.keyboard.press('Enter');
   await expect(page.getByRole('dialog')).toBeVisible();await page.getByRole('button',{name:'Back to session'}).click();
-  await page.getByRole('button',{name:'Finish interaction'}).click();await page.getByRole('button',{name:'Save and finish'}).click();
+  await page.getByRole('button',{name:'Finish interaction'}).click();await page.getByRole('button',{name:'Save and continue'}).click();
   await expect(page.getByRole('heading',{name:'Your interaction is saved'})).toBeVisible();
   await screenshot(page,info,'finished-mobile',390);
   const data=await exported(request,invitation);expect(data.session.id).toBe(invitation.session.id);expect(data.session.finishReason).toBe('ACTIVITY_ENDED');
@@ -382,7 +382,7 @@ test('Finish preserves the selected reason after a failed save and recovers a lo
     await route.fetch();await route.abort('connectionreset');
   });
   await page.locator('#finish').click();await page.locator('#finish-reason').selectOption('TECHNICAL');
-  const save=page.getByRole('button',{name:'Save and finish'});
+  const save=page.getByRole('button',{name:'Save and continue'});
   await save.click();
   await expect(page.locator('#finish-dialog')).toBeVisible();
   await expect(page.locator('#finish-status')).toContainText('try again');
@@ -430,7 +430,7 @@ for(const reason of ['NO_AGREEMENT','TECHNICAL'])test(`unsuccessful ${reason} co
     await page.route('**/api/study/turns',r=>r.fulfill({status:503,body:'Fault fixture'}),{times:1});
     await page.locator('#message').fill('Please discuss the task.');await page.locator('#send').click();await expect(page.locator('#notice')).toBeVisible();
   }
-  await page.locator('#finish').click();await page.locator('#finish-reason').selectOption(reason);await page.getByRole('button',{name:'Save and finish'}).click();
+  await page.locator('#finish').click();await page.locator('#finish-reason').selectOption(reason);await page.getByRole('button',{name:'Save and continue'}).click();
   await assessment(page,request,invitation,info,true);const data=await exported(request,invitation);expect(data.session.finishReason).toBe(reason);expect(data.agreements).toHaveLength(0);
 });
 test('operator provisions balanced invitations, records help and exports retained failures',async({page,request},info)=>{

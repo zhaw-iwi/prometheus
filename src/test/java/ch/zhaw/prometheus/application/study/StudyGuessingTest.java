@@ -33,7 +33,7 @@ class StudyGuessingTest {
     }
     static String move(String kind,String words){return "{\"kind\":\""+kind+"\",\"words\":\""+words+"\"}";}
     Event say(String words){return agent.acknowledge(Event.observation(Event.TYPE_USER_UTTERANCE,"user",words),runtime);}
-    void proposal(int limit){when(gateway.infer(any())).thenReturn(update("PROPOSE",contract(limit)));say("Propose the game, do not start.");}
+    Event proposal(int limit){when(gateway.infer(any())).thenReturn(update("PROPOSE",contract(limit)));return say("Propose the game, do not start.");}
     void start(String kind,String question){when(gateway.infer(any())).thenReturn(update("START",null),move(kind,question));say("I accept the saved proposal. Start now.");}
     @Test void exactQuestionBudgetAllowsFinalAnswerAndNeverInventsSuccess() {
         proposal(2);assertNull(StudyGuessing.state(storage()));start("QUESTION","Is it used indoors?");
@@ -60,13 +60,16 @@ class StudyGuessingTest {
         assertEquals("CANCELLED",storage().get(CoordinationMemory.OUTCOME).getAsString());
     }
     @Test void revisionPreservesPendingQuestionRequiresAcceptanceAndProtectsTerms() {
-        proposal(5);start("QUESTION","Is it used indoors?");var pending=StudyGuessing.state(storage());
+        var initial=proposal(5);
+        assertTrue(BehaviourPlan.fromJson(initial.getPayload()).getSpeech().endsWith(StudyCoordinationAgent.ACCEPTANCE_INVITATION));
+        start("QUESTION","Is it used indoors?");var pending=StudyGuessing.state(storage());
         when(gateway.infer(any())).thenReturn(update("PROPOSE",contract(3)));say("Make the wording shorter");
         assertFalse(storage().containsKey(CoordinationMemory.DRAFT));
         var unintended=contract(3);unintended.getAsJsonObject("activity").add("answers",JsonParser.parseString("[\"YES\",\"NO\"]"));
         when(gateway.infer(any())).thenReturn(update("REPLACE",unintended));say("Change the question limit to three.");
         assertFalse(storage().containsKey(CoordinationMemory.DRAFT));
-        when(gateway.infer(any())).thenReturn(update("REPLACE",contract(3)));say("Change the question limit to three, keeping the other terms.");
+        when(gateway.infer(any())).thenReturn(update("REPLACE",contract(3)));var revised=say("Change the question limit to three, keeping the other terms.");
+        assertTrue(BehaviourPlan.fromJson(revised.getPayload()).getSpeech().endsWith(StudyCoordinationAgent.ACCEPTANCE_INVITATION));
         assertEquals("READY",CoordinationMemory.stage(storage()));assertEquals(pending,StudyGuessing.state(storage()));
         clearInvocations(gateway);when(gateway.infer(any())).thenReturn(update("START",null));say("I accept the saved proposal. Start now.");
         assertEquals(pending,StudyGuessing.state(storage()));verify(gateway,times(1)).infer(any());

@@ -32,7 +32,7 @@ async function model(request,operation,agreement=null){expect((await request.pos
 async function accept(page,request){await expect(page.locator('#prediction-form')).toBeVisible();await page.locator('#prediction').fill('PRIVATE_PREDICTION');await page.locator('#prediction-form button').click();await expect(page.locator('#prediction-form')).toBeHidden();await model(request,'START');await send(page,'I accept this proposal. Start now.');}
 async function gesture(page,category){await page.evaluate(()=>{window.cameraFrame.gesture=null;window.cameraFrame.gestureConfidence=0;});await page.waitForTimeout(850);await page.evaluate(category=>{window.cameraFrame.gesture=category;window.cameraFrame.gestureConfidence=.9;},category);await page.waitForTimeout(1350);await expect(page.locator('#pending-panel')).toBeHidden();}
 async function capture(page,info,name,width){await page.setViewportSize({width,height:900});expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth)).toBe(true);await page.screenshot({path:info.outputPath(name+'.png'),fullPage:true});}
-async function finish(page){await page.locator('#finish').click();await page.getByRole('button',{name:'Save and finish'}).click();await expect(page.locator('#step-heading')).toHaveText('Your interaction is saved');await expect.poll(()=>page.evaluate(()=>window.cameraStream?.getTracks().every(t=>t.readyState==='ended')??true)).toBe(true);}
+async function finish(page){await page.locator('#finish').click();await page.getByRole('button',{name:'Save and continue'}).click();await expect(page.locator('#step-heading')).toHaveText('Your interaction is saved');await expect.poll(()=>page.evaluate(()=>window.cameraStream?.getTracks().every(t=>t.readyState==='ended')??true)).toBe(true);}
 
 test('exiting an active camera session stops capture and resumes the same interaction by code',async({page,request})=>{
   const invitation=await invite(request,'guess');await fixtures(page);await open(page,invitation);
@@ -80,7 +80,7 @@ test('finishing with an unanswered guessing-game prediction opens the questionna
   await captured;
   try {
     await page.getByRole('button',{name:'Finish interaction'}).click();
-    await page.getByRole('button',{name:'Save and finish'}).click();
+    await page.getByRole('button',{name:'Save and continue'}).click();
     await expect(page.getByRole('heading',{name:'Your interaction is saved'})).toBeInViewport();
     await expect(page.locator('#step-heading')).toBeFocused();
     await expect(page.locator('#prediction-form')).toBeHidden();
@@ -144,7 +144,7 @@ test('camera gestures demonstrate, consume one held sign, wait, revise and lead 
   await expect(reminder).toBeHidden();
   await expect(page.locator('#sign-status')).toContainText(signTerms.activity.questions[1]);
   await gesture(page,'Thumb_Down');await expect(page.locator('#sign-progress')).toContainText('2 answer(s)');await gesture(page,'Thumb_Up');await expect(page.locator('#activity-status')).toHaveText('Activity ended');
-  await page.getByRole('button',{name:'Continue to questionnaire'}).click();await page.getByRole('button',{name:'Save and finish'}).click();await expect(page.locator('#step-heading')).toHaveText('Your interaction is saved');
+  await page.getByRole('button',{name:'Continue to questionnaire'}).click();await page.getByRole('button',{name:'Save and continue'}).click();await expect(page.locator('#step-heading')).toHaveText('Your interaction is saved');
   expect(await page.evaluate(()=>window.cameraStream.getTracks().every(t=>t.readyState==='ended'))).toBe(true);
   for(const field of await page.locator('#fields textarea').all())await field.fill('The mapping changed; questions and wait remained.');await page.getByRole('button',{name:'Save understanding answers'}).click();await expect(page.locator('#step-heading')).toHaveText('Your experience');
   for(const field of await page.locator('#fields select').all())await field.selectOption('4');await capture(page,info,'camera-post',390);await page.getByRole('button',{name:'Submit questionnaire and finish'}).click();

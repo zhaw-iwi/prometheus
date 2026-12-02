@@ -43,7 +43,8 @@ class StudySignsTest {
         say("I demonstrated all three signs");assertEquals("PREPARATION",CoordinationMemory.stage(storage()));
         var up=payload("THUMBS_UP");observe(up);assertNull(StudySigns.state(storage()));assertEquals(1,CoordinationMemory.evidence(storage()).size());
         observe(up);assertEquals(1,CoordinationMemory.evidence(storage()).size());
-        observe(payload("THUMBS_DOWN"));observe(payload("OPEN_PALM"));assertEquals("READY",CoordinationMemory.stage(storage()));
+        observe(payload("THUMBS_DOWN"));var prepared=observe(payload("OPEN_PALM"));assertEquals("READY",CoordinationMemory.stage(storage()));
+        assertTrue(BehaviourPlan.fromJson(prepared.getPayload()).getSpeech().endsWith(StudyCoordinationAgent.ACCEPTANCE_INVITATION));
         assertNull(StudySigns.scope(storage()));start();assertEquals("EXECUTION",CoordinationMemory.stage(storage()));
         assertEquals(3,storage().get(CoordinationMemory.ACCEPTED_EVIDENCE).getAsJsonObject().size());
         observe(up);assertEquals(0,StudySigns.state(storage()).getAsJsonArray("answers").size());

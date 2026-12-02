@@ -106,7 +106,7 @@ public final class StudySigns {
         if("DEMONSTRATE".equals(payload.get("mode").getAsString())) {
             var evidence=CoordinationMemory.evidence(storage);evidence.add("sign."+sign,payload.deepCopy());storage.put(CoordinationMemory.EVIDENCE,evidence);
             CoordinationMemory.revise(storage);reply(storage,"Recognized "+sign.replace('_',' ').toLowerCase()+" demonstration recorded. "
-                    +(CoordinationMemory.ready(storage)?"All demonstrations are complete. Review the proposal and save your prediction before accepting it.":"Demonstrate the remaining signs before acceptance."));
+                    +(CoordinationMemory.ready(storage)?"All demonstrations are complete. "+CoordinationMemory.acceptancePrompt(storage):"Demonstrate the remaining signs before acceptance."));
             CoordinationMemory.record(storage,"SIGN_DEMONSTRATION",before,event,now);return;
         }
         var value=state(storage);value.getAsJsonArray("consumed").add(payload.get("observationId"));

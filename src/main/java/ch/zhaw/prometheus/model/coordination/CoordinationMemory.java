@@ -15,6 +15,8 @@ public final class CoordinationMemory {
             OUTCOME = "coordination.outcome", LOG = "coordination.log", REVIEW = "coordination.review", LAST_CUE = "coordination.lastCue",
             RUN = "coordination.run", OUTCOMES = "coordination.outcomes", LOG_DROPPED = "coordination.logDropped";
     public static final String CONCISE_CONTROLS = "coordination.conciseControls";
+    /** Optional definition-owned wording; readiness and acceptance guards still apply. */
+    public static final String ACCEPTANCE_INVITATION = "coordination.acceptanceInvitation";
     public static final String GUESSING_STATE = "coordination.guessing";
     public static final String SIGN_STATE = "coordination.signAnswers", SIGN_OBSERVATIONS="coordination.signObservations";
     public static final String CONTEXT_STATE = "coordination.contextCheckIn", STUDY_SCENE="coordination.studyScene";
@@ -42,6 +44,8 @@ public final class CoordinationMemory {
     public static String acceptancePrompt(Storage storage) {
         var draft = agreement(storage, DRAFT);
         if (CoordinationSupport.blockedDraft(storage)) return "This proposal needs clarification of unsupported terms before acceptance. We can review a supported alternative; the task is not active.";
+        String invitation = TaskMemory.text(storage, ACCEPTANCE_INVITATION, "");
+        if (!invitation.isBlank()) return invitation;
         return "The proposal is awaiting your acceptance and is not active."
                 + (draft != null && draft.reactions() != null && draft.reactions().firstAction() == TaskSpec.FirstAction.ON_CUE
                     ? " After you accept, show a fresh matching cue; preparation signs do not count as task actions." : "")

@@ -17,6 +17,12 @@ The dedicated coordination host supports PILOT and MAIN invitations. The authent
 Study procedural stages own one agent after preparation; Coordination retains
 agreement and task authority.
 
+New study agents persist a definition-owned acceptance invitation in ordinary
+Coordination storage. Ready initial/revised proposals and completed hand-sign
+demonstrations ask the participant to save a private prediction before accepting
+in chat. The prediction label refers to accepting the current proposal; saving it
+does not accept or start the activity. Other definitions keep the default invitation.
+
 Additive Hibernate-managed tables are introduced: `study_attempt` (hashed
 credential, assignment, consent, procedural stage, predecessor and agent binding),
 `study_form` (unique attempt/form, material version, private answers and time), and

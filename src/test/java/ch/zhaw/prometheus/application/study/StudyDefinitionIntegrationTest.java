@@ -41,6 +41,7 @@ class StudyDefinitionIntegrationTest {
         assertEquals("Coordination Assistant", reloaded.getName());
         assertFalse(reloaded.getInteractionProfile().isExternalRealtimeSpeech());
         var memory = ((TaskPolicy)reloaded.getCurrentState().ownPolicy()).storage();
+        assertEquals(StudyCoordinationAgent.ACCEPTANCE_INVITATION, CoordinationMemory.acceptancePrompt(memory));
         assertEquals("READY", CoordinationMemory.stage(memory));
         assertFalse(memory.containsKey(CoordinationMemory.AGREEMENT));
         assertEquals("Write a greeting", memory.get(CoordinationMemory.DRAFT).getAsJsonObject().get("goal").getAsString());
