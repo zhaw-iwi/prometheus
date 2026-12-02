@@ -1,5 +1,6 @@
 import {test,expect} from '@playwright/test';
 import fs from 'node:fs/promises';
+import {workflowComparison} from '../hri/workflow-analysis.mjs';
 import {scenarioInvitation,workflowInvitations,workflowMaterials} from '../hri/complete.mjs';
 const admin={'X-Prometheus-Admin-Token':process.env.PROMETHEUS_ADMIN_TOKEN};
 const contextTerms={goal:'A fictional routine check-in',humanRole:'Report yes or no in the fictional scenario',agentRole:'Ask once and offer the agreed response',success:'The agreed fictional response is delivered',questions:[],checks:[],dialogueLimit:2,reactions:null,
@@ -46,6 +47,50 @@ test('workflow comparison freezes the same study materials in both invitation ar
   }
   expect(exports[0]?.version).toBe(workflowMaterials);expect(exports[0]).toEqual(exports[1]);
 });
+test('operator issues a comparison pair and downloads each condition from the cohort',async({page,request},info)=>{
+  await page.goto('/hri-study/operator.html');
+  await page.getByLabel('Operator credential').fill(process.env.PROMETHEUS_ADMIN_TOKEN);
+  await page.getByRole('button',{name:'Open operations'}).click();
+  await page.getByText('Create a cohort',{exact:true}).click();
+  await page.getByLabel('Cohort name').fill('Workflow rehearsal');
+  await page.getByLabel('Study materials').selectOption(workflowMaterials);
+  await page.getByLabel('Guessing game').uncheck();await page.getByLabel(/adult helper required/).uncheck();
+  await page.getByRole('button',{name:'Create cohort',exact:true}).click();
+  await expect(page.getByLabel('Cohort',{exact:true}).locator('option:checked')).toHaveText('Workflow rehearsal');
+  const cohort=await page.locator('#cohort-select').inputValue();
+  await page.getByLabel('Number of invitations').fill('2');
+  await page.getByRole('button',{name:'Create invitations',exact:true}).click();
+  const codes=page.getByLabel('Participant access codes');await expect(codes).toHaveValue(/^[^\n]+\n[^\n]+$/);
+  const byArm={};
+  for(const token of (await codes.inputValue()).split('\n')){
+    const headers={'X-Prometheus-Study-Token':token};
+    const session=await (await request.get('/api/study/session',{headers})).json();
+    expect(session.materialsVersion).toBe(workflowMaterials);byArm[session.workflowCondition]=session.id;
+    expect((await request.post('/api/study/consent',{headers,data:{version:'synthetic-test-v1'}})).ok()).toBe(true);
+  }
+  expect(Object.keys(byArm).sort()).toEqual(['CONTROL','MAP']);
+  const download=async name=>{
+    const ready=page.waitForEvent('download');await page.getByRole('button',{name}).click();
+    const file=await ready;return {name:file.suggestedFilename(),text:await fs.readFile(await file.path(),'utf8')};
+  };
+  const all=await download('Export dataset JSON');
+  const dataset=JSON.parse(all.text);expect(dataset.counts.participants).toBe(2);
+  const report=workflowComparison(dataset,cohort);
+  for(const arm of Object.values(report.arms)){
+    expect(arm.primary).toMatchObject({denominator:1,unknown:1,estimate:null});expect(arm.ratings.compliance.missing).toBe(1);
+  }
+  await fs.writeFile(info.outputPath('comparison-analysis.json'),JSON.stringify(report,null,2));
+  await fs.writeFile(info.outputPath('comparison-cohort.json'),all.text);
+  for(const arm of ['CONTROL','MAP']){
+    await page.getByLabel('Export condition').selectOption(arm);
+    const result=await download('Export dataset JSON');expect(result.name).toContain(cohort+'-'+arm.toLowerCase());
+    const attempts=JSON.parse(result.text).attempts;expect(attempts.map(a=>a.session.id)).toEqual([byArm[arm]]);
+    expect(attempts[0].session.consentedAt).toBeTruthy();
+    const csv=await download('Export assessment CSV');expect(csv.text).toContain(byArm[arm]);
+    expect(csv.text).not.toContain(byArm[arm==='MAP'?'CONTROL':'MAP']);
+  }
+});
+
 test('workflow state can be inspected without spending a turn',async({request})=>{
   for(const arm of ['CONTROL','MAP']){
     const {headers}=await invite(request,'guess',arm);

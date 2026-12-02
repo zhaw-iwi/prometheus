@@ -517,6 +517,10 @@ def main():
                             if json.load(response)['status']=='UP':break
                     except Exception:time.sleep(.5)
                 else:raise RuntimeError('Study package health timeout')
+                with urlopen(f'http://127.0.0.1:{port}/hri-study/operator.html',timeout=5) as response:
+                    operator=response.read()
+                    if b'Workflow map comparison' not in operator or b'Export condition' not in operator:
+                        raise RuntimeError('Study package lacks workflow comparison operations')
                 with urlopen(f'http://127.0.0.1:{port}/hri-study/',timeout=5) as response:
                     if b'Coordinating an activity with a robotic assistant' not in response.read():raise RuntimeError('Study package UI missing')
                 stop()

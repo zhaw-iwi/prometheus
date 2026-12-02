@@ -36,7 +36,7 @@ test('mixed classroom materials retain separate denominators and assigned change
 import {workflowComparison} from './workflow-analysis.mjs';
 test('workflow comparison counts consented people once and separates missing coding, display and ratings',()=>{
   const attempt=(id,participantId,arm,consent=true)=>({session:{id,participantId,workflowCondition:arm,mode:'PILOT',
-    scenario:'signs',cohortId:'study',materialsVersion:'hri-text-v9',consentedAt:consent?'2026-01-01':null,createdAt:id},
+    stage:'COMPLETE',scenario:'signs',cohortId:'study',materialsVersion:'hri-text-v9',consentedAt:consent?'2026-01-01':null,createdAt:id},
     manifest:{recordingComplete:true},agreements:[],records:[],assessment:{
       workflow:{display:arm==='MAP'?'NO_REPORT':'NOT_OFFERED'},revision:{},exploratoryRatings:{},missingness:{}}});
   const earlier=attempt('1','p','MAP'),latest=attempt('2','p','MAP'),unused=attempt('3','p','MAP',false);
@@ -56,4 +56,6 @@ test('workflow comparison counts consented people once and separates missing cod
   const scored=workflowComparison(dataset,'study',codes);
   assert.equal(scored.faithfulDifference.mapMinusControl,1);assert.ok(scored.faithfulDifference.newcombe95[0]<1);
   assert.equal(scored.arms.MAP.atOpportunity.MANUAL_REVIEW,1);
+  control.session.stage='PRE';
+  assert.equal(workflowComparison(dataset,'study',codes).arms.CONTROL.primary.unknown,1);
 });

@@ -27,6 +27,10 @@ async function refresh(preferred=$('cohort-select').value){
   $('cohort-select').replaceChildren(new Option('All sessions in this dataset',''),...cohorts.map(c=>new Option(c.name,c.id)));
   $('cohort-select').value=cohort?.id??'';
   $('delete-cohort').hidden=!cohort;
+  const armFilter=$('export-arm');
+  $('export-arm-label').hidden=cohort?.materialsVersion!=='hri-text-v9';
+  if(armFilter.dataset.cohort!==cohort?.id)armFilter.value='';
+  armFilter.dataset.cohort=cohort?.id??'';
   $('cohort-description').textContent=cohort?'Tasks: '+cohort.tasks.map(t=>taskNames[t]).join(' · '):'Select a cohort to issue codes for its tasks. Without a cohort, new invitations use all three tasks.';
   const query=scopeQuery(mode,cohort?.id);
   query.set('page',page);query.set('size',50);
@@ -80,7 +84,17 @@ $('cohort-select').addEventListener('change',()=>switchScope($('cohort-select').
 $('refresh-attempts').addEventListener('click',()=>void refresh().catch(error=>notice(error.message)));
 $('previous-page').addEventListener('click',()=>{page--;void refresh().catch(error=>notice(error.message));});$('next-page').addEventListener('click',()=>{page++;void refresh().catch(error=>notice(error.message));});
 $('save-invitations').addEventListener('click',()=>download('access-codes.txt',$('access-codes').value,'text/plain;charset=utf-8'));
-for(const format of ['json','csv'])$('export-'+format).addEventListener('click',async()=>{try{const mode=$('dataset-mode').value,cohort=$('cohort-select').value;const value=await api((format==='json'?'export':'assessments.csv')+'?'+scopeQuery(mode,cohort),undefined,format==='csv');download(`study-${mode.toLowerCase()}${cohort?'-'+cohort:''}.${format}`,format==='json'?JSON.stringify(value,null,2):value,format==='csv'?'text/csv':'application/json');notice('Dataset exported, including failed and replacement attempts.');}catch(error){notice(error.message);}});
+for(const format of ['json','csv'])$('export-'+format).addEventListener('click',async()=>{
+  try{
+    const mode=$('dataset-mode').value,cohort=$('cohort-select').value,query=scopeQuery(mode,cohort);
+    const arm=$('export-arm-label').hidden?'':$('export-arm').value;
+    if(arm)query.set('workflowCondition',arm);
+    const value=await api((format==='json'?'export':'assessments.csv')+'?'+query,undefined,format==='csv');
+    const name=['study',mode.toLowerCase(),cohort,arm.toLowerCase()].filter(Boolean).join('-')+'.'+format;
+    download(name,format==='json'?JSON.stringify(value,null,2):value,format==='csv'?'text/csv':'application/json');
+    notice('Dataset exported, including failed and replacement attempts.');
+  }catch(error){notice(error.message);}
+});
 $('assistance-form').addEventListener('submit',async event=>{event.preventDefault();if(!selected||busy)return;busy=true;
   const value={kind:$('assistance-kind').value,note:$('assistance-note').value};
   if(pendingAssistance&&(pendingAssistance.kind!==value.kind||pendingAssistance.note!==value.note)){notice('Retry the unchanged assistance note to resolve its saved status first.');busy=false;return;}

@@ -258,3 +258,21 @@ synthetic camera sessions. Physical-device verification with participants remain
 ### Workflow comparison cohorts
 
 For a new comparison cohort, apply [the workflow schema](schema-workflow.sql) after the v8 schema during its release. Select **Workflow map comparison (v9 camera)**. The system assigns MAP and CONTROL in randomized pairs within each task in that cohort. Both arms receive the same frozen v9 instructions and questionnaire. Replacements retain their participant’s arm. The participant session, operator export manifest and creation record carry the assigned condition. For deterministic synthetic testing, issue two invitations for one task and select by the returned condition.
+
+### Classroom rehearsal for the workflow comparison
+
+**Pending, 2 December 2026.** Use a dedicated PILOT cohort on the tested v9 build. Keep its data separate from MAIN. Give the participant the ordinary invitation and directions. Use a classroom laptop at its normal zoom and lighting. For the fictional check-in, use a consenting adult helper who has read the helper information. Record the assigned task and condition, build, viewport and camera permission outcome.
+
+1. From the invitation, observe the participant's first unaided action. Ask them to point to the study directions, the private prediction and the message sent to the robot. Record what they distinguish in their own words.
+2. Let them form and accept the initial agreement. Observe how they find the current terms, recognize the opportunity to revise and phrase their request. In the map arm, record whether they discover the overview, what they inspect and whether they use **Discuss a change**. Give the same ordinary directions in both conditions.
+3. In guessing, check whether the participant can pause, resume and revise the total while keeping the pending question. In signs, check recognition of both thumbs and an open palm, then the pause, resumption, swap and answer at question two. In check-in, privately verify that the question disappears when the helper enters, stays paused when the helper leaves, and resumes only on request. Record any disclosure or failed recognition and the scene in which it occurred.
+4. Let the participant finish, including when the task stalls. Record elapsed time from consent, the first blocked step, each help intervention and whether the study questionnaire was completed. Use the operator's assistance categories for procedural, technical or content help. Mark completion for each task as unaided, assisted or blocked.
+5. In the operator, select the cohort. Under **Export condition**, download both conditions together for the comparison, or select **Control** or **Workflow map** for the arm-specific JSON or CSV. Reconcile the recorded attempt, arm, finish reason, cue and questionnaire against the observation sheet.
+
+Use one row per pilot attempt. Keep identifiable contact details outside the worksheet.
+
+| Attempt / task / arm | First unaided action | Guide, terms and private field identified | Change attempted / same question continued | Camera or privacy observation | Help / blocked step | Elapsed / finish |
+|---|---|---|---|---|---|---|
+| | | | | | | |
+
+Repeat a blocked or disclosive path after a fix, and record the build used for the repeat. Before opening the main cohort, review the observed assistance and duration, the task mix and expected enrollment, and decide whether the study supports an arm comparison or a descriptive pilot.

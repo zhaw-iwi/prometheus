@@ -37,7 +37,8 @@ function compare(map,control){
     d+Math.hypot(map.wilson95[1]-m,c-control.wilson95[0])]};
 }
 function codeFidelity(attempt,coding){
-  if(!attempt.manifest.recordingComplete)return null;
+  const locked=!!attempt.session.finishReason||['COMPLETE','WITHDRAWN','REVOKED','REPLACED'].includes(attempt.session.stage);
+  if(!locked||!attempt.manifest.recordingComplete)return null;
   if(!attempt.agreements.length)return false;
   const row=coding[attempt.session.id];
   if(!row)return null;
