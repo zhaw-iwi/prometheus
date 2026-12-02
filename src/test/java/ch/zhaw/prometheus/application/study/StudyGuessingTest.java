@@ -44,6 +44,15 @@ class StudyGuessingTest {
         assertEquals("REFLECTION",CoordinationMemory.stage(storage()));
         assertEquals("QUESTION_LIMIT_REACHED",storage().get(CoordinationMemory.OUTCOME).getAsString());
     }
+    @Test void aSingleQuestionWithTrailingRationaleSpendsOneMoveButTwoQuestionsCannotAdvance() {
+        proposal(3);start("QUESTION","Is it used indoors?");
+        when(gateway.infer(any())).thenReturn(move("QUESTION","Is it electronic? You ruled out an indoor object."));
+        say("No");
+        var game=StudyGuessing.state(storage());assertEquals(2,game.get("questions").getAsInt());
+        assertEquals("Is it electronic?",game.getAsJsonObject("pending").get("words").getAsString());
+        when(gateway.infer(any())).thenReturn(move("QUESTION","Is it small? Is it heavy?"));say("No");
+        assertEquals(game,StudyGuessing.state(storage()));
+    }
     @Test void guessNeedsHumanConfirmationAndCountsAsAQuestion() {
         proposal(1);start("GUESS","Is it a kettle?");
         assertEquals("EXECUTION",CoordinationMemory.stage(storage()));say("Yes");

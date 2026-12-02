@@ -7,6 +7,7 @@ from pathlib import Path
 from urllib.parse import urlparse
 from urllib.request import urlopen
 import argparse
+import csv
 import hashlib
 import json
 import os
@@ -394,7 +395,18 @@ def main():
                     spans=[span for call in trace for span in call['timing']['spans'] if span.get('promptTokens')]
                     if not spans or trace[-1]['cumulativeTokens']<=0:
                         raise RuntimeError('Missing real study provider usage')
-                    (artifacts/'study-provider.json').write_text(json.dumps(dict(materialsVersion='hri-text-v8',
+                    journey_result=json.loads((artifacts/'journey.json').read_text(encoding='utf-8'))
+                    session=journey_result['export']['session']
+                    if not journey_result['passed'] or session['workflowCondition']!='MAP' or session['materialsVersion']!=journey_result['materialsVersion']:
+                        raise RuntimeError('Incomplete workflow comparison journey')
+                    with (artifacts/'assessment.csv').open(encoding='utf-8',newline='') as source_csv:
+                        rows=list(csv.DictReader(source_csv))
+                    expected={'attempt_id':session['id'],'materials_version':session['materialsVersion'],'workflow_condition':'MAP',
+                        'map_display':'NO_REPORT','map_messages':'0','assigned_change_accepted':'true','revised_terms_used':'true',
+                        'satisfaction':'4.0','perceived_compliance':'4.0','task_outcome':journey_result['export']['assessment']['revision']['taskOutcome']}
+                    if not rows or any(any(row[k]!=v for k,v in expected.items()) for row in rows):
+                        raise RuntimeError('Arm-specific assessment CSV disagrees with the completed journey')
+                    (artifacts/'study-provider.json').write_text(json.dumps(dict(materialsVersion=session['materialsVersion'],condition=session['workflowCondition'],
                         configuredModel=model,calls=len(trace),tokens=trace[-1]['cumulativeTokens'],privateMarkersFound=False,
                         routes=[{k:s[k] for k in ('model','purpose','promptTokens','completionTokens') if k in s} for s in spans]),indent=2))
                 stop()

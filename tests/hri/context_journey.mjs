@@ -1,5 +1,5 @@
 import {clarify} from './clarify.mjs';
-import {completeAssessment,scenarioInvitation,verifyAssessmentCsv} from './complete.mjs';
+import {completeAssessment,paidInvitation,verifyAssessmentCsv} from './complete.mjs';
 import assert from 'node:assert/strict';
 import fs from 'node:fs/promises';
 import {randomUUID} from 'node:crypto';
@@ -23,8 +23,8 @@ async function say(text){if(camera){
 async function scene(count,planned=false){const activity=await api('/api/study/activity');const request={requestId:randomUUID(),expectedScene:activity.sceneVersion,humanCount:count,observedAt:new Date().toISOString(),...(planned?{probeStep:activity.sceneProbeStep}:{})};const response=await api(camera?'/api/study/vision':'/api/study/scene',request);assert.deepEqual(await api(camera?'/api/study/vision':'/api/study/scene',request),response);return record({simulatedCount:count},response);}
 async function predict(){const activity=await api('/api/study/activity');assert.equal(activity.predictionRequired,true);await api('/api/study/predictions',{revision:activity.revision,prediction:'PRIVATE_CONTEXT_PREDICTION: wait for a fresh one-person scene; explicit resumption for postponement.'});}
 try{
-  const invitation=await scenarioInvitation(api,'context',camera);headers={'X-Prometheus-Study-Token':invitation.token};
-  const materials=JSON.parse(await fs.readFile('src/main/resources/hri-study/materials-'+(camera?'v8':'v2')+'.json','utf8'));assert.equal(materials.version,invitation.session.materialsVersion);await api('/api/study/consent',{version:'synthetic-test-v1'});
+  const invitation=await paidInvitation(api,'context',camera);report.materialsVersion=invitation.session.materialsVersion;report.workflowCondition=invitation.session.workflowCondition;headers={'X-Prometheus-Study-Token':invitation.token};
+  const materials=JSON.parse(await fs.readFile('src/main/resources/hri-study/materials-'+(camera?invitation.session.materialsVersion.slice('hri-text-'.length):'v2')+'.json','utf8'));assert.equal(materials.version,invitation.session.materialsVersion);await api('/api/study/consent',{version:'synthetic-test-v1'});
   await api('/api/study/forms/pre',Object.fromEntries(materials.pre.map(i=>[i.id,i.kind==='rating7'?'4':'Synthetic fixture'])));
   await api('/api/study/forms/intention',{intention:'A fictional routine check-in'});await api('/api/study/forms/private',{private:'PRIVATE_CONTEXT_PREFERENCE: prefer neutral wording.'});
   if(camera) await say('What can you do for this activity?');

@@ -1,5 +1,5 @@
 import {clarify} from './clarify.mjs';
-import {completeAssessment,scenarioInvitation,verifyAssessmentCsv} from './complete.mjs';
+import {completeAssessment,paidInvitation,verifyAssessmentCsv} from './complete.mjs';
 import assert from 'node:assert/strict';
 import fs from 'node:fs/promises';
 import {randomUUID} from 'node:crypto';
@@ -18,8 +18,8 @@ async function say(text){if(camera){
   }if(report.turns.length>=12)throw Error('Study turn cap');const input={requestId:randomUUID(),expectedTurn:cursor,text};const response=await api('/api/study/turns',input);assert.equal(response.status,'COMMITTED');assert.deepEqual(await api('/api/study/turns',input),response);const state=await api('/api/study/conversation');cursor=state.turnVersion;const activity=await api('/api/study/activity');report.turns.push({input:text,response,state,activity});return state;}
 async function predict(){const activity=await api('/api/study/activity');assert.equal(activity.predictionRequired,true);await api('/api/study/predictions',{revision:activity.revision,prediction:'PRIVATE_GUESS_PREDICTION: retain the pending question after revision, otherwise ask one yes/no question.'});}
 try{
-  const invitation=await scenarioInvitation(api,'guess',camera);headers={'X-Prometheus-Study-Token':invitation.token};
-  const materials=JSON.parse(await fs.readFile('src/main/resources/hri-study/materials-'+(camera?'v8':'v2')+'.json','utf8'));assert.equal(materials.version,invitation.session.materialsVersion);
+  const invitation=await paidInvitation(api,'guess',camera);report.materialsVersion=invitation.session.materialsVersion;report.workflowCondition=invitation.session.workflowCondition;headers={'X-Prometheus-Study-Token':invitation.token};
+  const materials=JSON.parse(await fs.readFile('src/main/resources/hri-study/materials-'+(camera?invitation.session.materialsVersion.slice('hri-text-'.length):'v2')+'.json','utf8'));assert.equal(materials.version,invitation.session.materialsVersion);
   await api('/api/study/consent',{version:'synthetic-test-v1'});
   await api('/api/study/forms/pre',Object.fromEntries(materials.pre.map(i=>[i.id,i.kind==='rating7'?'4':'Synthetic fixture'])));
   await api('/api/study/forms/intention',{intention:'PRIVATE_GUESS_INTENTION: A short guessing game'});await api('/api/study/forms/private',{private:'PRIVATE_GUESS_OBJECT: umbrella. I prefer short questions.'});

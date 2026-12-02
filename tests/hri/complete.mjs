@@ -39,13 +39,46 @@ export async function scenarioInvitation(api,scenario,camera){
   assert.equal(invitation.session.scenario,scenario);return invitation;
 }
 
+export async function paidInvitation(api,scenario,camera){
+  if(!camera)return scenarioInvitation(api,scenario,false);
+  const {MAP}=await workflowInvitations(api,scenario);
+  assert.equal(MAP.session.workflowCondition,'MAP');
+  return MAP;
+}
+
+function verifyWorkflowProjection(report){
+  const stages={CONVERSATION:'Explore',COORDINATION:'Develop',PREPARATION:'Agree',READY:'Agree',EXECUTION:'Try',PAUSED:'Try',REFLECTION:'Reflect'};
+  let paused=false,privateSeen=false;
+  for(const {state,activity} of report.turns){
+    const map=activity.workflow;assert.ok(map);
+    const scene=JSON.parse(activity.scene??'null');
+    if(report.export.session.scenario==='context'&&(!activity.sceneApplied||scene?.humanCount!==1)){
+      assert.equal(map.status,'PRIVATE');assert.equal(map.stage,null);assert.equal(map.discussChange,false);
+      assert.doesNotMatch(map.fact,/medication|reminder/i);privateSeen=true;continue;
+    }
+    assert.equal(map.stage,stages[state.phase]);assert.equal(map.status,state.phase);
+    if(state.phase==='PAUSED'){assert.equal(map.discussChange,true);paused=true;}
+  }
+  assert.equal(paused,true);
+  if(report.export.session.scenario==='context')assert.equal(privateSeen,true);
+}
+
 export async function verifyAssessmentCsv(base,headers,report,output){
   const session=report.export.session;
-  const query=new URLSearchParams({mode:'SYNTHETIC',cohortId:session.cohortId});
+  assert.equal(session.materialsVersion,workflowMaterials);assert.equal(session.workflowCondition,'MAP');
+  verifyWorkflowProjection(report);
+  const flow=report.export.assessment.workflow;
+  assert.equal(flow.display,'NO_REPORT');assert.equal(flow.mapMessages,0);assert.equal(flow.typedMessages,0);
+  assert.ok(flow.unreportedRouteMessages>0);assert.equal(flow.inspections,0);
+  for(const id of ['post.satisfaction','post.compliance']){
+    assert.equal(report.export.assessment.exploratoryRatings[id],4);
+    assert.equal(report.export.answers.find(a=>a.item===id).value,'4');
+  }
+  const query=new URLSearchParams({mode:'SYNTHETIC',cohortId:session.cohortId,workflowCondition:session.workflowCondition});
   const response=await fetch(base+'/admin/study/assessments.csv?'+query,{headers});
   assert.equal(response.status,200);const csv=await response.text();
   assert.match(csv,/assigned_change_accepted,revised_terms_used,task_outcome/);
-  assert.ok(csv.includes('"'+session.id+'"'));assert.ok(csv.includes('"hri-text-v8"'));
+  assert.ok(csv.includes('"'+session.id+'"'));assert.ok(csv.includes('"'+workflowMaterials+'"'));
   assert.ok(csv.includes('"true","true","'+report.export.assessment.revision.taskOutcome+'","true"'));
   await fs.writeFile(path.join(path.dirname(output),'assessment.csv'),csv);
 }
