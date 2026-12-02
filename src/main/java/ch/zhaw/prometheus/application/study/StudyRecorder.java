@@ -81,6 +81,10 @@ public class StudyRecorder {
         var storage=((TaskPolicy)agent.getCurrentState().ownPolicy()).storage();
         var record=json.createObjectNode(); record.put("requestId",receipt.requestId.toString());
         record.put("inputEventId",receipt.inputEventId.toString()); record.put("turn",attempt.turnVersion);
+        if(attempt.workflowCondition!=null && Event.TYPE_USER_UTTERANCE.equals(receipt.inputType)){
+            record.put("entryRoute",receipt.entryRoute==null?"UNREPORTED":receipt.entryRoute);
+            if(receipt.navigationId!=null)record.put("navigationId",receipt.navigationId.toString());
+        }
         record.set("events",events(agent,sourcePosition)); record.put("phase",CoordinationMemory.stage(storage));
         for (String key:List.of(CoordinationMemory.DRAFT,CoordinationMemory.AGREEMENT,CoordinationMemory.ACCEPTED_EVIDENCE,
                 CoordinationMemory.RUN,CoordinationMemory.OUTCOME,TaskMemory.REVISION,TaskMemory.ACTIONS,

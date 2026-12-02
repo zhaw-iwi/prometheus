@@ -12,6 +12,8 @@ public class StudyTurn {
     @Column(name="attempt_id",nullable=false) UUID attemptId;
     @Column(name="request_id",nullable=false) UUID requestId;
     @Column(nullable=false,length=2000) String input;
+    @Column(length=16) String entryRoute;
+    UUID navigationId;
     long expectedTurn;
     @Column(length=80) String inputType;
     long sceneVersion;

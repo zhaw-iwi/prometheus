@@ -190,6 +190,7 @@ function renderPreparation(page) {
 function renderPage(page) {
   state.clock={server:Date.parse(page.serverTime),local:performance.now()};
   const previous=state.stage;state.page=page;const session=page.session;state.stage=session.stage;
+  if(session.workflowCondition==='MAP')void flushNavigation();
   const complete=session.stage==='COMPLETE';
   $('entry').hidden=true;$('session-exit').hidden=false;$('workspace').hidden=complete;$('completion').hidden=!complete;
   if(complete && previous!==session.stage){notice();$('completion-title').focus();}
@@ -300,12 +301,49 @@ const stageExplanations={
   Try:'Use the rules you have accepted. You can pause or discuss a change while a question is open.',
   Reflect:'Discuss what happened and what you would change next time.'
 };
+const navigationInFlight=new Set();
+async function flushNavigation(){
+  if(state.page?.session.workflowCondition!=='MAP'||!navigator.onLine)return;
+  const queueKey=key('map-observations');
+  if(navigationInFlight.has(queueKey))return;
+  navigationInFlight.add(queueKey);
+  try {
+    while(key('map-observations')===queueKey){
+      const event=parse(local(queueKey),[])[0];
+      if(!event)break;
+      await api('navigation',event);
+      local(queueKey,JSON.stringify(parse(local(queueKey),[]).filter(item=>item.id!==event.id)));
+    }
+  } catch { /* Retain the original timestamp and ID for refresh or reconnect. */ }
+  finally {navigationInFlight.delete(queueKey);}
+}
+function observeNavigation(type,inspectedStage=null){
+  const activity=state.activity, session=state.page?.session;
+  if(session?.workflowCondition!=='MAP'||!interactive.has(session.stage)||!activity?.workflow||state.shielded||activity.workflow.status==='PRIVATE')return null;
+  const task=parse(activity.signs)??parse(activity.game)??parse(activity.context);
+  const event={id:crypto.randomUUID(),type,clientTime:new Date().toISOString(),stage:activity.workflow.stage,
+    inspectedStage,turn:session.turnVersion,revision:Number(activity.revision),questionId:task?.pending?.id??null};
+  const queueKey=key('map-observations');
+  local(queueKey,JSON.stringify([...parse(local(queueKey),[]),event]));
+  void flushNavigation();
+  return event.id;
+}
+function reportVisibleMap(){
+  if(document.visibilityState!=='visible'||$('robot-workflow').hidden||local(key('map-displayed')))return;
+  const rect=$('robot-workflow').getBoundingClientRect();
+  if(rect.height>0 && rect.width>0 && rect.top<innerHeight && rect.bottom>0 && rect.left<innerWidth && rect.right>0){
+    if(observeNavigation('DISPLAY'))local(key('map-displayed'),'1');
+  }
+}
+new IntersectionObserver(reportVisibleMap).observe($('robot-workflow'));
+document.addEventListener('visibilitychange',reportVisibleMap);
 function renderRobotWorkflow(){
   const workflow=state.activity?.workflow;
   const show=state.page?.session.workflowCondition==='MAP' && interactive.has(state.stage) && !!workflow;
   const privateScene=state.shielded || workflow?.status==='PRIVATE';
   $('robot-workflow').hidden=!show||privateScene;
   $('workflow-state').hidden=!show||privateScene;
+  if(show&&!privateScene)reportVisibleMap();
   if(!show||privateScene)state.inspectedStage=null;
   const detail=$('workflow-explanation');
   detail.hidden=!show||privateScene||!state.inspectedStage;
@@ -327,11 +365,14 @@ $('robot-workflow').addEventListener('click',event=>{
   const stage=event.target.closest('button')?.dataset.stage;
   if(!stage||!stageExplanations[stage]||state.shielded)return;
   state.inspectedStage=stage===state.inspectedStage?null:stage;
+  if(state.inspectedStage)observeNavigation('INSPECT',stage);
   renderRobotWorkflow();
 });
 $('workflow-change').addEventListener('click',()=>{
   if(!state.activity?.workflow?.discussChange||state.shielded)return;
-  local(key('change-draft'),local(key('change-draft'))?null:'1');
+  const cancelling=!!local(key('change-draft'));
+  const id=observeNavigation(cancelling?'CANCEL':'DISCUSS');
+  local(key('change-draft'),cancelling?null:id);
   state.inspectedStage=null;renderRobotWorkflow();$('message').focus();
 });
 function renderCurrentInstruction(activity,signs,context) {
@@ -458,7 +499,7 @@ async function refresh() {
     const page=await api('page');if(!current())return;
     const changed=state.page?.session.id!==page.session.id;
     if(changed) {
-      state.stage=null;state.limitReached=false;state.lastVision=null;state.cameraRequest=null;state.agreementSignature=null;state.events.clear();state.displayed.clear();state.cursor=null;$('messages').replaceChildren();state.page=page;
+      state.stage=null;state.activity=null;state.inspectedStage=null;state.limitReached=false;state.lastVision=null;state.cameraRequest=null;state.agreementSignature=null;state.events.clear();state.displayed.clear();state.cursor=null;$('messages').replaceChildren();state.page=page;
       $('credential').value='';
       local('hri.active',JSON.stringify({id:page.session.id,token:state.token}));
       state.limitReached=!!local(key('limit'));notice(local(key('recovery'))??'');state.pending=parse(local(key('pending')));$('message').value=local(key('draft'))??'';
@@ -481,7 +522,7 @@ async function refresh() {
               humanCount:scene.humanCount,observedAt:scene.ts,probeStep:scene.probeStep,text:'A simulated scene change'});
           } else if(entry.receipt.inputType==='obs.study.sign') {
             const sign=parse(entry.input);pending({kind:'sign',requestId:entry.receipt.requestId,expectedTurn:entry.receipt.expectedTurn,...sign,observedAt:sign.ts,text:'A simulated hand sign'});
-          } else pending({requestId:entry.receipt.requestId,expectedTurn:entry.receipt.expectedTurn,text:entry.input});
+          } else pending({requestId:entry.receipt.requestId,expectedTurn:entry.receipt.expectedTurn,text:entry.input,entryRoute:entry.receipt.entryRoute,navigationId:entry.receipt.navigationId});
         }
       }
       if(state.pending) {
@@ -580,13 +621,15 @@ $('composer').addEventListener('submit',async event=>{
     if(state.page?.session.id!==attempt || !interactive.has(state.stage) || state.pending || state.busy || state.limitReached || !state.admitted)return;
     const text=$('message').value;
     if(!text.trim())return;
-    pending({requestId:crypto.randomUUID(),expectedTurn:state.page.session.turnVersion,text});
+    const navigationId=state.page.session.workflowCondition==='MAP'?local(key('change-draft')):null;
+    const route=state.page.session.workflowCondition?{entryRoute:navigationId?'MAP':'TYPED',navigationId}:{};
+    pending({requestId:crypto.randomUUID(),expectedTurn:state.page.session.turnVersion,text,...route});
     await sendSaved();
   } finally {state.submittingDraft=false;renderPending();}
 });
 $('stop-activity').addEventListener('click',()=>{
   if(state.busy||state.pending||state.limitReached)return;
-  pending({requestId:crypto.randomUUID(),expectedTurn:state.page.session.turnVersion,text:'Stop'});void sendSaved();
+  pending({requestId:crypto.randomUUID(),expectedTurn:state.page.session.turnVersion,text:'Stop',entryRoute:state.page.session.workflowCondition?'STOP_BUTTON':null});void sendSaved();
 });
 $('check').addEventListener('click',()=>{notice();void refresh();});$('retry').addEventListener('click',()=>void sendSaved());
 $('cancel').addEventListener('click',async()=>{if(!state.pending)return;const id=state.pending.requestId;$('cancel').disabled=true;

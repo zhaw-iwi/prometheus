@@ -35,6 +35,13 @@ test('workflow comparison freezes the same study materials in both invitation ar
     expect(page.session).toMatchObject({materialsVersion:workflowMaterials,workflowCondition:arm});
     const exported=await (await request.get('/admin/study/attempts/'+invitation.session.id+'/export',{headers:admin})).json();
     expect(exported.manifest.workflowCondition).toBe(arm);
+    const query=new URLSearchParams({mode:'SYNTHETIC',cohortId:invitation.session.cohortId,workflowCondition:arm});
+    const dataset=await (await request.get('/admin/study/export?'+query,{headers:admin})).json();
+    expect(dataset.attempts.map(a=>a.session.id)).toEqual([invitation.session.id]);
+    expect(dataset.counts).toMatchObject({attempts:1,participants:1});
+    const csv=await (await request.get('/admin/study/assessments.csv?'+query,{headers:admin})).text();
+    expect(csv).toContain('workflow_condition,map_display,stage_inspections');expect(csv).toContain(invitation.session.id);
+    expect(csv).not.toContain(pair[arm==='MAP'?'CONTROL':'MAP'].session.id);
     exports.push(exported.records.find(row=>row.data?.materials)?.data.materials);
   }
   expect(exports[0]?.version).toBe(workflowMaterials);expect(exports[0]).toEqual(exports[1]);
@@ -279,6 +286,26 @@ for(const arm of ['CONTROL','MAP']){
     if(arm==='MAP')await expect(page.locator('#workflow-fact')).toContainText('Question 2 of 3. thumbs-down means yes');
     await visual(page,'workflow-'+arm+'-accepted');
     await gesture(page,'Thumb_Down');await gesture(page,'Thumb_Up');await finish(page);
+    const data=await (await request.get('/admin/study/attempts/'+i.session.id+'/export',{headers:admin})).json();
+    const flow=data.assessment.workflow;
+    expect(flow).toMatchObject({condition:arm,display:arm==='MAP'?'DISPLAY_REPORTED':'NOT_OFFERED',
+      inspections:arm==='MAP'?1:0,discussions:arm==='MAP'?2:0,cancellations:arm==='MAP'?1:0,mapMessages:arm==='MAP'?1:0,unlinkedMapActions:0});
+    expect(flow.committedOperations.filter(op=>op.operation==='REPLACE').map(op=>op.entryRoute)).toEqual([arm==='MAP'?'MAP':'TYPED']);
+    expect(data.assessment.revision).toMatchObject({assignedAccepted:true,revisedTermsUsed:true});
+    const delivered=data.requests.find(r=>r.input.startsWith('Swap the meanings'));
+    const {requestId,expectedTurn,entryRoute,navigationId}=delivered.receipt;
+    const replay={requestId,expectedTurn,entryRoute,navigationId,text:delivered.input};
+    expect((await request.post('/api/study/turns',{headers:i.headers,data:replay})).status()).toBe(200);
+    expect((await request.post('/api/study/turns',{headers:i.headers,data:{...replay,entryRoute:null}})).status()).toBe(409);
+    const observations=data.records.filter(r=>r.kind==='NAVIGATION');
+    expect(JSON.stringify(observations)).not.toMatch(/PRIVATE_|Keep this draft|Swap the meanings/);
+    if(arm==='MAP'){
+      const event=observations.find(r=>r.data.type==='DISCUSS').data;
+      expect((await request.post('/api/study/navigation',{headers:i.headers,data:event})).status()).toBe(204);
+      expect((await request.post('/api/study/navigation',{headers:i.headers,data:{...event,type:'CANCEL'}})).status()).toBe(409);
+      const again=await (await request.get('/admin/study/attempts/'+i.session.id+'/export',{headers:admin})).json();
+      expect(again.assessment.workflow).toEqual(flow);
+    }
   });
 
   test('workflow map visual private check-in '+arm,async({page,request})=>{
@@ -291,6 +318,9 @@ for(const arm of ['CONTROL','MAP']){
     await expect(page.locator('#robot-workflow')).toBeHidden();await expect(page.locator('#workflow-explanation')).toBeHidden();
     await expect(page.locator('#workflow-fact')).toHaveText('');await visual(page,'workflow-'+arm+'-privacy');
     await finish(page);
+    const data=await (await request.get('/admin/study/attempts/'+i.session.id+'/export',{headers:admin})).json();
+    expect(data.assessment.workflow).toMatchObject({display:arm==='MAP'?'DISPLAY_REPORTED':'NOT_OFFERED',inspections:0,discussions:0,mapMessages:0});
+    expect(data.assessment.missingness['post.compliance']).toBe('NOT_SUBMITTED');
   });
 }
 async function visual(page,name) {

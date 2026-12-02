@@ -17,6 +17,31 @@ public class StudyEvidence {
         public Display(UUID eventId,String clientTime){this(eventId,clientTime,null);}
     }
     public record ClientEvent(UUID id,String type,String clientTime,String code) {}
+    public enum NavigationKind { DISPLAY, INSPECT, DISCUSS, CANCEL }
+    public enum MapStage { Explore, Develop, Agree, Try, Reflect }
+    public record Navigation(UUID id,NavigationKind type,String clientTime,MapStage stage,MapStage inspectedStage,
+            Long turn,Integer revision,UUID questionId) {}
+    @Transactional
+    public void navigation(String token,Navigation event) {
+        var attempt=sessions.require(token,true);
+        if(attempt.workflowCondition!=StudyAttempt.WorkflowCondition.MAP || attempt.interactionStartedAt==null ||
+                event==null || event.id()==null || event.type()==null || event.turn()==null || event.turn()<0 ||
+                event.turn()>attempt.turnVersion || event.revision()==null || event.revision()<0 ||
+                (event.type()==NavigationKind.INSPECT)!=(event.inspectedStage()!=null))
+            throw failure(HttpStatus.BAD_REQUEST,"Invalid workflow observation");
+        clientTime(event.clientTime());
+        String key="navigation:"+event.id();
+        JsonNode data=json.valueToTree(event);
+        var existing=records.findByAttemptIdAndRecordKey(attempt.id,key);
+        if(existing.isPresent()){
+            if(!json.convertValue(recorder.parse(existing.get().payload),Navigation.class).equals(event))
+                throw failure(HttpStatus.CONFLICT,"Navigation ID reused");
+            return;
+        }
+        // A queued browser observation can arrive on the questionnaire or completed page.
+        if(attempt.closed() && attempt.stage!=StudyAttempt.Stage.COMPLETE) open(attempt);
+        recorder.append(attempt.id,key,"NAVIGATION",data);
+    }
     private final StudySessions sessions;
     private final StudyAttemptRepository attempts;
     private final StudyTurnRepository turns;

@@ -32,3 +32,28 @@ test('mixed classroom materials retain separate denominators and assigned change
     counts:{attempts:2,participants:2,attemptStages:{COMPLETE:2},initialAssignments:{guess:2}}});
   assert.deepEqual(summary.materials,{'hri-text-v7':{attempts:1,assignedAccepted:0},'hri-text-v8':{attempts:1,assignedAccepted:0}});
 });
+
+import {workflowComparison} from './workflow-analysis.mjs';
+test('workflow comparison counts consented people once and separates missing coding, display and ratings',()=>{
+  const attempt=(id,participantId,arm,consent=true)=>({session:{id,participantId,workflowCondition:arm,mode:'PILOT',
+    scenario:'signs',cohortId:'study',materialsVersion:'hri-text-v9',consentedAt:consent?'2026-01-01':null,createdAt:id},
+    manifest:{recordingComplete:true},agreements:[],records:[],assessment:{
+      workflow:{display:arm==='MAP'?'NO_REPORT':'NOT_OFFERED'},revision:{},exploratoryRatings:{},missingness:{}}});
+  const earlier=attempt('1','p','MAP'),latest=attempt('2','p','MAP'),unused=attempt('3','p','MAP',false);
+  earlier.records=[{kind:'CLIENT',data:{type:'HELP'}},{kind:'ASSISTANCE',data:{kind:'TECHNICAL'}}];earlier.session.finishReason='TECHNICAL';
+  latest.agreements=[{}];latest.assessment.workflow={display:'DISPLAY_REPORTED',inspections:1};
+  latest.assessment.revision={opportunity:true,request:'MANUAL_REVIEW'};
+  latest.assessment.exploratoryRatings['post.satisfaction']=6;
+  const control=attempt('4','c','CONTROL');control.assessment.missingness['post.compliance']='NOT_APPLICABLE';
+  const dataset={mode:'PILOT',attempts:[unused,control,earlier,latest,attempt('5','u','CONTROL',false)]};
+  const report=workflowComparison(dataset,'study');
+  const {MAP,CONTROL}=report.arms;
+  assert.equal(CONTROL.invited,2);assert.equal(CONTROL.consented,1);assert.equal(MAP.consented,1);
+  assert.equal(MAP.assisted,1);assert.equal(MAP.technical,1);assert.equal(MAP.navigation.INSPECTION_ONLY.participants,1);
+  assert.equal(MAP.ratings.satisfaction.answered,1);assert.equal(MAP.ratings.compliance.missing,1);assert.equal(CONTROL.ratings.compliance.inapplicable,1);
+  assert.deepEqual(MAP.primary.bounds,[0,1]);assert.equal(report.faithfulDifference,null);
+  const codes={'2':{first:'FAITHFUL',second:'CONFLICT',adjudicated:'FAITHFUL'}};
+  const scored=workflowComparison(dataset,'study',codes);
+  assert.equal(scored.faithfulDifference.mapMinusControl,1);assert.ok(scored.faithfulDifference.newcombe95[0]<1);
+  assert.equal(scored.arms.MAP.atOpportunity.MANUAL_REVIEW,1);
+});
