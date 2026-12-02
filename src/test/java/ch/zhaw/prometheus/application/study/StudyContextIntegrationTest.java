@@ -60,6 +60,8 @@ class StudyContextIntegrationTest {
         }
         assertEquals("PAUSED",turns.conversation(token).phase());assertFalse(evidence.participantEvents(token).toString().contains("SENSITIVE_LATE_REPLY"));
         assertTrue(procedure.view(token).context().contains("POSTPONED"));
+        var persisted=procedure.storage(sessions.require(token,false));
+        assertEquals("PRIVATE",StudyWorkflow.read("context",persisted,true,false).status());
         var status=say(token,"Where are we?").responsePayload();
         assertTrue(status.contains("one-person"));assertFalse(status.contains("medication"));
         scene(token,1);assertEquals("PAUSED",turns.conversation(token).phase());say(token,"Resume");

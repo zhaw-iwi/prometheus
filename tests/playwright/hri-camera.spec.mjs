@@ -10,8 +10,10 @@ async function invite(request,scenario,redesign=false){
   const api=async(path,data,method='POST')=>{
     const response=await request.fetch(path,{headers:admin,data,method});expect(response.ok()).toBeTruthy();return response.json();
   };
-  const invitation=await scenarioInvitation(api,scenario,redesign);
-  const version=redesign?'v8':'v7';
+  const comparison=redesign==='CONTROL'||redesign==='MAP';
+  const invitation=comparison?(await comparisonPair(request,scenario))[redesign]:await scenarioInvitation(api,scenario,redesign);
+  if(comparison)expect(invitation.session.workflowCondition).toBe(redesign);
+  const version=comparison?'v9':redesign?'v8':'v7';
   expect(invitation.session.materialsVersion).toBe('hri-text-'+version);
   const headers={'X-Prometheus-Study-Token':invitation.token};
   const material=JSON.parse(await fs.readFile('src/main/resources/hri-study/materials-'+version+'.json','utf8'));
@@ -36,6 +38,18 @@ test('workflow comparison freezes the same study materials in both invitation ar
     exports.push(exported.records.find(row=>row.data?.materials)?.data.materials);
   }
   expect(exports[0]?.version).toBe(workflowMaterials);expect(exports[0]).toEqual(exports[1]);
+});
+test('workflow state can be inspected without spending a turn',async({request})=>{
+  for(const arm of ['CONTROL','MAP']){
+    const {headers}=await invite(request,'guess',arm);
+    const get=async key=>(await request.get('/api/study/'+key,{headers})).json();
+    const before=await get('conversation');
+    const initial=await get('activity');
+    if(arm==='MAP')expect(initial.workflow).toMatchObject({stage:'Explore',discussChange:false});
+    else expect(initial.workflow).toBeNull();
+    expect((await get('activity')).workflow).toEqual(initial.workflow);
+    expect(await get('conversation')).toEqual(before);
+  }
 });
 async function fixtures(page,{denied=false,modelFailure=false}={}){
   await page.route('**/hri-study/camera-models.js',route=>route.fulfill({contentType:'application/javascript',body:modelFailure

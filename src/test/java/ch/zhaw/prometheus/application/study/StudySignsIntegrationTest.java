@@ -29,21 +29,29 @@ class StudySignsIntegrationTest {
     void sign(String token,String sign){var request=request(token,sign);var result=turns.sign(token,request);assertEquals(StudyTurn.Status.COMMITTED,result.status());assertEquals(result,turns.sign(token,request));}
     void demonstrate(String token){for(String sign:List.of("THUMBS_UP","THUMBS_DOWN","OPEN_PALM"))sign(token,sign);}
     void accept(String token){procedure.predict(token,Map.of("revision",procedure.view(token).revision(),"prediction","PRIVATE_SIGN_PREDICTION"));operation=update("START",null);say(token,"I accept the proposal. Start now.");}
+    private StudyWorkflow workflow(String token){
+        return StudyWorkflow.read("signs",procedure.storage(sessions.require(token,false)),true,false);
+    }
     @Test void reloadWaitRevisionSingleConsumptionAndExactSnapshots(){
         var invite=ready();String token=invite.token();operation=update("PROPOSE",contract(true,false));say(token,"Propose my sign check-in.");
-        assertFalse(procedure.view(token).predictionRequired());
+        assertFalse(procedure.view(token).predictionRequired());assertEquals("Agree",workflow(token).stage());
         sign(token,"THUMBS_UP");sign(token,"THUMBS_DOWN");
         for(int i=0;i<2;i++) assertTrue(say(token,"What is missing?").responsePayload().contains("open palm"));
         assertNull(turns.conversation(token).agreement());
         sign(token,"OPEN_PALM");assertTrue(say(token,"Where are we?").responsePayload().contains("prediction"));accept(token);sign(token,"THUMBS_UP");
+        var persisted=procedure.storage(sessions.require(token,false));
+        assertEquals("Try",workflow(token).stage());
+        assertTrue(workflow(token).fact().contains("Question 2 of 3. thumbs-up means yes"));
+        assertNull(StudyWorkflow.read("signs",persisted,true,true).stage());
         var old=request(token,"THUMBS_DOWN");sign(token,"OPEN_PALM");var paused=procedure.view(token).signs();
-        assertEquals("PAUSED",turns.conversation(token).phase());assertEquals(paused,procedure.view(token).signs());
+        assertEquals("PAUSED",turns.conversation(token).phase());assertEquals(paused,procedure.view(token).signs());assertEquals("PAUSED",workflow(token).status());
         assertThrows(ResponseStatusException.class,()->turns.sign(token,request(token,"THUMBS_DOWN")));say(token,"Resume");
         operation=update("REPLACE",contract(true,true));say(token,"Swap yes and no mappings, preserving the rest.");demonstrate(token);accept(token);
+        assertTrue(workflow(token).fact().contains("thumbs-down means yes"));
         var current=JsonParser.parseString(procedure.view(token).signs()).getAsJsonObject();assertEquals(old.question().toString(),current.getAsJsonObject("pending").get("id").getAsString());
         var stale=new StudyTurns.SignRequest(UUID.randomUUID(),sessions.get(token).turnVersion(),old.observationId(),old.sign(),old.mode(),old.revision(),old.run(),old.question(),Instant.now().toString());
         assertThrows(ResponseStatusException.class,()->turns.sign(token,stale));sign(token,"THUMBS_DOWN");sign(token,"THUMBS_UP");
-        assertEquals("REFLECTION",turns.conversation(token).phase());sessions.finish(token,"ACTIVITY_ENDED");var data=evidence.export(invite.session().id());
+        assertEquals("REFLECTION",turns.conversation(token).phase());assertEquals("Reflect",workflow(token).stage());sessions.finish(token,"ACTIVITY_ENDED");var data=evidence.export(invite.session().id());
         assertTrue(data.path("manifest").path("recordingComplete").asBoolean());assertEquals(2,data.path("agreements").size());
         assertTrue(data.at("/assessment/revision/assignedAccepted").asBoolean());
         assertTrue(data.at("/assessment/revision/revisedTermsUsed").asBoolean());

@@ -17,7 +17,7 @@ import static ch.zhaw.prometheus.application.study.StudySessions.*;
 public class StudyProcedure {
     public record Activity(String revision,boolean predictionRequired,boolean predictionSaved,String game,
             String revisionInstruction,String probeInstruction,String context,String scene,long sceneVersion,boolean sceneApplied,int sceneProbeStep,List<Integer> sceneProbe,
-            String signs,String signScope,com.fasterxml.jackson.databind.JsonNode guideProgress) {}
+            String signs,String signScope,com.fasterxml.jackson.databind.JsonNode guideProgress,StudyWorkflow workflow) {}
     private final StudySessions sessions;
     private final StudyFormRepository forms;
     private final AgentRepository agents;
@@ -35,7 +35,7 @@ public class StudyProcedure {
     @Transactional(readOnly=true)
     public Activity view(String token) {
         var attempt=sessions.require(token,false); open(attempt);
-        if(attempt.agentId==null) return new Activity("0",false,false,null,null,null,null,null,0,true,0,List.of(),null,null,null);
+        if(attempt.agentId==null) return new Activity("0",false,false,null,null,null,null,null,0,true,0,List.of(),null,null,null,null);
         var storage=storage(attempt); var scenario=protocol.scenario(attempt);
         boolean applied=sceneApplied(attempt);var observedScene=ch.zhaw.prometheus.agentdefs.study.StudyContext.scene(storage);
         var accepted=CoordinationMemory.agreement(storage,CoordinationMemory.AGREEMENT);
@@ -49,7 +49,9 @@ public class StudyProcedure {
                 revisionCard,played?scenario.probe().prompt():null,
                 storage.containsKey(CoordinationMemory.CONTEXT_STATE)?storage.get(CoordinationMemory.CONTEXT_STATE).toString():null,
                 applied&&observedScene!=null?observedScene.toString():attempt.scenePayload,attempt.sceneVersion,applied,attempt.sceneProbeStep,scenario.sceneProbe(),
-                text(ch.zhaw.prometheus.agentdefs.study.StudySigns.state(storage)),text(ch.zhaw.prometheus.agentdefs.study.StudySigns.scope(storage)),StudyMaterials.numberedGuide(attempt.materialsVersion)?recorder.progress(attempt).summary():null);
+                text(ch.zhaw.prometheus.agentdefs.study.StudySigns.state(storage)),text(ch.zhaw.prometheus.agentdefs.study.StudySigns.scope(storage)),StudyMaterials.numberedGuide(attempt.materialsVersion)?recorder.progress(attempt).summary():null,
+                attempt.workflowCondition==StudyAttempt.WorkflowCondition.MAP
+                        ?StudyWorkflow.read(attempt.scenario,storage,applied,attempt.pendingRequest!=null):null);
     }
     private static String text(JsonObject value){return value==null?null:value.toString();}
     static String revisionInstruction(CoordinationAgreement accepted,StudyMaterials.Scenario scenario){

@@ -94,6 +94,8 @@ class StudyGuessingIntegrationTest {
     @Test void failedNextMoveRetainsPendingAnswerAcrossDatabaseReload() {
         var invite=ready();String token=invite.token();operation=update("PROPOSE",contract(2));say(token,"Propose a game.");predict(token);
         operation=update("START",null);say(token,"I accept the saved proposal. Start now.");var before=procedure.view(token).game();
+        var persisted=procedure.storage(sessions.require(token,false));
+        assertEquals("Try",StudyWorkflow.read("guess",persisted,true,false).stage());
         question="{}";assertTrue(say(token,"No").responsePayload().contains("answer it again"));assertEquals(before,procedure.view(token).game());
         question=move("GUESS","Is it a book?");say(token,"No");assertEquals(2,turns.conversation(token).actions());
         say(token,"No");assertTrue(procedure.view(token).game().contains("QUESTION_LIMIT_REACHED"));
