@@ -236,13 +236,10 @@ backups have their own lifetimes.
 - [x] Install the study's provider credential in the dedicated Heroku app.
 - [ ] Verify the provider budget and model RPM/TPM, and smoke-test the three tasks
   on the hosted app with real text inference.
-- [ ] Run an actual 4-6-person pilot across all three scenarios. Observe role
-  comprehension, task wording, revision/probe timing, physical sign recognition, person detection and helper feasibility,
-  questionnaire clarity, duration, accessibility, admission/reconnect and export.
-- [ ] Review unsuccessful/uncertain cases and operator help, resolve pilot issues,
-  version changed code/materials and repeat affected automated/live checks.
+- [ ] Between waves, review unsuccessful and uncertain cases alongside recorded help.
+  Version any changes to code or materials and repeat the affected checks.
 - [ ] Freeze analysis/inclusion/missingness and coding rules; train human coders.
-- [ ] Set intake times for the main cohort using the provider capacity and pilot observations.
+- [ ] Set intake times for the main cohort using the provider capacity and available classroom observations.
 
 ## Camera condition
 
@@ -259,20 +256,8 @@ synthetic camera sessions. Physical-device verification with participants remain
 
 For a new comparison cohort, apply [the workflow schema](schema-workflow.sql) after the v8 schema during its release. Select **Workflow map comparison (v9 camera)**. The system assigns MAP and CONTROL in randomized pairs within each task in that cohort. Both arms receive the same frozen v9 instructions and questionnaire. Replacements retain their participant’s arm. The participant session, operator export manifest and creation record carry the assigned condition. For deterministic synthetic testing, issue two invitations for one task and select by the returned condition.
 
-### Classroom rehearsal for the workflow comparison
+### Future student wave
 
-**Pending, 2 December 2026.** Use a dedicated PILOT cohort on the tested v9 build. Keep its data separate from MAIN. Give the participant the ordinary invitation and directions. Use a classroom laptop at its normal zoom and lighting. For the fictional check-in, use a consenting adult helper who has read the helper information. Record the assigned task and condition, build, viewport and camera permission outcome.
+The study owner closed A6 on 2 December 2026 and chose to skip the separate classroom rehearsal. If another student wave is arranged for v9, use the ordinary full experiment in a fresh cohort. Give both arms the same participant directions. Record help through the existing operator controls.
 
-1. From the invitation, observe the participant's first unaided action. Ask them to point to the study directions, the private prediction and the message sent to the robot. Record what they distinguish in their own words.
-2. Let them form and accept the initial agreement. Observe how they find the current terms, recognize the opportunity to revise and phrase their request. In the map arm, record whether they discover the overview, what they inspect and whether they use **Discuss a change**. Give the same ordinary directions in both conditions.
-3. In guessing, check whether the participant can pause, resume and revise the total while keeping the pending question. In signs, check recognition of both thumbs and an open palm, then the pause, resumption, swap and answer at question two. In check-in, privately verify that the question disappears when the helper enters, stays paused when the helper leaves, and resumes only on request. Record any disclosure or failed recognition and the scene in which it occurred.
-4. Let the participant finish, including when the task stalls. Record elapsed time from consent, the first blocked step, each help intervention and whether the study questionnaire was completed. Use the operator's assistance categories for procedural, technical or content help. Mark completion for each task as unaided, assisted or blocked.
-5. In the operator, select the cohort. Under **Export condition**, download both conditions together for the comparison, or select **Control** or **Workflow map** for the arm-specific JSON or CSV. Reconcile the recorded attempt, arm, finish reason, cue and questionnaire against the observation sheet.
-
-Use one row per pilot attempt. Keep identifiable contact details outside the worksheet.
-
-| Attempt / task / arm | First unaided action | Guide, terms and private field identified | Change attempted / same question continued | Camera or privacy observation | Help / blocked step | Elapsed / finish |
-|---|---|---|---|---|---|---|
-| | | | | | | |
-
-Repeat a blocked or disclosive path after a fix, and record the build used for the repeat. Before opening the main cohort, review the observed assistance and duration, the task mix and expected enrollment, and decide whether the study supports an arm comparison or a descriptive pilot.
+After the wave, export both conditions together. Compare outcomes by assigned arm, including participants who never opened the map. Use the navigation reports, agreement history and questionnaire to examine whether participants reached the assigned change and how they rated coordination and compliance. Review technical endings and help records for camera or task difficulties. The **Export condition** selector also provides JSON and CSV for either arm. [Analysis protocol](INSTRUMENTS.md#workflow-comparison-protocol-hri-text-v9)
