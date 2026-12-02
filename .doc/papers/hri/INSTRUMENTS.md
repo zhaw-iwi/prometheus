@@ -14,6 +14,16 @@ attempt ID and does not consume another allocation. Report both denominators.
 
 ## Procedure
 
+Camera invitations issued with `hri-text-v7` include the same five-stage
+orientation for all three tasks. Participants see Explore, Develop, Agree, Try
+and Reflect before consent and can reopen the figure during the conversation.
+The opening invites a capability question or an initial idea in the participant’s
+own words. Participants can reflect in chat before finishing and privately in
+the final questionnaire. The invitation freezes the guide, opening and visible
+participation summary along with the task cards. The full participant information
+is available at consent. Interpret observed workflow use as prompted by this
+orientation. Record the material version when comparing sessions.
+
 Information/consent → background → initial intention → private choices →
 coordination → prediction before each acceptance → bounded trial and one revision
 → open-reference understanding → submit the experience questionnaire → thank-you.

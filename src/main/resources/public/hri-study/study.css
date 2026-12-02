@@ -226,6 +226,46 @@ button:disabled { opacity: .55; cursor: wait; }
 .wide { width: 100%; }
 #information, #task-card, #preparation-task { white-space: pre-line; }
 .preparation { max-width: 760px; margin: auto; }
+#preparation:has(#workflow-intro:not([hidden])) { max-width: 65rem; }
+#full-information { white-space: pre-line; overflow-wrap: anywhere; }
+#participation-summary { margin-block: 1.4rem; max-width: 72ch; }
+#participation-summary h3 { margin-bottom: .25rem; }
+.workflow { margin: 1rem 0; container-type: inline-size; }
+.workflow figcaption strong { color: var(--heading); font-size: 1.25rem; }
+.workflow figcaption p { max-width: 72ch; }
+.workflow ol {
+  list-style: none;
+  margin: 1.1rem 0 .7rem;
+  padding: 0;
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: 1.15rem;
+}
+.workflow li {
+  position: relative;
+  padding: .7rem;
+  background: var(--tint);
+  border-top: 3px solid var(--accent);
+  border-radius: .35rem;
+}
+.workflow li strong, .workflow li span { display: block; }
+.workflow li strong { color: var(--heading); }
+.workflow li span, .workflow-paths { font-size: .9rem; }
+.workflow li + li::before {
+  content: '→' / '';
+  position: absolute;
+  inset: .65rem 100% auto auto;
+  width: 1.15rem;
+  color: var(--accent);
+  text-align: center;
+}
+.workflow-paths { display: flex; flex-wrap: wrap; gap: .3rem 1.5rem; color: var(--muted); }
+.workflow-paths b { color: var(--accent); margin-right: .35em; }
+@container (max-width: 42rem) {
+  .workflow ol { grid-template-columns: 1fr; gap: 1.1rem; }
+  .workflow li { border-top: 0; border-inline-start: 3px solid var(--accent); }
+  .workflow li + li::before { content: '↓' / ''; inset: auto auto 100% .5rem; line-height: 1.1rem; }
+}
 #fields > div { margin: 1.3rem 0; }
 #fields input[type=checkbox] { width: auto; margin-right: .6rem; }
 #fields h3 { font-size: 1rem; margin: 1.5rem 0 .5rem; }

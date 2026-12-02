@@ -74,11 +74,55 @@ async function stream() {
     if(!controller.signal.aborted&&interactive.has(state.page?.session.stage))setTimeout(()=>{void refresh();void stream();},2000);
   }
 }
+function workflowFigure(guide) {
+  const figure = node('figure', undefined, 'workflow');
+  const caption = node('figcaption');
+  caption.append(node('strong', guide.title), node('p', guide.introduction));
+  const steps = node('ol');
+  for (const step of guide.steps) {
+    const item = node('li');
+    item.append(node('strong', step.label), node('span', step.prompt));
+    steps.append(item);
+  }
+  const paths = node('div', undefined, 'workflow-paths');
+  for (const [from, to, label] of [[3, 1, guide.clarify], [4, 2, guide.improve]]) {
+    const path = node('span');
+    const arrow = node('b', '↶');
+    arrow.setAttribute('aria-hidden', 'true');
+    path.append(arrow, document.createTextNode(guide.steps[from].label + ' → ' + guide.steps[to].label + ' · ' + label));
+    paths.append(path);
+  }
+  figure.append(caption, steps, paths);
+  return figure;
+}
+function renderWorkflow(page) {
+  const {workflow, session} = page;
+  const before = session.stage === 'INFORMATION' && !!workflow;
+  const humanSummary = before && session.mode !== 'SYNTHETIC';
+  $('workflow-intro').hidden = !before;
+  $('workflow-intro').replaceChildren(...(before ? [workflowFigure(workflow)] : []));
+  $('participation-summary').hidden = !humanSummary;
+  $('information').hidden = humanSummary;
+  if (humanSummary) {
+    $('participation-about').textContent = workflow.about;
+    $('participation-recording').textContent = workflow.recording;
+    $('full-information').textContent = page.information;
+  }
+  const inConversation = !!workflow && interactive.has(session.stage);
+  if (inConversation) {
+    $('finish-ready').textContent = 'The activity has ended. You can share what worked or what you would change in the chat. When you are ready, continue to the questionnaire.';
+  }
+  $('workflow-reference').hidden = !inConversation;
+  $('workflow-reminder').replaceChildren(...(inConversation ? [workflowFigure(workflow)] : []));
+}
 function renderPreparation(page) {
   const stage=page.session.stage;
   $('step-heading').textContent=({INFORMATION:'Before you begin',PRE:'A little background',INTENTION:'Your initial intention',PRIVATE:'Your private choices',ASSESSMENT:'Your interaction is saved',POST:'Your experience'})[stage]??'Preparation';
   $('information').textContent=stage==='INFORMATION'?page.information:stage==='PRE'?'Please answer about your own experience. You can write “prefer not to say” for the first three questions.':stage==='PRIVATE'?'These answers are saved for the study and are not shown to the assistant. During the conversation, explain any preferences you want it to follow. If you are playing the guessing game, keep the object secret.':assessmentStages.has(stage)
-    ?'Your answers are private and lock when submitted. You may review the saved conversation and terms below. Use “I don’t know” or “Not applicable” when needed.':'Use fictional information. You can write “prefer not to say” for background questions.';
+    ?'Your answers are private and lock when submitted. You may review the saved conversation and terms below. Use “I don’t know” or “Not applicable” when needed.':'Describe your idea for the assigned fictional activity. This answer is private. You will explain your idea to the assistant in the conversation.';
+  if (stage === 'POST' && page.workflow) {
+    $('information').textContent = 'Think back on what worked and what you would change. Your answers are private. Submit this questionnaire to complete the study.';
+  }
   $('helper-information').hidden = !page.camera || page.session.scenario !== 'context' || !['INFORMATION', 'PRIVATE'].includes(stage);
   $('preparation-task').textContent=page.task??''; $('preparation-task').hidden=!page.task;
   $('fields').replaceChildren(); const saved=parse(local(key('form.'+stage)),{});
@@ -123,6 +167,7 @@ function renderPage(page) {
   $('interaction').hidden=!interactive.has(session.stage)&&!assessmentStages.has(session.stage);$('terminal').hidden=!closed.has(session.stage)||complete;
   $('composer').hidden=!interactive.has(session.stage);$('finish').hidden=!interactive.has(session.stage);
   $('withdraw').hidden=closed.has(session.stage);
+  if(previous!==session.stage)renderWorkflow(page);
   if(!$('preparation').hidden&&previous!==session.stage)renderPreparation(page);
   if(interactive.has(session.stage)||assessmentStages.has(session.stage)) { $('task-title').textContent=page.title;$('task-card').textContent=page.task;if(interactive.has(session.stage))void stream();else stopStream(); }
   else stopStream();

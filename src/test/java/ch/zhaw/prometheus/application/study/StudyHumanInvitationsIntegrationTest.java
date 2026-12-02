@@ -58,6 +58,8 @@ class StudyHumanInvitationsIntegrationTest {
             String token = invitation.required("token").asText();
             http.perform(get("/api/study/page").header("X-Prometheus-Study-Token", token))
                     .andExpect(status().isOk()).andExpect(jsonPath("$.session.stage").value("INFORMATION"))
+                    .andExpect(jsonPath("$.workflow.steps[0].label").value("Explore"))
+                    .andExpect(jsonPath("$.workflow.steps[4].label").value("Reflect"))
                     .andExpect(jsonPath("$.information").value("Please tick “" + LABEL + "”"))
                     .andExpect(jsonPath("$.camera").value(true));
             http.perform(post("/api/study/consent").header("X-Prometheus-Study-Token", token)

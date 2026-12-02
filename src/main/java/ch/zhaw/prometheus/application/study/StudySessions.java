@@ -31,7 +31,7 @@ public class StudySessions {
         @Override public String toString() { return "StudyInvitation[session="+session.id()+", credential=REDACTED]"; }
     }
     public record Page(View session,String title,String task,List<StudyMaterials.Item> fields,String information,
-            String informationVersion,String formKind,String debrief,boolean camera,Instant serverTime) {}
+            String informationVersion,String formKind,String debrief,boolean camera,Instant serverTime,StudyMaterials.Workflow workflow) {}
     private final StudyAttemptRepository attempts;
     private final StudyFormRepository forms;
     private final StudyMaterials materials;
@@ -129,7 +129,8 @@ public class StudySessions {
         return page(require(token,false));
     }
     private Page page(StudyAttempt attempt) {
-        var scenario=protocol.scenario(attempt);var frozen=protocol.materials(attempt);
+        var frozen=protocol.materials(attempt);
+        var scenario=frozen.scenarios().stream().filter(item -> item.id().equals(attempt.scenario)).findFirst().orElseThrow();
         var fields=switch(attempt.stage) {
             case PRE -> frozen.pre();
             case INTENTION -> List.of(new StudyMaterials.Item("intention","In your own words, what would you like the assistant to do?","text"));
@@ -143,7 +144,7 @@ public class StudySessions {
         return new Page(view(attempt),scenario.title(),task,fields,
                 participantInformation(attempt.informationText),
                 attempt.informationVersion==null?SYNTHETIC_CONSENT:attempt.informationVersion,kind,
-                Set.of(Stage.DEBRIEF,Stage.COMPLETE).contains(attempt.stage)?frozen.debrief():null,camera(attempt),Instant.now());
+                Set.of(Stage.DEBRIEF,Stage.COMPLETE).contains(attempt.stage)?frozen.debrief():null,camera(attempt),Instant.now(),frozen.workflow());
     }
     private static String participantInformation(String frozenText) {
         if (frozenText == null) return SYNTHETIC_INFORMATION;
@@ -222,7 +223,9 @@ public class StudySessions {
             admission.acquire(attempt.id);
             // This definition's starter is deterministic: no provider I/O in this transaction.
             // Agent and ownership binding commit together; no demo credential is issued.
-            var agent=agents.persistCreatedAgent(definition.createInstance(creation));
+            var guide = protocol.materials(attempt).workflow();
+            var instance = guide == null ? definition.createInstance(creation) : definition.createInstance(creation, guide.opening());
+            var agent=agents.persistCreatedAgent(instance);
             if(!attempt.foundation)((ch.zhaw.prometheus.model.task.TaskPolicy)agent.getCurrentState().ownPolicy()).storage().put(
                     ch.zhaw.prometheus.agentdefs.study.StudyCoordinationUpdateAction.REQUIRED_ACTIVITY,new com.google.gson.JsonPrimitive(
                             switch(attempt.scenario){case "guess"->"GUESSING";case "context"->"CONTEXT_CHECKIN";case "signs"->"SIGN_ANSWERS";default->throw new IllegalStateException();}));

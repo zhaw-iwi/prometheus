@@ -69,7 +69,7 @@ test('study navbar preserves drafts and shares the privacy notice and theme acro
   await expect(dialog.getByRole('heading', {name: 'What the assistant receives'})).toBeVisible();
   await expect(dialog).toContainText('Camera images stay in your browser');
   await expect(dialog.getByRole('link', {name: 'Alexandre de Spindler'})).toHaveAttribute('href', 'mailto:alexandre.despindler@zhaw.ch');
-  await expect(dialog).toContainText('über Teams kontaktieren');
+  await expect(dialog).toContainText('contact him on Teams');
   await page.keyboard.press('Escape');
   await expect(privacy).toBeFocused();
   await expect(page.getByLabel('Session invitation')).toHaveValue('unfinished invitation');
@@ -279,9 +279,9 @@ test('context check-in interrupts held output, revises and resumes a pending que
 test('study landing explains participation and accepts an invitation code', async ({page, request}, info) => {
   const media = await noMedia(page);
   await page.goto('/hri-study/');
-  await expect(page.getByRole('heading', {name: 'Coordinating an activity together'})).toBeVisible();
+  await expect(page.getByRole('heading', {name: 'Coordinating an activity with a robotic assistant'})).toBeVisible();
   await expect(page.getByRole('heading', {name: 'What participation involves'})).toBeVisible();
-  await expect(page.getByText(/The contextual check-in needs a consenting adult helper/)).toBeVisible();
+  await expect(page.getByText(/The routine check-in needs a consenting adult helper/)).toBeVisible();
   await expect(page.getByText(/Images and microphone audio are not uploaded or stored/)).toBeVisible();
   const code = page.getByLabel('Session invitation');
   await expect(code).toHaveAccessibleDescription('Enter your access code to start or resume your session.');

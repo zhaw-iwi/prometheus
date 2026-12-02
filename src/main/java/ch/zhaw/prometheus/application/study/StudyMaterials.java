@@ -15,14 +15,19 @@ public class StudyMaterials {
             Item revision, Item probe, List<Item> understanding, List<String> rubric,List<Integer> sceneProbe) {
         public Scenario { understanding = List.copyOf(understanding); rubric = List.copyOf(rubric);sceneProbe=sceneProbe==null?List.of():List.copyOf(sceneProbe); }
     }
-    public record Manifest(String version, String language, List<Scenario> scenarios,
+    public record WorkflowStep(String label, String prompt) {}
+    public record Workflow(String title, String introduction, List<WorkflowStep> steps, String clarify,
+            String improve, String about, String recording, String opening) {
+        public Workflow { steps = List.copyOf(steps); }
+    }
+    public record Manifest(String version, String language, Workflow workflow, List<Scenario> scenarios,
             List<Item> pre, List<Item> post,String debrief) {
         public Manifest { scenarios = List.copyOf(scenarios); pre = List.copyOf(pre); post = List.copyOf(post); }
     }
     private static final Set<String> SCENARIOS = Set.of("guess", "context", "signs");
-    private static final String CURRENT = "v6";
+    private static final String CURRENT = "v7";
     static boolean released(String version) {
-        return "hri-text-v5".equals(version) || ("hri-text-" + CURRENT).equals(version);
+        return "hri-text-v5".equals(version) || "hri-text-v6".equals(version) || ("hri-text-" + CURRENT).equals(version);
     }
     private final Manifest manifest;
     public StudyMaterials() { this("camera"); }
@@ -42,6 +47,13 @@ public class StudyMaterials {
             Manifest value = new Gson().fromJson(json, Manifest.class);
             boolean released = released(value.version());
             require(value.version() != null && (released || value.version().matches("hri-text-v[0-9]+-draft")) && "en".equals(value.language()));
+            if (("hri-text-" + CURRENT).equals(value.version())) {
+                Workflow guide = value.workflow();
+                require(guide != null && guide.steps().size() == 5);
+                require(guide.steps().stream().allMatch(step -> nonempty(step.label()) && nonempty(step.prompt())));
+                require(List.of(guide.title(), guide.introduction(), guide.clarify(), guide.improve(), guide.about(),
+                        guide.recording(), guide.opening()).stream().allMatch(StudyMaterials::nonempty));
+            }
             var ids = new HashSet<String>(); var scenarios = new HashSet<String>();
             for (Scenario scenario : value.scenarios()) {
                 require(SCENARIOS.contains(scenario.id()) && scenarios.add(scenario.id()));

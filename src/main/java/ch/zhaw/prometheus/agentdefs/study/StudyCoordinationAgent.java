@@ -54,9 +54,12 @@ public class StudyCoordinationAgent extends CoordinationAgent {
         return agent;
     }
     @Override public AgentCreationResult createInstance(AgentCreationContext context) {
+        return createInstance(context, "Describe what you would like me to do in this activity, in your own words. We’ll agree the details before starting.");
+    }
+    public AgentCreationResult createInstance(AgentCreationContext context, String opening) {
         var agent = createAgent();
         ((TaskPolicy) agent.getCurrentState().ownPolicy()).storage().put(TaskMemory.REPLY,
-                BehaviourPlan.speechOnly("Describe what you would like me to do in this activity, in your own words. We’ll agree the details before starting.").toJsonObject());
+                BehaviourPlan.speechOnly(opening).toJsonObject());
         return new AgentCreationResult(agent, agent.start(context.runtime()));
     }
 }

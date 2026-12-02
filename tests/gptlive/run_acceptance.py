@@ -493,7 +493,7 @@ def main():
                     except Exception:time.sleep(.5)
                 else:raise RuntimeError('Study package health timeout')
                 with urlopen(f'http://127.0.0.1:{port}/hri-study/',timeout=5) as response:
-                    if b'Coordinating an activity together' not in response.read():raise RuntimeError('Study package UI missing')
+                    if b'Coordinating an activity with a robotic assistant' not in response.read():raise RuntimeError('Study package UI missing')
                 stop()
             (artifacts/'package.json').write_text(json.dumps({'passed':True,'sha256':hashlib.sha256(jar.read_bytes()).hexdigest(),
                 'localConfigurationExcluded':True,'fixtureClassesExcluded':True,'databaseHealth':'UP'}),encoding='utf-8')

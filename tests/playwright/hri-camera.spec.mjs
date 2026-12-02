@@ -7,8 +7,8 @@ const signTerms={goal:'A fictional preference check-in',humanRole:'Answer with t
   activity:{kind:'SIGN_ANSWERS',questions:['Would you like a short activity?','Would you prefer a quiet activity?','Would you like a break afterwards?'],yesSign:'THUMBS_UP',noSign:'THUMBS_DOWN',waitSign:'OPEN_PALM',resume:'EXPLICIT_TEXT',demonstrate:true}};
 async function invite(request,scenario){
   const r=await request.post('/admin/study/attempts',{headers:admin,data:{mode:'SYNTHETIC',scenario}});expect(r.ok()).toBeTruthy();const invitation=await r.json();
-  expect(invitation.session.materialsVersion).toBe('hri-text-v6');const headers={'X-Prometheus-Study-Token':invitation.token};
-  const material=JSON.parse(await fs.readFile('src/main/resources/hri-study/materials-v6.json','utf8'));
+  expect(invitation.session.materialsVersion).toBe('hri-text-v7');const headers={'X-Prometheus-Study-Token':invitation.token};
+  const material=JSON.parse(await fs.readFile('src/main/resources/hri-study/materials-v7.json','utf8'));
   for(const [path,data] of [['consent',{version:'synthetic-test-v1'}],['forms/pre',Object.fromEntries(material.pre.map(i=>[i.id,i.kind==='rating7'?'4':'None']))],['forms/intention',{intention:'PRIVATE_INTENT'}],['forms/private',{private:'PRIVATE_PREFERENCE'}]])
     expect((await request.post('/api/study/'+path,{headers,data})).ok()).toBeTruthy();
   return {...invitation,headers};
@@ -34,8 +34,44 @@ async function gesture(page,category){await page.evaluate(()=>{window.cameraFram
 async function capture(page,info,name,width){await page.setViewportSize({width,height:900});expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth)).toBe(true);await page.screenshot({path:info.outputPath(name+'.png'),fullPage:true});}
 async function finish(page){await page.locator('#finish').click();await page.getByRole('button',{name:'Save and continue'}).click();await expect(page.locator('#step-heading')).toHaveText('Your interaction is saved');await expect.poll(()=>page.evaluate(()=>window.cameraStream?.getTracks().every(t=>t.readyState==='ended')??true)).toBe(true);}
 
+test('human consent shows a readable workflow and the invitation-specific information', async ({page}, info) => {
+  const materials = JSON.parse(await fs.readFile('src/main/resources/hri-study/materials-v7.json', 'utf8'));
+  const form = {
+    session: { id: 'orientation-preview', stage: 'INFORMATION', mode: 'MAIN', scenario: 'context' },
+    title: 'A fictional routine check-in', information: 'Full information frozen for this invitation.',
+    workflow: materials.workflow, camera: true, fields: [], serverTime: new Date().toISOString()
+  };
+  await page.route('**/api/study/page', route => route.fulfill({json: form}));
+  await page.goto('/hri-study/#token=orientation-preview');
+  const guide = page.locator('#workflow-intro');
+  await expect(guide.locator('li strong')).toHaveText(['Explore', 'Develop', 'Agree', 'Try', 'Reflect']);
+  const checkbox = page.getByRole('checkbox', {name: 'I have read the participant information and agree to participate.'});
+  await expect(checkbox).not.toBeChecked();
+  await page.getByRole('button', {name: 'Agree and continue'}).click();
+  await expect(checkbox).toBeFocused();
+  await expect(page.getByText(materials.workflow.recording, {exact: true})).toBeVisible();
+  for (const width of [1280, 390]) {
+    await page.setViewportSize({width, height: 900});
+    const boxes = await guide.locator('li').evaluateAll(items => items.map(item => item.getBoundingClientRect().toJSON()));
+    if (width === 390) expect(boxes[1].top).toBeGreaterThan(boxes[0].bottom);
+    else expect(boxes[1].left).toBeGreaterThan(boxes[0].right);
+    await capture(page, info, 'workflow-' + width, width);
+  }
+  await page.getByText('Study information and privacy', {exact: true}).click();
+  await expect(page.locator('#full-information')).toHaveText(form.information);
+  await expect(page.getByRole('link', {name: 'Read the study privacy statement'})).toBeVisible();
+  form.workflow = null;
+  await page.reload();
+  await expect(guide).toBeHidden();
+  await expect(page.locator('#information')).toHaveText(form.information);
+  await expect(checkbox).not.toBeChecked();
+});
+
 test('exiting an active camera session stops capture and resumes the same interaction by code',async({page,request})=>{
   const invitation=await invite(request,'guess');await fixtures(page);await open(page,invitation);
+  await page.getByText('Coordination workflow', {exact: true}).click();
+  await expect(page.locator('#workflow-reminder li')).toHaveCount(5);
+  await expect(page.locator('#messages')).toContainText('what I can do for this activity');
   await expect(page.locator('#send')).toBeEnabled();
   await page.evaluate(()=>{
     window.addEventListener('pagehide',()=>{

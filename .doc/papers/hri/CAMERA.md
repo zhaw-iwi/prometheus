@@ -33,11 +33,11 @@ revision and interruption probes; missing probes are missing evidence, not succe
 
 ## Implementation boundaries
 
-- `materials-v6.json` contains the released camera tasks. The hand-sign card explains
+- `materials-v7.json` contains the workflow orientation and released camera tasks. The hand-sign card explains
   who asks and answers, when to pause, and how to request the sign swap. When question
   two is pending under the first agreement, the page shows the invitation’s pause
   and revision instructions beside it. New instances default to
-  `prometheus.study.sensing=camera`. Existing v3, v4 and v5 attempts retain their frozen
+  `prometheus.study.sensing=camera`. Earlier attempts through v6 retain their frozen
   camera materials. The `simulation` configuration selects v2 for synthetic regression.
 - `camera-models.js` uses the same detector families and versions as Valerian:
   face-api.js 0.22.2 (TinyFaceDetector and FaceExpressionNet), COCO-SSD 2.2.3

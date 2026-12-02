@@ -32,7 +32,7 @@
   <div id="notice" class="notice" role="alert" hidden></div>
   <section id="entry" class="welcome card">
     <h1>Coordinating an activity with a robotic assistant</h1>
-    <p>We are exploring how people specify, review and revise a shared activity with a robotic assistant You will be assigned one out of a set of fictional activities. Some activities may need a <a href="helper.html" target="_blank" rel="noopener">consenting adult helper</a> who can briefly enter and leave the camera view.</p>
+    <p>In this study, you and an assistant will work out how to carry out a fictional activity together. The routine check-in needs a <a href="helper.html" target="_blank" rel="noopener">consenting adult helper</a> who can briefly enter and leave the camera view.</p>
     <h2>What participation involves</h2>
     <p>Read the participant information, make a few private choices, coordinate and try your activity, then answer a short questionnaire.</p>
     <p>Face, person and hand detectors process images in your browser. Only derived observations, your conversation, saved agreements and study answers are transmitted and recorded. Images and microphone audio are not uploaded or stored.</p>
@@ -48,13 +48,24 @@
     </div>
     <p id="progress" class="progress" role="status"></p>
     <section id="preparation" class="card preparation" hidden>
-      <h2 id="step-heading" tabindex="-1"></h2><p id="information"></p><p id="preparation-task" class="task-text"></p>
+      <h2 id="step-heading" tabindex="-1"></h2>
+      <div id="workflow-intro" hidden></div>
+      <section id="participation-summary" hidden>
+        <h3>About taking part</h3>
+        <p id="participation-about"></p><p id="participation-recording"></p>
+        <details><summary>Study information and privacy</summary>
+          <p id="full-information"></p>
+          <a href="privacy.html" target="_blank" rel="noopener">Read the study privacy statement</a>
+        </details>
+      </section>
+      <p id="information"></p><p id="preparation-task" class="task-text"></p>
       <p id="helper-information" hidden><a href="helper.html" target="_blank" rel="noopener">Information to share with your adult helper</a></p>
       <form id="step-form"><div id="fields"></div><button id="continue" type="submit">Continue</button></form>
     </section>
     <div id="interaction" class="layout" hidden>
       <aside>
         <section class="card"><details id="task-details" open><summary>Task instructions</summary><h2 id="task-title"></h2><p id="task-card"></p></details></section>
+        <details id="workflow-reference" class="card" hidden><summary>Coordination workflow</summary><div id="workflow-reminder"></div></details>
         <section class="card agreement"><h2>Agreed activity</h2><p id="activity-status" class="status"></p>
           <details id="agreement-details" open><summary>Review saved terms</summary><p class="hint">A proposal becomes active when you accept it in the conversation.</p>
           <div id="agreement"></div></details>

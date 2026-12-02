@@ -894,3 +894,12 @@ locally using the supported sensing mode for each suite.
 
 The throughput and latency cover this scripted workload. Student camera accuracy,
 the hosted real-provider check and provider concurrency remain separate gates.
+
+## Workflow orientation (2 December 2026)
+
+The v7 orientation passed 24 focused Java tests on disposable MySQL and 26
+browser cases across the camera and simulated study journeys. The browser
+checks covered five stages across a desktop screen and down a phone screen,
+access to the invitation’s full information, explicit consent, access to the
+guide during chat, and completion. PILOT and MAIN invitation API tests used
+local fixtures. Browser interaction and recognition tests used synthetic inputs.

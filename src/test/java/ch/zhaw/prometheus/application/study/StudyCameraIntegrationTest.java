@@ -27,7 +27,7 @@ class StudyCameraIntegrationTest {
         sessions.consent(token,StudySessions.SYNTHETIC_CONSENT);var pre=new HashMap<String,String>();
         materials.manifest().pre().forEach(i->pre.put(i.id(),i.kind().equals("rating7")?"4":"None"));
         sessions.form(token,"pre",pre);sessions.form(token,"intention",Map.of("intention","PRIVATE_CHOICE"));sessions.form(token,"private",Map.of("private","PRIVATE_CHOICE"));
-        assertTrue(sessions.page(token).camera());assertEquals("hri-text-v6",invite.session().materialsVersion());vision(token,1);return invite;
+        assertTrue(sessions.page(token).camera());assertEquals("hri-text-v7",invite.session().materialsVersion());vision(token,1);return invite;
     }
     StudyTurns.View say(String token,String words){return turns.submit(token,new StudyTurns.Request(UUID.randomUUID(),sessions.get(token).turnVersion(),words));}
     StudyTurns.View vision(String token,Integer count){

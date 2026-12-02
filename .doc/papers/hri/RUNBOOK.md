@@ -79,6 +79,10 @@ and [operator page](https://coordination-04ee437b1a57.herokuapp.com/hri-study/op
 use the same origin. The operator credential is the app's `PROMETHEUS_ADMIN_TOKEN`.
 Both pages offer the [study privacy statement](https://coordination-04ee437b1a57.herokuapp.com/hri-study/privacy.html)
 in the header, including the study contact. Configure the [participant sheet](review/v0.1/PARTICIPANT.md) as the information text for new invitations.
+Use fresh camera invitations with material version `hri-text-v7` for both
+waves to show the workflow orientation. Previously issued invitations retain
+their original materials. Before consent, check the short summary and expand
+“Study information and privacy” to see the full information for that invitation.
 For simultaneous agent creation, configure this app's Hikari pool with
 `SPRING_DATASOURCE_HIKARI_TRANSACTION_ISOLATION=TRANSACTION_READ_COMMITTED`.
 
