@@ -1,0 +1,60 @@
+{
+  "verifiedUtc": "2026-12-03T05:47:31.975209+00:00",
+  "checks": [
+    "Encrypted files decrypted, individual members hashed and CRC/authentication checked",
+    "7-Zip independently opened and tested both AES-256 archives with their separate keys",
+    "Full restore into a disposable local MySQL database; 29 table row counts matched live read-only inventory",
+    "Cohort membership, journal payloads, receipts, private answers and CSV reconciled against restored rows",
+    "Extracted Python replay reproduced all four stored group summaries offline"
+  ],
+  "scope": {
+    "studyCommit": "f57c1564d3f5cb2bcee02626639ee39e083c51e4",
+    "exporterCommit": "bc3e6e0e723058f0b7cee1da589c8115ab644cfe",
+    "waveCounts": {
+      "KK1": 20,
+      "KK2": 13,
+      "BETWEEN_WINDOWS": 1,
+      "NO_CONSENT": 16
+    },
+    "counts": {
+      "attempts": 50,
+      "journalRecords": 9193,
+      "turnReceipts": 4127,
+      "privateForms": 196,
+      "answerItems": 623,
+      "assessmentCsvRows": 639,
+      "acceptedSnapshots": 27,
+      "unresolvedReceipts": 0
+    },
+    "databaseTables": 29,
+    "rowsInDatabase": 36825,
+    "tableRows": {
+      "receipts": 4127,
+      "agreements": 27,
+      "answers": 623,
+      "journal": 9193,
+      "events": 4813,
+      "operations": 338
+    },
+    "availableRouterLines": 582,
+    "oldestRouterMatchUtc": "2026-12-02T15:49:34.572048+00:00",
+    "latestRouterMatchUtc": "2026-12-02T16:29:44.904961+00:00",
+    "issueCounts": {}
+  },
+  "additionalDatabaseObjectsVisible": {
+    "views": 0,
+    "triggers": 0,
+    "routines": 0,
+    "events": 0
+  },
+  "files": {
+    "cohort-analysis.zip": {
+      "bytes": 4442510,
+      "sha256": "c10a13ac8ff38ec20e48c007db06955452d62a7febfbe120f913b0b43d6de0b1"
+    },
+    "database-recovery.zip": {
+      "bytes": 3977611,
+      "sha256": "ec63fd4363d5581e78574f7be16b488fdbf6f06888d4b5f968a390cc1a35f7cc"
+    }
+  }
+}
