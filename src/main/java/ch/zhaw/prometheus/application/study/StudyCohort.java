@@ -10,6 +10,7 @@ public class StudyCohort {
     @Enumerated(EnumType.STRING) @Column(nullable=false,length=16) StudyAttempt.Mode mode;
     @Column(nullable=false,length=100) String name;
     @Column(nullable=false,length=64) String tasks;
+    @Column(length=64) String materialsVersion;
     protected StudyCohort() {}
     List<String> scenarios() { return List.of(tasks.split(",")); }
 }

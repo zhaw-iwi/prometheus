@@ -46,7 +46,7 @@ public final class StudySigns {
         if(task(draft) && draft.complete() && SignAnswerContract.parse(draft.activity()).demonstrate() && !CoordinationMemory.ready(storage)) {
             scope.addProperty("mode","DEMONSTRATE");scope.addProperty("revision",TaskMemory.text(storage,TaskMemory.REVISION,"0"));
             scope.add("run",JsonNull.INSTANCE);scope.add("question",JsonNull.INSTANCE);
-            var remaining=new JsonArray();for(String sign:List.of("THUMBS_UP","THUMBS_DOWN","OPEN_PALM"))if(!CoordinationMemory.evidence(storage).has("sign."+sign))remaining.add(sign);
+            var remaining=new JsonArray();SignAnswerContract.parse(draft.activity()).remaining(CoordinationMemory.evidence(storage)).forEach(remaining::add);
             scope.add("remaining",remaining);return scope;
         }
         var value=state(storage);
@@ -106,7 +106,7 @@ public final class StudySigns {
         if("DEMONSTRATE".equals(payload.get("mode").getAsString())) {
             var evidence=CoordinationMemory.evidence(storage);evidence.add("sign."+sign,payload.deepCopy());storage.put(CoordinationMemory.EVIDENCE,evidence);
             CoordinationMemory.revise(storage);reply(storage,"Recognized "+sign.replace('_',' ').toLowerCase()+" demonstration recorded. "
-                    +(CoordinationMemory.ready(storage)?"All demonstrations are complete. "+CoordinationMemory.acceptancePrompt(storage):"Demonstrate the remaining signs before acceptance."));
+                    +(CoordinationMemory.ready(storage)?"All demonstrations are complete. "+CoordinationMemory.acceptancePrompt(storage):"Lower your hand, then demonstrate "+CoordinationSupport.remainingPreparation(storage)+"."));
             CoordinationMemory.record(storage,"SIGN_DEMONSTRATION",before,event,now);return;
         }
         var value=state(storage);value.getAsJsonArray("consumed").add(payload.get("observationId"));

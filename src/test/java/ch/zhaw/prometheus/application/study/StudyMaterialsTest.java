@@ -48,6 +48,22 @@ class StudyMaterialsTest {
         assertEquals(previous.pre(), current.manifest().pre());
         assertEquals(previous.post(), current.manifest().post());
     }
+    @Test void numberedCameraGuidesPreserveTimingAndTheAlternativeLimit() {
+        var redesign=new StudyMaterials().select(StudyMaterials.REDESIGN);
+        for(var scenario:redesign.scenarios()) {
+            var steps=scenario.guide();
+            assertEquals(5,steps.size());
+            if(scenario.id().equals("guess")) assertTrue(steps.get(3).label().contains("five if you started with three"));
+            if(scenario.id().equals("signs")) {
+                assertTrue(steps.get(2).prompt().contains("type Resume"));
+                assertTrue(steps.get(3).label().contains("swap"));
+            }
+            if(scenario.id().equals("context")) {
+                assertTrue(steps.get(3).label().contains("While paused"));
+                assertTrue(steps.get(4).label().contains("resume"));
+            }
+        }
+    }
     @Test void invalidIdsLanguageAndPrematureReadinessFailClosed() {
         String json = new Gson().toJson(new StudyMaterials().manifest());
         for (String invalid : new String[]{json.replace("hri-text-v7", "hri-text-v4-draft"), json.replace("\"ready\":true", "\"ready\":false"),

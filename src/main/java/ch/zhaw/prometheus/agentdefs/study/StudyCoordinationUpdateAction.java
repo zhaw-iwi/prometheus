@@ -17,7 +17,7 @@ public class StudyCoordinationUpdateAction extends CoordinationUpdateAction {
     public static final String REQUIRED_ACTIVITY="study.requiredActivity";
     @Override protected String additionalInstructions() {
         return StudyVision.guidance(getStorage())+(getStorage().containsKey(REQUIRED_ACTIVITY)?"\nThis session supports only activity.kind="+getStorage().get(REQUIRED_ACTIVITY).getAsString()
-                +". Clarify missing terms before proposing. Every proposal must include that typed activity; do not substitute a generic dialogue or a different executor. No private participant choices are known.":"")
+                +". Clarify missing terms before proposing. Every proposal must include that typed activity; do not substitute a generic dialogue or a different executor. No private participant choices are known. Use only supported answer choices (YES, NO and optionally UNKNOWN in guessing). A request for MAYBE needs clarification before agreement. A short confirmation of an offer to draft terms is permission to propose only.":"")
                 +(getStorage().containsKey(REQUIRED_ACTIVITY)&&"SIGN_ANSWERS".equals(getStorage().get(REQUIRED_ACTIVITY).getAsString())
                     ?"\nSIGN_ANSWERS overrides the generic sensor-check examples: checks MUST be [] and reactions MUST be null, including when the camera is running. "
                      +"activity.demonstrate:true is the complete declaration of all three recognition demonstrations. Never add obs.hand.sign checks for thumbs or open palm. "
@@ -33,6 +33,11 @@ public class StudyCoordinationUpdateAction extends CoordinationUpdateAction {
                 && text.toLowerCase(java.util.Locale.ROOT).strip().matches("(?s)(please )?(swap|reverse|change)\\b.*\\b(sign|signs|mapping|mappings)\\b.*");
     }
     public StudyCoordinationUpdateAction(Storage storage,String instructions) { super(storage,instructions+"\n"+StudyGuessing.GUIDANCE+"\n"+StudyContext.GUIDANCE+"\n"+StudySigns.GUIDANCE); }
+    @Override protected boolean acceptsStartInterpretation(String operation) {
+        // The study service checks the private prediction. The model cannot see it or veto explicit consent on that basis.
+        return super.acceptsStartInterpretation(operation) || getStorage().containsKey(REQUIRED_ACTIVITY)
+                && Set.of("SUPPORT","KEEP","STATUS").contains(operation);
+    }
     @Override protected BehaviourPlan interpretationReply(String operation,JsonElement raw) {
         var draft=CoordinationMemory.agreement(getStorage(),CoordinationMemory.DRAFT);
         if(operation.equals("START") && (StudyGuessing.game(draft)||StudyContext.task(draft)||StudySigns.task(draft))) {
@@ -50,6 +55,10 @@ public class StudyCoordinationUpdateAction extends CoordinationUpdateAction {
         if(!events.isEmpty()) {String perception=StudyVision.answer(getStorage(),events.toList().getLast().getPayload());
             if(perception!=null){StudyContext.reply(getStorage(),perception);return;}}
         var storage=getStorage(); var accepted=CoordinationMemory.agreement(storage,CoordinationMemory.AGREEMENT);
+        if (!events.isEmpty() && storage.containsKey(REQUIRED_ACTIVITY)) {
+            String guidance=StudyGuidance.answer(storage,events.toList().getLast().getPayload());
+            if (guidance!=null) { StudyContext.reply(storage,guidance); return; }
+        }
         if(!events.isEmpty() && StudySigns.task(accepted) && StudySigns.state(storage)!=null && !StudySigns.state(storage).has("outcome") && !storage.containsKey(CoordinationMemory.DRAFT)
                 && StudyGuessing.answer(events.toList().getLast().getPayload())!=null) {
             storage.put(TaskMemory.REPLY,BehaviourPlan.speechOnly("Use a fresh recognized sign for the pending question. Text answers do not consume it.").toJsonObject());return;
@@ -67,7 +76,11 @@ public class StudyCoordinationUpdateAction extends CoordinationUpdateAction {
             }
         }
         if (!events.isEmpty() && StudyGuessing.game(accepted) && TaskMemory.active(storage) && !storage.containsKey(CoordinationMemory.DRAFT)) {
-            String answer=StudyGuessing.answer(events.toList().getLast().getPayload());
+            String words=events.toList().getLast().getPayload();
+            String answer=StudyGuessing.answer(words);
+            var game=StudyGuessing.state(storage);
+            if (game!=null && game.has("pending") && "GUESS".equals(game.getAsJsonObject("pending").get("kind").getAsString())
+                    && words.strip().toLowerCase(java.util.Locale.ROOT).matches("(it is|you guessed (it|right)|you got it|that.s it|yes,? that.s (it|right))[.!]*")) answer="YES";
             if (answer!=null) {
                 try { StudyGuessing.respond(storage,answer,events,runtime); }
                 catch (RuntimeException failed) { storage.put(TaskMemory.REPLY,BehaviourPlan.speechOnly(

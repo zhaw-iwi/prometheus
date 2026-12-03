@@ -2,10 +2,13 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs/promises';
 import path from 'node:path';
 import {pathToFileURL} from 'node:url';
+import {workflowComparison} from './workflow-analysis.mjs';
 export function summarize(dataset){
-  assert.equal(dataset.schema,'hri-dataset-v1');const ids=new Set(),people=new Set(),stages={},assignments={};
+  assert.equal(dataset.schema,'hri-dataset-v1');const ids=new Set(),people=new Set(),stages={},assignments={},materials={};
   for(const a of dataset.attempts){const s=a.session;assert.ok(!ids.has(s.id));ids.add(s.id);people.add(s.participantId);assert.equal(s.mode,dataset.mode);
     stages[s.stage]=(stages[s.stage]??0)+1;if(!s.predecessorId)assignments[s.scenario]=(assignments[s.scenario]??0)+1;
+    const version=materials[s.materialsVersion]??={attempts:0,assignedAccepted:0};
+    version.attempts++;if(a.assessment.revision?.assignedAccepted===true)version.assignedAccepted++;
     assert.equal(a.assessment.acceptedAgreements,a.agreements.length);
     for(const row of a.answers)assert.equal(row.materialsVersion,s.materialsVersion);
     assert.ok(a.records.some(r=>r.kind==='METADATA'));
@@ -15,7 +18,8 @@ export function summarize(dataset){
     assert.equal(prior.session.participantId,a.session.participantId);assert.equal(prior.session.scenario,a.session.scenario);assert.equal(prior.session.stage,'REPLACED');}
   assert.equal(dataset.counts.attempts,ids.size);assert.equal(dataset.counts.participants,people.size);
   assert.deepEqual(dataset.counts.attemptStages,stages);assert.deepEqual(dataset.counts.initialAssignments,assignments);
-  return {attempts:ids.size,participants:people.size,stages,assignments,acceptedSnapshots:dataset.attempts.reduce((n,a)=>n+a.agreements.length,0),
+  return {attempts:ids.size,participants:people.size,stages,assignments,materials,
+    workflowComparisons:[...new Set(dataset.attempts.filter(a=>a.session.workflowCondition).map(a=>a.session.cohortId))].map(id=>workflowComparison(dataset,id)),acceptedSnapshots:dataset.attempts.reduce((n,a)=>n+a.agreements.length,0),
     incompleteRecordings:dataset.attempts.filter(a=>!a.manifest.recordingComplete).length,
     missingUmux:dataset.attempts.filter(a=>!a.assessment.umuxLite.complete).length};
 }

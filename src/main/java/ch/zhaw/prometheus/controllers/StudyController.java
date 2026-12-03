@@ -58,9 +58,9 @@ public class StudyController {
     @PostMapping("/admin/study/attempts/{id}/assistance")
     public ResponseEntity<Void> assist(@RequestHeader(name=AdminAccessCodeController.ADMIN_TOKEN_HEADER,required=false)String token,@PathVariable UUID id,@RequestBody StudyOperations.Assistance note){admin(token);operations.assist(id,note);return ResponseEntity.noContent().build();}
     @GetMapping("/admin/study/export")
-    public com.fasterxml.jackson.databind.JsonNode dataset(@RequestHeader(name=AdminAccessCodeController.ADMIN_TOKEN_HEADER,required=false)String token,@RequestParam StudyAttempt.Mode mode,@RequestParam(required=false)UUID cohortId){admin(token);return operations.dataset(mode,cohortId);}
+    public com.fasterxml.jackson.databind.JsonNode dataset(@RequestHeader(name=AdminAccessCodeController.ADMIN_TOKEN_HEADER,required=false)String token,@RequestParam StudyAttempt.Mode mode,@RequestParam(required=false)UUID cohortId,@RequestParam(required=false)StudyAttempt.WorkflowCondition workflowCondition){admin(token);return operations.dataset(mode,cohortId,workflowCondition);}
     @GetMapping(value="/admin/study/assessments.csv",produces="text/csv")
-    public String csv(@RequestHeader(name=AdminAccessCodeController.ADMIN_TOKEN_HEADER,required=false)String token,@RequestParam StudyAttempt.Mode mode,@RequestParam(required=false)UUID cohortId){admin(token);return StudyOperations.csv(operations.dataset(mode,cohortId));}
+    public String csv(@RequestHeader(name=AdminAccessCodeController.ADMIN_TOKEN_HEADER,required=false)String token,@RequestParam StudyAttempt.Mode mode,@RequestParam(required=false)UUID cohortId,@RequestParam(required=false)StudyAttempt.WorkflowCondition workflowCondition){admin(token);return StudyOperations.csv(operations.dataset(mode,cohortId,workflowCondition));}
     @GetMapping("/admin/study/attempts/{id}")
     public StudySessions.View inspect(@RequestHeader(name=AdminAccessCodeController.ADMIN_TOKEN_HEADER,required=false) String token,
             @PathVariable UUID id) { admin(token); return sessions.inspect(id); }
@@ -123,6 +123,9 @@ public class StudyController {
     public List<com.fasterxml.jackson.databind.JsonNode> events(@RequestHeader(name=TOKEN_HEADER,required=false) String token) {
         return evidence.participantEvents(token);
     }
+    @PostMapping("/api/study/navigation")
+    public ResponseEntity<Void> navigation(@RequestHeader(name=TOKEN_HEADER,required=false) String token,
+            @RequestBody StudyEvidence.Navigation event) { evidence.navigation(token,event); return ResponseEntity.noContent().build(); }
     @PostMapping("/api/study/client-events")
     public ResponseEntity<Void> client(@RequestHeader(name=TOKEN_HEADER,required=false) String token,
             @RequestBody StudyEvidence.ClientEvent event) { evidence.client(token,event); return ResponseEntity.noContent().build(); }
@@ -134,6 +137,8 @@ public class StudyController {
     public ResponseEntity<Void> invalid() { return ResponseEntity.badRequest().build(); }
     @ExceptionHandler(ResponseStatusException.class)
     public ResponseEntity<?> rejected(ResponseStatusException failure) {
+        if(failure instanceof StudySubmissionConflict conflict) return ResponseEntity.status(409).body(Map.of(
+                "code",conflict.reason.name(),"message",Objects.requireNonNull(conflict.getReason())));
         // Only our bounded, participant-facing admission/limit messages are exposed.
         return failure.getStatusCode().value()==429
                 ? ResponseEntity.status(429).body(Map.of("message",Objects.requireNonNullElse(failure.getReason(),"Study capacity reached."),"code",Objects.requireNonNullElse(failure.getReason(),"").startsWith("This interaction")?"INTERACTION_LIMIT":"CAPACITY"))

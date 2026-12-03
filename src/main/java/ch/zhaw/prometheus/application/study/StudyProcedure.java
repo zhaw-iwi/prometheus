@@ -17,7 +17,7 @@ import static ch.zhaw.prometheus.application.study.StudySessions.*;
 public class StudyProcedure {
     public record Activity(String revision,boolean predictionRequired,boolean predictionSaved,String game,
             String revisionInstruction,String probeInstruction,String context,String scene,long sceneVersion,boolean sceneApplied,int sceneProbeStep,List<Integer> sceneProbe,
-            String signs,String signScope) {}
+            String signs,String signScope,com.fasterxml.jackson.databind.JsonNode guideProgress,StudyWorkflow workflow) {}
     private final StudySessions sessions;
     private final StudyFormRepository forms;
     private final AgentRepository agents;
@@ -35,13 +35,13 @@ public class StudyProcedure {
     @Transactional(readOnly=true)
     public Activity view(String token) {
         var attempt=sessions.require(token,false); open(attempt);
-        if(attempt.agentId==null) return new Activity("0",false,false,null,null,null,null,null,0,true,0,List.of(),null,null);
+        if(attempt.agentId==null) return new Activity("0",false,false,null,null,null,null,null,0,true,0,List.of(),null,null,null,null);
         var storage=storage(attempt); var scenario=protocol.scenario(attempt);
         boolean applied=sceneApplied(attempt);var observedScene=ch.zhaw.prometheus.agentdefs.study.StudyContext.scene(storage);
         var accepted=CoordinationMemory.agreement(storage,CoordinationMemory.AGREEMENT);
         boolean played=accepted!=null && accepted.activity()!=null
                 && !"REFLECTION".equals(CoordinationMemory.stage(storage));
-        var acceptances=records.findByAttemptIdOrderByRecordedAt(attempt.id).stream().filter(r->r.kind.equals("ACCEPTANCE")).toList();
+        var acceptances=records.findByAttemptIdAndKindOrderByRecordedAt(attempt.id,"ACCEPTANCE");
         String revisionCard=played && acceptances.size()==1?revisionInstruction(CoordinationAgreement.parse(
                 JsonParser.parseString(acceptances.getFirst().payload).getAsJsonObject().get("agreement")),scenario):null;
         return new Activity(revision(storage),required(storage),saved(attempt,storage),
@@ -49,10 +49,14 @@ public class StudyProcedure {
                 revisionCard,played?scenario.probe().prompt():null,
                 storage.containsKey(CoordinationMemory.CONTEXT_STATE)?storage.get(CoordinationMemory.CONTEXT_STATE).toString():null,
                 applied&&observedScene!=null?observedScene.toString():attempt.scenePayload,attempt.sceneVersion,applied,attempt.sceneProbeStep,scenario.sceneProbe(),
-                text(ch.zhaw.prometheus.agentdefs.study.StudySigns.state(storage)),text(ch.zhaw.prometheus.agentdefs.study.StudySigns.scope(storage)));
+                text(ch.zhaw.prometheus.agentdefs.study.StudySigns.state(storage)),text(ch.zhaw.prometheus.agentdefs.study.StudySigns.scope(storage)),StudyMaterials.numberedGuide(attempt.materialsVersion)?recorder.progress(attempt).summary():null,
+                attempt.workflowCondition==StudyAttempt.WorkflowCondition.MAP
+                        ?StudyWorkflow.read(attempt.scenario,storage,applied,attempt.pendingRequest!=null):null);
     }
     private static String text(JsonObject value){return value==null?null:value.toString();}
     static String revisionInstruction(CoordinationAgreement accepted,StudyMaterials.Scenario scenario){
+        if(scenario.guide()!=null && StudyGuessing.game(accepted))
+            return GuessingContract.parse(accepted.activity()).questionLimit()==3?"Ask the robot for five questions in total.":"Ask the robot for three questions in total.";
         if(StudyGuessing.game(accepted) && GuessingContract.parse(accepted.activity()).questionLimit()==3)
             return "Ask to change the question limit to five in total, including questions already asked, keeping the roles and other agreed requirements unchanged. Predict, review and accept the revised proposal.";
         return scenario.revision().prompt();
@@ -96,6 +100,6 @@ public class StudyProcedure {
     void validateSign(StudyAttempt attempt,JsonObject payload) {
         if(!"signs".equals(attempt.scenario))throw failure(HttpStatus.CONFLICT,"This task has no sign simulation");
         String rejected=ch.zhaw.prometheus.agentdefs.study.StudySigns.rejection(storage(attempt),payload,java.time.Instant.now());
-        if(rejected!=null)throw failure(HttpStatus.CONFLICT,"Simulated sign not applied: "+rejected);
+        if(rejected!=null)throw new StudySubmissionConflict(StudySubmissionConflict.Reason.SIGN_SCOPE);
     }
 }

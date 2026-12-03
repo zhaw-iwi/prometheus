@@ -23,7 +23,11 @@ public record SignAnswerContract(List<String> questions,String yesSign,String no
                 || !value.getAsJsonPrimitive("demonstrate").isBoolean())throw new IllegalArgumentException("Invalid question list or demonstration policy");
         return new SignAnswerContract(List.copyOf(questions),yes,no,value.get("demonstrate").getAsBoolean());
     }
-    public boolean prepared(JsonObject evidence) { return !demonstrate || evidence.keySet().containsAll(SIGNS.stream().map(s->"sign."+s).toList()); }
+    public List<String> remaining(JsonObject evidence) {
+        if (!demonstrate) return List.of();
+        return List.of("THUMBS_UP","THUMBS_DOWN","OPEN_PALM").stream().filter(s->!evidence.has("sign."+s)).toList();
+    }
+    public boolean prepared(JsonObject evidence) { return remaining(evidence).isEmpty(); }
     public String review() { return "Ask the "+questions.size()+" saved questions in order. "+yesSign.replace('_',' ').toLowerCase(Locale.ROOT)+" means yes; "+noSign.replace('_',' ').toLowerCase(Locale.ROOT)
             +" means no. Open palm waits without answering. Explicit text Resume continues the same question. "
             +(demonstrate?"Demonstrate all three signs before acceptance. ":"")+"Each fresh sign answers only its current question; Stop can end earlier."; }

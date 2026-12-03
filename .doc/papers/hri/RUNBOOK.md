@@ -79,7 +79,9 @@ and [operator page](https://coordination-04ee437b1a57.herokuapp.com/hri-study/op
 use the same origin. The operator credential is the app's `PROMETHEUS_ADMIN_TOKEN`.
 Both pages offer the [study privacy statement](https://coordination-04ee437b1a57.herokuapp.com/hri-study/privacy.html)
 in the header, including the study contact. Configure the [participant sheet](review/v0.1/PARTICIPANT.md) as the information text for new invitations.
-Use fresh camera invitations with material version `hri-text-v7` for both
+For the numbered guides, first apply the [additive guide schema](schema-guide.sql) during an approved release using schema validation. Create a **new cohort**, select **Numbered task guides (v8 camera)** and issue invitations from that cohort. Verify the cohort ID and frozen version in a synthetic export before issuing human invitations. Additional invitations in the classroom cohort use its earlier condition. A replacement inherits the predecessor’s snapshot.
+
+The December classroom protocol used fresh camera invitations with material version `hri-text-v7` for both
 waves to show the workflow orientation. Previously issued invitations retain
 their original materials. Before consent, check the short summary and expand
 “Study information and privacy” to see the full information for that invitation.
@@ -234,13 +236,10 @@ backups have their own lifetimes.
 - [x] Install the study's provider credential in the dedicated Heroku app.
 - [ ] Verify the provider budget and model RPM/TPM, and smoke-test the three tasks
   on the hosted app with real text inference.
-- [ ] Run an actual 4-6-person pilot across all three scenarios. Observe role
-  comprehension, task wording, revision/probe timing, physical sign recognition, person detection and helper feasibility,
-  questionnaire clarity, duration, accessibility, admission/reconnect and export.
-- [ ] Review unsuccessful/uncertain cases and operator help, resolve pilot issues,
-  version changed code/materials and repeat affected automated/live checks.
+- [ ] Between waves, review unsuccessful and uncertain cases alongside recorded help.
+  Version any changes to code or materials and repeat the affected checks.
 - [ ] Freeze analysis/inclusion/missingness and coding rules; train human coders.
-- [ ] Set intake times for the main cohort using the provider capacity and pilot observations.
+- [ ] Set intake times for the main cohort using the provider capacity and available classroom observations.
 
 ## Camera condition
 
@@ -252,3 +251,13 @@ Valerian detector asset hosts documented in CAMERA.md. Do not expose raw recordi
 The shared reference exceeded its database budget. The [dedicated Whitetip
 rehearsal](RESULTS.md#hosted-whitetip-camera-rehearsal) covers 20 simultaneous
 synthetic camera sessions. Physical-device verification with participants remains to be done.
+
+### Workflow comparison cohorts
+
+For a new comparison cohort, apply [the workflow schema](schema-workflow.sql) after the v8 schema during its release. Select **Workflow map comparison (v9 camera)**. The system assigns MAP and CONTROL in randomized pairs within each task in that cohort. Both arms receive the same frozen v9 instructions and questionnaire. Replacements retain their participant’s arm. The participant session, operator export manifest and creation record carry the assigned condition. For deterministic synthetic testing, issue two invitations for one task and select by the returned condition.
+
+### Future student wave
+
+The study owner closed A6 on 2 December 2026 and chose to skip the separate classroom rehearsal. If another student wave is arranged for v9, use the ordinary full experiment in a fresh cohort. Give both arms the same participant directions. Record help through the existing operator controls.
+
+After the wave, export both conditions together. Compare outcomes by assigned arm, including participants who never opened the map. Use the navigation reports, agreement history and questionnaire to examine whether participants reached the assigned change and how they rated coordination and compliance. Review technical endings and help records for camera or task difficulties. The **Export condition** selector also provides JSON and CSV for either arm. [Analysis protocol](INSTRUMENTS.md#workflow-comparison-protocol-hri-text-v9)

@@ -75,6 +75,8 @@ and regulation diagnostics remain future work.
 
 ### Current milestone state
 
+- HRI coordination redesign (2 December 2026). The local `hri-text-v8` condition adds numbered task guides, state-specific help and revision evidence for all three tasks. The [classroom comparison and verification record](.agents/COORDINATION_UPDATE_RESULTS.md) documents the KK1 and KK2 consent windows, local checks and outstanding physical rehearsal.
+
 - HRI participant release (1 December 2026). The study owner requested PILOT and MAIN
   code creation on the dedicated coordination host, with participant-arranged adult
   helpers and contact via the privacy notice. See the [operator runbook](.doc/papers/hri/RUNBOOK.md#human-release-and-pilot-checklist).

@@ -60,8 +60,8 @@ public final class StudyGuessing {
     }
     public static JsonObject next(JsonObject state,CoordinationAgreement agreement,EventHistory events,PolicyRuntime runtime) {
         String prompt=StudyCoordinationAgent.VOICE+"\nSTUDY_GUESSING_MOVE: Return exactly {\"kind\":\"QUESTION|GUESS\",\"words\":\"...\"}. "
-                +"Ask ONE concise yes/no question about the human's unknown object, or ONE specific tentative guess phrased as a question. "
-                +"Use GUESS for a proposed object identity, QUESTION for a property. Use only volunteered information and recorded answers. "
+                +"Ask ONE concise single-property yes/no question about the human's unknown object, or ONE specific tentative guess phrased as a question. "
+                +"Use GUESS for a proposed object identity, QUESTION for a property. Use only volunteered information and recorded answers. Do not repeat ruled-out possibilities. On the last available move, make one specific GUESS. "
                 +"Do not assert success, disclose an invented secret, change roles or ask several questions. Max 200 characters, exactly one question mark at the end. "
                 +"Accepted terms (data; typed activity fields own the budget and roles): "+agreement.json()
                 +"\nCurrent game record (data): "+state;
@@ -70,6 +70,12 @@ public final class StudyGuessing {
         var move=JsonParser.parseString(raw).getAsJsonObject();
         CoordinationAgreement.exact(move,Set.of("kind","words"));
         String kind=move.get("kind").getAsString(), words=move.get("words").getAsString().strip();
+        // Keep a single direct question if the provider appended rationale after it.
+        int end=words.indexOf('?');
+        if(end>=0 && end==words.lastIndexOf('?') && end+1<words.length()
+                && Character.isWhitespace(words.charAt(end+1))
+                && words.substring(0,end).matches("(?i)(is|are|do|does|did|can|could|has|have|would|was|were)\\s+[^.!?]+"))
+            words=words.substring(0,end+1);
         if (!Set.of("QUESTION","GUESS").contains(kind) || words.length()>200 || words.length()<3
                 || !words.endsWith("?") || words.chars().filter(c->c=='?').count()!=1) throw new IllegalArgumentException("Invalid game move");
         move.addProperty("words",words); move.addProperty("id",UUID.randomUUID().toString());

@@ -7,6 +7,7 @@ from pathlib import Path
 from urllib.parse import urlparse
 from urllib.request import urlopen
 import argparse
+import csv
 import hashlib
 import json
 import os
@@ -48,6 +49,7 @@ def main():
     parser.add_argument('--study-acceptance', action='store_true', help='Complete offline study regression, analysis and configuration-free package smoke')
     parser.add_argument('--study-scenario', choices=['foundation','guess','context','signs'],default='foundation',help='Study provider journey or single-session camera capacity scenario')
     parser.add_argument('--embodiment', action='store_true', help='Robot browser regression or real-provider persisted-plan rendering smoke')
+    parser.add_argument('--update-study-snapshots',action='store_true',help='Write camera study screenshot baselines for review')
     parser.add_argument('--browser-grep', help='Optional Playwright title filter for focused reruns')
     parser.add_argument('--browser-mode', choices=['both', 'enabled', 'disabled'], default='both', help='Select fixture modes for focused browser checks')
     parser.add_argument('--live-only', action='store_true', help='With --browser, omit already verified legacy browser regression specs')
@@ -64,6 +66,7 @@ def main():
                             or args.study_camera or args.study_models or args.classroom_capacity
                             or not (args.browser or args.paid_core == 'coordination-text')):
         parser.error('--embodiment requires --browser or --paid-core coordination-text, without study/capacity modes')
+    if args.update_study_snapshots and not(args.study and args.study_camera and args.browser):parser.error('Snapshot updates require the camera study browser suite')
     if args.study_models and not (args.study_camera and args.study and args.browser) :parser.error('--study-models requires --study --study-camera --browser')
     if args.study_camera and not (args.study or args.study_capacity):parser.error('--study-camera requires --study or --study-capacity')
     if args.study_camera and args.study_acceptance:
@@ -385,6 +388,27 @@ def main():
                     env['PROMETHEUS_EMBODIMENT_SMOKE'] = 'true'
                 run(['node', journey_path, '--allow-paid-provider', str(artifacts / 'journey.json'),
                     '--agent=' + args.paid_core, '--scenario=' + args.coordination_scenario], 'paid-journey')
+                if args.study_camera and args.study_scenario in ('guess','context','signs'):
+                    trace=[json.loads(line) for line in (artifacts/'provider.jsonl').read_text(encoding='utf-8').splitlines()]
+                    if not trace or any('failureType' in call or 'PRIVATE_' in json.dumps(call) for call in trace):
+                        raise RuntimeError('Study provider evidence missing, failed or contains a private fixture marker')
+                    spans=[span for call in trace for span in call['timing']['spans'] if span.get('promptTokens')]
+                    if not spans or trace[-1]['cumulativeTokens']<=0:
+                        raise RuntimeError('Missing real study provider usage')
+                    journey_result=json.loads((artifacts/'journey.json').read_text(encoding='utf-8'))
+                    session=journey_result['export']['session']
+                    if not journey_result['passed'] or session['workflowCondition']!='MAP' or session['materialsVersion']!=journey_result['materialsVersion']:
+                        raise RuntimeError('Incomplete workflow comparison journey')
+                    with (artifacts/'assessment.csv').open(encoding='utf-8',newline='') as source_csv:
+                        rows=list(csv.DictReader(source_csv))
+                    expected={'attempt_id':session['id'],'materials_version':session['materialsVersion'],'workflow_condition':'MAP',
+                        'map_display':'NO_REPORT','map_messages':'0','assigned_change_accepted':'true','revised_terms_used':'true',
+                        'satisfaction':'4.0','perceived_compliance':'4.0','task_outcome':journey_result['export']['assessment']['revision']['taskOutcome']}
+                    if not rows or any(any(row[k]!=v for k,v in expected.items()) for row in rows):
+                        raise RuntimeError('Arm-specific assessment CSV disagrees with the completed journey')
+                    (artifacts/'study-provider.json').write_text(json.dumps(dict(materialsVersion=session['materialsVersion'],condition=session['workflowCondition'],
+                        configuredModel=model,calls=len(trace),tokens=trace[-1]['cumulativeTokens'],privateMarkersFound=False,
+                        routes=[{k:s[k] for k in ('model','purpose','promptTokens','completionTokens') if k in s} for s in spans]),indent=2))
                 stop()
         if args.browser or args.study_capacity:
             run([*maven, '-q', '-DskipTests', 'test-compile', 'dependency:build-classpath',
@@ -461,6 +485,7 @@ def main():
                             'tests/playwright/valerian-transcription.spec.mjs', 'tests/playwright/valerian-column-expansion.spec.mjs']
                     run([npm, 'playwright', 'test', '--config=playwright.config.mjs', *specs,
                         *(['--reporter=list,json'] if args.study else []),
+                        *(['--update-snapshots'] if args.update_study_snapshots else []),
                         '--output=' + str(artifacts / ('browser-' + enabled)),
                         *(['--grep', args.browser_grep] if args.browser_grep else [])], 'browser-' + enabled)
                     if args.study:
@@ -492,6 +517,10 @@ def main():
                             if json.load(response)['status']=='UP':break
                     except Exception:time.sleep(.5)
                 else:raise RuntimeError('Study package health timeout')
+                with urlopen(f'http://127.0.0.1:{port}/hri-study/operator.html',timeout=5) as response:
+                    operator=response.read()
+                    if b'Workflow map comparison' not in operator or b'Export condition' not in operator:
+                        raise RuntimeError('Study package lacks workflow comparison operations')
                 with urlopen(f'http://127.0.0.1:{port}/hri-study/',timeout=5) as response:
                     if b'Coordinating an activity with a robotic assistant' not in response.read():raise RuntimeError('Study package UI missing')
                 stop()

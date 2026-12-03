@@ -50,6 +50,13 @@ class StudyGuessingIntegrationTest {
         operation=update("REPLACE",contract(5));say(token,"Change the limit to five in total.");assertTrue(procedure.view(token).revisionInstruction().contains("five"));
         predict(token);operation=update("START",null);say(token,"Start now");assertNull(procedure.view(token).revisionInstruction());
     }
+    @Test void shortAssentAndAnUnsupportedAnswerNeverStartAnUnagreedGame(){
+        var token=ready().token();
+        assertTrue(say(token,"Yes please").responsePayload().contains("Prepare that proposal"));
+        assertTrue(say(token,"Could we use maybe?").responsePayload().contains("unknown"));
+        assertNull(turns.conversation(token).agreement());
+        verifyNoInteractions(gateway);
+    }
     @Test void clarificationRecordsOnlyTextEvenWhenModelAddsDecorativeModalities(){
         var invite=ready();operation="{\"operation\":\"KEEP\",\"agreement\":null,\"reply\":{\"speech\":\"Which answers should we allow?\",\"nonVerbal\":{\"gesture\":\"OPEN_QUESTION\"},\"display\":{\"text\":\"Clarify\"}}}";
         var result=say(invite.token(),"Please clarify the missing rules.");
@@ -63,7 +70,9 @@ class StudyGuessingIntegrationTest {
         var firstPrediction=predict(token);procedure.predict(token,firstPrediction);
         assertThrows(ResponseStatusException.class,()->procedure.predict(token,Map.of("revision",firstPrediction.get("revision"),"prediction","Changed answer")));
         operation=update("START",null);say(token,"I accept the saved proposal. Start now.");
-        String pending=procedure.view(token).game();assertTrue(pending.contains("Is it used indoors?"));
+        String pending=procedure.view(token).game();
+        assertTrue(say(token,"How do I accept the agreement?").responsePayload().contains("1 of 5"));
+        assertEquals(pending,procedure.view(token).game());assertTrue(pending.contains("Is it used indoors?"));
         say(token,"Pause");assertEquals("PAUSED",turns.conversation(token).phase());
         assertEquals(pending,procedure.view(token).game());say(token,"Resume");
         operation=update("REPLACE",contract(3));say(token,"Change the question limit to three and preserve everything else.");
@@ -73,24 +82,28 @@ class StudyGuessingIntegrationTest {
         question=move("QUESTION","Is it made of metal?");say(token,"No");
         question=move("GUESS","Is it a kettle?");say(token,"Yes");
         assertEquals(3,turns.conversation(token).actions());assertEquals("EXECUTION",turns.conversation(token).phase());
-        say(token,"Yes");assertEquals("REFLECTION",turns.conversation(token).phase());
+        say(token,"It is!");assertEquals("REFLECTION",turns.conversation(token).phase());
         assertTrue(procedure.view(token).game().contains("HUMAN_CONFIRMED_GUESS"));
         sessions.finish(token,"ACTIVITY_ENDED");var export=evidence.export(invite.session().id());
         assertTrue(export.path("manifest").path("recordingComplete").asBoolean());assertEquals(2,export.path("agreements").size());
+        assertTrue(export.at("/assessment/revision/assignedAccepted").asBoolean());
+        assertTrue(export.at("/assessment/revision/revisedTermsUsed").asBoolean());
         assertTrue(export.path("answers").toString().contains("private-prediction-fixture"));
         assertFalse(evidence.participantEvents(token).toString().contains("private-secret-umbrella"));
     }
     @Test void failedNextMoveRetainsPendingAnswerAcrossDatabaseReload() {
         var invite=ready();String token=invite.token();operation=update("PROPOSE",contract(2));say(token,"Propose a game.");predict(token);
         operation=update("START",null);say(token,"I accept the saved proposal. Start now.");var before=procedure.view(token).game();
-        question="{}";say(token,"No");assertEquals(before,procedure.view(token).game());
+        var persisted=procedure.storage(sessions.require(token,false));
+        assertEquals("Try",StudyWorkflow.read("guess",persisted,true,false).stage());
+        question="{}";assertTrue(say(token,"No").responsePayload().contains("answer it again"));assertEquals(before,procedure.view(token).game());
         question=move("GUESS","Is it a book?");say(token,"No");assertEquals(2,turns.conversation(token).actions());
         say(token,"No");assertTrue(procedure.view(token).game().contains("QUESTION_LIMIT_REACHED"));
     }
     @Test void inferredAcceptanceCannotBypassThePrivatePredictionGate() {
         var invite=ready();String token=invite.token();operation=update("PROPOSE",contract(2));say(token,"Propose a game.");
         operation=update("START",null);
-        var result=turns.submit(token,new StudyTurns.Request(UUID.randomUUID(),sessions.get(token).turnVersion(),"Those terms work for me. Let us begin."));
+        var result=turns.submit(token,new StudyTurns.Request(UUID.randomUUID(),sessions.get(token).turnVersion(),"I am happy with the plan we discussed and would like to play."));
         assertEquals(StudyTurn.Status.UNCERTAIN,result.status());assertNull(turns.conversation(token).agreement());
         assertNull(procedure.view(token).game());assertEquals(0,evidence.export(invite.session().id()).path("agreements").size());
         turns.cancel(token,result.requestId());assertTrue(procedure.view(token).predictionRequired());
