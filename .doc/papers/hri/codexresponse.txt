@@ -1,0 +1,47 @@
+**Yes. I would pursue an HRI 2027 Late-Breaking Report with these data.** The strongest paper is about a design problem that the classroom study makes visible: **how does a person know which agreement currently governs a robot’s actions, and how can they change it while the activity is underway?** You have an implemented answer, evidence that students established and used initial agreements, and unusually specific evidence of where revision broke down.
+
+My working title would be **“What Does Thumbs-Up Mean Now? Making Task Agreements Explicit in Human–Robot Coordination.”**
+
+## What the students actually accomplished
+
+I analyzed the encrypted research archive offline, reproduced its wave summaries from the original export, and joined questionnaire answers to accepted agreements and execution records. The two classroom windows contained 33 consents. One student withdrew, 32 submitted the post-questionnaire, and one additional consent fell between the windows. Both waves used v7. [Archive and cohort definitions](D:/VSCWorkSpace/prometheus/.data/experiment_02_12/README.md)
+
+| Observed event | Guessing game | Hand-sign task |
+|---|---:|---:|
+| Consented in the two classroom windows | 17 | 16 |
+| Accepted an initial agreement | 15 | 10 |
+| Executed a recognizable task outcome | 8 confirmed at least one correct guess | All 10 who started answered all three questions |
+| Accepted the assigned in-game revision | 0 of 15 starters | 0 of 10 starters |
+
+The hand-sign task gives you the clearest result. **All 30 recorded answers across 10 students matched the sign meaning in that student’s accepted agreement.** I checked the committed requests, distinct pending questions, and saved mappings. That establishes how the software acted on each recognized sign. The study retained no video from which to judge what gesture the student physically made. [Camera and evidence boundaries](D:/VSCWorkSpace/prometheus/.doc/papers/hri/CAMERA.md)
+
+Then the study asked those same students which sign *currently* meant yes and which meant no. My first-pass reading of the ten open-reference answers found **seven that named both saved meanings, two that gave the opposite mapping, and one that named only a gesture**. All ten still had the original mapping in force. In one documented interaction, the student finished the questions and then tried to reverse the meanings. The assistant discussed another proposal, but no revised agreement was saved. That sequence deserves space in the paper. It shows how a person could reasonably come away with a different account of the interaction from the one the executor would act on. The 7/2/1 coding needs an independent human check before publication. [Classroom interaction findings](D:/VSCWorkSpace/prometheus/.agents/COORDINATION_UPDATE_RESULTS.md)
+
+## What the questionnaires add
+
+The pre-questionnaire describes the sample. Among the 32 non-withdrawn respondents, median comfort completing the activity in English was **6/7**. At least 29 explicitly reported no prior use of PROMETHEUS. The pre-items ask about familiarity and language, so there is no before-and-after usability score to compute. [Study instruments](D:/VSCWorkSpace/prometheus/.doc/papers/hri/INSTRUMENTS.md)
+
+| Post-questionnaire item | Numeric answers | Median, out of 7 |
+|---|---:|---:|
+| The system’s capabilities met my requirements | 32 | 4 |
+| The system was easy to use | 32 | 4 |
+| The agreement was clear to me | 32 | 5 |
+| I could correct the assistant’s misunderstandings | 26 | 4 |
+| I could control changes to the agreed activity | 25 | 5 |
+| Establishing and revising the agreement required a lot of effort | 30 | 4 |
+
+The mean raw two-item UMUX-LITE score was **53.9/100**. The more informative finding for *this* paper comes from linking responses to behavior. Among students who had accepted an agreement and gave a numeric control rating, **13 of 19 rated their ability to control changes at 5–7 out of 7**. None had an accepted assigned revision. A student could have experienced genuine control while choosing the initial rules. The questionnaire asked about perceived control broadly, while the task required one particular change at one particular moment. Reporting both gives a more faithful account of the interaction than either measure alone. Eight of the 32 respondents also selected a technical reason for finishing, so attributing missed revisions to student misunderstanding would go beyond the evidence. [Questionnaire and coding protocol](D:/VSCWorkSpace/prometheus/.doc/papers/hri/INSTRUMENTS.md) · [Classroom findings](D:/VSCWorkSpace/prometheus/.agents/COORDINATION_UPDATE_RESULTS.md)
+
+## The paper I would write
+
+I would keep the poster’s **Agree. Act. Adapt.** as the organizing idea. The research topic is how people and robots establish and maintain joint activity over time. Your particular contribution is to make a negotiated commitment inspectable: a generative assistant can discuss possibilities, a person can accept particular terms, and subsequent actions can be traced to the agreement in force. That gives the paper a concrete relationship to HRI work on common ground, especially the distinction between what a person believes is shared and what the system has grounded. [Coordination poster](D:/VSCWorkSpace/prometheus/.doc/posters/human-robot-coordination/POSTER.md) · [Chai et al., *Collaborative Effort towards Common Ground in Situated Human-Robot Dialogue*](https://sled.eecs.umich.edu/publication/dblp-confhri-chai-sfollh-14/)
+
+For four pages, I would make three editorial choices:
+
+1. **Lead with one ordinary gesture.** Thumbs-up can mean yes under the initial agreement and no after an accepted swap. What should the robot do if a swap was discussed, the human believes it happened, and the saved agreement still says yes? That example makes the research problem intelligible before the reader encounters the architecture.
+2. **Show one figure and one results table.** The figure should follow a proposal through acceptance, a recognized gesture, its interpreted answer, and a requested change. Use the table to report both classroom tasks, including students who never reached agreement. Describe the platform as a browser-based coordination assistant with typed dialogue and camera-derived observations. The physical-robot application is the motivation.
+3. **End with the specific design lesson.** A system can faithfully execute an agreement while leaving its partner uncertain about when a change takes effect. Show how the newer toolkit makes the next revision opportunity and the currently active terms more explicit. Its effect on participants remains an open empirical question. The classroom waves had the same version, no comparison arm, and no contextual check-in task. [Original paper brief](D:/VSCWorkSpace/prometheus/.doc/papers/hri/PAPER_BRIEF.md) · [Redesign and verification](D:/VSCWorkSpace/prometheus/.agents/COORDINATION_UPDATE_RESULTS.md)
+
+**My submission decision is a conditional yes.** The HRI 2027 LBR call explicitly welcomes early-stage work, allows 2–4 pages excluding references, and closes **December 8 at 23:59 AoE, or December 9 at 12:59 in Zurich**. Accepted reports appear in the non-archival companion proceedings. Before using the classroom results, the authors need to establish the applicable institutional review or exemption basis, publication use of the classroom data, and withdrawal handling. I found participant information and an owner-authorized release in the repository, but could not verify the institutional determination needed for the submission statement. If that basis cannot be established by the deadline, I would submit the design contribution with a clearly labeled synthetic interaction and reserve the classroom evidence for a later paper. [Official LBR call](https://humanrobotinteraction.org/2027/late-breaking-reports/) · [HRI human-participant requirements](https://humanrobotinteraction.org/2027/studies-with-human-participants/)
+
+If the institutional basis is in place, I would spend the remaining time on **a second human reading of the ten sign answers and verification of one anonymized interaction trace**. Those two checks would strengthen the paper more than another survey statistic. The result worth publishing is already there: students could establish a shared activity and carry it out, and the records show exactly why *keeping an agreement mutually understood as it changes* is a distinct HRI design problem.
