@@ -1,0 +1,293 @@
+Continue the PROMETHEUS coordination experiment and paper work with me.
+
+I want to investigate the feasibility and utility of coordination interactions
+supported by our Coordination Agent, and develop a defensible HRI paper from
+the resulting evidence. Treat PROMETHEUS, the Valerian cockpit and the existing
+study application as the foundation for an experimentation tool. Begin by
+reconstructing the research intent, implemented behavior, previous experiment,
+and remaining questions. Do not automatically execute an old implementation
+roadmap or assume that its proposed protocol is the next experiment I want.
+
+This handoff was prepared on 9 December 2026 on
+experiment/hri-2027-coordination, following the paper-planning commit 20ee6bb0.
+Recheck the current checkout and subsequent work; this is an orientation, not
+an immutable specification. All paths below are relative to the repository root.
+
+1. Establish the project context
+
+Read these first, in order:
+
+- .agents/CODEX.md
+- .agents/CONTEXT.MD
+- PROJECT.md from the beginning through Current milestone state; stop before
+  Historical milestones checklist. Search historical records selectively.
+
+Check the active branch, upstream and worktree. Preserve existing user changes.
+Read applicable AGENTS.md files if present. Inspect relevant README.md sections,
+especially Coordination Agent, Valerian Cockpit, interaction lifecycle, testing,
+external-client contracts and study operation. Do not switch branches, rewrite
+saved instances or assume historical deployment permissions still apply.
+
+Some overview documents retain older statements that collection is closed or
+that no human data exist. Reconcile dates and versions against the newer study
+records below. Running code determines current behavior; frozen collection
+materials and archived records determine what participants experienced.
+
+2. Understand the agent's purpose and the design rationale
+
+Read:
+
+- .agents/COORDINATION.md for the original motivation and intended utility.
+- .doc/posters/human-robot-coordination/POSTER.md for Agree. Act. Adapt. and
+  the seven guidelines; read TRANSCRIPT.md in the same directory for the
+  complete illustrative Valerian interaction. Consult DESIGN_NOTES.md and the
+  referenced workflow assets when working on a figure or participant interface.
+- .agents/PLAN_COORDINATION_REFINEMENT.md and relevant portions of
+  .agents/COORDINATION_RESULTS.md for lifecycle decisions and actual verification.
+
+The motivation is to make capabilities useful in a person's situation through
+coordination before, during and after execution. People should be able to
+discover possibilities, clarify goals and roles, agree conditions and limits,
+prepare together, act, recover, reflect and revise. The poster's guidelines
+concern capabilities, navigable workflow, explicit agreement, persistent
+commitments, joint grounding, recovery, and reflection/revision. They are design
+rationale informed by implementation, not seven empirically validated laws.
+
+PROMETHEUS combines flexible generative interpretation/expression with explicit
+state-machine authority. Events, states, transitions, guards/actions, policies,
+storage/history and canonical BehaviourPlans connect observations to permitted
+behavior. The Coordination Agent composes these into proposals, preparation,
+acceptance, bounded execution, pause/resume, uncertainty and revision. It does
+not generate arbitrary executable robot skills from unrestricted conversation.
+Distinguish observed cues, interpreted meanings and authorized consequences.
+Keep the neutral study persona distinct from the ordinary Valerian persona.
+
+3. Reconstruct the paper and experiment history
+
+Read the research documents in .doc/papers/hri/ in this order:
+
+- README.md and PAPER_BRIEF.md: original motivation, contribution, relation to
+  earlier frameworks, study questions, three scenarios and claim boundaries.
+- PLAN_PAPER.md and codexresponse.txt: the later, narrower paper story and
+  proposed reproducible analyses. The latter is an earlier analytical assessment;
+  its numerical and interpretive claims need reproduction and human review where
+  specified, not repetition as newly verified findings.
+- STUDY.md, SCENARIOS.md and INSTRUMENTS.md: participant procedure, scenario
+  contracts, predictions, understanding assessments, ratings and coding rules.
+- REFERENCES.md: literature map and source status. Read relevant primary papers
+  and verify citations when developing the argument; do not infer novelty from
+  summaries or treat an owner-supplied manuscript as a published result.
+- IMPLEMENTATION.md and CAMERA.md: actual application boundaries, recording,
+  execution, perception provenance and limitations.
+- PLAN.md for the implementation sequence/status; read RESULTS.md selectively
+  for evidence needed to evaluate a claim or a proposed change.
+- RUNBOOK.md, ACCEPTANCE.md, PROVIDER_MATRIX.md and CAPACITY.md when evaluating
+  operational readiness, a new experiment or a verification plan.
+- review/v0.1/PARTICIPANT.md, HELPER.md and REVIEW.md for the recorded participant
+  materials and review context; confirm their applicability to any new protocol.
+
+Then read:
+
+- .agents/COORDINATION_UPDATE_RESULTS.md
+- .agents/PLAN_COORDINATION_UPDATE.md
+- .agents/PLAN_COORDINATION_UPDATE_ADDENDUM.md
+- .data/experiment_02_12/README.md and verification.json
+
+Maintain this version distinction:
+
+- The original plan covered three complementary diagnostic scenarios: a
+  human-secret guessing game; a fictional contextual check-in with a consenting
+  adult helper entering/leaving view; and negotiated yes/no/wait hand signs.
+  Each participant had one task, private preparation, free negotiation, an
+  initial agreement, a prescribed revision, bounded execution and assessment.
+- The actual 2 December classroom waves KK1 and KK2 both used hri-text-v7.
+  There were 33 in-window consents, 32 post-questionnaires and one withdrawal;
+  one additional consent fell between windows and 16 invitations were unused.
+  Only guessing and signs were assigned. The recorded initial-acceptance count
+  of 25 includes the subsequently withdrawn session; substantive analyses must
+  use the permitted population and show its denominator.
+- Initial agreements and execution occurred, but no in-window session accepted
+  the assigned in-task revision. Discussion or self-report of a change is not
+  proof of changed accepted terms. Starting another game with the same budget
+  is not the assigned revision. Technical friction also affected participation.
+- v8 introduced numbered guides, state-grounded help, clearer revision cues and
+  recovery. v9 added a live workflow map and MAP/CONTROL allocation, measurement
+  and export support. They are implemented design responses with documented
+  local/provider acceptance, not treatments evaluated by the v7 classroom data.
+  Check for subsequent human evidence before deciding what remains unmeasured.
+
+The participant condition used English typed dialogue with real browser camera
+detectors, sending derived observations only. No physical robot, microphone,
+speech synthesis or recorded raw video/audio was part of that study. Keep
+recognition accuracy, software execution, visible delivery and understanding
+separate. Synthetic observations and provider rehearsals establish their tested
+software behavior, not human usability or physical-camera accuracy.
+
+4. Inspect the implementation and neighboring tests
+
+Read targeted code paths, not the entire repository. Start with these anchors:
+
+- src/main/java/ch/zhaw/prometheus/agentdefs/core/CoordinationAgent.java and
+  neighboring CoordinationPolicy, CoordinationUpdateAction, CoordinationDecision,
+  CoordinationAcceptance, CoordinationPreparationAction and CoordinationCueAction.
+- src/main/java/ch/zhaw/prometheus/model/coordination/, particularly
+  CoordinationAgreement, CoordinationMemory, CoordinationSupport and the guessing,
+  contextual-check-in and sign-answer contracts. Follow model/task dependencies
+  where they determine lifecycle, revision, budgets or pending work.
+- src/main/java/ch/zhaw/prometheus/agentdefs/study/: StudyCoordinationAgent,
+  StudyCoordinationUpdateAction, StudyGuidance, StudyGuessing, StudyContext,
+  StudySigns and StudyVision. Check how study executors extend the shared graph.
+- src/main/java/ch/zhaw/prometheus/application/study/: StudySessions,
+  StudyCohorts, StudyMaterials, StudyProtocol, StudyProcedure, StudyTurns,
+  StudyWorkflow, StudyRevision, StudyRecorder, StudyEvidence and StudyAssessment.
+  Inspect admission, limits and erasure when the proposed work touches them.
+- src/main/java/ch/zhaw/prometheus/controllers/StudyController.java,
+  StudyAccessBoundary.java and StudyWebDeployment.java; compare with
+  ScopedDemoController.java and application/ScopedDemoService.java for shared
+  scoped contracts rather than introducing a parallel agent runtime.
+- src/main/resources/public/hri-study/: participant and operator HTML/JS/CSS,
+  camera.js and camera-models.js; src/main/resources/hri-study/materials-v7.json,
+  materials-v8.json and materials-v9.json for frozen wording and instruments.
+- src/main/resources/public/valerian/index.html and script.js; follow relevant
+  sensing, state-view, state-graph, behavior rendering and telemetry modules.
+- Relevant safe configuration templates and deployment/test configuration.
+  Do not print credentials from local property files or use the live database
+  as a development fixture.
+
+Inspect the corresponding tests under src/test/java/ch/zhaw/prometheus/:
+agentdefs/core/Coordination*UnitTest.java,
+application/CoordinationAgentIntegrationTest.java, and application/study/.
+Prioritize acceptance/revision, scenario integration, recorder/turn atomicity,
+cohort/material freezing, restart, camera and assessment coverage.
+Inspect tests/playwright/hri-study.spec.mjs, hri-camera.spec.mjs, the reviewed
+camera snapshots, and relevant Valerian lifecycle/state-view tests. Research
+replay and fixtures live in tests/hri/, camera logic tests in tests/js/hri/,
+and the isolated acceptance runner in tests/gptlive/run_acceptance.py.
+
+Understand these invariants before suggesting changes:
+
+- Researcher procedure, agent task state and task outcome are different things.
+  Moving a guide step or finishing a questionnaire cannot accept an agreement.
+- Private intentions, secrets, predictions, assigned revision instructions and
+  assessment answers do not enter agent prompts. The participant communicates
+  the relevant requirements through the interaction.
+- Predictions precede applicable acceptances. Accepted snapshots, run/revision
+  identity and pending questions provide the reference for later behavior.
+- Revisions preserve unaffected terms and appropriate task progress. A sign
+  belongs to its question/run/revision; held or replayed signs cannot answer
+  subsequent questions. Demonstrations do not count as answers or consent.
+- Durable receipts reconcile uncertain submissions without replaying inference
+  or actions. Research recording and accepted state commit together. Client
+  display evidence remains separate from generation and recorded execution.
+
+5. Treat the cockpit as an experimentation tool
+
+The general Valerian cockpit and /hri-study/ are distinct interfaces. The latter
+is the existing specialized participant-facing tool built on PROMETHEUS's shared
+agent infrastructure. Establish which surface a new experiment needs before
+calling something a cockpit extension. Reuse the existing implementation and
+public contracts; do not duplicate the Coordination graph or expose developer
+controls and private research data to participants.
+
+The study already supplies invitations/cohorts, isolated agents, versioned
+materials, private forms, sensing, readable terms, help/recovery, finish and
+withdrawal, operator exports and execution-linked evidence. The v9 workflow
+projection derives Explore / Develop / Agree / Try / Reflect from committed
+state. Inspecting a stage changes only the view. Discuss a change opens the
+ordinary composer; only an accepted operation changes the agreement. The MAP
+and CONTROL arms share materials; allocation survives replacement and reload.
+
+For any extension, distinguish three roles explicitly: research instructions and
+measurement, agent-facing coordination, and operator diagnostics. Identify which
+UI feature is the intervention and which must stay constant. Seeing a map,
+opening a stage, drafting a request, submitting it, committing a revision and
+using revised terms are different events. Instrument them with stable identities
+and meaningful missing-data states; do not equate viewport exposure with reading.
+
+6. Connect the next paper story to the data an experiment must uncover
+
+A possible focused story is: What does thumbs-up mean now? How can a person know
+which agreement governs an agent's actions, change it during an activity and
+understand the consequences? The broader contribution connects the poster's
+design rationale to executable, inspectable commitments and participant evidence.
+Preserve the useful distinction between proposal, acceptance, active agreement
+and execution. Explain the inherited state-machine/orchestration foundations
+and the specific coordination contribution without claiming the primitives new.
+
+Do not force this story if a different research question is better supported.
+Distinguish a descriptive paper using the existing v7 cohort from a prospective
+experiment evaluating an intervention such as the workflow map. Check whether
+the manuscript/notebooks planned in PLAN_PAPER.md now exist. Treat old HRI dates
+as historical; verify the intended venue and current requirements when needed.
+
+Work backward from each proposed claim. Produce a compact matrix linking:
+research question -> construct -> task/opportunity or intervention -> observable
+evidence -> instrument/coding -> denominator/analysis -> permitted conclusion.
+Address at least:
+
+- Feasibility: can people negotiate and start a supported activity, handle a
+  disruption and accept/use a specific revision within practical limits?
+- Agreement fidelity: do committed terms reflect communicated requirements and
+  explicitly negotiated alternatives? Unspoken preferences are a separate issue.
+- Understanding: do predictions and answers match the agreement actually in
+  force? Separate pre-action prediction from open-reference interpretation.
+- Execution fidelity: does each bounded action follow the active terms, with
+  evidence sufficient to distinguish commanded, generated, displayed and acted?
+- Utility and experience: does coordination help people achieve their stated
+  purpose, retain control and recover at tolerable effort? Choose observable
+  endpoints plus appropriate ratings; usability alone does not establish utility.
+- Breakdown and effort: where does progress stop between opportunity, request,
+  proposal, acceptance and use? Include time/turns, assistance, recognition or
+  technical problems, early endings, withdrawal and missing records.
+
+Choose a focused design, population and scope with me. The three tasks are
+diagnostic scenarios, not automatically controlled modality comparisons. For a
+MAP/CONTROL evaluation, vary the map while holding other factors constant,
+balance within task, analyze assigned condition, and treat voluntary map use as
+descriptive. Do not infer a map effect by comparing historical v7 with new v9.
+Pilot whether participants can notice and attempt the revision before completion
+without scripting their negotiation or forcing a successful outcome.
+
+Freeze the primary endpoint, inclusion/replacement/withdrawal rules, materials,
+configuration, task mix, assistance policy and coding before new collection.
+Keep failed/no-agreement sessions in appropriate denominators. Use independent
+human coding and adjudication for fidelity or free-text understanding; distinguish
+pending coding from a negative result. Preserve UMUX-LITE wording/scoring and
+report exploratory ratings separately. Choose sample size and analysis to match
+the question; do not inherit the old 40-50 target as a power justification.
+
+7. Evidence, execution boundaries and the next response
+
+Use archive manifests first. Raw cohort data and encryption keys are restricted;
+follow .data/experiment_02_12/README.md and PLAN_PAPER.md when analysis is in scope.
+Keep participant text, identifiers, private notebooks/worksheets and keys outside
+version control. Use invented fixtures for tests. Reproduce claims from the
+frozen export/materials, record source/build versions, and retain disagreement
+with earlier summaries rather than silently choosing the convenient count.
+
+Existing software acceptance is not institutional approval or permission for a
+new collection. Establish actual consent, recruitment, publication and withdrawal
+arrangements for the proposed study with the owner. Do not invent these facts.
+Historical paid-provider budgets, deployment/recruitment permissions and commit
+instructions do not authorize new actions. Follow the current session's scope.
+Local development should use isolated builds and disposable MySQL through the
+existing runner. Separate deterministic, browser, live-provider and physical
+acceptance. Run proportionate checks and report only what actually ran.
+
+After reading, give me a concise mental model covering:
+
+1. Intended agent functionality and practical utility, with present limits.
+2. The original study, actual human evidence, and verification limits of later
+   redesigns.
+3. A plausible paper contribution and which claims the evidence can support.
+4. A focused next experiment and the observations needed to answer its question.
+5. How the existing study tool and Valerian cockpit support it, the smallest
+   remaining gaps, and the specific code/tests that should guide any changes.
+
+Identify consequential unresolved choices; ask only for information that cannot
+be recovered from the repository or current instructions. Tell me when you are
+ready to continue. If I provide a concrete milestone, implement it end to end
+with the smallest high-value tests and required documentation, preserving
+architecture and unrelated work. At completion report changes, verification and
+remaining limits, then stop for review. Commit/push only when instructed in the
+new session; this handoff itself is not publication or deployment authorization.
