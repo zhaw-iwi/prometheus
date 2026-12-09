@@ -14,16 +14,6 @@ public final class GuessingMemory {
     private GuessingMemory() {}
     public enum Role { UNDECIDED, USER_GUESSES, AGENT_GUESSES }
     public enum Operation { KEEP, START, RESTART, REVEAL, SOLVED, CLOSE }
-    private static final List<JsonObject> CARDS = List.of(
-        card("teacup", "A reusable ceramic cup with a handle for drinking tea. It is a small nonliving human-made object, usually used indoors. Not an animal, plant, food, electronic device or clothing. It can hold hot or cold drinks. No particular colour, maker, owner or date is specified.", "a quiet shared tea break"),
-        card("dog", "A living domesticated animal, a mammal with four legs and fur. Dogs breathe, eat, sleep and can bark. Not a cat, bird, plant or human-made object. Can live with people as a pet. No particular breed, colour, name, age or individual is specified.", "companionship"),
-        card("book", "A nonliving human-made object with pages containing text or pictures, used for reading. A physical printed book, not an electronic reader. Usually small enough to hold. Not food, an animal, a plant or clothing. No title, language, author, colour or publication year is specified.", "stories and shared memories"),
-        card("bicycle", "A nonliving human-made vehicle with two wheels, handlebars, a saddle and pedals. This is an ordinary pedal bicycle without a motor. Used for transport and exercise, typically outdoors. Not a car, animal, food or clothing. No brand, colour, owner or date is specified.", "pleasant journeys"),
-        card("sunflower", "A living flowering plant with a tall stem, green leaves and a large yellow flower with a dark centre. It grows from a seed and needs water and sunlight. Not an animal or a human-made object. No particular location, age or height is specified.", "a welcoming garden"));
-    private static JsonObject card(String name, String facts, String association) {
-        var result = new JsonObject(); result.addProperty("name", name); result.addProperty("facts", facts); result.addProperty("association", association);
-        result.addProperty("unspecified", "This is a general kind of item, not a particular individual. Colour, exact age, maker, owner, location and dates are unknown unless the facts explicitly define them. Unknown does not mean no."); return result;
-    }
     public static void initialize(Storage storage, Role initial) {
         storage.put(CONFIG, new JsonPrimitive(initial.name())); reset(storage);
     }
@@ -38,7 +28,7 @@ public final class GuessingMemory {
         var value = new JsonObject(); value.addProperty("id", UUID.randomUUID().toString()); value.addProperty("role", role.name());
         value.addProperty("number", number); value.addProperty("phase", "ACTIVE"); value.addProperty("operation", "START");
         value.addProperty("started", now.toString());
-        if (role == Role.USER_GUESSES) value.add("secret", CARDS.get((number - 1) % CARDS.size()).deepCopy());
+        if (role == Role.USER_GUESSES) value.add("secret", GuessingCards.card(number-1));
         stamp(value, live, now); storage.put(KEY, value);
     }
     public static void apply(Storage storage, Operation operation, boolean live, Instant now) {
@@ -62,9 +52,7 @@ public final class GuessingMemory {
     public static boolean namesSecret(Storage storage, String text) {
         var data = record(storage); if (!data.has("secret")) return false;
         String name = data.getAsJsonObject("secret").get("name").getAsString();
-        var aliases = name.equals("teacup") ? List.of("teacup", "tea cup", "cup") : name.equals("bicycle") ? List.of("bicycle", "bike") : List.of(name);
-        String normalized = " " + text.toLowerCase(Locale.ROOT).replaceAll("[^a-z]+", " ").trim() + " ";
-        return aliases.stream().anyMatch(alias -> normalized.contains(" " + alias + " "));
+        return GuessingCards.names(name,text);
     }
     public static String facts(Storage storage) {
         var data = record(storage);

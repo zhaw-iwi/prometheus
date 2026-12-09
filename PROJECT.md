@@ -75,6 +75,12 @@ and regulation diagnostics remain future work.
 
 ### Current milestone state
 
+- Experiment V2 M2 (9 December 2026): robot-secret CARE_GAME now executes in
+  the shared Coordination graph with curated truthful answers, bounded clues,
+  final-turn success, immutable round identity across accepted revisions and
+  a stop fence for pending output. Forty-two focused unit/HTTP/MySQL tests pass;
+  the final seven game units also pass after the demonstration refinement.
+  M0/M1 are pushed; next is the reduced shared cockpit (M3), then visual grounding.
 - Experiment V2 M1 (9 December 2026): the sole active L1/L2/L3 protocol now
   freezes assigned material/challenge versions, accepted configuration and
   private readiness before the locked post questionnaire. Optional arena

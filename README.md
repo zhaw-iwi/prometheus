@@ -2123,8 +2123,10 @@ primary freeze before opening post. Post submission locks answers and completes
 the measured phase. `/api/study/arena/eligibility` rejects access before that lock
 or after withdrawal/revocation/replacement. An accepted configuration may be
 eligible for optional arena work after completion; no agreement can still finish
-the questionnaire. Arena execution/scoring and the V2 game/cockpit are subsequent
-milestones, as recorded in the roadmap. No questionnaire follows arena feedback.
+the questionnaire. The robot-secret CARE_GAME executor is implemented through the shared graph.
+It preserves progress across pause and accepted rule changes, answers from
+curated facts, bounds clues and guesses, and fences pending output on stop.
+Arena execution/scoring and the shared cockpit are subsequent milestones. No questionnaire follows arena feedback.
 
 Private answers and predictions remain separate from agent instructions. A
 prediction or explicit unsure/skip is bound to each reviewed draft before chat

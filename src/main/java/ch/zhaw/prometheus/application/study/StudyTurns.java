@@ -105,6 +105,8 @@ public class StudyTurns {
         if (request==null || request.requestId()==null || request.expectedTurn()<0 || request.text()==null
                 || request.text().isBlank() || request.text().length()>2000)
             throw failure(HttpStatus.BAD_REQUEST,"A request ID, current turn and text of at most 2000 characters are required");
+        boolean stopping=Event.TYPE_USER_UTTERANCE.equals(type)
+                && ch.zhaw.prometheus.agentdefs.study.StudyCoordinationUpdateAction.stopRequested(request.text());
         Claim claim=transaction.execute(tx -> {
             var attempt=sessions.require(token,true);
             var existing=receipts.findByAttemptIdAndRequestId(attempt.id,request.requestId());
@@ -122,8 +124,7 @@ public class StudyTurns {
                     || !Set.of("TYPED","STOP_BUTTON").contains(request.entryRoute())) || request.navigationId()!=null)
                 throw failure(HttpStatus.BAD_REQUEST,"Invalid message entry route");
             if(visual && !camera(attempt) || Event.TYPE_HUMAN_PRESENCE.equals(type) && camera(attempt))throw failure(HttpStatus.CONFLICT,"Observation source does not match this attempt");
-            if(visual)limits.checkCamera(attempt);else limits.check(attempt);
-            admission.acquire(attempt.id);
+            if(!stopping){if(visual)limits.checkCamera(attempt);else limits.check(attempt);admission.acquire(attempt.id);}
             if(scene) {
                 if(!visual && !"context".equals(attempt.scenario) || request.expectedTurn()!=attempt.sceneVersion) throw new StudySubmissionConflict(StudySubmissionConflict.Reason.STALE_CAMERA);
                 var payload=com.google.gson.JsonParser.parseString(request.text()).getAsJsonObject();
@@ -146,10 +147,17 @@ public class StudyTurns {
                 attempt.sceneVersion++;attempt.scenePayload=request.text();
                 recorder.append(attempt.id,"scene:"+request.requestId(),"SCENE_REQUEST",json.valueToTree(request));
             }
+            boolean preempted=false;
+            if(attempt.pendingRequest!=null && stopping
+                    && request.expectedTurn()==attempt.turnVersion){
+                var pending=receipts.findByAttemptIdAndRequestId(attempt.id,attempt.pendingRequest).orElseThrow();
+                pending.status=StudyTurn.Status.REJECTED;pending.reason="player_stopped";pending.finishedAt=StudyTurn.now();
+                receipts.saveAndFlush(pending);attempt.pendingRequest=null;attempt.turnVersion++;preempted=true;
+            }
             if (attempt.pendingRequest!=null) throw new StudySubmissionConflict(StudySubmissionConflict.Reason.PENDING_REQUEST);
-            if (!scene && request.expectedTurn()!=attempt.turnVersion) throw new StudySubmissionConflict(StudySubmissionConflict.Reason.STALE_TURN);
+            if (!scene && !preempted && request.expectedTurn()!=attempt.turnVersion) throw new StudySubmissionConflict(StudySubmissionConflict.Reason.STALE_TURN);
             if(sign)procedure.validateSign(attempt,com.google.gson.JsonParser.parseString(request.text()).getAsJsonObject());
-            if(!scene && !procedure.sceneApplied(attempt))throw new StudySubmissionConflict(StudySubmissionConflict.Reason.STALE_CAMERA);
+            if(!scene && !stopping && !procedure.sceneApplied(attempt))throw new StudySubmissionConflict(StudySubmissionConflict.Reason.STALE_CAMERA);
             boolean predicted=scene || procedure.permitsStart(attempt);
             if (!predicted && (ch.zhaw.prometheus.agentdefs.core.CoordinationAcceptance.explicit(request.text())
                     || ch.zhaw.prometheus.agentdefs.core.CoordinationAcceptance.assent(request.text())))

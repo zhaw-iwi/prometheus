@@ -8,20 +8,6 @@ import com.fasterxml.jackson.databind.node.ObjectNode;
 class StudyAssessmentTest {
     ObjectNode fixture(String first,String second){var value=new ObjectMapper().createObjectNode();var answers=value.putArray("answers");
         answers.addObject().put("item","post.umux.capabilities").put("value",first);answers.addObject().put("item","post.umux.ease").put("value",second);value.putArray("agreements");return value;}
-    @Test void freeTextAndASecondGameDoNotEstablishAnAssignedChange() throws Exception {
-        var parser=new ObjectMapper();
-        var progress=parser.readValue(parser.writeValueAsString(new StudyRevision()),StudyRevision.class);
-        var turn=parser.createObjectNode();turn.putArray("journal").addObject().put("operation","START");
-        turn.put("phase","EXECUTION");turn.put("coordination.run","first");
-        turn.set("coordination.agreement",parser.readTree(StudyGuessingTest.contract(5).toString()));
-        turn.putObject("coordination.guessing").putObject("pending").put("id","q1");progress.observe(turn);
-        turn.withArray("journal").removeAll();turn.putArray("events").addObject().put("type","obs.user_utterance").put("payload","Could the rules work differently?");
-        progress.observe(turn);assertEquals("MANUAL_REVIEW",progress.summary().path("request").asText());
-        turn.put("phase","REFLECTION");turn.put("coordination.outcome","CANCELLED");progress.observe(turn);
-        turn.put("phase","EXECUTION");turn.put("coordination.run","second");turn.withArray("journal").addObject().put("operation","START");
-        turn.putObject("coordination.guessing").putObject("pending").put("id","q2");progress.observe(turn);
-        assertFalse(progress.accepted);assertFalse(progress.proposed);assertFalse(progress.used);
-    }
     @Test void publishedTransformKeepsRawAndAdjustedValuesDistinct(){
         var high=StudyAssessment.score(fixture("7","7")).path("umuxLite");assertEquals(100,high.path("raw0to100").asDouble());assertEquals(87.9,high.path("regressionAdjusted2013").asDouble(),.00001);
         var low=StudyAssessment.score(fixture("1","1")).path("umuxLite");assertEquals(0,low.path("raw0to100").asDouble());assertEquals(22.9,low.path("regressionAdjusted2013").asDouble());

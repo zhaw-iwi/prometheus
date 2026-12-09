@@ -43,7 +43,6 @@ public class StudyAttempt {
     int sceneProbeStep;
     @Column(columnDefinition="text") String scenePayload;
     @Column(length=24) String finishReason;
-    @Column(columnDefinition="text") String guideProgress;
     protected StudyAttempt() {}
     StudyAttempt(String tokenHash, Mode mode, String scenario, String materialsVersion, UUID predecessorId) {
         this.tokenHash=tokenHash; this.mode=mode; this.scenario=scenario;

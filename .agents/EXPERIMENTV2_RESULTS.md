@@ -74,3 +74,49 @@ full browser journeys and real-provider qualification remain later milestones.
 Old task-specific tests/harness selections will be replaced with those features;
 the historical all-study suite is not claimed as passing at this checkpoint.
 No provider spending or deployment occurred.
+
+## M2 ? robot-secret care game in the shared graph
+
+Added the strict CARE_GAME agreement, a persisted round executor and public
+allowlisted round projection. Extracted the existing shared cards unchanged for
+ordinary guessing; the study adds curated boolean facts and three nonrevealing
+clues per card. The model classifies player messages without receiving the
+secret; application rules choose the truthful response and spend the budget.
+Human attempts choose a card at round creation; synthetic fixtures have a pinned
+card offset. Compatible accepted revisions retain the secret, round ID, spent
+budget and clue preferences. Explicit new rounds have a new identity and budget.
+
+The study distinguishes questions, guesses, unsupported details, repair/help,
+clues, clue refusal, typed-route switching, giving up and stopping. Final-turn
+success precedes exhaustion. No-clue configurations remain executable. Typed
+terms govern the readable restatement. Explicit null capabilities survive
+agreement serialization. Removed the human-secret study executor/contract/tests
+and obsolete assigned-revision tracker; no compatibility adapter was added.
+A narrow shared control hook recognizes domain stop/pause/resume wording while
+retaining Coordination transitions. A clear stop fences an in-flight receipt
+before its candidate can commit, even at the interaction limit.
+
+Actual checks:
+
+- `CareGameTest, CareGameIntegrationTest, CoordinationLifecycleUnitTest,
+  CoordinationRevisionUnitTest, GuessingGameUnitTest,
+  StudyV2ProcedureIntegrationTest, StudyAssessmentTest`: **42 passed**, no skips,
+  on isolated MySQL. Artifacts: `target/gptlive-acceptance-a68c4ae015/`.
+- After adding the explicit zero-cost example-clue demonstration, the focused
+  seven `CareGameTest` tests passed again (`target/experimentv2/m2-final-unit.log`).
+- The HTTP/DB smoke negotiates/corrects, predicts/skips, accepts, plays,
+  pauses/reloads/resumes, revises, wins on its final turn and exports exact
+  acceptances. Separate fixtures exhaust the budget, replay duplicate inputs,
+  inject recorder failures and fence a pending response with stop. No private
+  card facts or form markers enter classification/negotiation requests or public
+  round views.
+- The first unit run exposed dropped null fields; corrected it and all 32
+  initial unit/regression cases passed. An initial DB run stopped at test
+  compilation due to a helper name collision; the corrected 39-case run passed
+  (`target/gptlive-acceptance-8781d3f0cb/`) before final cleanup/assessment checks.
+- `git diff --check` and test compilation passed. No paid provider calls.
+
+Camera-to-clue grounding, digital movement delivery, the reduced shared cockpit
+and arena remain the next milestones. Curated facts and classification are a
+bounded game vocabulary, not open-domain factual reasoning. Physical camera,
+human understanding, recruitment and deployed capacity remain unverified.

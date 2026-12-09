@@ -12,7 +12,7 @@ import org.springframework.test.context.bean.override.mockito.MockitoBean;
 import org.springframework.web.server.ResponseStatusException;
 import com.google.gson.*;
 import ch.zhaw.prometheus.spi.*;
-import static ch.zhaw.prometheus.application.study.StudyGuessingTest.update;
+import static ch.zhaw.prometheus.application.study.CareGameTest.update;
 import static ch.zhaw.prometheus.application.study.StudySignsTest.contract;
 
 @SpringBootTest(properties={"prometheus.runtime.tick.enabled=false","prometheus.study.sensing=simulation"})

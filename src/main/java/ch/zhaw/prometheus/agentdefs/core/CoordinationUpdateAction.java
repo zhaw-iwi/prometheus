@@ -80,8 +80,8 @@ public class CoordinationUpdateAction extends Action {
                 answer("Do you mean return to Conversation, or restart the same agreed task? The state is unchanged.", runtime); return;
             } else if (command.matches("(what is (our|your|the) (current )?state|where are we|which state are we in)")) {
                 operation = "STATUS"; reply = BehaviourPlan.speechOnly(CoordinationMemory.controls(storage));
-            } else if (helpControl != null || command.matches("(please )?(stop|cancel|pause|resume)( (the |this |my )?(task|interaction|conversation))?")) {
-                operation = helpControl != null ? helpControl : command.replaceFirst("^please ", "").split(" ")[0].toUpperCase(java.util.Locale.ROOT);
+            } else if (helpControl != null || explicitControl(text) != null) {
+                operation = helpControl != null ? helpControl : explicitControl(text);
                 if (operation.equals("CANCEL")) operation = "STOP";
                 reply = BehaviourPlan.speechOnly(switch (operation) {
                     case "PAUSE" -> "The task is paused; our agreement and progress are preserved.";
@@ -189,6 +189,12 @@ public class CoordinationUpdateAction extends Action {
     protected String additionalInstructions() { return ""; }
     protected boolean acceptsStartInterpretation(String operation) { return Set.of("START", "STEP").contains(operation); }
     protected BehaviourPlan interpretationReply(String operation,JsonElement raw) { return controlReply(operation,raw); }
+    /** Definitions may recognize domain wording while retaining shared control authority. */
+    protected String explicitControl(String text) {
+        String command=CoreTaskVoice.normalize(text);
+        return command.matches("(please )?(stop|cancel|pause|resume)( (the |this |my )?(task|interaction|conversation))?")
+                ?command.replaceFirst("^please ", "").split(" ")[0].toUpperCase(java.util.Locale.ROOT):null;
+    }
     protected boolean replacementRequested(String text) {
         return CoreTaskVoice.normalize(text).matches(
                 ".*\\b(replace|replacement|instead|switch|new task|different task)\\b.*|.*\\bchange\\b.*\\b(trigger|limit|role|roles|checks|preparation|timing|session|condition|success|criterion|confidence|cooldown|samples|responsibilities)\\b.*");

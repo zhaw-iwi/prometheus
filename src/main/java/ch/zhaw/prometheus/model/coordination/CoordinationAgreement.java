@@ -56,7 +56,7 @@ public record CoordinationAgreement(String goal, String humanRole, String agentR
             JsonObject activity=object.has("activity") ? object.getAsJsonObject("activity").deepCopy() : null;
             if (activity!=null) {
                 int requiredLimit=switch(activity.get("kind").getAsString()) {
-                    case "GUESSING" -> GuessingContract.parse(activity).questionLimit()+1;
+                    case "CARE_GAME" -> CareGameContract.parse(activity).limit()+1;
                     case "CONTEXT_CHECKIN" -> { ContextCheckInContract.parse(activity); yield 2; }
                     case "SIGN_ANSWERS" -> SignAnswerContract.parse(activity).questions().size()+1;
                     default -> throw new IllegalArgumentException("Unknown activity");
@@ -86,6 +86,8 @@ public record CoordinationAgreement(String goal, String humanRole, String agentR
     public JsonObject json() {
         var value = JSON.toJsonTree(this).getAsJsonObject();
         value.add("reactions", reactions == null ? JsonNull.INSTANCE : reactions.json());
+        // Typed activity schemas distinguish an explicitly absent capability from a missing field.
+        if (activity != null) value.add("activity", activity.deepCopy());
         return value;
     }
     public static void exact(JsonObject object, Set<String> fields) {

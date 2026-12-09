@@ -17,7 +17,7 @@ public final class CoordinationMemory {
     public static final String CONCISE_CONTROLS = "coordination.conciseControls";
     /** Optional definition-owned wording; readiness and acceptance guards still apply. */
     public static final String ACCEPTANCE_INVITATION = "coordination.acceptanceInvitation";
-    public static final String GUESSING_STATE = "coordination.guessing";
+    public static final String CARE_GAME_STATE = "study.careGame";
     public static final String SIGN_STATE = "coordination.signAnswers", SIGN_OBSERVATIONS="coordination.signObservations";
     public static final String CONTEXT_STATE = "coordination.contextCheckIn", STUDY_SCENE="coordination.studyScene";
     private CoordinationMemory() {}
@@ -55,7 +55,7 @@ public final class CoordinationMemory {
         var draft = agreement(storage, DRAFT);
         if (draft.activity()!=null && draft.complete()) return "Proposed task: "+draft.goal()+". "
                 +switch(draft.activity().get("kind").getAsString()) {
-                    case "GUESSING" -> GuessingContract.parse(draft.activity()).review();
+                    case "CARE_GAME" -> CareGameContract.parse(draft.activity()).review();
                     case "CONTEXT_CHECKIN" -> ContextCheckInContract.parse(draft.activity()).review();
                     case "SIGN_ANSWERS" -> SignAnswerContract.parse(draft.activity()).review();
                     default -> throw new IllegalArgumentException("Unknown activity");
@@ -179,5 +179,5 @@ public final class CoordinationMemory {
         return prefix + cue + (key.equals(DRAFT) ? "PROPOSAL, NOT ACTIVE. Recognised preparation checks: " + evidence(storage).keySet()
                 + ". " : "Accepted agreement: ") + agreement.json();
     }
-    public static void clear(Storage storage) { remove(storage, DRAFT, AGREEMENT, PREPARED_AFTER, EVIDENCE, ACCEPTED_EVIDENCE, PREVIOUS_PHASE, OUTCOME, LOG, LOG_DROPPED, REVIEW, LAST_CUE, RUN, OUTCOMES, GUESSING_STATE, CONTEXT_STATE, STUDY_SCENE, SIGN_STATE, SIGN_OBSERVATIONS, CoordinationRecovery.KEY, CoordinationSupport.LIVE_HELP); }
+    public static void clear(Storage storage) { remove(storage, DRAFT, AGREEMENT, PREPARED_AFTER, EVIDENCE, ACCEPTED_EVIDENCE, PREVIOUS_PHASE, OUTCOME, LOG, LOG_DROPPED, REVIEW, LAST_CUE, RUN, OUTCOMES, CARE_GAME_STATE, CONTEXT_STATE, STUDY_SCENE, SIGN_STATE, SIGN_OBSERVATIONS, CoordinationRecovery.KEY, CoordinationSupport.LIVE_HELP); }
 }

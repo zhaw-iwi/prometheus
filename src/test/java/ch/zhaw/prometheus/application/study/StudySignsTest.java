@@ -15,7 +15,7 @@ import ch.zhaw.prometheus.model.event.*;
 import ch.zhaw.prometheus.model.policy.*;
 import ch.zhaw.prometheus.model.task.*;
 import ch.zhaw.prometheus.spi.*;
-import static ch.zhaw.prometheus.application.study.StudyGuessingTest.update;
+import static ch.zhaw.prometheus.application.study.CareGameTest.update;
 
 class StudySignsTest {
     final LanguageModelGateway gateway=mock(LanguageModelGateway.class);

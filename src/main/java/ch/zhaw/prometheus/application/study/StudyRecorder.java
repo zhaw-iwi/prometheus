@@ -102,18 +102,13 @@ public class StudyRecorder {
         record.set("events",events(agent,sourcePosition)); record.put("phase",CoordinationMemory.stage(storage));
         for (String key:List.of(CoordinationMemory.DRAFT,CoordinationMemory.AGREEMENT,CoordinationMemory.ACCEPTED_EVIDENCE,
                 CoordinationMemory.RUN,CoordinationMemory.OUTCOME,TaskMemory.REVISION,TaskMemory.ACTIONS,
-                ch.zhaw.prometheus.agentdefs.study.StudyGuessing.KEY,CoordinationMemory.CONTEXT_STATE,CoordinationMemory.STUDY_SCENE,CoordinationMemory.SIGN_STATE,ch.zhaw.prometheus.agentdefs.study.StudyVision.LATEST))
+                ch.zhaw.prometheus.agentdefs.study.CareGame.KEY,CoordinationMemory.CONTEXT_STATE,CoordinationMemory.STUDY_SCENE,CoordinationMemory.SIGN_STATE,ch.zhaw.prometheus.agentdefs.study.StudyVision.LATEST))
             if (storage.containsKey(key)) record.set(key,parse(storage.get(key).toString()));
         var journal=record.putArray("journal");
         if (storage.containsKey(CoordinationMemory.LOG)) for (var entry:storage.get(CoordinationMemory.LOG).getAsJsonArray()) {
             var value=entry.getAsJsonObject();
             if (value.has("sourcePosition") && value.get("sourcePosition").getAsLong()>=sourcePosition)
                 journal.add(parse(value.toString()));
-        }
-        if(StudyMaterials.VERSION.equals(attempt.materialsVersion)){
-            var progress=progress(attempt);
-            progress.observe(record);
-            attempt.guideProgress=json.valueToTree(progress).toString();
         }
         append(attempt.id,"turn:"+receipt.requestId,"TURN",record);
         boolean accepted=false;
@@ -132,9 +127,6 @@ public class StudyRecorder {
     StudyRecord append(UUID attempt,String key,String kind,JsonNode value) {
         if (!TransactionSynchronizationManager.isActualTransactionActive()) throw new IllegalStateException("Research evidence requires a commit transaction");
         return records.saveAndFlush(new StudyRecord(attempt,key,kind,value.toString()));
-    }
-    StudyRevision progress(StudyAttempt attempt){
-        return attempt.guideProgress==null?new StudyRevision():json.convertValue(parse(attempt.guideProgress),StudyRevision.class);
     }
     JsonNode parse(String value) {
         try { return json.readTree(value); }

@@ -232,6 +232,10 @@ public class StudySessions {
                             "CARE_GAME"));
             ((ch.zhaw.prometheus.model.task.TaskPolicy)agent.getCurrentState().ownPolicy()).storage().put(
                     ch.zhaw.prometheus.agentdefs.study.StudyVision.ENABLED,new com.google.gson.JsonPrimitive(camera(attempt)));
+            ((ch.zhaw.prometheus.model.task.TaskPolicy)agent.getCurrentState().ownPolicy()).storage().put(
+                    ch.zhaw.prometheus.agentdefs.study.StudyCoordinationUpdateAction.LEVEL,new com.google.gson.JsonPrimitive(attempt.scenario));
+            if(attempt.mode==Mode.SYNTHETIC)((ch.zhaw.prometheus.model.task.TaskPolicy)agent.getCurrentState().ownPolicy()).storage().put(
+                    ch.zhaw.prometheus.agentdefs.study.CareGame.CARD_OFFSET,new com.google.gson.JsonPrimitive(0));
             attempt.agentId=agent.getId();
             attempt.interactionStartedAt=StudyTurn.now();
             ownership.provision(agent.getId());

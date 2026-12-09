@@ -15,7 +15,7 @@ import ch.zhaw.prometheus.agentdefs.study.*;
 import ch.zhaw.prometheus.model.Storage;
 import ch.zhaw.prometheus.model.coordination.CoordinationMemory;
 import ch.zhaw.prometheus.spi.LanguageModelGateway;
-import static ch.zhaw.prometheus.application.study.StudyGuessingTest.update;
+import static ch.zhaw.prometheus.application.study.CareGameTest.update;
 
 @SpringBootTest(properties={"prometheus.runtime.tick.enabled=false","prometheus.study.sensing=camera"})
 class StudyCameraIntegrationTest {

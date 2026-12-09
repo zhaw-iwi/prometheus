@@ -5,7 +5,6 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.http.HttpStatus;
 import com.google.gson.*;
-import ch.zhaw.prometheus.agentdefs.study.StudyGuessing;
 import ch.zhaw.prometheus.model.Storage;
 import ch.zhaw.prometheus.model.coordination.*;
 import ch.zhaw.prometheus.model.task.*;
@@ -37,10 +36,11 @@ public class StudyProcedure {
         var attempt=sessions.require(token,false); open(attempt);
         if(attempt.agentId==null) return new Activity("0",false,false,null,null,null,null,null,0,true,0,List.of(),null,null,null,null);
         var storage=storage(attempt);
-        return new Activity(revision(storage),required(storage),saved(attempt,storage),null,null,null,null,
+        return new Activity(revision(storage),required(storage),saved(attempt,storage),text(ch.zhaw.prometheus.agentdefs.study.CareGame.publicState(storage)),null,null,null,
                 attempt.scenePayload,attempt.sceneVersion,sceneApplied(attempt),0,List.of(),null,null,null,
                 StudyWorkflow.read(attempt.scenario,storage,sceneApplied(attempt),attempt.pendingRequest!=null));
     }
+    private static String text(JsonObject value){return value==null?null:value.toString();}
     @Transactional
     public Activity predict(String token,Map<String,String> answer) {
         var attempt=sessions.require(token,true); open(attempt);
