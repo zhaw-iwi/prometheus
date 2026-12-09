@@ -14,6 +14,8 @@ public class StudySceneAction extends Action {
         if(events.isEmpty() || !runtime.taskContinuation().getAsBoolean())return;
         var event=events.toList().getLast();
         if(StudyVision.EVENT.equals(event.getType()))getStorage().put(StudyVision.LATEST,com.google.gson.JsonParser.parseString(event.getPayload()));
-        StudyContext.observe(getStorage(),event,java.time.Instant.now());
+        var payload=com.google.gson.JsonParser.parseString(event.getPayload()).getAsJsonObject();
+        StudySigns.release(getStorage(),payload);
+        getStorage().put(TaskMemory.REPLY,new com.google.gson.JsonObject());
     }
 }

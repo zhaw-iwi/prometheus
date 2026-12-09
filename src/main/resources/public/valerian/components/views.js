@@ -7,7 +7,7 @@ export class CameraPreview extends HTMLElement {
     this.append(this.summary);this.observation={};this.report({});}
   get video(){return this.querySelector('video');}
   report(value){Object.assign(this.observation,value);const o=this.observation;
-    this.summary.textContent=`People: ${o.humanCount??'unknown'} · Expression: ${o.emotion??'uncertain'} · Hand: ${o.gesture??'none recognised'}`;}
+    this.summary.textContent=`People: ${o.humanCount??'unknown'} · Expression: ${o.emotion??'uncertain'} · Hand: ${o.gesture?o.gesture.toLowerCase().replaceAll('_',' '):'none recognised'}`;}
 }
 export class TextConversation extends HTMLElement {
   connectedCallback(){if(this.dataset.mounted)return;this.dataset.mounted='true';this.innerHTML=interactionTemplate;this.seen=new Set();
@@ -34,6 +34,7 @@ export class BehaviourBoard extends HTMLElement {
       this.querySelector('#latest_behaviour_event')?.closest('section')?.remove();
       this.querySelector('[data-behaviour-tone="speech"] .behaviour-card-title').textContent='Written reply';
       this.querySelector('#behaviour_chip_speech span').textContent='Text';
+      this.querySelector('.behaviour-mini-grid')?.remove();
     }
   }
   text(id,value){const node=this.querySelector('#'+id);if(node)node.textContent=value??'—';}

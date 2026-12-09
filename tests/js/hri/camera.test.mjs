@@ -2,20 +2,20 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import {SignEdge,StudyCamera} from '../../../src/main/resources/public/hri-study/camera.js';
 
-const scope={mode:'ANSWER',revision:'1',run:'run',question:'one'};
+const scope={mode:'CLUE',revision:'1',round:'round',captureId:'one'};
 function release(edge,s=scope){edge.sample(null,0,s);edge.sample(null,0,s);}
 function sign(edge,s=scope){return [1,2,3].map(()=>edge.sample('Thumb_Up',.9,s)).filter(Boolean);}
-test('a held sign cannot answer at startup, a later question, a revised run or after restart',()=>{
+test('a held sign cannot request a clue at startup, a new release, revised round or restart',()=>{
   const edge=new SignEdge();assert.deepEqual(sign(edge),[]);release(edge);assert.equal(sign(edge).length,1);
-  assert.deepEqual(sign(edge,{...scope,question:'two'}),[]);assert.deepEqual(sign(edge,{...scope,revision:'2',run:'new'}),[]);
-  release(edge,{...scope,question:'two'});assert.equal(sign(edge,{...scope,question:'two'}).length,1);edge.reset();assert.deepEqual(sign(edge),[]);
+  assert.deepEqual(sign(edge,{...scope,captureId:'two'}),[]);assert.deepEqual(sign(edge,{...scope,revision:'2',round:'new'}),[]);
+  release(edge,{...scope,captureId:'two'});assert.equal(sign(edge,{...scope,captureId:'two'}).length,1);edge.reset();assert.deepEqual(sign(edge),[]);
 });
 test('recognition needs confidence, three frames and one unchanged scope',()=>{
   const edge=new SignEdge();release(edge);assert.equal(edge.sample('Thumb_Down',.64,scope),null);
   edge.sample('Open_Palm',.9,scope);edge.sample('Open_Palm',.9,scope);
-  assert.equal(edge.sample('Open_Palm',.9,{...scope,question:'two'}),null);
-  release(edge,{...scope,question:'two'});edge.sample('Open_Palm',.9,{...scope,question:'two'});edge.sample('Open_Palm',.9,{...scope,question:'two'});
-  assert.equal(edge.sample('Open_Palm',.9,{...scope,question:'two'}).sign,'OPEN_PALM');
+  assert.equal(edge.sample('Open_Palm',.9,{...scope,captureId:'two'}),null);
+  release(edge,{...scope,captureId:'two'});edge.sample('Open_Palm',.9,{...scope,captureId:'two'});edge.sample('Open_Palm',.9,{...scope,captureId:'two'});
+  assert.equal(edge.sample('Open_Palm',.9,{...scope,captureId:'two'}).sign,'OPEN_PALM');
 });
 function fixture(options={}){
   let stopped=0,closed=0;const statuses=[];

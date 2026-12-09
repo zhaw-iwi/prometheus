@@ -75,6 +75,14 @@ public class StudyCoordinationUpdateAction extends CoordinationUpdateAction {
     @Override public void execute(EventHistory events,PolicyRuntime runtime){
         preparedGame=null;if(events.isEmpty() || !runtime.taskContinuation().getAsBoolean())return;
         var storage=getStorage();var event=events.toList().getLast();String words=normalized(event.getPayload());
+        if(words.matches(".*(nod|movement|acknowledge\\w*).*\\bbefore\\b.*(clue|hint).*|.*(clue|hint).*\\bafter\\b.*(nod|movement|acknowledge\\w*).*")){
+            reply("I can accompany a requested clue with a digital acknowledgement. I cannot promise that the movement finishes before the clue appears. Would you like them alongside each other?");return;
+        }
+        if(!CareGame.unfinished(CareGame.state(storage)) && words.matches("(please )?(demonstrate|show me)( a| an| the)? (nod|acknowledgement|polite movement)")){
+            String gesture=words.contains("polite")?"POLITE":"ACKNOWLEDGE";
+            storage.put(TaskMemory.REPLY,StudySigns.movement(BehaviourPlan.speechOnly("Here is a digital "+(gesture.equals("POLITE")?"polite movement":"acknowledgement nod")+" demonstration. No round, turn or clue was used. It may be harder to see with reduced motion or outside Robot view."),gesture).toJsonObject());
+            CoordinationMemory.record(storage,"MOVEMENT_DEMONSTRATION",CoordinationMemory.stage(storage),event,java.time.Instant.now());return;
+        }
         String guidance=StudyGuidance.answer(storage,event.getPayload());
         if(guidance!=null){reply(guidance);return;}
         if(CareGame.task(CoordinationMemory.agreement(storage,CoordinationMemory.AGREEMENT)) && TaskMemory.active(storage)

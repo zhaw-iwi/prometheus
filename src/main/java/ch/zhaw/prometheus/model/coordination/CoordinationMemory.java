@@ -18,8 +18,6 @@ public final class CoordinationMemory {
     /** Optional definition-owned wording; readiness and acceptance guards still apply. */
     public static final String ACCEPTANCE_INVITATION = "coordination.acceptanceInvitation";
     public static final String CARE_GAME_STATE = "study.careGame";
-    public static final String SIGN_STATE = "coordination.signAnswers", SIGN_OBSERVATIONS="coordination.signObservations";
-    public static final String CONTEXT_STATE = "coordination.contextCheckIn", STUDY_SCENE="coordination.studyScene";
     private CoordinationMemory() {}
     public static CoordinationAgreement agreement(Storage storage, String key) {
         return storage.containsKey(key) ? CoordinationAgreement.parse(storage.get(key)) : null;
@@ -37,8 +35,6 @@ public final class CoordinationMemory {
     public static boolean ready(Storage storage) {
         var draft = agreement(storage, DRAFT);
         if(draft==null || !draft.complete())return false;
-        if(draft.activity()!=null && "SIGN_ANSWERS".equals(draft.activity().get("kind").getAsString()))
-            return SignAnswerContract.parse(draft.activity()).prepared(evidence(storage));
         return evidence(storage).size() == draft.checks().size();
     }
     public static String acceptancePrompt(Storage storage) {
@@ -56,8 +52,6 @@ public final class CoordinationMemory {
         if (draft.activity()!=null && draft.complete()) return "Proposed task: "+draft.goal()+". "
                 +switch(draft.activity().get("kind").getAsString()) {
                     case "CARE_GAME" -> CareGameContract.parse(draft.activity()).review();
-                    case "CONTEXT_CHECKIN" -> ContextCheckInContract.parse(draft.activity()).review();
-                    case "SIGN_ANSWERS" -> SignAnswerContract.parse(draft.activity()).review();
                     default -> throw new IllegalArgumentException("Unknown activity");
                 }+" "+(ready(storage)?acceptancePrompt(storage):"Complete the agreed demonstrations before acceptance. The task is not active.");
         int count = draft.reactions() == null ? draft.dialogueLimit() : draft.reactions().maxActions();
@@ -179,5 +173,5 @@ public final class CoordinationMemory {
         return prefix + cue + (key.equals(DRAFT) ? "PROPOSAL, NOT ACTIVE. Recognised preparation checks: " + evidence(storage).keySet()
                 + ". " : "Accepted agreement: ") + agreement.json();
     }
-    public static void clear(Storage storage) { remove(storage, DRAFT, AGREEMENT, PREPARED_AFTER, EVIDENCE, ACCEPTED_EVIDENCE, PREVIOUS_PHASE, OUTCOME, LOG, LOG_DROPPED, REVIEW, LAST_CUE, RUN, OUTCOMES, CARE_GAME_STATE, CONTEXT_STATE, STUDY_SCENE, SIGN_STATE, SIGN_OBSERVATIONS, CoordinationRecovery.KEY, CoordinationSupport.LIVE_HELP); }
+    public static void clear(Storage storage) { remove(storage, DRAFT, AGREEMENT, PREPARED_AFTER, EVIDENCE, ACCEPTED_EVIDENCE, PREVIOUS_PHASE, OUTCOME, LOG, LOG_DROPPED, REVIEW, LAST_CUE, RUN, OUTCOMES, CARE_GAME_STATE, "study.clueSign", CoordinationRecovery.KEY, CoordinationSupport.LIVE_HELP); }
 }

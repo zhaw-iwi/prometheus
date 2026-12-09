@@ -5,9 +5,16 @@ const state=new EmbodimentState();
 let root,stage,canvas,status,summary,display,renderer,loading,frame,resizeObserver;
 let mode='details',failed=false,disposed=false,configuration={};
 let poseRendered=null;
+let movement=null,intersectionObserver;
 const reduced=matchMedia('(prefers-reduced-motion: reduce)');
 function stored() {try{return localStorage.getItem(preference)==='robot'?'robot':'details';}catch{return 'details';}}
-function visible() {return mode==='robot'&&!failed&&!document.hidden&&stage?.getClientRects().length>0;}
+function inViewport(){const b=stage?.getBoundingClientRect();return !!b&&!document.querySelector('dialog[open]')&&b.width>0&&b.height>0&&b.top>=0&&b.left>=0&&b.bottom<=innerHeight&&b.right<=innerWidth;}
+function visible() {return mode==='robot'&&!failed&&!document.hidden&&stage?.getClientRects().length>0&&(!configuration.requireViewport||inViewport());}
+function finishMovement(disposition){
+  if(!movement)return;const pending=movement;movement=null;clearTimeout(pending.timer);
+  pending.report({disposition,gesture:pending.gesture,rendererVersion:'valerian-movement-v1',startedAt:pending.startedAt,
+    endedAt:new Date().toISOString(),frames:pending.frames,viewportWidth:innerWidth,viewportHeight:innerHeight});
+}
 function caption() {
   const p=state.pose;
   summary.textContent=p ? [p.gesture!=='NONE'?p.gesture.toLowerCase().replaceAll('_',' '):'',p.faceLabel,
@@ -43,6 +50,11 @@ function draw(now=performance.now()) {
   if(!renderer||disposed)return;
   const sample=state.sample(now);stage.dataset.animating=String(sample.active);
   renderer.draw(sample,now);
+  if(movement&&visible()&&sample.active&&sample.gesture>.15
+      &&(movement.lastFrame===undefined||now-movement.lastFrame>=16&&Math.abs(sample.gesture-movement.lastGesture)>.005)){
+    movement.frames++;movement.lastFrame=now;movement.lastGesture=sample.gesture;
+    if(movement.frames>=2&&now-movement.started>=80)finishMovement('RENDERED');
+  }
   if (poseRendered && visible() && sample.active && sample.handPhase==='holding' && sample.pose?.action?.kind==='pose') {
     const report=poseRendered; poseRendered=null; report();
   }
@@ -65,7 +77,9 @@ function loop(now) {
 }
 function refresh() {
   if(!root||disposed)return;
-  const v=visible();state.visibility(v,reduced.matches);stop();
+  const v=visible();
+  if(movement&&(!v||reduced.matches))finishMovement(reduced.matches?'REDUCED_MOTION':failed?'UNAVAILABLE':mode!=='robot'?'DETAILS':'HIDDEN');
+  if(state.visible!==v||state.reduced!==reduced.matches)state.visibility(v,reduced.matches);stop();
   if(renderer) {const box=stage.getBoundingClientRect();renderer.resize(box.width,box.height);draw();}
   if(v&&state.pose&&!reduced.matches)frame=requestAnimationFrame(loop);
 }
@@ -105,21 +119,28 @@ function init(options={}) {
     setMode('details',false);root.querySelector('[data-embodiment-mode="robot"]').disabled=true;
   });
   resizeObserver=new ResizeObserver(refresh);resizeObserver.observe(stage);
+  if(configuration.requireViewport){intersectionObserver=new IntersectionObserver(refresh,{threshold:[0,1]});intersectionObserver.observe(stage);}
   document.addEventListener('visibilitychange',refresh);reduced.addEventListener('change',refresh);
   if(configuration.persist!==false)window.addEventListener('storage',storage);
   caption();setMode(configuration.defaultMode??stored(),false);
 }
 function receive(plan,options={}) {
   if(disposed)return;
+  if(!options.preserveNonSpeech)finishMovement('INTERRUPTED');
   // No delayed replay while loading the renderer or hidden behind another tab.
   state.visible=visible()&&!!renderer;state.reduced=reduced.matches;
   state.receive(plan,options,performance.now());
+  if(options.movementReceipt&&['ACKNOWLEDGE','POLITE'].includes(state.pose?.gesture)&&!options.fromHistory){
+    movement={report:options.movementReceipt,gesture:state.pose.gesture,frames:0,started:performance.now(),startedAt:new Date().toISOString()};
+    const blocked=failed||!renderer?'UNAVAILABLE':mode!=='robot'?'DETAILS':reduced.matches?'REDUCED_MOTION':!visible()?'HIDDEN':state.started===null?'INTERRUPTED':null;
+    if(blocked)finishMovement(blocked);else movement.timer=setTimeout(()=>finishMovement('INTERRUPTED'),3000);
+  }
   if(stage && !options.preserveNonSpeech) stage.dataset.handEvent = options.fromHistory ? '' : options.eventId || '';
   if (!options.preserveNonSpeech) poseRendered=state.started!==null && !options.fromHistory ? options.poseRendered : null;
   if(root){caption();draw();stop();if(visible()&&state.pose&&!reduced.matches)frame=requestAnimationFrame(loop);}
 }
-function clear() {poseRendered=null;state.clear();stop();if(stage)delete stage.dataset.handEvent;if(root){caption();draw();}}
-function settle() {state.settle();draw();}
+function clear() {finishMovement('INTERRUPTED');poseRendered=null;state.clear();stop();if(stage)delete stage.dataset.handEvent;if(root){caption();draw();}}
+function settle() {finishMovement('INTERRUPTED');state.settle();draw();}
 // Explicit diagnostic capture: redraw and read the same submitted GPU frame.
 function snapshot(){
   if(!renderer||disposed)return null;const now=performance.now(),sample=state.sample(now);renderer.draw(sample,now);
@@ -127,7 +148,7 @@ function snapshot(){
   return {step:sample.sequenceStep,phase:sample.handPhase,status:sample.sequenceStatus,pose:sample.pose,image:canvas.toDataURL('image/png')};
 }
 function dispose() {
-  state.clear();disposed=true;stop();resizeObserver?.disconnect();renderer?.dispose();renderer=null;
+  finishMovement('INTERRUPTED');state.clear();disposed=true;stop();resizeObserver?.disconnect();intersectionObserver?.disconnect();renderer?.dispose();renderer=null;
   document.removeEventListener('visibilitychange',refresh);reduced.removeEventListener('change',refresh);window.removeEventListener('storage',storage);
 }
 globalThis.ValerianEmbodiment={init,receive,clear,settle,dispose,snapshot};

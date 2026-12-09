@@ -30,11 +30,12 @@ public final class CareGame {
         var game=new JsonObject();game.addProperty("roundId",UUID.randomUUID().toString());game.addProperty("number",number);
         game.add("secret",GuessingCards.card(card));game.addProperty("spent",0);
         game.addProperty("questions",0);game.addProperty("guesses",0);game.addProperty("cluesUsed",0);
-        game.addProperty("declinedClues",false);game.addProperty("inputRoute","TEXT");return game;
+        game.addProperty("declinedClues",false);game.addProperty("typedOnly",false);game.addProperty("inputRoute",terms.clueSign()==null?"TEXT":"MIXED");return game;
     }
     public static BehaviourPlan activate(Storage storage,JsonObject game){
         var terms=terms(storage);game.addProperty("agreementRevision",Long.parseLong(TaskMemory.text(storage,TaskMemory.REVISION,"0"))+1);
         game.addProperty("agreementRun",TaskMemory.text(storage,CoordinationMemory.RUN,""));
+        game.addProperty("acceptedAt",Instant.now().toString());
         String reply="The agreed rules are active. I have a secret item. You are the player: ask a yes/no question or make a guess. "+remaining(game,terms);
         if(game.get("spent").getAsInt()>=terms.limit())reply=end(game,terms,"EXHAUSTED");
         save(storage,game);return BehaviourPlan.speechOnly(reply);
@@ -66,7 +67,7 @@ public final class CareGame {
                 }
             }
             case "DECLINE_CLUES" -> {game.addProperty("declinedClues",true);reply="No more clues this round. You can continue asking questions or guessing.";}
-            case "TYPE" -> {game.addProperty("inputRoute","TEXT");reply="You can continue by typing. It is the same item and round.";}
+            case "TYPE" -> {game.addProperty("inputRoute","TEXT");game.addProperty("typedOnly",true);reply="You can continue by typing. Camera signs will no longer request clues in this round. It is the same item and round.";}
             case "GIVE_UP" -> reply=end(game,terms,"GAVE_UP");
             case "HELP" -> reply=terms.review();
             case "UNCLEAR" -> reply="Please ask one yes/no question about the item, make one guess, or ask for a clue. That message used no turn.";

@@ -78,6 +78,10 @@ public class StudyController {
     public StudyAdmission.Status presence(@RequestHeader(name=TOKEN_HEADER,required=false)String token){return sessions.presence(token);}
     @GetMapping("/api/study/activity")
     public StudyProcedure.Activity activity(@RequestHeader(name=TOKEN_HEADER,required=false) String token) { return procedure.view(token); }
+    @PostMapping("/api/study/movement")
+    public ResponseEntity<Void> movement(@RequestHeader(name=TOKEN_HEADER,required=false) String token,@RequestBody StudyEvidence.Movement report) {
+        evidence.movement(token,report);return ResponseEntity.noContent().build();
+    }
     @PostMapping("/api/study/predictions")
     public StudyProcedure.Activity prediction(@RequestHeader(name=TOKEN_HEADER,required=false) String token,@RequestBody Map<String,String> answer) { return procedure.predict(token,answer); }
     @GetMapping(path="/api/study/stream",produces=MediaType.TEXT_EVENT_STREAM_VALUE)
@@ -100,8 +104,6 @@ public class StudyController {
     @PostMapping("/api/study/turns")
     public StudyTurns.View submit(@RequestHeader(name=TOKEN_HEADER,required=false) String token,
             @RequestBody StudyTurns.Request request) { return turns.submit(token,request); }
-    @PostMapping("/api/study/scene")
-    public StudyTurns.View scene(@RequestHeader(name=TOKEN_HEADER,required=false) String token,@RequestBody StudyTurns.SceneRequest request) { return turns.scene(token,request); }
     @PostMapping("/api/study/vision")
     public StudyTurns.View vision(@RequestHeader(name=TOKEN_HEADER,required=false) String token,@RequestBody StudyTurns.VisionRequest request) { return turns.vision(token,request); }
     @PostMapping("/api/study/sign")

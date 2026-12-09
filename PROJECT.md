@@ -75,6 +75,14 @@ and regulation diagnostics remain future work.
 
 ### Current milestone state
 
+- Experiment V2 M4 (9 December 2026): released, scoped camera signs can now
+  request one care-game clue and its agreed digital acknowledgement. Movement
+  reports distinguish visible rendering from fallback and remain technical
+  evidence. The old sign-answer/context-check-in tasks are removed. Thirty-five
+  focused Java/core/boundary cases, seven game/camera DB cases, twenty-one JS
+  units, three camera journeys, three L1/operator regressions and seven ordinary
+  Robot-view checks pass. Reviewed desktop/narrow captures are recorded in
+  `.agents/EXPERIMENTV2_RESULTS.md`. M5 covers text-only delivery reliability.
 - Experiment V2 M3 (9 December 2026): the participant now uses the same
   camera-preview, text-conversation and behaviour-board components as ordinary
   Valerian. Private preparation/guide/checkpoints, Robot default, durable send

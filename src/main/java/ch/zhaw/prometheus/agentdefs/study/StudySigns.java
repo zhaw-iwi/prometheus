@@ -5,138 +5,88 @@ import java.util.*;
 import com.google.gson.*;
 import ch.zhaw.prometheus.model.Storage;
 import ch.zhaw.prometheus.model.behaviour.BehaviourPlan;
-import ch.zhaw.prometheus.model.coordination.*;
+import ch.zhaw.prometheus.model.coordination.CoordinationMemory;
 import ch.zhaw.prometheus.model.event.*;
 import ch.zhaw.prometheus.model.task.TaskMemory;
 
-/** Study-owned observation protocol: camera and synthetic provenance remain distinct from generic RPS signs. */
+/** A released camera edge authorizes at most one contribution under its captured context. */
 public final class StudySigns {
-    public static final String EVENT="obs.study.sign";
-    public static final String GUIDANCE="""
-        STUDY SIGN EXTENSION: Negotiate a short fictional, nonclinical check-in with scoped hand-sign answers.
-        This is a bounded ordered list of exact yes/no questions, not independent sensor reactions.
-        Use optional agreement.activity exactly:
-        {"kind":"SIGN_ANSWERS","questions":["Would you like a short activity?","Would you prefer a quiet activity?","Would you like a break afterwards?"],
-         "yesSign":"THUMBS_UP","noSign":"THUMBS_DOWN","waitSign":"OPEN_PALM","resume":"EXPLICIT_TEXT","demonstrate":true}.
-        Examples are not imposed preferences. Clarify missing questions, mappings and demonstration preference with the human.
-        Support 1–8 exact distinct yes/no questions of at most 160 characters. Either thumb may mean YES, the other means NO.
-        OPEN_PALM means WAIT, preserving the pending question and count. Only explicit text Resume permits further answers.
-        Text Resume is a control, NEVER an answer. Describe the human role as answering with signs and using Resume only to continue.
-        Demonstration, if agreed, needs three fresh recognized sign events before acceptance; verbal claims do not count.
-        Camera attempts use browser recognition; synthetic fixtures use disclosed simulated signs. The backend binds a fresh sign to one pending question, run and accepted revision.
-        Use checks:[], reactions:null and dialogueLimit equal to questions.length+1. Do not duplicate the numeric budget in roles/success.
-        Success means ONLY recording an answer to EVERY agreed question, not a clinical outcome.
-        Early Stop is cancellation, NEVER an alternative success criterion. Do not include "or stopped" in the success field.
-        Keep stopping permission in the goal/control explanation, separate from success. The executor supplies all questions and acknowledgment wording.
-        START requires a separate proposal, completed demonstrations if agreed and private prediction. Return reply:{}.
-        Do not use PROPOSE_AND_START, STEP, COMPLETE or RESTART. STOP/PAUSE/RESUME remain available.
-        A request to swap yes/no mappings uses REPLACE, copies all other fields verbatim and requires new demonstrations if agreed and renewed acceptance.
-        On an ongoing mapping revision, ONLY activity.yesSign and activity.noSign may change. Copy goal, humanRole, agentRole,
-        success, questions, checks, dialogueLimit, reactions and all other activity values CHARACTER-FOR-CHARACTER from the previous accepted agreement.
-        Never rewrite humanRole to explain the new mapping: mapping belongs exclusively in activity.yesSign/noSign, not in the role wording.
-        Revision retains the pending question and recorded answers; prior signs are never reinterpreted.
-        """;
+    public static final String EVENT="obs.study.sign", KEY="study.clueSign";
+    public static final Set<String> SIGNS=Set.of("THUMBS_UP","THUMBS_DOWN","OPEN_PALM");
     private StudySigns() {}
-    public static boolean task(CoordinationAgreement agreement) { return agreement!=null && agreement.activity()!=null && "SIGN_ANSWERS".equals(agreement.activity().get("kind").getAsString()); }
-    public static JsonObject state(Storage storage) { return storage.containsKey(CoordinationMemory.SIGN_STATE)?storage.get(CoordinationMemory.SIGN_STATE).getAsJsonObject().deepCopy():null; }
-    private static JsonObject observations(Storage storage){return storage.containsKey(CoordinationMemory.SIGN_OBSERVATIONS)?storage.get(CoordinationMemory.SIGN_OBSERVATIONS).getAsJsonObject().deepCopy():new JsonObject();}
     public static JsonObject scope(Storage storage) {
-        var draft=CoordinationMemory.agreement(storage,CoordinationMemory.DRAFT);
-        var scope=new JsonObject();
-        if(task(draft) && draft.complete() && SignAnswerContract.parse(draft.activity()).demonstrate() && !CoordinationMemory.ready(storage)) {
-            scope.addProperty("mode","DEMONSTRATE");scope.addProperty("revision",TaskMemory.text(storage,TaskMemory.REVISION,"0"));
-            scope.add("run",JsonNull.INSTANCE);scope.add("question",JsonNull.INSTANCE);
-            var remaining=new JsonArray();SignAnswerContract.parse(draft.activity()).remaining(CoordinationMemory.evidence(storage)).forEach(remaining::add);
-            scope.add("remaining",remaining);return scope;
+        var game=CareGame.state(storage);boolean playing=CareGame.unfinished(game);
+        if(playing && (!TaskMemory.active(storage) || storage.containsKey(CoordinationMemory.DRAFT)))return null;
+        if(playing && ("L1".equals(TaskMemory.text(storage,StudyCoordinationUpdateAction.LEVEL,"L1"))
+                || CareGame.terms(storage).clueSign()==null || game.get("declinedClues").getAsBoolean()
+                || game.has("typedOnly")&&game.get("typedOnly").getAsBoolean()))return null;
+        var scope=new JsonObject();scope.addProperty("mode",playing?"CLUE":"DEMONSTRATE");
+        scope.addProperty("revision",playing?game.get("agreementRevision").getAsString():TaskMemory.text(storage,TaskMemory.REVISION,"0"));
+        scope.add("round",playing?game.get("roundId").deepCopy():JsonNull.INSTANCE);
+        String context=scope.toString();scope.addProperty("context",context);
+        var gate=gate(storage);
+        scope.add("captureId",context.equals(text(gate,"context"))&&gate.has("captureId")?gate.get("captureId").deepCopy():JsonNull.INSTANCE);
+        return scope;
+    }
+    private static String text(JsonObject value,String key){return value.has(key)&&!value.get(key).isJsonNull()?value.get(key).getAsString():"";}
+    private static JsonObject gate(Storage storage){return storage.containsKey(KEY)?storage.get(KEY).getAsJsonObject().deepCopy():new JsonObject();}
+    public static void release(Storage storage,JsonObject observation){
+        var scope=scope(storage);if(scope==null || !text(scope,"context").equals(text(observation,"signContext")))return;
+        if(!observation.has("handPresent") || observation.get("handPresent").isJsonNull() || observation.get("handPresent").getAsBoolean()
+                || !observation.has("neutralFrames") || observation.get("neutralFrames").isJsonNull() || observation.get("neutralFrames").getAsInt()<2)return;
+        var game=CareGame.state(storage);
+        if("CLUE".equals(text(scope,"mode")) && !ObservationEvidence.observed(observation).isAfter(Instant.parse(text(game,"acceptedAt"))))return;
+        var gate=gate(storage);
+        if(!text(gate,"context").equals(text(scope,"context"))){gate.remove("captureId");gate.add("context",scope.get("context"));}
+        if(!gate.has("captureId")){
+            gate.addProperty("captureId",UUID.randomUUID().toString());gate.add("releasedAt",observation.get("ts").deepCopy());
+            storage.put(KEY,gate);
         }
-        var value=state(storage);
-        if(draft!=null || value==null || value.has("outcome") || !value.has("pending"))return null;
-        scope.addProperty("mode","ANSWER");scope.add("revision",value.get("agreementRevision"));scope.add("run",value.get("run"));
-        scope.add("question",value.getAsJsonObject("pending").get("id"));return scope;
     }
-    public static String start(Storage storage,String priorPhase) {
-        var accepted=CoordinationMemory.agreement(storage,CoordinationMemory.AGREEMENT);var contract=SignAnswerContract.parse(accepted.activity());
-        var prior=state(storage);boolean ongoing=prior!=null && !prior.has("outcome") && Set.of("RUNNING","PAUSED").contains(priorPhase);
-        var value=ongoing?prior:new JsonObject();
-        if(!ongoing) { value.add("answers",new JsonArray());value.add("consumed",new JsonArray());value.addProperty("questions",0); }
-        value.addProperty("agreementRevision",Integer.toString(Integer.parseInt(TaskMemory.text(storage,TaskMemory.REVISION,"0"))+1));
-        value.addProperty("run",TaskMemory.text(storage,CoordinationMemory.RUN,""));value.addProperty("status","WAITING_FOR_SIGN");
-        if(!value.has("pending"))ask(value,contract);
-        storage.put(TaskMemory.ACTIONS,value.get("questions"));storage.put(CoordinationMemory.SIGN_STATE,value);
-        return (ongoing?"The revised mapping is accepted. Continue the same pending question: ":"")+value.getAsJsonObject("pending").get("words").getAsString();
-    }
-    private static void ask(JsonObject value,SignAnswerContract contract) {
-        int index=value.getAsJsonArray("answers").size();
-        var pending=new JsonObject();pending.addProperty("id",UUID.randomUUID().toString());pending.addProperty("words",contract.questions().get(index));
-        value.add("pending",pending);value.addProperty("questions",index+1);
-    }
-    public static String rejection(Storage storage,JsonObject payload,Instant now) {
-        try {
-            if(StudyVision.enabled(storage)) {
-                if(!StudyVision.camera(payload) || payload.get("confidence").getAsDouble()<.65 || payload.get("stabilityFrames").getAsInt()<3)return "wrong_source";
-            } else if(!payload.get("simulation").getAsBoolean() || !"controlled_study".equals(payload.get("source").getAsString()))return "wrong_source";
-            UUID.fromString(payload.get("observationId").getAsString());
-            var seen=observations(storage);
-            if(seen.has(payload.get("observationId").getAsString()))return "duplicate_sign";
-            if(seen.size()>=256)return "sign_limit";
+    public static String rejection(Storage storage,JsonObject payload,Instant now){
+        try{
+            if(!StudyVision.camera(payload) || payload.get("confidence").getAsDouble()<.65
+                    || payload.get("stabilityFrames").getAsInt()<3)return "wrong_source";
             if(!ObservationEvidence.fresh(ObservationEvidence.observed(payload),now,15,2))return "stale_sign";
-            var scope=scope(storage);if(scope==null)return "no_sign_window";
-            for(String field:List.of("mode","revision","run","question"))if(!Objects.equals(scope.get(field),payload.get(field)))return "wrong_"+field;
-            if(!SignAnswerContract.SIGNS.contains(payload.get("sign").getAsString()))return "unknown_sign";
-            if("DEMONSTRATE".equals(scope.get("mode").getAsString())) {
-                Instant boundary=Instant.parse(TaskMemory.text(storage,CoordinationMemory.PREPARED_AFTER,now.toString()));
-                if(!ObservationEvidence.observed(payload).isAfter(boundary))return "before_proposal";
-                if(CoordinationMemory.evidence(storage).has("sign."+payload.get("sign").getAsString()))return "already_demonstrated";
-            } else {
-                var value=state(storage);
-                for(var consumed:value.getAsJsonArray("consumed"))if(consumed.getAsString().equals(payload.get("observationId").getAsString()))return "duplicate_sign";
-                if(!TaskMemory.active(storage))return "paused";
-                if(value.getAsJsonArray("consumed").size()>=128)return "sign_limit";
+            var scope=scope(storage);if(scope==null || scope.get("captureId").isJsonNull())return "release_required";
+            for(String field:List.of("mode","revision","round","captureId"))
+                if(!Objects.equals(scope.get(field),payload.get(field)))return "wrong_"+field;
+            UUID.fromString(payload.get("observationId").getAsString());
+            var gate=gate(storage);
+            if(gate.has("consumed")){
+                var seen=gate.getAsJsonArray("consumed");if(seen.size()>=256)return "sign_limit";
+                for(var id:seen)if(id.equals(payload.get("observationId")))return "duplicate_sign";
             }
+            if(!SIGNS.contains(payload.get("sign").getAsString()))return "unknown_sign";
+            if(!ObservationEvidence.observed(payload).isAfter(Instant.parse(text(gate(storage),"releasedAt"))))return "before_release";
             return null;
-        } catch(RuntimeException invalid) { return "invalid_sign"; }
+        }catch(RuntimeException invalid){return "invalid_sign";}
     }
-    public static void observe(Storage storage,Event event,Instant now) {
-        if(!EVENT.equals(event.getType()) || !Set.of("study-simulation","study-camera").contains(event.getActor()))return;
+    public static void observe(Storage storage,Event event,Instant now){
+        if(!EVENT.equals(event.getType()) || !"study-camera".equals(event.getActor()))return;
         var payload=JsonParser.parseString(event.getPayload()).getAsJsonObject();String rejected=rejection(storage,payload,now);
-        String before=CoordinationMemory.stage(storage);
-        if(rejected!=null) { reply(storage,"That sign was not applied ("+rejected.replace('_',' ')+"). The pending question and answers are unchanged.");CoordinationMemory.record(storage,"SIGN_REJECTED",before,event,now);return; }
-        var seen=observations(storage);seen.addProperty(payload.get("observationId").getAsString(),payload.get("ts").getAsString());storage.put(CoordinationMemory.SIGN_OBSERVATIONS,seen);
-        String sign=payload.get("sign").getAsString();
-        if("DEMONSTRATE".equals(payload.get("mode").getAsString())) {
-            var evidence=CoordinationMemory.evidence(storage);evidence.add("sign."+sign,payload.deepCopy());storage.put(CoordinationMemory.EVIDENCE,evidence);
-            CoordinationMemory.revise(storage);reply(storage,"Recognized "+sign.replace('_',' ').toLowerCase()+" demonstration recorded. "
-                    +(CoordinationMemory.ready(storage)?"All demonstrations are complete. "+CoordinationMemory.acceptancePrompt(storage):"Lower your hand, then demonstrate "+CoordinationSupport.remainingPreparation(storage)+"."));
-            CoordinationMemory.record(storage,"SIGN_DEMONSTRATION",before,event,now);return;
+        if(rejected!=null){storage.put(TaskMemory.REPLY,BehaviourPlan.speechOnly("That camera sign was not applied. Lower your hand, then try again or type your request.").toJsonObject());return;}
+        var gate=gate(storage);gate.remove("captureId");gate.add("lastObservation",payload.deepCopy());
+        if(!gate.has("consumed"))gate.add("consumed",new JsonArray());gate.getAsJsonArray("consumed").add(payload.get("observationId"));storage.put(KEY,gate);
+        String sign=payload.get("sign").getAsString();BehaviourPlan reply;
+        if("DEMONSTRATE".equals(payload.get("mode").getAsString())){
+            reply=BehaviourPlan.speechOnly("The browser recognised "+sign.toLowerCase(Locale.ROOT).replace('_',' ')+". This was a demonstration; no game turn or clue was used. We can agree whether to use this sign for a clue.");
+            CoordinationMemory.record(storage,"SIGN_DEMONSTRATION",CoordinationMemory.stage(storage),event,now);
+        }else if(!sign.equals(CareGame.terms(storage).clueSign())){
+            reply=BehaviourPlan.speechOnly("That is not our agreed clue sign. Lower your hand and try the agreed sign, or request a clue by typing. No turn or clue was used.");
+            CoordinationMemory.record(storage,"SIGN_UNMAPPED","EXECUTION",event,now);
+        }else{
+            int before=CareGame.state(storage).get("cluesUsed").getAsInt();
+            reply=CareGame.respond(storage,new CareGameInput("CLUE","",false,""),event);
+            if(CareGame.state(storage).get("cluesUsed").getAsInt()>before && CareGame.terms(storage).acknowledgement()!=null)
+                movement(reply,CareGame.terms(storage).acknowledgement());
+            CoordinationMemory.record(storage,"SIGN_CLUE","EXECUTION",event,now);
         }
-        var value=state(storage);value.getAsJsonArray("consumed").add(payload.get("observationId"));
-        var contract=SignAnswerContract.parse(CoordinationMemory.agreement(storage,CoordinationMemory.AGREEMENT).activity());
-        String words;
-        if(sign.equals("OPEN_PALM")) {
-            value.addProperty("status","WAITING");CoordinationMemory.phase(storage,"PAUSED");words="Waiting. The pending question is unchanged; say Resume when you are ready.";
-        } else {
-            String answer=sign.equals(contract.yesSign())?"YES":"NO";
-            var response=payload.deepCopy();response.addProperty("answer",answer);response.add("pending",value.get("pending").deepCopy());value.getAsJsonArray("answers").add(response);value.remove("pending");
-            if(value.getAsJsonArray("answers").size()==contract.questions().size()) {
-                value.addProperty("status","ENDED");value.addProperty("outcome","ANSWERS_RECORDED");CoordinationMemory.phase(storage,"COMPLETED");
-                storage.put(CoordinationMemory.OUTCOME,value.get("outcome"));words="Recorded "+answer.toLowerCase()+". All agreed questions have answers. This fictional activity has ended.";
-            } else { ask(value,contract);words="Recorded "+answer.toLowerCase()+". "+value.getAsJsonObject("pending").get("words").getAsString(); }
-        }
-        storage.put(TaskMemory.ACTIONS,value.get("questions"));storage.put(CoordinationMemory.SIGN_STATE,value);reply(storage,words);
-        CoordinationMemory.revise(storage);CoordinationMemory.record(storage,sign.equals("OPEN_PALM")?"SIGN_WAIT":"SIGN_ANSWER",before,event,now);
+        storage.put(TaskMemory.REPLY,reply.toJsonObject());
     }
-    public static String resume(Storage storage) {
-        var value=state(storage);if(value==null || value.has("outcome") || !value.has("pending"))throw new IllegalArgumentException("No pending sign question");
-        value.addProperty("status","WAITING_FOR_SIGN");storage.put(CoordinationMemory.SIGN_STATE,value);
-        return "Continuing the same question: "+value.getAsJsonObject("pending").get("words").getAsString();
+    public static BehaviourPlan movement(BehaviourPlan plan,String gesture){
+        if(!Set.of("ACKNOWLEDGE","POLITE").contains(gesture))throw new IllegalArgumentException("Unsupported movement");
+        var nv=new JsonObject();nv.addProperty("gesture",gesture);var motion=new JsonObject();motion.addProperty("energy",.55);motion.addProperty("stillness",.6);nv.add("motion",motion);
+        plan.setNonVerbal(nv);return plan;
     }
-    public static void control(Storage storage,String operation) {
-        var value=state(storage);if(value==null || value.has("outcome"))return;
-        if(Set.of("STOP","RETURN_TO_CONVERSATION").contains(operation)) {
-            value.addProperty("status","ENDED");value.addProperty("outcome",operation.equals("STOP")?"CANCELLED":"RETURNED_TO_CONVERSATION");value.remove("pending");
-        } else if(Set.of("PAUSE","DISCARD","PROPOSE","REPLACE").contains(operation))value.addProperty("status","WAITING");
-        else return;
-        storage.put(CoordinationMemory.SIGN_STATE,value);
-    }
-    private static void reply(Storage storage,String words) { storage.put(TaskMemory.REPLY,BehaviourPlan.speechOnly(words).toJsonObject()); }
 }

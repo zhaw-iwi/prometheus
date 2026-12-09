@@ -1,0 +1,51 @@
+import {expect} from '@playwright/test';
+
+export const admin={'X-Prometheus-Admin-Token':process.env.PROMETHEUS_ADMIN_TOKEN};
+export const headers=i=>({'X-Prometheus-Study-Token':i.token});
+export const agreement={goal:'Guess a familiar item',humanRole:'Ask questions and guess',agentRole:'Keep the secret and answer',success:'A correct guess before the budget ends',questions:[],checks:[],reactions:null,dialogueLimit:4,
+  activity:{kind:'CARE_GAME',secretOwner:'ROBOT',limit:3,clues:true,clueCost:0,clueSign:null,acknowledgement:null,revealAtEnd:false}};
+export const update=operation=>JSON.stringify({operation,agreement:operation==='PROPOSE'?agreement:null,reply:{speech:'Review the rules.'}});
+export const move=(operation,property='',guess='')=>JSON.stringify({operation,property,negative:false,guess});
+export async function invitation(request,level="L1"){
+  expect(process.env.PROMETHEUS_ADMIN_TOKEN,'Run through the isolated acceptance runner').toBeTruthy();
+  const r=await request.post('/admin/study/attempts',{headers:admin,data:{mode:'SYNTHETIC',scenario:level}});expect(r.ok()).toBeTruthy();return r.json();
+}
+export async function get(request,i,route){const r=await request.get('/api/study/'+route,{headers:headers(i)});expect(r.ok()).toBeTruthy();return r.json();}
+export async function configure(request){
+  expect((await request.post('/__live-fixture/study-script',{data:{replies:{
+    'Propose a game without starting.':update('PROPOSE'),'I accept the saved proposal. Start now.':update('START'),
+    'Is it an animal?':move('QUESTION','animal'),'Does it have a handle?':move('QUESTION','has_handle'),'Is it a cup?':move('GUESS','','cup')
+  },delayMillis:0}})).ok()).toBeTruthy();
+}
+export async function enter(page,i){
+  await page.goto('/hri-study/');await page.getByLabel('Session invitation').fill(i.token);await page.getByRole('button',{name:'Start or resume session'}).click();
+  await expect(page.locator('#heading')).toHaveAttribute('data-session',i.session.id);
+}
+export async function prepare(page,i){
+  await enter(page,i);await page.getByRole('checkbox').check();await page.getByRole('button',{name:'Continue with synthetic test'}).click();
+  await page.locator('[name="pre.background"]').selectOption('OTHER_STUDENT');await page.locator('[name="pre.experience"]').selectOption('4');
+  await page.getByRole('button',{name:'Save and continue',exact:true}).click();
+  await expect(page.locator('#form-heading')).toHaveText('Your initial intention');
+  await expect(page.locator('#task-card')).toContainText('The robot chooses a familiar object');
+  await page.locator('#fields textarea').fill('PRIVATE_INTENTION');await page.getByRole('button',{name:'Save and continue',exact:true}).click();
+  await expect(page.locator('#form-heading')).toHaveText('Your private preparation');
+  await page.locator('#fields textarea').fill('PRIVATE_PREPARATION');await page.getByRole('button',{name:'Begin coordination'}).click();
+  await expect(page.getByRole('button',{name:'Send message',exact:true})).toBeEnabled();
+}
+export async function say(page,text){
+  await page.getByLabel('Message to the robot',{exact:true}).fill(text);await page.getByRole('button',{name:'Send message',exact:true}).click();
+  await expect(page.getByLabel('Message to the robot',{exact:true})).toHaveValue('');await expect(page.getByRole('button',{name:'Send message',exact:true})).toBeEnabled();
+}
+export async function finish(page,level="L1"){
+  await page.getByRole('button',{name:'Finish coordination',exact:true}).click();await page.getByRole('button',{name:'Save and continue privately'}).click();
+  await expect(page.locator('#form-heading')).toHaveText('Private readiness and final configuration');
+  await page.locator(`[name="${level.toLowerCase()}.readiness"]`).selectOption('READY');await page.locator(`[name="${level.toLowerCase()}.confidence"]`).selectOption('4');
+  await page.getByRole('button',{name:'Save readiness and freeze configuration'}).click();
+  await expect(page.locator('#form-heading')).toHaveText('Your experience before simulation');
+  for(const field of await page.locator('#fields select').all())await field.selectOption('4');
+  await page.getByRole('button',{name:'Lock questionnaire and finish'}).click();await expect(page.locator('#completion')).toBeVisible();
+}
+export async function screenshot(page,info,name,width,height){
+  await page.setViewportSize({width,height});expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth)).toBe(true);
+  await page.screenshot({path:info.outputPath(name+'.png'),fullPage:true});
+}

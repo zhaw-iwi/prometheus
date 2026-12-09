@@ -17,6 +17,36 @@ public class StudyEvidence {
         public Display(UUID eventId,String clientTime){this(eventId,clientTime,null);}
     }
     public record ClientEvent(UUID id,String type,String clientTime,String code) {}
+    public record Movement(UUID eventId,String disposition,String gesture,String rendererVersion,String startedAt,String endedAt,
+            int frames,int viewportWidth,int viewportHeight) {}
+    /** A browser rendering report is technical evidence, never a claim of human perception. */
+    @Transactional
+    public void movement(String token,Movement report){
+        var attempt=sessions.require(token,true);open(attempt);
+        if(report==null || report.eventId()==null || report.disposition()==null || report.gesture()==null
+                || !Set.of("RENDERED","DETAILS","HIDDEN","REDUCED_MOTION","UNAVAILABLE","INTERRUPTED").contains(report.disposition())
+                || !Set.of("ACKNOWLEDGE","POLITE").contains(report.gesture()) || !"valerian-movement-v1".equals(report.rendererVersion())
+                || report.frames()<0 || report.frames()>1000 || report.viewportWidth()<1 || report.viewportWidth()>20000
+                || report.viewportHeight()<1 || report.viewportHeight()>20000)
+            throw failure(HttpStatus.BAD_REQUEST,"Invalid movement report");
+        clientTime(report.startedAt());clientTime(report.endedAt());
+        long elapsed=java.time.Duration.between(Instant.parse(report.startedAt()),Instant.parse(report.endedAt())).toMillis();
+        if(elapsed<0 || elapsed>10000 || "RENDERED".equals(report.disposition())&&(report.frames()<2 || elapsed<80))
+            throw failure(HttpStatus.BAD_REQUEST,"Invalid movement timing");
+        var event=events(records.findByAttemptIdOrderByRecordedAt(attempt.id)).get(report.eventId().toString());
+        if(event==null || !Event.TYPE_ASSISTANT_BEHAVIOUR_PLAN.equals(event.path("type").asText()))
+            throw failure(HttpStatus.NOT_FOUND,"Unknown generated study response");
+        var plan=recorder.parse(event.path("payload").asText());
+        if(!report.gesture().equals(plan.path("nonVerbal").path("gesture").asText()))
+            throw failure(HttpStatus.CONFLICT,"Movement does not match the canonical plan");
+        String key="movement:"+report.eventId();var data=json.valueToTree(report);
+        var prior=records.findByAttemptIdAndRecordKey(attempt.id,key);
+        if(prior.isPresent()){
+            if(!recorder.parse(prior.get().payload).equals(data))throw failure(HttpStatus.CONFLICT,"Movement report already saved");
+            return;
+        }
+        recorder.append(attempt.id,key,"MOVEMENT",data);
+    }
     public enum NavigationKind { DISPLAY, INSPECT, DISCUSS, CANCEL }
     public enum MapStage { Explore, Develop, Agree, Try, Reflect }
     public record Navigation(UUID id,NavigationKind type,String clientTime,MapStage stage,MapStage inspectedStage,

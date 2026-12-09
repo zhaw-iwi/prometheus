@@ -1,7 +1,7 @@
 import {loadVisualModels} from './camera-models.js';
 
 const signs={Thumb_Up:'THUMBS_UP',Thumb_Down:'THUMBS_DOWN',Open_Palm:'OPEN_PALM'};
-/** A consumed gesture needs a neutral release, including across question/revision/reconnect boundaries. */
+/** A consumed gesture needs a neutral release, including across round/revision/reconnect boundaries. */
 export class SignEdge {
   constructor(){this.reset();}
   reset(){this.armed=false;this.release=0;this.sign=null;this.frames=0;this.scope=null;}
@@ -36,7 +36,7 @@ export class StudyCamera {
       this.onStatus('Loading face, person and hand detectors…',false);
       models=await this.models();
       if(epoch!==this.epoch){models.close();return;}
-      this.detectors=models;this.running=true;this.starting=false;this.edge.reset();this.previousCount=undefined;this.countFrames=0;this.count=null;this.lastVideoTime=-1;this.lastFrameAt=performance.now();
+      this.detectors=models;this.running=true;this.starting=false;this.edge.reset();this.neutralFrames=0;this.previousCount=undefined;this.countFrames=0;this.count=null;this.lastVideoTime=-1;this.lastFrameAt=performance.now();
       this.onStatus('Camera and all three detectors are running.',true);void this.loop(epoch);
     }catch(error){
       if(epoch!==this.epoch)return;
@@ -54,8 +54,10 @@ export class StudyCamera {
         // Extra people suppress disclosure immediately. Absence/return need three frames.
         if(frame.humanCount>=2||this.countFrames>=3)this.count=frame.humanCount;
         const confidence=this.canSubmitSign()?frame.gestureConfidence:0;
-        const sign=this.edge.sample(frame.gesture,confidence,scope,frame.handPresent??frame.gesture!=null);
-        this.onFrame({...frame,humanCount:this.count,observedAt,sign});
+        const handPresent=frame.handPresent??frame.gesture!=null;
+        this.neutralFrames=handPresent?0:Math.min(100,this.neutralFrames+1);
+        const sign=this.edge.sample(frame.gesture,confidence,scope,handPresent);
+        this.onFrame({...frame,humanCount:this.count,handPresent,neutralFrames:this.neutralFrames,observedAt,sign});
       }
       else if(performance.now()-this.lastFrameAt>5000){this.stop('The camera stopped supplying frames. Select Start camera to retry.');return;}
     }catch{if(epoch===this.epoch)this.stop('A visual detector stopped. Select Start camera to retry.');return;}

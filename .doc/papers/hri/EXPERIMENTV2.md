@@ -146,3 +146,38 @@ Use `--database-properties target/experimentv2/mysql-admin.properties` locally.
 Never commit that file. Portable verification accepts an equivalent local admin
 configuration, not the live or developer database. Source builds are isolated
 under each runner's artifact directory.
+
+## Visual clue and movement delivery
+
+The browser uses the existing Valerian detector families, the shared camera
+preview and the shared Robot renderer. A locally recognised hand category is
+not itself a delivered clue request. Two neutral camera frames authorize a
+server release marker for the current context; three stable recognised frames
+at confidence at least 0.65 may then consume it once. The server binds the cue
+to mode, accepted revision, round and capture ID, checks freshness (15 seconds,
+with at most two seconds of forward clock skew), and rejects duplicate
+observation IDs. Changing rounds or accepting revised terms requires a new
+release captured after acceptance. A wrong supported sign consumes that edge
+but spends no turn/clue and requests a release/retry. Unrecognised or low
+confidence hands do not count as a release.
+
+Conversation demonstrations record preparation evidence without starting a
+round. An agreed L2/L3 clue sign supplies one curated clue. L3 adds the accepted
+ACKNOWLEDGE or POLITE gesture to that same canonical BehaviourPlan. Typed route
+switching preserves the item, spent budget and clue history and closes camera
+clues for that round; explicit new rounds reset the player's route preference.
+L1 rejects camera observations during its game. Permission, recognition,
+delivery and graphics status remain distinct in the UI.
+
+A movement report references the canonical scoped event and renderer version
+`valerian-movement-v1`. RENDERED requires two changing animation samples drawn
+at least 16 ms apart, at least 80 ms after receipt, with a live WebGL renderer,
+Robot view, the complete stage in the viewport, a visible document, no study
+dialog covering it, and reduced motion disabled. The two samples differ in
+animation amplitude; a static history pose cannot satisfy the condition.
+Reports separately retain DETAILS, HIDDEN, REDUCED_MOTION, UNAVAILABLE or
+INTERRUPTED. Server validation and idempotence bind the report to its original
+planned gesture. This is browser-reported technical rendering evidence, not
+proof that a participant perceived or understood the movement. Canonical terms
+promise movement alongside the clue; unsupported before-clue timing requires
+clarification rather than a hidden ordering promise.

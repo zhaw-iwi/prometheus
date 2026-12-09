@@ -2132,7 +2132,11 @@ view, with Details as a fallback. Private task/guide/form controls stay separate
 from the robot conversation. Pending submissions retain their identity across
 reload; recovery checks receipts without repeating inference or animation.
 The dedicated host serves those shared assets but closes generic cockpit routes.
-Camera-to-clue grounding and arena execution/scoring are subsequent milestones.
+Camera-to-clue grounding is implemented: a fresh released/stable sign under the
+accepted round and revision can deliver one clue, with its agreed digital
+acknowledgement. Typed route switching preserves the round. Rendering reports
+separate visible movement from hidden/Details/reduced-motion/graphics fallback.
+Arena execution/scoring remain subsequent milestones.
 No questionnaire follows arena feedback.
 
 Private answers and predictions remain separate from agent instructions. A

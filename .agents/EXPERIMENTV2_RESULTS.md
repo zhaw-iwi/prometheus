@@ -175,3 +175,66 @@ Actual verification:
 The camera-to-clue and movement-receipt paths are M4/M5. No physical camera,
 human motion legibility, deployed capacity or recruitment qualification is
 claimed. Arena execution and scoring remain later milestones.
+
+## M4 - scoped camera clues and visible acknowledgement
+
+Replaced the former SIGN_ANSWERS/CONTEXT_CHECKIN activities, contracts, task
+executors and tests with the care-game sign path. Neutral release evidence
+creates a server capture marker under the current round/accepted revision;
+one stable recognised cue consumes it. Wrong signs, stale scopes, duplicate
+observations and held hands cannot spend another clue. Demonstration evidence
+never starts a round. L1 play rejects visual input. Switching to typing closes
+camera clues while retaining the secret, round and spent budget.
+
+An agreed L3 cue emits one canonical clue-plus-gesture BehaviourPlan. Explicit
+Conversation movement demonstrations use the same renderer without game spend.
+Unsupported before-clue timing is clarified. The shared Robot view reports
+RENDERED only after two changing visible WebGL animation samples under the
+versioned conditions in the pilot contract. Details, reduced motion, unavailable
+graphics, hidden views and interrupted playback are separate outcomes. Reports
+are scoped, canonical-event-bound and immutable, and do not establish human
+perception. The dedicated participant UI has no manual observation injection.
+
+Actual verification:
+
+- `CareGameTest` (7), `CareGameSignTest` (7),
+  `CoordinationLifecycleUnitTest` (9), `CoordinationRevisionUnitTest` (11), and
+  `StudyCockpitBoundaryTest` (1): **35 passed** in
+  `target/gptlive-acceptance-8db75f8cf6/`. Its three L1/operator browser journeys
+  also passed after the camera transport changes. An earlier 13-case game/sign
+  unit run passed before adding the unsupported-timing clarification case.
+- `CareGameCameraIntegrationTest` (3) and `CareGameIntegrationTest` (4):
+  **7 passed**, twice, on disposable MySQL; latest combined camera run is
+  `target/gptlive-acceptance-ebd0d549d8/`. This covers one clue/one response,
+  request retry, held-cue rejection, recording failure rollback without consuming
+  the release, scoped movement reports, typed switching and withdrawal/L1 fences.
+- **21 JS units passed**: six camera lifecycle/edge cases and fifteen existing
+  renderer/model cases (`node --test tests/js/hri/camera.test.mjs
+  tests/js/embodiment/*.test.mjs`).
+- **Seven ordinary embodiment browser cases passed** in
+  `target/gptlive-acceptance-5fd739eab9/`, including real WebGL, hidden/history
+  replay semantics, native speech preservation, reduced motion, narrow/maximized
+  views, detached windows and unavailable-graphics fallback.
+- Three generated-camera browser journeys passed in
+  `target/gptlive-acceptance-ebd0d549d8/`: L2 demonstration then wrong/unrecognised
+  cue/release/correct clue/held cue; L3 visible movement and saved receipt;
+  reduced-motion/Details demonstration fallback. Both game journeys reload
+  without animation replay, switch to typing within the same round, finish and
+  lock post. The frames and detector results are disclosed synthetic fixtures;
+  they exercise the actual browser pipeline, transport and WebGL renderer.
+- The initial camera run (`target/gptlive-acceptance-4fbdc59cc3/`) exposed an
+  L2 refresh race: input reopened before the new server cursor was loaded. The
+  client now keeps the lock through refresh and drains queued refreshes before
+  resolving them. All three subsequent camera journeys passed.
+
+Final camera browser run `target/gptlive-acceptance-b95e964e04/` passed all
+three journeys after the UI status/copy cleanup, with both Robot and Details
+captures at 1366x768 and 390x844 and reduced-motion fallback at both sizes.
+Reviewed those view combinations across the camera runs, including the live
+acknowledgement frame; the latest captures are under that run's `browser-false/`
+journey directories. Obsolete v7-v9 camera screenshot baselines were removed.
+
+Physical detector accuracy and human movement legibility remain unverified.
+The real-detector network smoke was updated to V2 but has not been run here.
+M5 extends interrupted-delivery verification; M6 adds the complete research
+analysis/export and arena evidence. No paid provider calls have been made.

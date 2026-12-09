@@ -45,7 +45,7 @@ class StudyRestartIntegrationTest {
             agent=first.getBean(StudyAttemptRepository.class).findById(id).orElseThrow().agentId;
             var turns=first.getBean(StudyTurns.class);
             long cursor=0;
-            if (sessions.page(token).camera()) cursor=turns.vision(token,new StudyTurns.VisionRequest(UUID.randomUUID(),0,1,"neutral",0.9,java.time.Instant.now().toString())).committedTurn();
+            if (sessions.page(token).camera()) cursor=turns.vision(token,new StudyTurns.VisionRequest(UUID.randomUUID(),0,1,"neutral",0.9,java.time.Instant.now().toString(),null,null,null)).committedTurn();
             receiptCount=(int)cursor+1;
             request=new StudyTurns.Request(UUID.randomUUID(),cursor,"What is our current state?");
             var result=turns.submit(token,request);
