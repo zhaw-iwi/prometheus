@@ -251,7 +251,7 @@
   "post": [
     {
       "id": "post.umux.capabilities",
-      "prompt": "This system?s capabilities meet my requirements.",
+      "prompt": "This system's capabilities meet my requirements.",
       "kind": "rating7",
       "optional": true
     },

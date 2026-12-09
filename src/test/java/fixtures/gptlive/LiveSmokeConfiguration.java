@@ -38,7 +38,11 @@ public class LiveSmokeConfiguration {
                 }
                 ch.zhaw.prometheus.logging.ActivityTrace.inference(request.requestId(), request.purpose().name(), "fixture-model", "low", 10, 5, 1);
                 String prompt = request.messages().stream().map(PromptMessage::getContent).reduce("", (a, b) -> a + "\n" + b);
-                if (prompt.contains("STUDY_GUESSING_MOVE:")) return provider.gameReply;
+                if (prompt.contains("CARE_GAME_INPUT:")) {
+                    String turn=request.messages().getLast().getContent();
+                    if(provider.studyScript.containsKey(turn))return provider.studyScript.get(turn);
+                    throw new IllegalStateException("Unscripted care game input");
+                }
                 if (prompt.contains("You are the Coordination Assistant in an English text-based research study.")) {
                     for(var message:request.messages()){
                         String content=message.getContent();int at=content.lastIndexOf("\n{\"currentUserTurn\":");

@@ -2126,7 +2126,14 @@ eligible for optional arena work after completion; no agreement can still finish
 the questionnaire. The robot-secret CARE_GAME executor is implemented through the shared graph.
 It preserves progress across pause and accepted rule changes, answers from
 curated facts, bounds clues and guesses, and fences pending output on stop.
-Arena execution/scoring and the shared cockpit are subsequent milestones. No questionnaire follows arena feedback.
+The study and ordinary Valerian now mount the same camera-preview, text-conversation
+and behaviour-board components. Study mode fixes Text input and starts in Robot
+view, with Details as a fallback. Private task/guide/form controls stay separate
+from the robot conversation. Pending submissions retain their identity across
+reload; recovery checks receipts without repeating inference or animation.
+The dedicated host serves those shared assets but closes generic cockpit routes.
+Camera-to-clue grounding and arena execution/scoring are subsequent milestones.
+No questionnaire follows arena feedback.
 
 Private answers and predictions remain separate from agent instructions. A
 prediction or explicit unsure/skip is bound to each reviewed draft before chat

@@ -26,7 +26,8 @@ public class StudyWebDeployment implements WebMvcConfigurer {
                 }
                 return false;
             }
-        }).excludePathPatterns("/hri-study/**", "/api/study/**", "/admin/study/**", "/actuator/health", "/error")
+        }).excludePathPatterns("/hri-study/**", "/api/study/**", "/admin/study/**", "/actuator/health", "/error",
+                "/valerian/components/views.js", "/valerian/components/templates.js", "/valerian/embodiment/**", "/valerian/hand/**")
                 .order(Ordered.HIGHEST_PRECEDENCE);
     }
 }

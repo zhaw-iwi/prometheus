@@ -75,6 +75,13 @@ and regulation diagnostics remain future work.
 
 ### Current milestone state
 
+- Experiment V2 M3 (9 December 2026): the participant now uses the same
+  camera-preview, text-conversation and behaviour-board components as ordinary
+  Valerian. Private preparation/guide/checkpoints, Robot default, durable send
+  recovery and dedicated-host boundaries are verified by three study browser
+  journeys, four HTTP/MySQL cases, fifteen renderer units and focused ordinary
+  cockpit checks. M0-M3 are complete; M4 adds grounded signs and acknowledgement.
+  Evidence and reviewed screenshot paths: `.agents/EXPERIMENTV2_RESULTS.md`.
 - Experiment V2 M2 (9 December 2026): robot-secret CARE_GAME now executes in
   the shared Coordination graph with curated truthful answers, bounded clues,
   final-turn success, immutable round identity across accepted revisions and

@@ -3,7 +3,7 @@ import {EmbodimentState} from './model.js';
 const preference='valerian.behaviourView';
 const state=new EmbodimentState();
 let root,stage,canvas,status,summary,display,renderer,loading,frame,resizeObserver;
-let mode='details',failed=false,disposed=false;
+let mode='details',failed=false,disposed=false,configuration={};
 let poseRendered=null;
 const reduced=matchMedia('(prefers-reduced-motion: reduce)');
 function stored() {try{return localStorage.getItem(preference)==='robot'?'robot':'details';}catch{return 'details';}}
@@ -30,10 +30,12 @@ function caption() {
       for(const [key,name] of Object.entries(names))if(d[key]!=null&&typeof d[key]!=='object') {
         const text=document.createElement(key==='title'?'strong':'p');text.textContent=(name?name+': ':'')+String(d[key]);display.append(text);
       }
-      const details=document.createElement('details'),heading=document.createElement('summary'),content=document.createElement('pre');
-      heading.textContent='Display data';content.textContent=JSON.stringify(d,null,2);details.append(heading,content);display.append(details);
-      // Unknown payloads have no readable summary: expose all data immediately.
-      details.open=display.children.length===2;
+      if(configuration.rawDisplay!==false){
+        const details=document.createElement('details'),heading=document.createElement('summary'),content=document.createElement('pre');
+        heading.textContent='Display data';content.textContent=JSON.stringify(d,null,2);details.append(heading,content);display.append(details);
+        // Ordinary cockpit diagnostics can inspect an unfamiliar display payload.
+        details.open=display.children.length===2;
+      }
     }
   }
 }
@@ -83,12 +85,13 @@ function setMode(next,persist=true) {
   mode=next==='robot'&&!failed?'robot':'details';root.dataset.behaviourView=mode;
   for(const button of root.querySelectorAll('[data-embodiment-mode]'))button.setAttribute('aria-pressed',String(button.dataset.embodimentMode===mode));
   stage.parentElement.hidden=mode!=='robot';
-  if(persist)try{localStorage.setItem(preference,mode);}catch{/* private storage is optional */}
+  if(persist&&configuration.persist!==false)try{localStorage.setItem(preference,mode);}catch{/* private storage is optional */}
   refresh();if(mode==='robot')void load();
 }
 function storage(event) {if(event.key===preference)setMode(stored(),false);}
-function init() {
+function init(options={}) {
   if(root)return;
+  configuration=options;
   root=document.querySelector('[data-testid="behaviour-state-board"]');
   stage=document.getElementById('embodiment_stage');canvas=document.getElementById('embodiment_canvas');
   status=document.getElementById('embodiment_status');summary=document.getElementById('embodiment_summary');
@@ -103,7 +106,8 @@ function init() {
   });
   resizeObserver=new ResizeObserver(refresh);resizeObserver.observe(stage);
   document.addEventListener('visibilitychange',refresh);reduced.addEventListener('change',refresh);
-  window.addEventListener('storage',storage);caption();setMode(stored(),false);
+  if(configuration.persist!==false)window.addEventListener('storage',storage);
+  caption();setMode(configuration.defaultMode??stored(),false);
 }
 function receive(plan,options={}) {
   if(disposed)return;

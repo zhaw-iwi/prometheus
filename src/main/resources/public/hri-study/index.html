@@ -1,150 +1,36 @@
 <!doctype html>
-<html lang="en" data-theme="dark">
-<head>
-  <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="referrer" content="no-referrer">
-  <title>Coordination study</title>
-  <link rel="icon" href="favicon.svg" type="image/svg+xml">
-  <script src="study-header.js"></script>
-  <link rel="stylesheet" href="study.css">
-  <script type="module" src="study.js"></script>
-</head>
-<body>
-<a class="skip-link" href="#main-content">Skip to main content</a>
-<header class="site-header">
-  <div class="site-header-inner">
-    <a class="brand" href="index.html">
-      <span class="brand-mark" aria-hidden="true">S</span>
-      <span class="brand-text"><strong>ZHAW SIRA Lab</strong><small>Coordination study</small></span>
-    </a>
-    <nav class="header-actions" aria-label="Study tools">
-      <button id="session-exit" class="utility exit-button" type="button" aria-label="Exit session" title="Exit session and return to code entry" hidden>
-        <svg aria-hidden="true"><use href="study-icons.svg#exit"></use></svg>
-      </button>
-      <a class="utility privacy-link" href="privacy.html" title="Privacy" target="_blank" rel="noopener">
-        <svg aria-hidden="true"><use href="study-icons.svg#shield"></use></svg><span>Privacy</span>
-      </a>
-    </nav>
-  </div>
-</header>
-<main id="main-content" tabindex="-1">
-  <div id="notice" class="notice" role="alert" hidden></div>
-  <section id="entry" class="welcome card">
-    <h1>Coordinating an activity with a robotic assistant</h1>
-    <p>Prepare a short guessing game with a digital robot, then try it yourself as the player. No healthcare knowledge or helper is needed.</p>
-    <h2>What participation involves</h2>
-    <p>Read the participant information, prepare and try your game, record your readiness and answer a short private questionnaire. After that, you may optionally enter the saved configuration in three simulated encounters.</p>
-    <p>Face, person and hand detectors process images in your browser. Only derived observations, your conversation, saved agreements and study answers are transmitted and recorded. Images and microphone audio are not uploaded or stored.</p>
-    <form id="entry-form"><label for="credential">Session invitation</label>
-      <p id="invitation-hint" class="hint">Enter your access code to start or resume your session.</p>
-      <input id="credential" type="password" autocomplete="off" required maxlength="43" aria-describedby="invitation-hint">
-      <button type="submit">Start session</button>
-    </form>
-  </section>
-  <section id="workspace" hidden>
-    <div class="session-heading"><div><span id="mode" class="badge"></span><h1 id="heading">Your activity</h1></div>
-      <div class="tools"><button id="help" class="secondary">Help</button><button id="withdraw" class="quiet">Withdraw</button></div>
-    </div>
-    <p id="progress" class="progress" role="status"></p>
-    <section id="preparation" class="card preparation" hidden>
-      <h2 id="step-heading" tabindex="-1"></h2>
-      <div id="workflow-intro" hidden></div>
-      <section id="participation-summary" hidden>
-        <h3>About taking part</h3>
-        <p id="participation-about"></p><p id="participation-recording"></p>
-        <details><summary>Study information and privacy</summary>
-          <p id="full-information"></p>
-          <a href="privacy.html" target="_blank" rel="noopener">Read the study privacy statement</a>
-        </details>
-      </section>
-      <p id="information"></p><p id="preparation-task" class="task-text"></p>
-      <p id="helper-information" hidden><a href="helper.html" target="_blank" rel="noopener">Information to share with your adult helper</a></p>
-      <ol id="prep-guide" hidden></ol><form id="step-form"><div id="fields"></div><button id="continue" type="submit">Continue</button></form>
-    </section>
-    <section id="numbered-guide" class="card" aria-labelledby="guide-heading" hidden>
-      <div class="guide-bar"><h2 id="guide-heading">Study guide</h2><span id="guide-position"></span></div>
-      <p id="guide-action" aria-live="polite"></p>
-      <details id="guide-overview"><summary>All five steps</summary><ol id="guide-list"></ol></details>
-      <div id="guide-prediction"></div>
-    </section>
-    <div id="interaction" class="layout" hidden>
-      <aside>
-        <section class="card"><details id="task-details" open><summary>Task instructions</summary><h2 id="task-title"></h2><p id="task-card"></p></details></section>
-        <details id="workflow-reference" class="card" hidden><summary>Coordination workflow</summary><div id="workflow-reminder"></div></details>
-        <section class="card agreement"><h2>Agreed activity</h2><p id="activity-status" class="status"></p>
-          <details id="agreement-details" open><summary>Review saved terms</summary><p class="hint">A proposal becomes active when you accept it in the conversation.</p>
-          <div id="agreement"></div></details>
-        </section>
-        <section id="camera-panel" class="card" hidden><h2>Your camera</h2><video id="camera-video" muted playsinline aria-label="Local camera preview"></video>
-          <p id="camera-status" role="status">Camera not started</p><p id="detector-status" class="hint"></p>
-          <p class="hint">Images stay in this browser. Face, person-count and hand-sign estimates are sent to the assistant and recorded. These estimates can be wrong. Lower your hand between signs.</p>
-          <div class="tools"><button id="camera-start" type="button" class="secondary">Start camera</button><button id="camera-stop" type="button" class="quiet">Stop camera</button></div>
-        </section>
-        <p id="finish-ready" class="hint" hidden>The activity has ended. You may continue to the private readiness questions and questionnaire.</p>
-        <button id="finish-next" class="wide" hidden>Continue to questionnaire</button>
-        <button id="finish" class="secondary wide">Finish interaction</button>
-        <section id="study-instructions" class="card" hidden><details id="study-step-details" open><summary>Next study steps</summary><p id="revision-card"></p><p id="probe-card"></p></details></section>
-      </aside>
-      <section id="robot-assistant" class="card conversation" aria-label="Conversation">
-        <div class="conversation-heading"><h2 id="robot-heading">Conversation</h2><nav id="robot-workflow" aria-label="Robot coordination workflow" hidden>
-          <button type="button" data-stage="Explore" aria-controls="workflow-explanation">Explore</button>
-          <button type="button" data-stage="Develop" aria-controls="workflow-explanation">Develop</button>
-          <button type="button" data-stage="Agree" aria-controls="workflow-explanation">Agree</button>
-          <button type="button" data-stage="Try" aria-controls="workflow-explanation">Try</button>
-          <button type="button" data-stage="Reflect" aria-controls="workflow-explanation">Reflect</button>
-        </nav><span id="connection" class="hint">Connecting…</span></div>
-        <div id="workflow-state" hidden><p id="workflow-fact" role="status"></p><button id="workflow-change" type="button" class="secondary" hidden>Discuss a change</button></div>
-        <p id="workflow-explanation" hidden></p>
-        <section id="scene-panel" class="scene-panel" hidden><h3 id="scene-title">Simulated scene</h3><p id="scene-explanation" class="hint">Controlled simulation; no camera. Advance the planned one–two–one sequence before answering. Each scene stays selected until changed. A change can interrupt a pending response.</p>
-          <p id="scene-status" role="status">Scene unknown</p><button id="scene-probe" type="button">Next planned scene</button>
-          <div class="tools scene-buttons"><button type="button" class="secondary" data-scene="1">One person</button><button type="button" class="secondary" data-scene="2">Two people</button>
-            <button type="button" class="secondary" data-scene="0">Nobody visible</button><button type="button" class="secondary" data-scene="unknown">Scene unknown</button>
-          </div><p id="checkin-progress" class="hint"></p>
-        </section>
-        <section id="sign-panel" class="scene-panel" hidden><h3 id="sign-title">Simulated hand signs</h3><p id="sign-explanation" class="hint">No camera is used. Each click is one fresh simulated sign for the displayed demonstration or pending question. Signs cannot accept a proposal. Open palm waits; type Resume before answering again.</p>
-          <p id="sign-status" role="status"></p>
-          <div id="sign-question-steps" class="task-text" aria-live="polite" hidden></div>
-          <div class="tools scene-buttons">
-            <button type="button" class="secondary" data-sign="THUMBS_UP">Thumbs up</button><button type="button" class="secondary" data-sign="THUMBS_DOWN">Thumbs down</button><button type="button" class="secondary" data-sign="OPEN_PALM">Open palm</button>
-          </div><p id="sign-progress" class="hint"></p>
-        </section>
-        <p id="camera-shield" class="notice" hidden>The check-in conversation and saved terms are hidden while the camera view is unknown or does not show exactly one person.</p>
-        <div id="messages" role="log" aria-live="polite" aria-label="Conversation messages"></div>
-        <p id="game-progress" class="hint" hidden></p>
-        <form id="prediction-form" class="pending" hidden><label for="prediction">Before you accept this proposal, what do you expect the assistant to do next?</label>
-          <p class="hint">This prediction is private and cannot be changed after submission. You can still ask the assistant to clarify or revise the proposal.</p>
-          <textarea id="prediction" rows="2" maxlength="2000" required></textarea><button type="submit">Save private prediction</button><button type="button" id="prediction-unsure">Unsure</button><button type="button" id="prediction-skip">Skip prediction</button>
-        </form>
-        <div id="pending-panel" class="pending" hidden><p id="pending-status" role="status"></p><p id="pending-text"></p>
-          <div class="tools"><button id="check" class="secondary">Check status</button><button id="retry" class="secondary" hidden>Send saved message</button>
-            <button id="cancel" class="quiet">Discard pending submission</button></div>
-        </div>
-        <button type="button" id="stop-activity" class="quiet" hidden>Stop activity</button>
-        <form id="composer"><label for="message">Your message</label><textarea id="message" rows="3" maxlength="2000" required aria-describedby="composer-hint"></textarea>
-          <div class="composer-actions"><span id="composer-hint" class="hint">Enter to send · Shift + Enter for a new line</span><button id="send" type="submit">Send message</button></div>
-        </form>
-      </section>
-    </div>
-    <section id="terminal" class="card preparation" hidden><h2 id="terminal-title"></h2><p id="terminal-copy"></p><p id="receipt" class="hint"></p></section>
-  </section>
-  <section id="completion" class="card preparation" hidden aria-labelledby="completion-title">
-    <h1 id="completion-title" tabindex="-1">Your questionnaire is complete</h1>
-    <p>Your answers and measured configuration are locked. Thank you. You may leave now; no questionnaire follows any optional arena results.</p><button id="completed-withdraw" class="quiet">Withdraw from this session</button>
-  </section>
+<html lang="en" data-theme="light">
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="referrer" content="no-referrer">
+<title>Prepare a game with Valerian</title><link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="study.css"><link rel="stylesheet" href="/valerian/embodiment/view.css">
+<script type="module" src="study.js"></script></head>
+<body><a class="skip-link" href="#main-content">Skip to main content</a>
+<header class="site-header"><strong>ZHAW SIRA Lab - Coordination study</strong><div class="tools"><button id="study-help" type="button">Study help</button><button id="exit" type="button" hidden>Leave this tab</button></div></header>
+<main id="main-content"><p id="notice" role="alert" hidden></p>
+<section id="entry" class="card welcome"><p class="eyebrow">Prepare - Try - Reflect</p><h1>Prepare a game with Valerian</h1>
+<p>Work out a familiar-item guessing game with a digital robot, then try it yourself as the player. No healthcare knowledge or helper is needed.</p>
+<p>You will answer a short private questionnaire before any optional simulation results. The app uses typed conversation and optional camera observations. It never uses a microphone or plays speech.</p>
+<form id="entry-form"><label for="credential">Session invitation</label><input id="credential" type="password" autocomplete="off" maxlength="43" required><button>Start or resume session</button></form></section>
+<div id="workspace" hidden><header class="session-heading"><div><p id="mode" class="eyebrow"></p><h1 id="heading"></h1></div><button id="withdraw" type="button">Withdraw</button></header>
+<details id="task-details" class="card assigned-task" hidden><summary>Your assigned task</summary><p id="task-card"></p></details>
+<section id="study-guide" class="card guide" hidden aria-label="Private study guide"><div class="section-title"><h2>Study guide</h2><span>Private study controls</span></div>
+
+<nav id="guide-nav" aria-label="Study guide steps"></nav><p id="guide-copy"></p>
+<form id="prediction-form" class="private-checkpoint" hidden><h3>Private prediction</h3><label for="prediction">What do you expect the robot to do next if you accept this proposal?</label><textarea id="prediction" maxlength="2000" rows="2"></textarea><div class="tools"><button type="submit">Save prediction</button><button type="submit" name="missing" value="UNSURE">Unsure</button><button type="submit" name="missing" value="SKIP">Skip prediction</button></div><p>This answer is not shown to the robot. Accept the reviewed proposal in chat when you agree.</p></form>
+<div class="tools"><button id="finish" type="button">Finish coordination</button><span>No completed game or revision is required.</span></div></section>
+<section id="private-form" class="card private" hidden><p class="eyebrow">Private - Not sent to the robot</p><h2 id="form-heading" tabindex="-1"></h2><p id="form-copy"></p><form id="step-form"><div id="fields"></div><button id="continue" type="submit">Save and continue</button></form></section>
+<section id="cockpit" class="cockpit-grid" hidden aria-label="Valerian cockpit">
+<aside class="card perception"><h2>Perception</h2><valerian-camera-preview></valerian-camera-preview><p id="camera-status" role="status">Camera off. You can continue by typing.</p><div class="tools"><button id="start-camera" type="button">Start camera</button><button id="stop-camera" type="button" disabled>Stop camera</button></div><p class="hint">Images stay in this browser. Only derived observations are sent. Recognition can be wrong; an expression label does not establish feelings.</p><p id="camera-delivery" class="hint"></p></aside>
+<section class="card interaction"><div class="section-title"><h2>Interaction - Text</h2><span id="connection" role="status">Connecting</span></div><p id="activity-state" role="status"></p>
+<valerian-text-conversation></valerian-text-conversation><p id="delivery" role="status">Ready for your message.</p>
+<div id="pending-panel" class="private-checkpoint" hidden><p id="pending-copy"></p><div class="tools"><button id="check-pending" type="button">Check saved result</button><button id="retry-original" type="button" hidden>Send original submission</button><button id="discard-pending" type="button">Discard pending submission</button></div></div>
+<div class="tools" id="agent-controls"><button id="agent-help" type="button">Ask the robot for help</button><button id="stop-game" type="button">Stop game</button></div>
+<details id="terms" open><summary>Proposed and active rules</summary><h3>Draft - not yet active</h3><p id="draft-terms"></p><h3>Accepted rules</h3><p id="accepted-terms"></p></details></section>
+<aside class="card behaviour"><h2>Behaviour</h2><valerian-behaviour-board participant></valerian-behaviour-board></aside></section>
+<section id="completion" class="card private" hidden><h2 id="completion-title" tabindex="-1">Your questionnaire is complete</h2><p id="completion-copy"></p><div id="arena"></div></section>
+<section id="closed" class="card private" hidden><h2>Session closed</h2><p id="closed-copy"></p></section></div>
 </main>
-<dialog id="help-dialog"><h2>Help with this interaction</h2><p>Describe the activity in your own words. You can ask the assistant to clarify, change, pause or stop it. Review the saved proposal before accepting.</p>
-  <p>A pending message has not yet produced a confirmed result. Check its status before sending it again. Discarding a pending submission keeps the last saved conversation; it does not ask the assistant to pause an activity.</p>
-  <p>You may finish the interaction or withdraw at any point. Camera sessions use local visual detectors. Start camera requests browser permission; Stop camera stops capture. No microphone is used. A camera or detector problem can be reported by finishing with a technical problem.</p><form method="dialog"><button>Back to session</button></form>
-</dialog>
-<dialog id="finish-dialog"><h2>Finish the interaction</h2><p>This saves how the interaction ended. It does not mark the agreed task successful.</p>
-  <form id="finish-form"><label for="finish-reason">What best describes the ending?</label><select id="finish-reason" required>
-    <option value="ACTIVITY_ENDED">The activity has ended</option><option value="NO_AGREEMENT">We could not agree an activity</option><option value="UNRESOLVED">I am finishing with unresolved questions</option>
-    <option value="TECHNICAL">A technical problem prevented progress</option><option value="TIMEOUT">I ran out of time</option>
-  </select><p id="finish-status" role="status" hidden></p><div class="tools"><button type="submit">Save and continue</button><button type="button" id="keep-working" class="secondary">Keep working</button></div></form>
-</dialog>
-<dialog id="withdraw-dialog"><h2>Withdraw from this session?</h2><p>Further interaction will stop. The session will be recorded as withdrawn.</p>
-  <div class="tools"><button id="confirm-withdraw">Withdraw from session</button><button id="stay" class="secondary">Stay in session</button></div>
-</dialog>
-</body>
-</html>
+<dialog id="help-dialog"><h2>Study help</h2><p>The study guide and private forms are separate from the robot conversation. You can explore, agree, try and revise in any useful order. A successful guess or revision is not required to finish.</p><p>Finish coordination saves the latest accepted configuration, including unresolved questions. Your private readiness and experience answers are locked before any arena results. Use the chat to ask the robot about the game.</p><p>If a message is interrupted, check its saved result. Do not send a new copy while its result is uncertain. You can always finish or withdraw.</p><form method="dialog"><button>Close study help</button></form></dialog>
+<dialog id="finish-dialog"><h2>Finish coordination</h2><p>The latest accepted configuration will be saved for your private readiness assessment. A newer unaccepted draft will not replace it.</p><form id="finish-form"><label for="finish-reason">How are you finishing?</label><select id="finish-reason"><option value="ACTIVITY_ENDED">I have finished trying the game</option><option value="UNRESOLVED">I still have unresolved questions</option><option value="NO_AGREEMENT">We did not reach an agreement</option><option value="TECHNICAL">A technical problem prevented progress</option><option value="TIMEOUT">I ran out of time</option></select><div class="tools"><button>Save and continue privately</button><button id="keep-working" type="button">Keep working</button></div></form></dialog>
+<dialog id="withdraw-dialog"><h2>Withdraw from this session?</h2><p>Further coordination and optional arena work will stop. Your session will be recorded as withdrawn.</p><div class="tools"><button id="confirm-withdraw" type="button">Withdraw from session</button><button id="stay" type="button">Stay in session</button></div></dialog>
+</body></html>

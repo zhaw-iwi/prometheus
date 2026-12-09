@@ -39,7 +39,7 @@ Actual checks:
 
 No provider call, human collection, deployment or physical-device trial yet.
 
-## M1 ? invitation, private procedure and immutable primary checkpoint
+## M1 - invitation, private procedure and immutable primary checkpoint
 
 The only active material is `hri-cockpit-v1`, with cumulative L1/L2/L3 levels,
 plain-language mixed-population preparation and unchanged UMUX-Lite wording.
@@ -75,7 +75,7 @@ Old task-specific tests/harness selections will be replaced with those features;
 the historical all-study suite is not claimed as passing at this checkpoint.
 No provider spending or deployment occurred.
 
-## M2 ? robot-secret care game in the shared graph
+## M2 - robot-secret care game in the shared graph
 
 Added the strict CARE_GAME agreement, a persisted round executor and public
 allowlisted round projection. Extracted the existing shared cards unchanged for
@@ -120,3 +120,58 @@ Camera-to-clue grounding, digital movement delivery, the reduced shared cockpit
 and arena remain the next milestones. Curated facts and classification are a
 bounded game vocabulary, not open-domain factual reasoning. Physical camera,
 human understanding, recruitment and deployed capacity remain unverified.
+
+## M3 - shared invitation-bound cockpit
+
+Extracted Valerian's concrete camera preview, text conversation and behaviour
+board into shared custom elements and markup. Both ordinary and study entry
+points mount them. The study uses one camera and renderer, text-only transport,
+a Robot default independent of general preferences, and a Details fallback.
+The private assigned task is visible during intention/preparation; guide,
+prediction, finish, readiness and questionnaire controls remain outside the
+robot conversation. Raw event/display inspection is absent in participant mode.
+The dedicated study host serves the shared assets and closes generic routes.
+
+Replaced the old participant controller and task journeys. Pending text retains
+its original request identity and draft across reload. Receipt checks never
+resubmit automatically or animate recovered history. Canonical history renders
+inputs and replies in saved order. Finish/withdraw remain separate controls.
+Camera use is unavailable during L1 play. Ordinary Valerian retains its richer
+controls and diagnostics around the shared views.
+
+Actual verification:
+
+- Three real-app/disposable-MySQL Playwright journeys passed in
+  `target/gptlive-acceptance-0381c8813a/`: L1 proposal/prediction/acceptance/full
+  round/reload/readiness/post lock, aborted send/reload/same-identity recovery
+  and no-agreement finish, and three-level operator allocation/authorized erasure.
+  Assertions include guide clicks causing zero turns, foreign receipt and
+  operator-export denial, one acceptance, private task exposure, saved event
+  order, both behaviour views and immunity to saved audio/mode preferences.
+- Four HTTP/MySQL cases passed (`StudyCockpitBoundaryTest` and
+  `StudyV2ProcedureIntegrationTest`), artifacts
+  `target/gptlive-acceptance-ad63e3c35d/`. This includes dedicated static-asset
+  availability, generic-route closure and invitation/operator authentication.
+- Fifteen existing renderer JS unit tests passed with
+  `node --test tests/js/embodiment/*.test.mjs`.
+- Seven focused ordinary Valerian browser regressions passed with voice features
+  disabled in `target/gptlive-acceptance-a26ee15f32/`: initial history, live plan,
+  detached view, WebGL fallback, desktop/narrow service recovery and replay
+  deduplication. The detached-view case also passed with voice features enabled
+  in `target/gptlive-acceptance-6f818f8a09/`.
+- Reviewed the actual `cockpit-desktop.png` (1366x768 viewport) and
+  `cockpit-narrow.png` (390x844 viewport) under
+  `target/gptlive-acceptance-0381c8813a/browser-false/` in the first journey's
+  directory. They show the shared robot, separate guide, readable terms and no
+  horizontal overflow. The task collapses during coordination and the duplicate
+  written preview has bounded height to keep the robot reachable.
+- The first study run exposed a test race between private-form stages; explicit
+  stage waits fixed it. An intermediate review found premature reply rendering;
+  reading the canonical ordered events fixed it and gained a chronology assertion.
+  One ordinary detached-window test timed out during concurrent builds in
+  `target/gptlive-acceptance-fb87c3413e/`; both subsequent focused runs passed.
+  `git diff --check` and JS syntax checks passed. No paid provider calls.
+
+The camera-to-clue and movement-receipt paths are M4/M5. No physical camera,
+human motion legibility, deployed capacity or recruitment qualification is
+claimed. Arena execution and scoring remain later milestones.

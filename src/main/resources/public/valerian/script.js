@@ -338,8 +338,7 @@ function wireUi() {
   });
   document.getElementById("start_agent").addEventListener("click", startAgent);
   document.getElementById("reset_agent").addEventListener("click", resetAgent);
-  document.getElementById("send_text").addEventListener("click", sendTextInput);
-  document.getElementById("text_input").addEventListener("keydown", handleTextKeyDown);
+  document.querySelector("valerian-text-conversation").addEventListener("valerian-send", sendTextInput);
   document.getElementById("clear_messages").addEventListener("click", clearMessages);
   document.getElementById("clear_activity_log").addEventListener("click", clearActivityLog);
   document.getElementById("activity_log_wrap").addEventListener("change", (event) => {
@@ -2078,14 +2077,6 @@ async function resetAgent() {
   }
 }
 
-function handleTextKeyDown(event) {
-  if (event.key !== "Enter" || event.shiftKey) {
-    return;
-  }
-  event.preventDefault();
-  sendTextInput();
-}
-
 async function sendTextInput() {
   const input = document.getElementById("text_input");
   const text = input.value.trim();
@@ -2611,6 +2602,7 @@ function renderBehaviourPlan(plan, options = {}) {
   if (!plan || typeof plan !== "object") {
     return;
   }
+  document.querySelector("valerian-behaviour-board").details(plan, options);
   const capabilities = resolveInteractionCapabilities(state.agentInfo?.interactionProfile);
   globalThis.ValerianEmbodiment?.receive(plan, { ...options,
     modalities: capabilities.fallbackAll ? null : capabilities.supportedBehaviourModalities });
@@ -3830,6 +3822,7 @@ async function submitEmotionSample(label) {
 }
 
 function renderEmotionMetrics(emotion, faceScore = 0) {
+  document.querySelector("valerian-camera-preview")?.report({emotion: emotion?.emotion, confidence: emotion?.confidence});
   if (!emotion) {
     resetEmotionReport();
     return;
@@ -4455,6 +4448,7 @@ function deriveSocialSituation(tracked) {
 }
 
 function renderSocialMetrics(social, tracked = []) {
+  document.querySelector("valerian-camera-preview")?.report({humanCount: social?.humanCount ?? tracked.length});
   const view = social || { humanCount: 0, groupCount: 0, singletonCount: 0, largestGroupSize: 0, groups: [] };
   const people = Array.isArray(tracked) ? tracked : [];
   const humanCount = Number(view.humanCount || 0);
@@ -5795,23 +5789,11 @@ function renderLatestEvent(event) {
 function appendMessage(role, text, eventId = null, label = "") {
   if (eventId && state.seenConversationEvents.has(eventId)) return;
   if (eventId) state.seenConversationEvents.add(eventId);
-  const list = document.getElementById("messages");
-  const row = document.createElement("div");
-  row.className = `demo-message ${role}`;
-  const bubble = document.createElement("div");
-  bubble.className = "demo-bubble";
-  if (label) {
-    const heading = document.createElement("div"); heading.className = "small fw-semibold mb-1";
-    heading.textContent = label; bubble.append(heading);
-  }
-  const content = document.createElement("span"); content.textContent = text; bubble.append(content);
-  row.appendChild(bubble);
-  list.appendChild(row);
-  list.scrollTop = list.scrollHeight;
+  document.querySelector("valerian-text-conversation").appendMessage(role, text, eventId, label);
 }
 
 function clearMessages() {
-  document.getElementById("messages").innerHTML = "";
+  document.querySelector("valerian-text-conversation").clear();
   state.seenConversationEvents.clear();
 }
 
