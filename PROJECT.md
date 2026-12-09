@@ -75,6 +75,16 @@ and regulation diagnostics remain future work.
 
 ### Current milestone state
 
+- Experiment V2 M6A (9 December 2026): frozen post-questionnaire entries now
+  run through three independent resident encounters, with four isolated case
+  rounds, scoped simulated signs, durable steps and actual renderer delivery.
+  Participant entry shows the accepted revision and flags a newer draft.
+  Application-context restart preserves step/lease identity; withdrawal fences
+  late inference and delivery; erasure includes arena agents. Thirteen resident
+  and seven sign units plus five database/restart cases pass. The L3 controlled
+  renderer browser journey passes without audio. Detailed evidence:
+  `.agents/EXPERIMENTV2_RESULTS.md`. M6B adds criterion scoring, review,
+  participant results, optional ranking and exploratory re-entry.
 - Experiment V2 M6 (9 December 2026): V2 restricted exports now freeze and
   replay assigned capabilities, configuration, rehearsal, delivery, readiness,
   private forms and post lock. Participant-level analysis preserves unknown,

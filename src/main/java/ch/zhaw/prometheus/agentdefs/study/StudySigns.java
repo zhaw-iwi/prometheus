@@ -45,7 +45,8 @@ public final class StudySigns {
     }
     public static String rejection(Storage storage,JsonObject payload,Instant now){
         try{
-            if(!StudyVision.camera(payload) || payload.get("confidence").getAsDouble()<.65
+            boolean arena=arenaSource(storage,payload);
+            if(!(storage.containsKey(StudyVision.ARENA_CASE)?arena:StudyVision.camera(payload)) || payload.get("confidence").getAsDouble()<.65
                     || payload.get("stabilityFrames").getAsInt()<3)return "wrong_source";
             if(!ObservationEvidence.fresh(ObservationEvidence.observed(payload),now,15,2))return "stale_sign";
             var scope=scope(storage);if(scope==null || scope.get("captureId").isJsonNull())return "release_required";
@@ -63,8 +64,10 @@ public final class StudySigns {
         }catch(RuntimeException invalid){return "invalid_sign";}
     }
     public static void observe(Storage storage,Event event,Instant now){
-        if(!EVENT.equals(event.getType()) || !"study-camera".equals(event.getActor()))return;
-        var payload=JsonParser.parseString(event.getPayload()).getAsJsonObject();String rejected=rejection(storage,payload,now);
+        if(!EVENT.equals(event.getType()))return;
+        var payload=JsonParser.parseString(event.getPayload()).getAsJsonObject();
+        if(!(storage.containsKey(StudyVision.ARENA_CASE)?"arena-resident".equals(event.getActor())&&arenaSource(storage,payload):"study-camera".equals(event.getActor())))return;
+        String rejected=rejection(storage,payload,now);
         if(rejected!=null){storage.put(TaskMemory.REPLY,BehaviourPlan.speechOnly("That camera sign was not applied. Lower your hand, then try again or type your request.").toJsonObject());return;}
         var gate=gate(storage);gate.remove("captureId");gate.add("lastObservation",payload.deepCopy());
         if(!gate.has("consumed"))gate.add("consumed",new JsonArray());gate.getAsJsonArray("consumed").add(payload.get("observationId"));storage.put(KEY,gate);
@@ -83,6 +86,11 @@ public final class StudySigns {
             CoordinationMemory.record(storage,"SIGN_CLUE","EXECUTION",event,now);
         }
         storage.put(TaskMemory.REPLY,reply.toJsonObject());
+    }
+    private static boolean arenaSource(Storage storage,JsonObject payload){
+        return storage.containsKey(StudyVision.ARENA_CASE)&&payload.has("simulation")&&payload.get("simulation").getAsBoolean()
+                && "study.arena.resident".equals(text(payload,"source"))
+                && TaskMemory.text(storage,StudyVision.ARENA_CASE,"").equals(text(payload,"arenaCase"));
     }
     public static BehaviourPlan movement(BehaviourPlan plan,String gesture){
         if(!Set.of("ACKNOWLEDGE","POLITE").contains(gesture))throw new IllegalArgumentException("Unsupported movement");

@@ -9,7 +9,7 @@ import org.springframework.transaction.support.*;
 @Component
 public class StudyAgentRegistry {
     private final Set<UUID> privateAgents=ConcurrentHashMap.newKeySet();
-    public StudyAgentRegistry(StudyAttemptRepository attempts){privateAgents.addAll(attempts.agentIds());}
+    public StudyAgentRegistry(StudyAttemptRepository attempts,StudyArenaCaseRepository arena){privateAgents.addAll(attempts.agentIds());privateAgents.addAll(arena.agentIds());}
     public boolean contains(UUID id){return privateAgents.contains(id);}
     void forget(UUID id){privateAgents.remove(id);}
     public Set<UUID> ids(){return Set.copyOf(privateAgents);}

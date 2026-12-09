@@ -9,6 +9,7 @@ import ch.zhaw.prometheus.model.event.ObservationEvidence;
 /** Browser-derived observations, never images or evidence of a person's internal state. */
 public final class StudyVision {
     public static final String EVENT="obs.study.vision", ENABLED="study.camera", LATEST="study.vision";
+    public static final String ARENA_CASE="study.arenaCase";
     public static final Set<String> EXPRESSIONS=Set.of("neutral","happy","sad","angry","fearful","disgusted","surprised");
     private StudyVision() {}
     public static boolean enabled(Storage storage){return storage.containsKey(ENABLED)&&storage.get(ENABLED).getAsBoolean();}
@@ -26,6 +27,7 @@ public final class StudyVision {
         return "The current browser estimate reports "+observation.get("emotion").getAsString()+" (recognition confidence "+Math.round(observation.get("confidence").getAsDouble()*100)+"%). This does not establish your feelings or intentions.";
     }
     public static String guidance(Storage storage){
+        if(storage.containsKey(ARENA_CASE))return "\nThis is an arena case with a disclosed deterministic simulated resident. Signs are scoped simulated observations, not a participant camera. Reply in text; the digital renderer reports movement separately.";
         if(!enabled(storage))return "\nThis attempt uses disclosed controlled simulations, not a participant camera.";
         String context="unknown";
         if(storage.containsKey(LATEST)){

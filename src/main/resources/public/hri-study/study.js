@@ -2,6 +2,7 @@ import '/valerian/components/views.js';
 import '/valerian/embodiment/view.js';
 import {StudyCamera} from './camera.js';
 import {EvidenceOutbox} from './delivery.js';
+import {StudyArenaView} from './arena.js';
 
 const $=id=>document.getElementById(id);
 const chat=document.querySelector('valerian-text-conversation');
@@ -26,7 +27,7 @@ async function api(route,body,{method,signal,token=state.token}={}){
 }
 function report(type,code){if(state.token)void api('client-events',{id:crypto.randomUUID(),type,code,clientTime:new Date().toISOString()}).catch(()=>{});}
 function errorNotice(error){notice(error.message);if(error.status===401)leave();}
-function leave(){fenceOutput();state.epoch++;state.outbox?.close();state.busy=false;state.visionBusy=false;state.ending=false;state.pending=null;exposure.disconnect();stopStream();camera.stop();state.token=null;storage.set('hri-v2-session',null);$('workspace').hidden=true;$('entry').hidden=false;$('exit').hidden=true;chat.clear();state.rendered.clear();state.displayed.clear();globalThis.ValerianEmbodiment.clear();}
+function leave(){fenceOutput();arena.close();state.epoch++;state.outbox?.close();state.busy=false;state.visionBusy=false;state.ending=false;state.pending=null;exposure.disconnect();stopStream();camera.stop();state.token=null;storage.set('hri-v2-session',null);$('workspace').hidden=true;$('entry').hidden=false;$('exit').hidden=true;chat.clear();state.rendered.clear();state.displayed.clear();globalThis.ValerianEmbodiment.clear();}
 function terms(agreement){
   if(!agreement)return 'None saved.';
   const t=agreement.activity;if(!t)return agreement.goal;
@@ -78,7 +79,7 @@ function pageView(page){
   if(previous!==s.stage&&!$('private-form').hidden)formView(page);
   if(live){guide(page);void stream();}else{globalThis.ValerianEmbodiment.settle();stopStream();camera.stop('Camera off while completing private study steps.');}
   chat.hidden=!live&& !assessment;chat.querySelector('.input-row').hidden=!live;$('agent-controls').hidden=!live;
-  if(s.stage==='COMPLETE'){$('completion-copy').textContent=page.debrief;void api('arena/eligibility').then(value=>{state.eligibility=value;}).catch(()=>{});}
+  if(s.stage==='COMPLETE'){$('completion-copy').textContent=page.debrief;void arena.open(s.id);}else arena.close();
   if(previous!==s.stage){report('STAGE_VIEW',s.stage);if(!live)$('form-heading').focus();}
   pendingView();
 }
@@ -260,5 +261,6 @@ $('exit').addEventListener('click',leave);$('start-camera').addEventListener('cl
 window.addEventListener('online',()=>void state.outbox?.flush());
 window.addEventListener('pagehide',()=>{fenceOutput();stopStream();camera.stop();globalThis.ValerianEmbodiment.settle();});
 setInterval(()=>{if(active())void api('presence',{}).catch(errorNotice);},30000);
+const arena=new StudyArenaView({root:$('arena'),api,terms,onError:errorNotice});
 globalThis.ValerianEmbodiment.init({defaultMode:'robot',persist:false,rawDisplay:false,requireViewport:true});
 state.token=storage.get('hri-v2-session');if(state.token)void refresh().then(()=>state.pending?checkPending():null).catch(errorNotice);

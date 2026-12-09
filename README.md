@@ -2144,7 +2144,17 @@ The restricted V2 export replays frozen configuration, rehearsal, readiness,
 private post and delivery evidence. Its participant-level analysis retains
 no-agreement, missing-evidence and replacement paths; see the
 [research coding rules](.doc/papers/hri/CODING_EXPERIMENTV2.md).
-Arena execution/scoring remain subsequent milestones.
+After post, participants can enter the exact frozen acceptance. Four isolated
+case rounds implement three resident encounters (the as-agreed encounter has
+success and limit cases). Durable steps resume by identity; interrupted cases
+have separately linked infrastructure reruns. Simulated signs have explicit
+arena provenance and cannot enter the participant camera stream.
+An operator runs `node tests/hri/arena-worker.mjs` with `PROMETHEUS_BASE_URL`
+and `PROMETHEUS_ADMIN_TOKEN` for the intended study host. It uses a controlled
+1366 × 768 browser and the shared renderer, retaining real movement receipts.
+Changed provider/model settings block new steps until the frozen settings are
+restored. A lost capture is retained without replaying movement. Scoring,
+review and leaderboards follow in M6B.
 No questionnaire follows arena feedback.
 
 Private answers and predictions remain separate from agent instructions. A

@@ -1,0 +1,122 @@
+package ch.zhaw.prometheus.application.study;
+
+import static org.junit.jupiter.api.Assertions.*;
+import static org.mockito.Mockito.*;
+import java.time.Instant;
+import java.util.*;
+import java.util.concurrent.*;
+import org.junit.jupiter.api.Test;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.boot.test.context.SpringBootTest;
+import org.springframework.test.context.bean.override.mockito.MockitoBean;
+import org.springframework.web.server.ResponseStatusException;
+import com.fasterxml.jackson.databind.*;
+import ch.zhaw.prometheus.agentdefs.study.CareGame;
+import ch.zhaw.prometheus.repositories.AgentRepository;
+import ch.zhaw.prometheus.spi.*;
+
+@SpringBootTest(properties={"prometheus.runtime.tick.enabled=false"})
+class StudyArenaIntegrationTest {
+    @Autowired StudySessions sessions;@Autowired StudyTurns turns;@Autowired StudyProcedure procedure;@Autowired StudyArena arena;
+    @Autowired StudyEvidence evidence;@Autowired StudyErasure erasure;@Autowired StudyArenaCaseRepository cases;@Autowired StudyArenaStepRepository steps;
+    @Autowired StudyAttemptRepository attempts;@Autowired AgentRepository agents;@Autowired StudyAgentRegistry ownership;@Autowired ObjectMapper json;
+    @MockitoBean LanguageModelGateway gateway;
+    Map<String,String> answers(List<StudyMaterials.Item> fields){var result=new HashMap<String,String>();for(var f:fields)result.put(f.id(),f.kind().equals("choice")?"SKIP":f.kind().equals("rating7")?"4":"PRIVATE_ARENA_MARKER");return result;}
+    StudyTurns.View say(String token,String text){return turns.submit(token,new StudyTurns.Request(UUID.randomUUID(),sessions.get(token).turnVersion(),text,"TYPED"));}
+    StudySessions.Invitation prepared(String level,boolean newerDraft){
+        reset(gateway);
+        var i=sessions.invite(StudyAttempt.Mode.SYNTHETIC,level,null);String token=i.token();sessions.consent(token,StudySessions.SYNTHETIC_CONSENT);
+        for(String form:List.of("pre","intention","private"))sessions.form(token,form,answers(sessions.page(token).fields()));
+        var contract=CareGameTest.contract(3);if(!level.equals("L1"))contract.getAsJsonObject("activity").addProperty("clueSign","THUMBS_UP");
+        if(level.equals("L3"))contract.getAsJsonObject("activity").addProperty("acknowledgement","ACKNOWLEDGE");
+        when(gateway.infer(any())).thenReturn(CareGameTest.update("PROPOSE",contract));say(token,"Propose a game without starting.");
+        procedure.predict(token,Map.of("revision",procedure.view(token).revision(),"prediction","SKIP"));
+        when(gateway.infer(any())).thenReturn(CareGameTest.update("START",null));say(token,"I accept the saved proposal. Start now.");
+        if(newerDraft){contract.getAsJsonObject("activity").addProperty("limit",5);contract.addProperty("dialogueLimit",6);when(gateway.infer(any())).thenReturn(CareGameTest.update("REPLACE",contract));say(token,"Change the limit to five, without starting.");}
+        return i;
+    }
+    void lockPost(String token){sessions.finish(token,"ACTIVITY_ENDED");sessions.form(token,"readiness",answers(sessions.page(token).fields()));sessions.form(token,"post",answers(sessions.page(token).fields()));}
+    void gameScript(){doAnswer(call->{
+        InferenceRequest input=call.getArgument(0);assertEquals(InferencePurpose.EXTRACTION,input.purpose());assertTrue(input.messages().getFirst().getContent().startsWith("CARE_GAME_INPUT:"));
+        for(var m:input.messages())assertFalse(m.getContent().contains("PRIVATE_ARENA_MARKER"));
+        String text=input.messages().getLast().getContent();String property=switch(text){
+            case "Is it an animal?"->"animal";case "Does it have a handle?"->"has_handle";case "Is it used for drinking?"->"for_drinking";
+            case "Is it made by people?"->"human_made";case "Is it electronic?"->"electronic";case "Is it food?"->"food";
+            case "Does it have wheels?"->"has_wheels";case "Is it a plant?"->"plant";case "Does it have pages?"->"has_pages";default->null;};
+        if(property!=null)return CareGameTest.input("QUESTION",property,false,"");
+        if(text.equals("What is it?"))return CareGameTest.input("UNCLEAR","",false,"");
+        if(text.startsWith("Is it a ")&&text.endsWith("?"))return CareGameTest.input("GUESS","",false,text.substring(8,text.length()-1));
+        throw new AssertionError("Unscripted arena input: "+text);
+    }).when(gateway).infer(any());}
+    StudyArena.StepView completeStep(StudyArena.CaseView run){
+        var step=arena.advance(run.id(),run.nextStep());assertNotEquals(StudyArenaStep.Status.UNCERTAIN,step.status());
+        int calls=mockingDetails(gateway).getInvocations().size();assertEquals(step,arena.advance(run.id(),run.nextStep()));assertEquals(calls,mockingDetails(gateway).getInvocations().size());
+        if(step.status()==StudyArenaStep.Status.COMMITTED){
+            UUID owner=UUID.randomUUID();assertTrue(arena.beginRender(step.id(),owner).playAllowed());assertFalse(arena.beginRender(step.id(),owner).playAllowed());
+            StudyEvidence.Movement movement=null;String gesture=step.plan().at("/nonVerbal/gesture").asText();
+            if(Set.of("ACKNOWLEDGE","POLITE").contains(gesture)){Instant now=Instant.now();movement=new StudyEvidence.Movement(step.responseEventId(),"RENDERED",gesture,"valerian-movement-v1",now.minusMillis(300).toString(),now.toString(),4,1366,768);}
+            var report=new StudyArena.Delivery(owner,true,"OBSERVED",movement,StudyArena.RENDERING);step=arena.deliver(step.id(),report);assertEquals(step,arena.deliver(step.id(),report));
+        }return step;
+    }
+    @Test void threeLevelsHaveIndependentCasesFrozenTermsAndDurableStepResume(){
+        for(String level:List.of("L1","L2","L3")){
+            var i=prepared(level,true);assertThrows(ResponseStatusException.class,()->arena.enter(i.token(),UUID.randomUUID()));lockPost(i.token());
+            var participant=attempts.findById(i.session().id()).orElseThrow();String original=agents.findStorageById(participant.agentId).orElseThrow().get(CareGame.KEY).toString();
+            UUID request=UUID.randomUUID();var entry=arena.enter(i.token(),request);assertEquals(entry,arena.enter(i.token(),request));assertEquals(3,entry.specification().at("/activity/limit").asInt());
+            assertEquals(participant.primaryFreezeId,entry.primaryFreezeId());assertEquals(participant.postLockId,entry.postLockId());assertEquals(4,entry.cases().size());
+            assertEquals(Set.of("AS_AGREED","MISUNDERSTANDING","CHANGES_COURSE"),new HashSet<>(entry.cases().stream().map(StudyArena.CaseView::encounter).toList()));
+            var rounds=new HashSet<String>();for(var c:entry.cases()){
+                var run=cases.findById(c.id()).orElseThrow();assertTrue(ownership.contains(run.agentId));var state=CareGame.state(agents.findStorageById(run.agentId).orElseThrow());
+                assertEquals(0,state.get("spent").getAsInt());rounds.add(state.get("roundId").getAsString());assertNotEquals(participant.agentId,run.agentId);
+            }assertEquals(4,rounds.size());gameScript();
+            // Durable work identities are queried afresh for each step, as after a worker restart.
+            for(int n=0;n<90;n++){
+                entry=arena.list(i.token()).getFirst();if(entry.status().equals("COMPLETE"))break;
+                var next=entry.cases().stream().filter(c->c.status()!=StudyArenaCase.Status.COMPLETE).findFirst().orElseThrow();completeStep(next);
+            }
+            entry=arena.list(i.token()).getFirst();assertEquals("COMPLETE",entry.status());
+            assertEquals(original,agents.findStorageById(participant.agentId).orElseThrow().get(CareGame.KEY).toString());
+            for(var c:entry.cases()){
+                var run=cases.findById(c.id()).orElseThrow();var game=CareGame.state(agents.findStorageById(run.agentId).orElseThrow());
+                if(c.caseName().equals("SUCCESS"))assertEquals("SOLVED",game.get("outcome").getAsString());
+                if(c.caseName().equals("LIMIT"))assertEquals("EXHAUSTED",game.get("outcome").getAsString());
+                if(c.encounter().equals("CHANGES_COURSE")){
+                    if(level.equals("L1"))assertTrue(game.get("declinedClues").getAsBoolean());
+                    if(level.equals("L2"))assertTrue(game.get("typedOnly").getAsBoolean());
+                    if(level.equals("L3"))assertEquals("STOPPED",game.get("outcome").getAsString());
+                }
+                if(level.equals("L3")&&c.encounter().equals("MISUNDERSTANDING"))assertTrue(run.resident.contains("ACK_SEEN_CONTINUE"));
+            }
+            var exported=evidence.export(i.session().id());assertTrue(exported.toString().contains("ARENA_DELIVERY"));assertTrue(exported.at("/manifest/recordingComplete").asBoolean());
+            var other=sessions.invite(StudyAttempt.Mode.SYNTHETIC,"L1",null);UUID foreignCase=entry.cases().getFirst().id();assertThrows(ResponseStatusException.class,()->arena.replay(other.token(),foreignCase));
+            var agentIds=entry.cases().stream().map(c->cases.findById(c.id()).orElseThrow().agentId).toList();erasure.session(i.session().id());
+            for(var agent:agentIds){assertFalse(agents.existsById(agent));assertFalse(ownership.contains(agent));}
+            assertTrue(cases.findByEntryIdOrderByCreatedAt(entry.id()).isEmpty());
+        }
+    }
+    @Test void withdrawalFencesACommittedRenderAndLaterWorkerCalls(){
+        var i=prepared("L3",false);lockPost(i.token());var entry=arena.enter(i.token(),UUID.randomUUID());gameScript();
+        var run=entry.cases().getFirst();var step=arena.advance(run.id(),0);UUID owner=UUID.randomUUID();arena.beginRender(step.id(),owner);
+        sessions.withdraw(i.token());assertThrows(ResponseStatusException.class,()->arena.deliver(step.id(),new StudyArena.Delivery(owner,true,"OBSERVED",null,StudyArena.RENDERING)));
+        assertThrows(ResponseStatusException.class,()->arena.advance(run.id(),0));assertTrue(arena.work().stream().noneMatch(w->w.entryId().equals(entry.id())));
+    }
+    @Test void withdrawalDuringProviderCallPreventsTheLateCommit() throws Exception {
+        var i=prepared("L1",false);lockPost(i.token());var entry=arena.enter(i.token(),UUID.randomUUID());gameScript();
+        var run=entry.cases().getFirst();completeStep(run);completeStep(arena.list(i.token()).getFirst().cases().getFirst());
+        var next=arena.list(i.token()).getFirst().cases().getFirst();var entered=new CountDownLatch(1);var release=new CountDownLatch(1);
+        doAnswer(call->{entered.countDown();assertTrue(release.await(10,TimeUnit.SECONDS));return CareGameTest.input("QUESTION","animal",false,"");}).when(gateway).infer(any());
+        try(var pool=Executors.newSingleThreadExecutor()){
+            var pending=pool.submit(()->arena.advance(next.id(),next.nextStep()));assertTrue(entered.await(10,TimeUnit.SECONDS));
+            sessions.withdraw(i.token());release.countDown();assertThrows(ExecutionException.class,()->pending.get(10,TimeUnit.SECONDS));
+        }finally{release.countDown();}
+        var step=steps.findByCaseIdAndStepNumber(next.id(),next.nextStep()).orElseThrow();assertEquals(StudyArenaStep.Status.UNCERTAIN,step.status);assertNull(step.responseEventId);
+    }
+    @Test void interruptedCaptureCanBeRerunWithoutReplacingTheOriginalCase(){
+        var i=prepared("L1",false);lockPost(i.token());var entry=arena.enter(i.token(),UUID.randomUUID());gameScript();
+        var run=entry.cases().getFirst();var step=arena.advance(run.id(),0);var owner=UUID.randomUUID();arena.beginRender(step.id(),owner);
+        arena.deliver(step.id(),new StudyArena.Delivery(owner,false,"LOST_CAPTURE",null,StudyArena.RENDERING));
+        UUID request=UUID.randomUUID();var retry=arena.rerun(run.id(),request);assertEquals(retry,arena.rerun(run.id(),request));assertEquals(run.id(),retry.rerunOf());
+        assertEquals(StudyArenaCase.Status.INTERRUPTED,cases.findById(run.id()).orElseThrow().status);assertEquals(5,arena.list(i.token()).getFirst().cases().size());
+        assertNotEquals(cases.findById(run.id()).orElseThrow().agentId,cases.findById(retry.id()).orElseThrow().agentId);
+    }
+}

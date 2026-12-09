@@ -17,6 +17,18 @@ export async function configure(request){
     'Is it an animal?':move('QUESTION','animal'),'Does it have a handle?':move('QUESTION','has_handle'),'Is it a cup?':move('GUESS','','cup')
   },delayMillis:0}})).ok()).toBeTruthy();
 }
+export async function configureArena(request,level='L3'){
+  const terms=structuredClone(agreement);
+  if(level!=='L1')terms.activity.clueSign='THUMBS_UP';
+  if(level==='L3')terms.activity.acknowledgement='ACKNOWLEDGE';
+  const replies={
+    'Propose a game without starting.':JSON.stringify({operation:'PROPOSE',agreement:terms,reply:{speech:'Review the rules.'}}),
+    'I accept the saved proposal. Start now.':update('START'),'What is it?':move('UNCLEAR')
+  };
+  for(const [text,property] of Object.entries({'Is it an animal?':'animal','Does it have a handle?':'has_handle','Is it used for drinking?':'for_drinking','Is it made by people?':'human_made','Is it electronic?':'electronic','Is it food?':'food','Does it have wheels?':'has_wheels','Is it a plant?':'plant','Does it have pages?':'has_pages'}))replies[text]=move('QUESTION',property);
+  for(const guess of ['cup','dog','book','bicycle','sunflower','hammer','clock','key','hat','chair','spoon','phone','umbrella','shoe','lamp'])replies['Is it a '+guess+'?']=move('GUESS','',guess);
+  expect((await request.post('/__live-fixture/study-script',{data:{replies,delayMillis:0}})).ok()).toBeTruthy();
+}
 export async function enter(page,i){
   await page.goto('/hri-study/');await page.getByLabel('Session invitation').fill(i.token);await page.getByRole('button',{name:'Start or resume session'}).click();
   await expect(page.locator('#heading')).toHaveAttribute('data-session',i.session.id);

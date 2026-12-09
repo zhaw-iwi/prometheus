@@ -53,8 +53,13 @@ public class StudyRecorder {
         metadata.set("interactionBounds",json.valueToTree(limits.bounds()));metadata.set("admission",json.valueToTree(admission.status()));
         metadata.put("informationVersion",attempt.informationVersion);metadata.put("informationText",attempt.informationText);
         metadata.set("materials",json.valueToTree(selected));
-        metadata.put("provider",Objects.toString(inference.getOpenaivsazureopenai(),"unconfigured"));
-        var routes=metadata.putObject("configuredRoutes");
+        metadata.setAll(runtimeSettings());
+        append(attempt.id,"metadata","METADATA",metadata);
+    }
+    ObjectNode runtimeSettings(){
+        var settings=json.createObjectNode();settings.put("provider",Objects.toString(inference.getOpenaivsazureopenai(),"unconfigured"));
+        settings.put("sourceRevision",sourceRevision);settings.put("sourceDirty",sourceDirty);
+        var routes=settings.putObject("configuredRoutes");
         for (InferencePurpose purpose:InferencePurpose.values()) {
             var route=routes.putObject(purpose.name());
             try {
@@ -63,7 +68,7 @@ public class StudyRecorder {
                 route.put("timeoutMs",configured.timeoutMs()); route.put("maxCompletionTokens",configured.maxCompletionTokens());
             } catch (IllegalArgumentException unavailable) { route.put("unconfigured",true); }
         }
-        append(attempt.id,"metadata","METADATA",metadata);
+        return settings;
     }
     public void procedure(StudyAttempt attempt,String key) {
         var record=json.valueToTree(StudySessions.view(attempt));

@@ -1,6 +1,25 @@
 import {test,expect} from './fixtures/study-text-only.mjs';
 
-import {admin,headers,invitation,get,configure,prepare,say,finish,screenshot} from './fixtures/study-v2.mjs';
+import {admin,headers,invitation,get,configure,configureArena,prepare,say,finish,screenshot} from './fixtures/study-v2.mjs';
+
+test('V2 arena worker runs a frozen L3 entry with real visible movement and no audio',async({page,request},info)=>{
+  test.setTimeout(180000);
+  const i=await invitation(request,'L3');await configureArena(request);await prepare(page,i);
+  await say(page,'Propose a game without starting.');await page.getByRole('button',{name:'Skip prediction'}).click();await say(page,'I accept the saved proposal. Start now.');
+  await finish(page,'L3');
+  await page.getByRole('button',{name:'Enter my robot',exact:true}).click();await expect(page.locator('#arena [data-entry]')).toHaveCount(1);
+  const entry=(await get(request,i,'arena/entries'))[0];
+  await page.setViewportSize({width:1366,height:768});await page.goto('/hri-study/arena-worker.html');
+  await page.locator('#operator-token').fill(process.env.PROMETHEUS_ADMIN_TOKEN);await page.locator('#worker-form button').click();
+  await expect.poll(async()=>(await get(request,i,'arena/entries'))[0].status,{timeout:120000}).toBe('COMPLETE');
+  await page.locator('#stop-worker').click();await screenshot(page,info,'arena-worker',1366,768);
+  const exported=await (await request.get('/admin/study/attempts/'+i.session.id+'/export',{headers:admin})).json();
+  const movement=exported.records.filter(r=>r.kind==='ARENA_DELIVERY'&&r.data.delivery.movement);
+  expect(movement.length).toBeGreaterThanOrEqual(3);expect(movement.every(r=>r.data.delivery.movement.disposition==='RENDERED')).toBe(true);
+  const repair=exported.records.find(r=>r.kind==='ARENA_CASE_FINISHED'&&r.data.case.encounter==='MISUNDERSTANDING');
+  expect(repair.data.resident.branch).toBe('ACK_SEEN_CONTINUE');
+  expect(new Set(entry.cases.map(c=>c.encounter)).size).toBe(3);
+});
 
 test('V2 shared cockpit completes L1, freezes readiness and locks post before arena',async({page,request},info)=>{
   const errors=[];page.on('pageerror',e=>errors.push(e.message));const i=await invitation(request);await configure(request);

@@ -23,16 +23,7 @@ public class StudyEvidence {
     @Transactional
     public void movement(String token,Movement report){
         var attempt=sessions.require(token,true);deliveryOpen(attempt);
-        if(report==null || report.eventId()==null || report.disposition()==null || report.gesture()==null
-                || !Set.of("RENDERED","DETAILS","HIDDEN","REDUCED_MOTION","UNAVAILABLE","INTERRUPTED").contains(report.disposition())
-                || !Set.of("ACKNOWLEDGE","POLITE").contains(report.gesture()) || !"valerian-movement-v1".equals(report.rendererVersion())
-                || report.frames()<0 || report.frames()>1000 || report.viewportWidth()<1 || report.viewportWidth()>20000
-                || report.viewportHeight()<1 || report.viewportHeight()>20000)
-            throw failure(HttpStatus.BAD_REQUEST,"Invalid movement report");
-        clientTime(report.startedAt());clientTime(report.endedAt());
-        long elapsed=java.time.Duration.between(Instant.parse(report.startedAt()),Instant.parse(report.endedAt())).toMillis();
-        if(elapsed<0 || elapsed>10000 || "RENDERED".equals(report.disposition())&&(report.frames()<2 || elapsed<80))
-            throw failure(HttpStatus.BAD_REQUEST,"Invalid movement timing");
+        validateMovement(report);
         var event=events(records.findByAttemptIdOrderByRecordedAt(attempt.id)).get(report.eventId().toString());
         if(event==null || !Event.TYPE_ASSISTANT_BEHAVIOUR_PLAN.equals(event.path("type").asText()))
             throw failure(HttpStatus.NOT_FOUND,"Unknown generated study response");
@@ -46,6 +37,18 @@ public class StudyEvidence {
             return;
         }
         recorder.append(attempt.id,key,"MOVEMENT",data);
+    }
+    static void validateMovement(Movement report){
+        if(report==null || report.eventId()==null || report.disposition()==null || report.gesture()==null
+                || !Set.of("RENDERED","DETAILS","HIDDEN","REDUCED_MOTION","UNAVAILABLE","INTERRUPTED").contains(report.disposition())
+                || !Set.of("ACKNOWLEDGE","POLITE").contains(report.gesture()) || !"valerian-movement-v1".equals(report.rendererVersion())
+                || report.frames()<0 || report.frames()>1000 || report.viewportWidth()<1 || report.viewportWidth()>20000
+                || report.viewportHeight()<1 || report.viewportHeight()>20000)
+            throw failure(HttpStatus.BAD_REQUEST,"Invalid movement report");
+        clientTime(report.startedAt());clientTime(report.endedAt());
+        long elapsed=java.time.Duration.between(Instant.parse(report.startedAt()),Instant.parse(report.endedAt())).toMillis();
+        if(elapsed<0 || elapsed>10000 || "RENDERED".equals(report.disposition())&&(report.frames()<2 || elapsed<80))
+            throw failure(HttpStatus.BAD_REQUEST,"Invalid movement timing");
     }
     private final StudySessions sessions;
     private final StudyAttemptRepository attempts;

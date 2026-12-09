@@ -91,7 +91,24 @@ case rounds have separate secrets, counters and cues. A deterministic resident
 policy sees delivered text, simulated sign observations and actual renderer
 evidence, never internal terms, secrets or grading keys. A controlled browser
 worker runs the shared digital renderer for comparable arena output evidence.
-The local pilot runner supplies that worker; hosting/capacity qualification is M8.
+`tests/hri/arena-worker.mjs` supplies that worker; hosting/capacity qualification
+is M8. Set the intended host and operator credential in `PROMETHEUS_BASE_URL`
+and `PROMETHEUS_ADMIN_TOKEN`. The worker has a fixed 1366 × 768 viewport and a
+three-second acknowledgement window. Its renderer lease prevents animation
+replay after a lost response or restart. It can resend the exact saved report.
+A lost capture remains missing evidence. Never run a worker against an
+unapproved live study host during software acceptance.
+
+Each entry schedules AS_AGREED/SUCCESS and AS_AGREED/LIMIT plus one REPAIR and
+one CHANGE case, each with its own agent, round, card and counters. The resident
+learns the budget and sign from canonical written rules and builds hypotheses
+from public clues and answers. It has no agreement, card or grading-key access.
+Cases are bounded to 28 observations. Pending inference has a 120-second
+commit deadline; an interrupted case permits at most two separately identified
+infrastructure reruns with the same frozen specification and seed. Provider and
+model route settings are frozen at entry and checked before later execution.
+Withdrawal fences rendering and in-flight provider commits. Erasure removes
+the entry, cases, steps, evidence and their private agents together.
 
 Required resident goals are public; the case script/card draws stay private.
 Per-criterion results are PASS, FAIL, NOT_APPLICABLE or PENDING_REVIEW, with
@@ -219,6 +236,8 @@ CSV retains missing answers and safely escapes spreadsheet formulas.
 The replay reports primary preparation, self-rated readiness, coordination
 effort, actual behaviour coverage and questionnaire results separately. It
 retains nonfulfillment and unknown cases, prompt-exposure reports, assistance,
-accepted unused revisions and missing display/render evidence. The nine-cell
-arena results and exploratory entries are added in M6A/M6B; they are not inferred
-from rehearsal or folded into a questionnaire score.
+accepted unused revisions and missing display/render evidence. Arena entry,
+case, step and delivery records now retain frozen source/lock identities and
+simulation provenance. M6B adds scoring, paired encounter replay and exploratory
+entries; results are never inferred from rehearsal or folded into a questionnaire
+score.

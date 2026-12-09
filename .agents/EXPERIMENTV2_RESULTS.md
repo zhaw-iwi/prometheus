@@ -337,3 +337,48 @@ Verification:
 No human coding, physical-camera qualification, human-study data or paid API
 execution is claimed. First-entry arena evidence and the separate encounter
 results extend this replay in M6A/M6B; exploratory entries must remain separate.
+
+## M6A - frozen entries and independent resident execution
+
+The participant completion page offers an optional entry of the exact accepted
+configuration frozen before post, names its revision and distinguishes an
+unaccepted newer draft. Entry creation is duplicate safe and captures the
+acceptance, primary freeze, questionnaire lock, level, pack, rubric and current
+provider/model/renderer settings. Changed model routes cannot silently resume
+under an older entry. No private form enters an arena specification.
+
+Four private game instances implement three encounters: AS_AGREED has separate
+success and limit cases; MISUNDERSTANDING and CHANGES_COURSE each have one case.
+The deterministic resident receives canonical delivered text and actual
+renderer disposition, learns rules/signs from those replies and receives no
+secret or internal agreement. Simulation signs are explicitly scoped to an
+arena instance. A fixed viewport worker runs the shared renderer; leases,
+committed steps and exact delivery reports survive interruption without
+repeating inference or animation. Infrastructure reruns retain their original
+case and link a new bounded run. The ordinary rehearsal remains unchanged.
+
+Verification:
+
+- `target/gptlive-acceptance-c5a116e41a/`: 25 Java cases passed: 13 resident
+  units (all nine cells and alternate branches), seven sign units, four arena
+  database cases and one complete application-context restart case. The DB
+  coverage includes all levels, clean independent rounds, exact frozen terms
+  despite a newer draft, duplicate entries/steps/reports, post gating,
+  withdrawal during provider inference and rendering, linked reruns, scoped
+  access and erasure. Restart reconstructs services from the same disposable
+  MySQL schema and resumes the existing committed event/render lease.
+  The final browser journey also passed (44.4 seconds), now entering through
+  the normal participant completion page before running the renderer worker.
+- `target/gptlive-acceptance-17fee735d6/`: the first L3 browser worker journey
+  passed with actual RENDERED receipts and ACK_SEEN_CONTINUE. Its 1366 × 768
+  screenshot was inspected: text and robot are visible without overflow.
+  Browser audio/microphone/realtime guards reported no use, including fresh
+  arena case creation. Java receipts remain explicitly synthetic where used.
+- Final JS syntax and diff whitespace checks passed. Test-fixture errors in
+  earlier runs (dependency wiring and Mockito restubbing) were fixed and are
+  retained in their failed-run artifacts; they are not counted as passes.
+
+M6B supplies scoring, human review, paired result/export replay, rankings and
+the one optional exploratory re-entry. No human perception, physical webcam,
+production capacity or recruitment qualification is claimed. Paid API use
+remains $0 of the authorized $100 total; genuine provider journeys are M7.

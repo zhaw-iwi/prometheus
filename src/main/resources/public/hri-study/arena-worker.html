@@ -1,0 +1,9 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Arena renderer worker</title>
+<link rel="stylesheet" href="study.css"><link rel="stylesheet" href="/valerian/embodiment/view.css"><link rel="stylesheet" href="arena-worker.css"></head>
+<body><header class="site-header"><strong>Arena renderer worker</strong><button id="stop-worker" type="button" disabled>Stop worker</button></header>
+<main><section id="worker-entry" class="card welcome"><h1>Run queued arena cases</h1><p>This operator tool uses the fixed 1366 × 768 viewport, text dialogue and the shared digital renderer. Start it through the controlled worker launcher.</p>
+<form id="worker-form"><label for="operator-token">Operator credential</label><input id="operator-token" type="password" required autocomplete="off"><button type="submit">Start worker</button></form></section>
+<div id="worker-surface" hidden><section class="card"><h1>Simulated resident encounter</h1><p id="job-label"></p><h2>Resident</h2><p id="resident-input"></p><h2>Robot's written reply</h2><div id="robot-text" role="log" aria-live="polite"></div></section>
+<valerian-behaviour-board participant></valerian-behaviour-board></div><p id="worker-status" role="status">Worker stopped.</p></main>
+<script type="module" src="arena-worker.js"></script></body></html>

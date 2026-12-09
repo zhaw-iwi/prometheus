@@ -10,6 +10,12 @@ final class StudyGuidance {
     static String answer(Storage storage,String text){
         if(!storage.containsKey(StudyCoordinationUpdateAction.REQUIRED_ACTIVITY))return null;
         String words=StudyCoordinationUpdateAction.normalized(text);
+        if(words.equals("did you see that")){
+            var game=CareGame.state(storage);
+            return game!=null&&game.get("cluesUsed").getAsInt()>0
+                    ?"A written clue was supplied. If you could not see the digital movement, you can use the written clue and continue by typing."
+                    :"No clue has been supplied in this round. Lower your hand and try again, or type 'A clue please'.";
+        }
         if(words.matches("(please )?(demonstrate (a )?clue|(show|give) me (an )?example clue)"))
             return "For an unrelated example, a clue could be: 'It has wheels.' This demonstrates the format; it is not a clue about a game item and uses no turn or clue.";
         if(!words.matches("what can you do( for (me|this activity|this game))?|what are your (capabilities|limits)|help( me)?|what (are|is) (our|the) (current )?(rules|state|status)|what (do i|should i) do( next)?|what next|now what"))return null;

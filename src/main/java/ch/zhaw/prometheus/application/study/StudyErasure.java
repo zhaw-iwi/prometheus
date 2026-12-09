@@ -60,6 +60,11 @@ public class StudyErasure {
         // Participant writes (including late inference results) must lock the attempt before they can commit.
         var family=attempts.lockFamily(participant);
         var ids=family.stream().map(a->a.id).toList();
+        var arenaAgents=db.createQuery("select c.agentId from StudyArenaCase c, StudyArenaEntry e where c.entryId=e.id and e.attemptId in :ids",UUID.class).setParameter("ids",ids).getResultList();
+        db.createQuery("delete from StudyArenaStep s where s.caseId in (select c.id from StudyArenaCase c, StudyArenaEntry e where c.entryId=e.id and e.attemptId in :ids)").setParameter("ids",ids).executeUpdate();
+        db.createQuery("delete from StudyArenaCase c where c.entryId in (select e.id from StudyArenaEntry e where e.attemptId in :ids)").setParameter("ids",ids).executeUpdate();
+        db.createQuery("delete from StudyArenaEntry e where e.attemptId in :ids").setParameter("ids",ids).executeUpdate();
+        arenaAgents.forEach(agents::deleteById);
         db.createQuery("delete from StudyTurn t where t.attemptId in :ids").setParameter("ids",ids).executeUpdate();
         db.createQuery("delete from StudyForm f where f.attemptId in :ids").setParameter("ids",ids).executeUpdate();
         db.createQuery("delete from StudyRecord r where r.attemptId in :ids").setParameter("ids",ids).executeUpdate();
@@ -68,7 +73,7 @@ public class StudyErasure {
             attempts.delete(attempt);
         }
         db.flush();
-        var agentIds=family.stream().map(a->a.agentId).filter(Objects::nonNull).toList();
+        var agentIds=new ArrayList<>(family.stream().map(a->a.agentId).filter(Objects::nonNull).toList());agentIds.addAll(arenaAgents);
         TransactionSynchronizationManager.registerSynchronization(new TransactionSynchronization(){
             @Override public void afterCommit(){
                 ids.forEach(admission::release);
