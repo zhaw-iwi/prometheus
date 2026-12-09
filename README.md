@@ -2100,65 +2100,50 @@ prototype-oriented.
 
 ### Coordination Agent
 
-The online HRI study application is implemented on
-`experiment/hri-2027-coordination`; see [.doc/papers/hri/PLAN.md](.doc/papers/hri/PLAN.md)
-and [verification evidence](.doc/papers/hri/RESULTS.md). Its `study.coordination`
-definition uses the shared Coordination graph with neutral English typed dialogue
-profile. Existing saved agents retain their definitions; create a fresh instance
-to use this profile. `/hri-study/` provides the resumable text study interface;
-entry requires an operator-issued invitation.
-The dedicated study release defaults to `gpt-6-luna` with reasoning effort `none` for text inference.
-Camera invitations use `hri-text-v7` by default. A new cohort can explicitly select `hri-text-v8` for numbered study guides and private predictions. Each attempt freezes its assigned materials, combining
-typed dialogue with browser face/person/hand detectors. Camera permission is
-requested after preparation; the microphone stays off. Only derived observations
-are transmitted, with source, capture time and task scope. The contextual task
-uses a participant-arranged consenting adult helper. See the
-[camera implementation and test boundary](.doc/papers/hri/CAMERA.md).
-`prometheus.study.sensing=simulation` selects the earlier v2 synthetic fixtures;
-existing frozen attempts retain their materials. The dedicated coordination deployment
-supports PILOT and MAIN as separate datasets using the released camera tasks.
-Preparation forms, conversation, saved-term review, recovery and finish/withdraw
-controls are implemented alongside the session API and research recorder; see the
-[study API contract](.doc/papers/hri/IMPLEMENTATION.md). Synthetic attempts are
-operator-created fixtures. Human collection defaults to disabled. Study-owned
-agents are excluded from generic workbench lists and inaccessible through its
-direct routes; participant requests must use the study procedure.
-Use one study application process with scheduled ticks disabled. Text requests
-carry a durable request UUID and expected conversation cursor; retries reconcile
-the saved result. Unknown/interrupted work is never automatically inferred again.
-Operator exports include immutable acceptance snapshots and explicit completeness
-checks. Client rendering reports are stored separately from generated responses.
-The study guessing executor supports a human-held secret, negotiated yes/no/unknown
-answers, a question budget including guesses, private pre-start predictions and
-revision with preserved pending-question progress. A confirmed guess, exhausted
-budget and early stop have distinct outcomes. The fictional contextual check-in
-uses negotiated question/response wording and observed person counts, with
-privacy postponement, explicit resumption and departure ending. Scene changes
-fence pending old-scene responses. Negotiated sign answers add optional preparation
-demonstrations, question-bound camera thumbs/open palm, wait/resume and renewed
-acceptance for mapping changes. Locked assessments, completion on final submission, balanced allocation,
-operator workflows and analysis exports are implemented. A sustained local test
-qualifies four concurrent v2 simulation sessions at up to two such waves/hour on its bounded
-workload; the eight-session candidate exceeded the documented query allowance.
-This does not qualify the camera observation workload or participant-device CPU.
-Admission defaults to four with 120-second presence leases; new interaction is
-bounded to 50 message/sign receipts or 45 minutes, while finishing/assessments stay
-available. Camera observations have a separate bound of 400 receipts.
-Read the [operator runbook](.doc/papers/hri/RUNBOOK.md) and
-[capacity evidence](.doc/papers/hri/RESULTS.md) before operation. The 20-session hosted rehearsal
-used scripted inference. Participant-device performance and hosted real-provider capacity still need observation.
+The HRI Experiment V2 work on `experiment/hri-2027-coordination` uses the
+shared Coordination graph for preparing a familiar-object game through English
+typed dialogue. The [pilot contract](.doc/papers/hri/EXPERIMENTV2.md),
+[roadmap](.agents/PLAN_EXPERIMENTV2.md) and
+[current verification](.agents/EXPERIMENTV2_RESULTS.md) define the active version.
+Human collection remains disabled. This is an incremental implementation, not
+an authorization to recruit or a qualified deployed release.
 
-Study-only checks use the existing disposable local MySQL runner:
-`python tests/gptlive/run_acceptance.py --study --browser`.
-An explicitly authorized paid foundation smoke is
-`python tests/gptlive/run_acceptance.py --study --java-tests none --paid-core coordination-text`.
-It caps provider requests/tokens, keeps evidence under ignored `target/`, and
-requires separate semantic review. These legacy fixtures request no media. Add
-`--study-camera` for v3 browser/provider checks, which use controlled detector
-observations rather than claiming physical-camera accuracy.
-Add `--study-scenario guess` to exercise the bounded guessing-game journey.
-Use `--study-scenario context` for the fictional contextual check-in journey.
-Use `--study-scenario signs` for the negotiated-sign journey.
+The sole active material is `hri-cockpit-v1`, with L1 (typed clues), L2 (a sign
+for a clue), and L3 (an accompanying visible acknowledgement). Cohorts balance
+assigned levels; replacement attempts retain their participant, level and frozen
+materials. SYNTHETIC, PILOT and MAIN remain separate datasets. Historical material
+selectors and MAP/CONTROL allocation are removed. Use a fresh study schema;
+archived cohorts are outside this application.
+
+`/hri-study/` requires an operator-issued invitation. Consent and private
+preparation precede coordination/self-rehearsal. Ending coordination snapshots
+the latest acceptance, explicitly records its absence when none exists, and
+flags an unaccepted newer draft. The private readiness form creates the immutable
+primary freeze before opening post. Post submission locks answers and completes
+the measured phase. `/api/study/arena/eligibility` rejects access before that lock
+or after withdrawal/revocation/replacement. An accepted configuration may be
+eligible for optional arena work after completion; no agreement can still finish
+the questionnaire. Arena execution/scoring and the V2 game/cockpit are subsequent
+milestones, as recorded in the roadmap. No questionnaire follows arena feedback.
+
+Private answers and predictions remain separate from agent instructions. A
+prediction or explicit unsure/skip is bound to each reviewed draft before chat
+acceptance. No assigned revision, helper, completed game or correct guess is
+required to finish. Text ingress retains durable request identities, ownership
+fences and atomic research recording. Study-owned agents remain unavailable
+through ordinary workbench routes. Keep scheduled ticks disabled and use one
+study application process. The default interaction bound is 60 participant
+turns or 30 minutes; finishing remains available at the limit. Camera observations
+have a separate 400-receipt bound. Camera/renderer and provider/capacity
+qualification are tracked separately from the procedure checks.
+
+Run focused checks against an owned disposable **local** MySQL schema through
+`tests/gptlive/run_acceptance.py --study --database-properties <local-admin.properties>`.
+Select the current procedure suite with
+`--java-tests StudyMaterialsTest,StudyCohortsIntegrationTest,StudyOperationsIntegrationTest,StudyV2ProcedureIntegrationTest,StudyRestartIntegrationTest`.
+Do not use the ordinary application datasource for acceptance. The V2 paid
+happy-path harness is part of M7 and must enforce the current $100 authorization;
+historical paid commands or ledgers do not grant extra spending.
 
 The recorded scissors interaction has a repeatable acceptance script in
 `tests/gptlive/README.md` ("Recorded scissors interaction"). For an unchanged

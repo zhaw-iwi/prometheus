@@ -16,6 +16,6 @@ public class StudyRecord {
     @Column(nullable=false,updatable=false) Instant recordedAt;
     protected StudyRecord() {}
     StudyRecord(UUID attempt,String key,String kind,String payload) {
-        attemptId=attempt; recordKey=key; this.kind=kind; this.payload=payload; recordedAt=Instant.now();
+        attemptId=attempt; recordKey=key; this.kind=kind; this.payload=payload; recordedAt=StudyTurn.now();
     }
 }

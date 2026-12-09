@@ -1,7 +1,7 @@
 const $=id=>document.getElementById(id);
 let credential='',page=0,selected=null,lastBatch=null,invitations=[],busy=false,pendingAssistance=null;
 let cohorts=[], cohortRequest=null, refreshId=0;
-const taskNames={guess:'Guessing game',signs:'Hand-sign questionnaire',context:'Fictional check-in (adult helper required)'};
+const taskNames={L1:'Typed clues',L2:'Sign for a clue',L3:'Visible acknowledgement'};
 function notice(text=''){$('operator-notice').textContent=text;$('operator-notice').hidden=!text;}
 function element(tag,text){const e=document.createElement(tag);if(text!=null)e.textContent=text;return e;}
 async function api(path,body,raw=false,method=body===undefined?'GET':'POST'){const response=await fetch('/admin/study/'+path,{method,headers:{'X-Prometheus-Admin-Token':credential,'Content-Type':'application/json'},body:body===undefined?undefined:JSON.stringify(body),cache:'no-store',signal:AbortSignal.timeout(60000)});
@@ -27,10 +27,6 @@ async function refresh(preferred=$('cohort-select').value){
   $('cohort-select').replaceChildren(new Option('All sessions in this dataset',''),...cohorts.map(c=>new Option(c.name,c.id)));
   $('cohort-select').value=cohort?.id??'';
   $('delete-cohort').hidden=!cohort;
-  const armFilter=$('export-arm');
-  $('export-arm-label').hidden=cohort?.materialsVersion!=='hri-text-v9';
-  if(armFilter.dataset.cohort!==cohort?.id)armFilter.value='';
-  armFilter.dataset.cohort=cohort?.id??'';
   $('cohort-description').textContent=cohort?'Tasks: '+cohort.tasks.map(t=>taskNames[t]).join(' · '):'Select a cohort to issue codes for its tasks. Without a cohort, new invitations use all three tasks.';
   const query=scopeQuery(mode,cohort?.id);
   query.set('page',page);query.set('size',50);
@@ -87,10 +83,9 @@ $('save-invitations').addEventListener('click',()=>download('access-codes.txt',$
 for(const format of ['json','csv'])$('export-'+format).addEventListener('click',async()=>{
   try{
     const mode=$('dataset-mode').value,cohort=$('cohort-select').value,query=scopeQuery(mode,cohort);
-    const arm=$('export-arm-label').hidden?'':$('export-arm').value;
-    if(arm)query.set('workflowCondition',arm);
+
     const value=await api((format==='json'?'export':'assessments.csv')+'?'+query,undefined,format==='csv');
-    const name=['study',mode.toLowerCase(),cohort,arm.toLowerCase()].filter(Boolean).join('-')+'.'+format;
+    const name=['study',mode.toLowerCase(),cohort].filter(Boolean).join('-')+'.'+format;
     download(name,format==='json'?JSON.stringify(value,null,2):value,format==='csv'?'text/csv':'application/json');
     notice('Dataset exported, including failed and replacement attempts.');
   }catch(error){notice(error.message);}

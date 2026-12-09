@@ -15,8 +15,6 @@ public interface StudyAttemptRepository extends JpaRepository<StudyAttempt, UUID
     Optional<StudyAttempt> lockById(@Param("id") UUID id);
     org.springframework.data.domain.Page<StudyAttempt> findByModeOrderByCreatedAtDesc(StudyAttempt.Mode mode,org.springframework.data.domain.Pageable page);
     List<StudyAttempt> findByModeOrderByCreatedAt(StudyAttempt.Mode mode);
-    @Query("select a.id from StudyAttempt a where a.stage=:stage and exists (select f.id from StudyForm f where f.attemptId=a.id and f.kind='post') order by a.id")
-    List<UUID> withSubmittedPostFormAt(@Param("stage") StudyAttempt.Stage stage);
     List<StudyAttempt> findByCohortIdOrderByCreatedAt(UUID cohortId);
     org.springframework.data.domain.Page<StudyAttempt> findByCohortIdOrderByCreatedAtDesc(UUID cohortId,org.springframework.data.domain.Pageable page);
     @Query("select a.id from StudyAttempt a where a.cohortId=:cohort and a.predecessorId is null order by a.id")

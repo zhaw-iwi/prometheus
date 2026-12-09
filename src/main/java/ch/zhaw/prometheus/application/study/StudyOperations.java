@@ -77,15 +77,12 @@ public class StudyOperations {
         return dataset(mode,null);
     }
     @Transactional
-    public ObjectNode dataset(StudyAttempt.Mode mode,UUID cohortId){return dataset(mode,cohortId,null);}
-    @Transactional
-    public ObjectNode dataset(StudyAttempt.Mode mode,UUID cohortId,StudyAttempt.WorkflowCondition condition){
+    public ObjectNode dataset(StudyAttempt.Mode mode,UUID cohortId){
         if(mode==null)throw failure(HttpStatus.BAD_REQUEST,"Choose a dataset mode");
         if(cohortId!=null)cohorts.require(cohortId,mode,false);
         var selected=cohortId==null?attempts.findByModeOrderByCreatedAt(mode):attempts.findByCohortIdOrderByCreatedAt(cohortId);
-        if(condition!=null)selected=selected.stream().filter(a->a.workflowCondition==condition).toList();
         if(selected.size()>1000)throw failure(HttpStatus.CONFLICT,"Export at most 1000 attempts per dataset");
-        var result=json.createObjectNode();result.put("schema","hri-dataset-v1");result.put("mode",mode.name());if(condition!=null)result.put("workflowCondition",condition.name());
+        var result=json.createObjectNode();result.put("schema","hri-dataset-v1");result.put("mode",mode.name());
         result.set("cohorts",json.valueToTree(cohorts.list(mode).stream().filter(c->cohortId==null || c.id().equals(cohortId)).toList()));
         result.put("exportedAt",Instant.now().toString());var data=result.putArray("attempts");var participants=new HashSet<UUID>();var stages=new TreeMap<String,Integer>();var scenarios=new TreeMap<String,Integer>();
         for(var attempt:selected){data.add(evidence.export(attempt.id));participants.add(attempt.participantId==null?attempt.id:attempt.participantId);

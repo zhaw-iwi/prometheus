@@ -75,6 +75,12 @@ and regulation diagnostics remain future work.
 
 ### Current milestone state
 
+- Experiment V2 M1 (9 December 2026): the sole active L1/L2/L3 protocol now
+  freezes assigned material/challenge versions, accepted configuration and
+  private readiness before the locked post questionnaire. Optional arena
+  eligibility is separate from measured completion; withdrawal fences it.
+  Fifteen focused material/database/restart tests pass. V2 game execution and
+  shared cockpit are next. Details: `.agents/EXPERIMENTV2_RESULTS.md`.
 - Experiment V2 M0 (9 December 2026): source reconciliation, shared renderer
   dependency closure, clean-slate pilot contract and $100 paid-test allocation.
   Baseline passed 21 runner, 14 study/camera JS, 15 renderer and 16 local-MySQL

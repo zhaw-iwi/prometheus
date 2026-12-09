@@ -39,7 +39,7 @@ public class StudyRecorder {
         metadata.put("language","en"); metadata.put("definition",StudyCoordinationAgent.KEY);
         metadata.put("persona",StudyCoordinationAgent.VOICE);
         metadata.put("foundationFixture",attempt.foundation);
-        if(attempt.workflowCondition!=null)metadata.put("workflowCondition",attempt.workflowCondition.name());
+        metadata.put("challengePack",attempt.challengePack);metadata.put("rubricVersion",attempt.rubricVersion);
         if(StudySessions.camera(attempt)) {
             var sensing=metadata.putObject("sensing");sensing.put("mode","BROWSER_CAMERA");sensing.put("rawMediaStored",false);
             sensing.put("face","face-api.js@0.22.2/tinyFaceDetector+faceExpressionNet");sensing.put("people","coco-ssd@2.2.3/lite_mobilenet_v2");
@@ -75,13 +75,27 @@ public class StudyRecorder {
             for(String key:List.of(CoordinationMemory.AGREEMENT,CoordinationMemory.RUN,CoordinationMemory.OUTCOME,TaskMemory.REVISION))
                 if(storage.containsKey(key))value.set(key,parse(storage.get(key).toString()));
         }
+        var accepted=records.findByAttemptIdAndKindOrderByRecordedAt(attempt.id,"ACCEPTANCE");
+        if(accepted.isEmpty()){value.putNull("accepted");value.putNull("acceptanceId");}
+        else {var last=accepted.getLast();value.set("accepted",parse(last.payload));value.put("acceptanceId",last.id.toString());}
+        if(attempt.agentId!=null){var storage=agents.findStorageById(attempt.agentId).orElseThrow();
+            value.put("newerDraft",storage.containsKey(CoordinationMemory.DRAFT));
+        }
         append(attempt.id,"assessment","ASSESSMENT_REFERENCE",value);
+    }
+    public UUID freeze(StudyAttempt attempt,StudyForm readiness){
+        var checkpoint=records.findByAttemptIdAndRecordKey(attempt.id,"assessment").orElseThrow();
+        var value=json.createObjectNode();value.set("configuration",parse(checkpoint.payload));
+        value.put("level",attempt.scenario);value.put("challengePack",attempt.challengePack);value.put("rubricVersion",attempt.rubricVersion);
+        value.put("readinessFormId",readiness.id.toString());value.set("readiness",parse(readiness.answers));
+        value.put("checkpointId",checkpoint.id.toString());
+        return append(attempt.id,"primary-freeze","PRIMARY_FREEZE",value).id;
     }
     public void turn(StudyAttempt attempt,StudyTurn receipt,Agent agent,long sourcePosition) {
         var storage=((TaskPolicy)agent.getCurrentState().ownPolicy()).storage();
         var record=json.createObjectNode(); record.put("requestId",receipt.requestId.toString());
         record.put("inputEventId",receipt.inputEventId.toString()); record.put("turn",attempt.turnVersion);
-        if(attempt.workflowCondition!=null && Event.TYPE_USER_UTTERANCE.equals(receipt.inputType)){
+        if(Event.TYPE_USER_UTTERANCE.equals(receipt.inputType)){
             record.put("entryRoute",receipt.entryRoute==null?"UNREPORTED":receipt.entryRoute);
             if(receipt.navigationId!=null)record.put("navigationId",receipt.navigationId.toString());
         }
@@ -96,7 +110,7 @@ public class StudyRecorder {
             if (value.has("sourcePosition") && value.get("sourcePosition").getAsLong()>=sourcePosition)
                 journal.add(parse(value.toString()));
         }
-        if(StudyMaterials.numberedGuide(attempt.materialsVersion)){
+        if(StudyMaterials.VERSION.equals(attempt.materialsVersion)){
             var progress=progress(attempt);
             progress.observe(record);
             attempt.guideProgress=json.valueToTree(progress).toString();

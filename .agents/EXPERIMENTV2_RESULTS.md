@@ -38,3 +38,39 @@ Actual checks:
   The runner removed its disposable schema/account.
 
 No provider call, human collection, deployment or physical-device trial yet.
+
+## M1 ? invitation, private procedure and immutable primary checkpoint
+
+The only active material is `hri-cockpit-v1`, with cumulative L1/L2/L3 levels,
+plain-language mixed-population preparation and unchanged UMUX-Lite wording.
+Removed old material resources, version selectors, MAP/CONTROL assignment and
+the legacy final-completion transition. Issuance freezes material, challenge-pack
+and rubric versions; replacement preserves them. No assigned revision/helper is
+required. Predictions can record unsure/skip against the reviewed draft.
+
+Ending coordination captures the latest acceptance (or explicit absence) and
+flags any newer draft. The private readiness response binds to that snapshot
+in an append-only PRIMARY_FREEZE before post opens. Post is immutable and locks
+once; completed coordination is distinct from optional arena eligibility.
+Withdrawal/revocation after completion fence follow-on work. Public projections
+contain checkpoint identities, not private responses. Defaults are 60 turns and
+30 minutes. Existing agent ownership and receipt transactions remain in place.
+
+Actual checks:
+
+- Isolated MySQL suite `StudyMaterialsTest,StudyCohortsIntegrationTest,StudyOperationsIntegrationTest,StudyV2ProcedureIntegrationTest,StudyRestartIntegrationTest`: **15 passed**, no skips; artifacts `target/gptlive-acceptance-b08281d74a/`.
+- Initial run `target/gptlive-acceptance-8039a81988/`: 13 passed, two failures.
+  One exposed nanosecond/microsecond differences on idempotent reload; study
+  timestamps now use database precision. The other assumed an arbitrary slice
+  of partial shuffled blocks must contain equal counts; the concurrency test
+  now owns a fresh cohort and checks complete blocks.
+- `node --check` on participant and operator modules; `git diff --check` passed.
+- Tests cover accepted versus absent configuration, an unaccepted newer draft,
+  locked post, private marker isolation, premature eligibility denial, restart,
+  concurrent allocation/replay, replacement, erasure and late access fencing.
+
+The V2 CARE_GAME executor, shared cockpit rendering, arena execution/scoring,
+full browser journeys and real-provider qualification remain later milestones.
+Old task-specific tests/harness selections will be replaced with those features;
+the historical all-study suite is not claimed as passing at this checkpoint.
+No provider spending or deployment occurred.

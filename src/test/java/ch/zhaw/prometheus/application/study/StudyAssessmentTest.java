@@ -33,23 +33,6 @@ class StudyAssessmentTest {
         assertEquals("SKIP",result.path("missingness").path("post.umux.capabilities").asText());assertEquals("NOT_APPLICABLE",result.path("missingness").path("post.effort").asText());assertFalse(result.path("agreementAssessmentApplicable").asBoolean());
         assertFalse(result.has("coordinationComposite"));
     }
-    @Test void workflowMeasurementsPreserveScopeAndMissingness() {
-        var historical=fixture("4","4");
-        var legacy=StudyAssessment.score(historical);
-        assertEquals("NOT_INSTRUMENTED",legacy.at("/workflow/display").asText());
-        assertFalse(legacy.get("missingness").has("post.satisfaction"));
-        var s=historical.putObject("session").put("materialsVersion",StudyMaterials.WORKFLOW_COMPARISON).put("workflowCondition","MAP");
-        var records=historical.putArray("records");
-        assertEquals("NO_REPORT",StudyAssessment.score(historical).at("/workflow/display").asText());
-        records.addObject().put("kind","NAVIGATION").putObject("data").put("type","INSPECT").put("inspectedStage","Try");
-        historical.withArray("answers").addObject().put("item","post.compliance").put("value","NOT_APPLICABLE");
-        var result=StudyAssessment.score(historical);assertEquals(1,result.at("/workflow/inspections").intValue());
-        assertEquals("NO_REPORT",result.at("/workflow/display").asText());assertEquals(0,result.at("/workflow/mapMessages").intValue());
-        assertEquals("NOT_APPLICABLE",result.at("/missingness/post.compliance").asText());
-        assertEquals("NOT_SUBMITTED",result.at("/missingness/post.satisfaction").asText());
-        s.put("workflowCondition","CONTROL");records.removeAll();
-        assertEquals("NOT_OFFERED",StudyAssessment.score(historical).at("/workflow/display").asText());
-    }
     @Test void csvIncludesFailedAttemptsWithoutAnswersAndEscapesSpreadsheetFormulas(){
         var dataset=new ObjectMapper().createObjectNode();var attempts=dataset.putArray("attempts");var empty=attempts.addObject();empty.putObject("session").put("id","failed").put("stage","WITHDRAWN");empty.putArray("answers");
         var withAnswer=attempts.addObject();withAnswer.putObject("session").put("id","with-answer");withAnswer.putArray("answers").addObject().put("form","post").put("item","feedback").put("value","=1+1,\"quoted\"\nsecond line");

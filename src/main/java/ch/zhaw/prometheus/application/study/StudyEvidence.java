@@ -24,7 +24,7 @@ public class StudyEvidence {
     @Transactional
     public void navigation(String token,Navigation event) {
         var attempt=sessions.require(token,true);
-        if(attempt.workflowCondition!=StudyAttempt.WorkflowCondition.MAP || attempt.interactionStartedAt==null ||
+        if(attempt.interactionStartedAt==null ||
                 event==null || event.id()==null || event.type()==null || event.turn()==null || event.turn()<0 ||
                 event.turn()>attempt.turnVersion || event.revision()==null || event.revision()<0 ||
                 (event.type()==NavigationKind.INSPECT)!=(event.inspectedStage()!=null))
@@ -113,7 +113,6 @@ public class StudyEvidence {
         var result=json.createObjectNode(); result.put("schema",StudyRecorder.SCHEMA); result.put("exportedAt",Instant.now().toString());
         result.set("session",json.valueToTree(view(attempt)));
         var manifest=result.putObject("manifest"); manifest.put("materialsVersion",attempt.materialsVersion);
-        if(attempt.workflowCondition!=null)manifest.put("workflowCondition",attempt.workflowCondition.name());
         var list=result.putArray("records"); var snapshots=result.putArray("agreements");
         var issues=manifest.putArray("issues"); var recordedRequests=new HashSet<String>();
         var acceptedRequests=new HashSet<String>(); var expectedAcceptances=new HashSet<String>();
@@ -157,7 +156,7 @@ public class StudyEvidence {
         canonicalAgent.ifPresent(agent->agent.getEventHistory().toList().forEach(e->actualEvents.add(e.getId().toString())));
         var formKinds=new HashSet<>(privateForms.stream().map(f -> f.kind).toList());
         boolean formsComplete=recordedForms.equals(formKinds) && (attempt.agentId==null || formKinds.containsAll(Set.of("pre","intention","private")))
-                && (attempt.stage!=StudyAttempt.Stage.COMPLETE || formKinds.containsAll(Set.of("understanding","post")));
+                && (attempt.stage!=StudyAttempt.Stage.COMPLETE || formKinds.containsAll(Set.of("readiness","post")));
         boolean assessmentReference=attempt.finishReason==null || evidence.stream().anyMatch(r->r.kind.equals("ASSESSMENT_REFERENCE"));
         boolean complete=metadata && !agentMissing && assessmentReference && committed.equals(recordedRequests) && expectedAcceptances.equals(acceptedRequests)
                 && actualEvents.equals(recordedEvents.keySet()) && formsComplete;

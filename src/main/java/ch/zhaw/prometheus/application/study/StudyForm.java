@@ -16,6 +16,6 @@ public class StudyForm {
     protected StudyForm() {}
     StudyForm(StudyAttempt attempt, String kind, String answers) {
         attemptId=attempt.id; this.kind=kind; this.answers=answers;
-        materialsVersion=attempt.materialsVersion; createdAt=Instant.now();
+        materialsVersion=attempt.materialsVersion; createdAt=StudyTurn.now();
     }
 }

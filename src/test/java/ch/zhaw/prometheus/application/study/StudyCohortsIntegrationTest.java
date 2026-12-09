@@ -28,22 +28,22 @@ class StudyCohortsIntegrationTest {
     @Autowired StudyBatchRepository batches;
 
     @Test void selectiveAllocationSurvivesBatchesAndDeletionErasesOnlyTheSelectedFamily() {
-        var pair=cohorts.create(UUID.randomUUID(),new StudyCohorts.Definition(PILOT,"Without helper",List.of("signs","guess")));
-        var helper=cohorts.create(UUID.randomUUID(),new StudyCohorts.Definition(MAIN,"With helper",List.of("context")));
+        var pair=cohorts.create(UUID.randomUUID(),new StudyCohorts.Definition(PILOT,"Selected levels",List.of("L3","L1")));
+        var helper=cohorts.create(UUID.randomUUID(),new StudyCohorts.Definition(MAIN,"Another dataset",List.of("L2")));
         var first=ops.provision(new StudyOperations.BatchRequest(UUID.randomUUID(),PILOT,1,pair.id())).invitations().getFirst();
         var request=new StudyOperations.BatchRequest(UUID.randomUUID(),PILOT,3,pair.id());
         var more=ops.provision(request).invitations();
         var before=ops.list(PILOT,0,50,pair.id()).attempts();
         assertEquals(4,before.size());
-        assertEquals(2,before.stream().filter(a->a.session().scenario().equals("guess")).count());
-        assertEquals(2,before.stream().filter(a->a.session().scenario().equals("signs")).count());
+        assertEquals(2,before.stream().filter(a->a.session().scenario().equals("L1")).count());
+        assertEquals(2,before.stream().filter(a->a.session().scenario().equals("L3")).count());
         var external=ops.provision(new StudyOperations.BatchRequest(UUID.randomUUID(),MAIN,2,helper.id())).invitations();
-        assertTrue(external.stream().allMatch(i->i.session().scenario().equals("context")));
+        assertTrue(external.stream().allMatch(i->i.session().scenario().equals("L2")));
         assertThrows(ResponseStatusException.class,()->ops.provision(new StudyOperations.BatchRequest(UUID.randomUUID(),MAIN,1,pair.id())));
         var removed=more.getFirst();
         sessions.consent(removed.token(),"test");
         var answers=new HashMap<String,String>();
-        materials.manifest().pre().forEach(i->answers.put(i.id(),i.kind().equals("rating7")?"4":"None"));
+        materials.manifest().pre().forEach(i->answers.put(i.id(),i.kind().equals("rating7")?"4":i.kind().equals("choice")?"SKIP":"None"));
         sessions.form(removed.token(),"pre",answers);
         sessions.form(removed.token(),"intention",Map.of("intention","private test intention"));
         sessions.form(removed.token(),"private",Map.of("private","private test answer"));
@@ -77,59 +77,27 @@ class StudyCohortsIntegrationTest {
         assertEquals(2,ops.list(MAIN,0,50,helper.id()).total());
         assertEquals(MAIN,sessions.get(external.getFirst().token()).mode());
     }
-    @Test void redesignIsChosenAtCohortCreationAndFrozenOnIssue() {
-        var tasks=List.of("signs","guess","context");
-        for (String version:List.of("hri-text-v7",StudyMaterials.REDESIGN)) {
-            var cohort=cohorts.create(UUID.randomUUID(),new StudyCohorts.Definition(SYNTHETIC,"Local fixtures",tasks,version));
-            var batch=ops.provision(new StudyOperations.BatchRequest(UUID.randomUUID(),SYNTHETIC,3,cohort.id()));
-            assertEquals(Set.copyOf(tasks),new HashSet<>(batch.invitations().stream().map(i->i.session().scenario()).toList()));
-            for(var invitation:batch.invitations()) {
-                var token=invitation.token();
-                assertEquals(version,invitation.session().materialsVersion());
-                assertNull(sessions.page(token).guide());
-                sessions.consent(token,StudySessions.SYNTHETIC_CONSENT);
-                var answers=new HashMap<String,String>();
-                materials.manifest().pre().forEach(i->answers.put(i.id(),i.kind().equals("rating7")?"4":"Synthetic"));
-                sessions.form(token,"pre",answers);
-                assertNull(sessions.page(token).guide());
-                sessions.form(token,"intention",Map.of("intention","My fictional plan"));
-                var guide=sessions.page(token).guide();
-                if (version.equals(StudyMaterials.REDESIGN)) assertEquals(5,guide.size());
-                else assertNull(guide);
-                assertEquals(version,evidence.export(invitation.session().id()).at("/manifest/materialsVersion").asText());
-                var replacement=sessions.invite(SYNTHETIC,null,invitation.session().id());
-                assertEquals(version,replacement.session().materialsVersion());
+    @Test void concurrentBatchesPersistBalancedLevelsAndReplacementsKeepTheFrozenContract() throws Exception {
+        var cohort=cohorts.create(UUID.randomUUID(),new StudyCohorts.Definition(SYNTHETIC,"V2 fixtures",List.of("L1","L2","L3")));
+        try(var pool=java.util.concurrent.Executors.newFixedThreadPool(2)){
+            var requests=java.util.stream.IntStream.range(0,2).mapToObj(i->new StudyOperations.BatchRequest(UUID.randomUUID(),SYNTHETIC,3,cohort.id())).toList();
+            var jobs=requests.stream().map(request->pool.submit(()->ops.provision(request))).toList();
+            var levels=new HashMap<String,Integer>();
+            for(var job:jobs)for(var invitation:job.get().invitations()){
+                var original=invitation.session();var reloaded=sessions.page(invitation.token()).session();
+                assertEquals(original.id(),reloaded.id());assertEquals(original.scenario(),reloaded.scenario());
+                levels.merge(original.scenario(),1,Integer::sum);
+                var replacement=sessions.invite(SYNTHETIC,null,original.id()).session();
+                assertEquals(original.participantId(),replacement.participantId());assertEquals(original.scenario(),replacement.scenario());
+                assertEquals(original.materialsVersion(),replacement.materialsVersion());assertEquals(original.challengePack(),replacement.challengePack());assertEquals(original.rubricVersion(),replacement.rubricVersion());
+                assertFalse(evidence.export(original.id()).toString().contains("workflowCondition"));
             }
-            assertEquals(version,ops.provision(new StudyOperations.BatchRequest(UUID.randomUUID(),SYNTHETIC,1,cohort.id())).invitations().getFirst().session().materialsVersion());
+            for(String level:StudyMaterials.LEVELS)assertEquals(2,levels.get(level));
+            for(var request:requests)assertTrue(ops.provision(request).replay());
         }
     }
-    @Test void concurrentBatchesPersistBalancedWorkflowPairsPerTask() throws Exception {
-        var tasks=List.of("guess","context","signs");
-        var cohort=cohorts.create(UUID.randomUUID(),new StudyCohorts.Definition(SYNTHETIC,"Workflow comparison",tasks,StudyMaterials.WORKFLOW_COMPARISON));
-        var pool=java.util.concurrent.Executors.newFixedThreadPool(2);
-        try {
-            var requests=java.util.stream.IntStream.range(0,2).mapToObj(i->
-                    new StudyOperations.BatchRequest(UUID.randomUUID(),SYNTHETIC,3,cohort.id())).toList();
-            var jobs=requests.stream().map(request->pool.submit(()->ops.provision(request))).toList();
-            var pairs=new HashMap<String,Set<StudyAttempt.WorkflowCondition>>();
-            for(var job:jobs) for(var invitation:job.get().invitations()) {
-                var original=invitation.session();
-                var reloaded=sessions.page(invitation.token()).session();
-                assertEquals(original.id(),reloaded.id());assertEquals(original.workflowCondition(),reloaded.workflowCondition());
-                assertEquals(original.workflowCondition().name(),evidence.export(original.id()).at("/manifest/workflowCondition").asText());
-                pairs.computeIfAbsent(original.scenario(),key->new HashSet<>()).add(original.workflowCondition());
-                var replacement=sessions.invite(SYNTHETIC,null,original.id()).session();
-                assertEquals(original.participantId(),replacement.participantId());
-                assertEquals(original.workflowCondition(),replacement.workflowCondition());
-                assertEquals(original.scenario(),replacement.scenario());
-                assertEquals(original.materialsVersion(),replacement.materialsVersion());
-            }
-            for(String task:tasks)assertEquals(EnumSet.allOf(StudyAttempt.WorkflowCondition.class),pairs.get(task));
-            for(var request:requests)assertTrue(ops.provision(request).replay());
-        } finally { pool.shutdownNow(); }
-    }
-    @Test void validationAndLegacySessionErasure() {
-        for(var invalid:List.of(List.<String>of(),List.of("guess","guess"),List.of("unrecognized")))
+    @Test void validationAndSessionErasure() {
+        for(var invalid:List.of(List.<String>of(),List.of("L1","L1"),List.of("unrecognized")))
             assertThrows(ResponseStatusException.class,()->cohorts.create(UUID.randomUUID(),new StudyCohorts.Definition(PILOT,"Example",invalid)));
         var request=new StudyOperations.BatchRequest(UUID.randomUUID(),SYNTHETIC,2);
         var legacy=ops.provision(request).invitations();

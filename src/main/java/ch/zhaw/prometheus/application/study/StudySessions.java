@@ -5,9 +5,7 @@ import java.security.*;
 import java.time.Instant;
 import java.util.*;
 import com.google.gson.Gson;
-import org.springframework.boot.context.event.ApplicationReadyEvent;
 import org.springframework.beans.factory.annotation.Value;
-import org.springframework.context.event.EventListener;
 import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -26,7 +24,7 @@ public class StudySessions {
     public static final String SYNTHETIC_INFORMATION="This is a synthetic software test, not research participation. Use invented information only. No microphone or camera is used. Private preparation answers are stored for testing and are not sent to the assistant.";
     public record View(UUID id, long version, Mode mode, String scenario, String materialsVersion,
             Stage stage, String consentVersion, Instant consentedAt, Instant createdAt, Instant updatedAt,
-            UUID predecessorId, long turnVersion, UUID pendingRequest, String finishReason,UUID participantId,String allocationKind,Long allocationOrdinal,Instant interactionStartedAt,UUID cohortId,StudyAttempt.WorkflowCondition workflowCondition) {}
+            UUID predecessorId, long turnVersion, UUID pendingRequest, String finishReason,UUID participantId,String allocationKind,Long allocationOrdinal,Instant interactionStartedAt,UUID cohortId,UUID primaryFreezeId,UUID postLockId,Instant postLockedAt,String challengePack,String rubricVersion) {}
     public record Invitation(View session, String token) {
         @Override public String toString() { return "StudyInvitation[session="+session.id()+", credential=REDACTED]"; }
     }
@@ -82,7 +80,6 @@ public class StudySessions {
         if (!invitationsOpen(mode)) throw failure(HttpStatus.CONFLICT,"Human collection is not open");
         UUID participant=UUID.randomUUID();
         UUID cohortId=cohort==null?null:cohort.id;
-        StudyAttempt.WorkflowCondition condition=null;
         var selected=materials.select(cohort==null?null:cohort.materialsVersion);
         if (predecessor!=null) {
             var membership=attempts.membership(predecessor).orElseThrow(()->failure(HttpStatus.NOT_FOUND,"Unknown attempt"));
@@ -91,7 +88,6 @@ public class StudySessions {
             if(scenario==null)scenario=previous.scenario;
             cohortId=previous.cohortId;
             selected=protocol.materials(previous);
-            condition=previous.workflowCondition;
             if (previous.stage==Stage.REPLACED) throw failure(HttpStatus.CONFLICT,"Attempt already replaced");
             if(previous.mode!=mode || !previous.scenario.equals(scenario))throw failure(HttpStatus.CONFLICT,"A replacement preserves participant mode and scenario");
             participant=previous.participantId==null?previous.id:previous.participantId;
@@ -110,9 +106,8 @@ public class StudySessions {
         var attempt=new StudyAttempt(hash(token),mode,scenario,selected.version(),predecessor);
         attempt.foundation=foundation;
         attempt.cohortId=cohortId;
-        if (predecessor==null && StudyMaterials.WORKFLOW_COMPARISON.equals(selected.version()))
-            condition=allocator.nextCondition(Objects.requireNonNull(cohort),scenario);
-        attempt.workflowCondition=condition;
+        attempt.challengePack=selected.challengePack();
+        attempt.rubricVersion=selected.rubricVersion();
         attempt.participantId=participant;attempt.informationVersion=mode==Mode.SYNTHETIC?SYNTHETIC_CONSENT:informationVersion;
         attempt.allocationKind=predecessor!=null?"REPLACEMENT":cohortId!=null?"COHORT_BALANCED":allocation==null?"ASSIGNED_SYNTHETIC":"BALANCED_RANDOM";
         attempt.allocationOrdinal=allocation==null?null:allocation.ordinal();
@@ -148,18 +143,11 @@ public class StudySessions {
             default -> List.<StudyMaterials.Item>of();
         };
         String task=Set.of(Stage.INFORMATION,Stage.PRE).contains(attempt.stage)?null:scenario.task();
-        String kind=switch(attempt.stage){case PRE->"pre";case INTENTION->"intention";case PRIVATE->"private";case ASSESSMENT->"understanding";case POST->"post";default->null;};
+        String kind=switch(attempt.stage){case PRE->"pre";case INTENTION->"intention";case PRIVATE->"private";case ASSESSMENT->"readiness";case POST->"post";default->null;};
         return new Page(view(attempt),scenario.title(),task,fields,
-                participantInformation(attempt.informationText),
+                attempt.informationText,
                 attempt.informationVersion==null?SYNTHETIC_CONSENT:attempt.informationVersion,kind,
-                Set.of(Stage.DEBRIEF,Stage.COMPLETE).contains(attempt.stage)?frozen.debrief():null,camera(attempt),Instant.now(),frozen.workflow(), Set.of(Stage.INFORMATION,Stage.PRE,Stage.INTENTION).contains(attempt.stage)?null:scenario.guide());
-    }
-    private static String participantInformation(String frozenText) {
-        if (frozenText == null) return SYNTHETIC_INFORMATION;
-        // Early hosted invitations decoded each of the three UTF-8 bytes per quote as U+FFFD.
-        // Correct their displayed checkbox wording while retaining the original consent record.
-        String damagedQuote = "\uFFFD\uFFFD\uFFFD";
-        return frozenText.replace(damagedQuote + PARTICIPATION_LABEL + damagedQuote, "“" + PARTICIPATION_LABEL + "”");
+                attempt.stage==Stage.COMPLETE?frozen.debrief():null,camera(attempt),Instant.now(),frozen.workflow(), Set.of(Stage.INFORMATION,Stage.PRE,Stage.INTENTION).contains(attempt.stage)?null:scenario.guide());
     }
     @Transactional
     public org.springframework.web.servlet.mvc.method.annotation.SseEmitter stream(String token,String cursor) {
@@ -182,9 +170,9 @@ public class StudySessions {
     }
     private StudyAttempt finishInteraction(String token,String reason) {
         var attempt=require(token,true); open(attempt);
-        if (reason==null || !Set.of("ACTIVITY_ENDED","NO_AGREEMENT","TECHNICAL","TIMEOUT").contains(reason))
+        if (reason==null || !Set.of("ACTIVITY_ENDED","NO_AGREEMENT","UNRESOLVED","TECHNICAL","TIMEOUT").contains(reason))
             throw failure(HttpStatus.BAD_REQUEST,"Choose an interaction outcome");
-        if (Set.of(Stage.ASSESSMENT,Stage.POST,Stage.DEBRIEF).contains(attempt.stage)) {
+        if (Set.of(Stage.ASSESSMENT,Stage.POST).contains(attempt.stage)) {
             if(!reason.equals(attempt.finishReason))throw failure(HttpStatus.CONFLICT,"Interaction ending already recorded");return attempt;
         }
         if (!Set.of(Stage.COORDINATION,Stage.REVISION,Stage.TRIAL).contains(attempt.stage))
@@ -207,7 +195,7 @@ public class StudySessions {
         if (!expected.equals(version)) throw failure(HttpStatus.BAD_REQUEST,"Information version does not match");
         if (attempt.consentedAt!=null) return view(attempt); // A repeat confirms the same durable consent.
         stage(attempt,Stage.INFORMATION);
-        attempt.consentVersion=version; attempt.consentedAt=Instant.now(); attempt.advance(Stage.PRE);
+        attempt.consentVersion=version; attempt.consentedAt=StudyTurn.now(); attempt.advance(Stage.PRE);
         var result=saved(attempt); recorder.procedure(attempt,"consent"); return result;
     }
     @Transactional
@@ -215,7 +203,7 @@ public class StudySessions {
         var attempt=require(token,true);
         Stage expected=switch(kind==null?"":kind) {
             case "pre" -> Stage.PRE; case "intention" -> Stage.INTENTION; case "private" -> Stage.PRIVATE;
-            case "understanding" -> Stage.ASSESSMENT;case "post" -> Stage.POST;
+            case "readiness" -> Stage.ASSESSMENT;case "post" -> Stage.POST;
             default -> throw failure(HttpStatus.BAD_REQUEST,"Unknown form");
         };
         validateForm(attempt,kind,answers);
@@ -226,7 +214,12 @@ public class StudySessions {
             return view(attempt);
         }
         open(attempt);stage(attempt,expected);
-        forms.save(new StudyForm(attempt,kind,encoded));
+        var form=forms.saveAndFlush(new StudyForm(attempt,kind,encoded));
+        if(expected==Stage.ASSESSMENT) attempt.primaryFreezeId=recorder.freeze(attempt,form);
+        if(expected==Stage.POST){
+            if(attempt.primaryFreezeId==null)throw failure(HttpStatus.CONFLICT,"Complete the private readiness checkpoint first");
+            attempt.postLockId=form.id;attempt.postLockedAt=form.createdAt;
+        }
         if (expected==Stage.PRIVATE) {
             admission.acquire(attempt.id);
             // This definition's starter is deterministic: no provider I/O in this transaction.
@@ -236,11 +229,11 @@ public class StudySessions {
             var agent=agents.persistCreatedAgent(instance);
             if(!attempt.foundation)((ch.zhaw.prometheus.model.task.TaskPolicy)agent.getCurrentState().ownPolicy()).storage().put(
                     ch.zhaw.prometheus.agentdefs.study.StudyCoordinationUpdateAction.REQUIRED_ACTIVITY,new com.google.gson.JsonPrimitive(
-                            switch(attempt.scenario){case "guess"->"GUESSING";case "context"->"CONTEXT_CHECKIN";case "signs"->"SIGN_ANSWERS";default->throw new IllegalStateException();}));
+                            "CARE_GAME"));
             ((ch.zhaw.prometheus.model.task.TaskPolicy)agent.getCurrentState().ownPolicy()).storage().put(
                     ch.zhaw.prometheus.agentdefs.study.StudyVision.ENABLED,new com.google.gson.JsonPrimitive(camera(attempt)));
             attempt.agentId=agent.getId();
-            attempt.interactionStartedAt=Instant.now();
+            attempt.interactionStartedAt=StudyTurn.now();
             ownership.provision(agent.getId());
             attempt.advance(Stage.COORDINATION);
             attempts.saveAndFlush(attempt); recorder.provisioned(attempt,agent);
@@ -250,34 +243,18 @@ public class StudySessions {
         if (expected==Stage.POST) recorder.procedure(attempt,"complete");
         return result;
     }
-    // Earlier releases saved the final form before asking for a separate completion click.
-    @EventListener(ApplicationReadyEvent.class)
-    @Transactional
-    public void completeSubmittedDebriefs() {
-        for (UUID id : attempts.withSubmittedPostFormAt(Stage.DEBRIEF)) {
-            attempts.lockById(id).filter(a -> a.stage==Stage.DEBRIEF).ifPresent(this::completeDebrief);
-        }
-    }
-    @Transactional
-    public View complete(String token){
-        var attempt=require(token,true);if(attempt.stage==Stage.COMPLETE)return view(attempt);
-        open(attempt);stage(attempt,Stage.DEBRIEF);return completeDebrief(attempt);
-    }
-    private View completeDebrief(StudyAttempt attempt) {
-        attempt.advance(Stage.COMPLETE);
-        var result=saved(attempt);recorder.procedure(attempt,"complete");return result;
-    }
     @Transactional
     public View withdraw(String token) {
         var attempt=require(token,true);
         if (attempt.stage==Stage.WITHDRAWN) return view(attempt);
-        open(attempt); attempt.advance(Stage.WITHDRAWN);
+        if(Set.of(Stage.REVOKED,Stage.REPLACED).contains(attempt.stage))open(attempt);
+        attempt.advance(Stage.WITHDRAWN);
         var result=saved(attempt); recorder.procedure(attempt,"withdrawn");release(attempt); return result;
     }
     @Transactional
     public View revoke(UUID id) {
         var attempt=attempts.lockById(id).orElseThrow(() -> failure(HttpStatus.NOT_FOUND,"Unknown attempt"));
-        if (attempt.closed()) return view(attempt);
+        if (Set.of(Stage.WITHDRAWN,Stage.REVOKED,Stage.REPLACED).contains(attempt.stage)) return view(attempt);
         attempt.advance(Stage.REVOKED);
         var result=saved(attempt); recorder.procedure(attempt,"revoked");release(attempt); return result;
     }
@@ -286,7 +263,7 @@ public class StudySessions {
         return (lock?attempts.lockByHash(digest):attempts.findByTokenHash(digest))
                 .orElseThrow(() -> failure(HttpStatus.UNAUTHORIZED,"Invalid study credential"));
     }
-    static boolean camera(StudyAttempt attempt){return "hri-text-v3-draft".equals(attempt.materialsVersion) || "hri-text-v4-draft".equals(attempt.materialsVersion) || StudyMaterials.released(attempt.materialsVersion);}
+    static boolean camera(StudyAttempt attempt){return StudyMaterials.VERSION.equals(attempt.materialsVersion);}
     static void open(StudyAttempt attempt) {
         if (attempt.closed()) throw failure(HttpStatus.CONFLICT,"Attempt is closed");
     }
@@ -295,20 +272,21 @@ public class StudySessions {
     }
     private void validateForm(StudyAttempt attempt,String kind, Map<String,String> answers) {
         var frozen=protocol.materials(attempt);
-        var items=switch(kind){case "pre"->frozen.pre();case "post"->frozen.post();case "understanding"->protocol.scenario(attempt).understanding();
+        var items=switch(kind){case "pre"->frozen.pre();case "post"->frozen.post();case "readiness"->protocol.scenario(attempt).understanding();
             default->List.of(new StudyMaterials.Item(kind,kind,"text"));};
         if(answers==null || !answers.keySet().equals(new HashSet<>(items.stream().map(StudyMaterials.Item::id).toList())))
             throw failure(HttpStatus.BAD_REQUEST,"Use the current form fields");
         for(var item:items){String value=answers.get(item.id());
             if(value==null || value.length()>2000 || !item.optional()&&value.isBlank())throw failure(HttpStatus.BAD_REQUEST,"Complete required fields (maximum 2000 characters each)");
-            if(item.kind().equals("rating7") && !value.matches("[1-7]") && !(item.optional()&&Set.of("SKIP","NOT_APPLICABLE").contains(value)))
+            if(item.kind().equals("rating7") && !value.matches("[1-7]") && !(item.optional()&&Set.of("UNSURE","SKIP","NOT_APPLICABLE").contains(value)))
                 throw failure(HttpStatus.BAD_REQUEST,"Choose a rating or explicit missing response");
+            if(item.kind().equals("choice") && !item.choices().contains(value))throw failure(HttpStatus.BAD_REQUEST,"Choose a listed response");
         }
     }
     View saved(StudyAttempt attempt) { return view(attempts.saveAndFlush(attempt)); }
     static View view(StudyAttempt a) {
         return new View(a.id,a.version,a.mode,a.scenario,a.materialsVersion,a.stage,a.consentVersion,a.consentedAt,
-                a.createdAt,a.updatedAt,a.predecessorId,a.turnVersion,a.pendingRequest,a.finishReason,a.participantId==null?a.id:a.participantId,a.allocationKind,a.allocationOrdinal,a.interactionStartedAt,a.cohortId,a.workflowCondition);
+                a.createdAt,a.updatedAt,a.predecessorId,a.turnVersion,a.pendingRequest,a.finishReason,a.participantId==null?a.id:a.participantId,a.allocationKind,a.allocationOrdinal,a.interactionStartedAt,a.cohortId,a.primaryFreezeId,a.postLockId,a.postLockedAt,a.challengePack,a.rubricVersion);
     }
     static String hash(String token) {
         if (token==null || !token.matches("[A-Za-z0-9_-]{43}")) throw failure(HttpStatus.UNAUTHORIZED,"Invalid study credential");

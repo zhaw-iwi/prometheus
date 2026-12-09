@@ -74,7 +74,7 @@ async function stream() {
     if(!controller.signal.aborted&&interactive.has(state.page?.session.stage))setTimeout(()=>{void refresh();void stream();},2000);
   }
 }
-function numberedGuide(session){return session?.materialsVersion==='hri-text-v8'||!!session?.workflowCondition;}
+function numberedGuide(session){return session?.materialsVersion==='hri-cockpit-v1';}
 function workflowFigure(guide) {
   const figure = node('figure', undefined, 'workflow');
   const caption = node('figcaption');
@@ -168,23 +168,23 @@ function renderPreparation(page) {
     let section;
     for(const item of page.fields) {
       if(item.section&&item.section!==section){section=item.section;$('fields').append(node('h3',section));}
-      const wrapper=node('div'),label=node('label',item.prompt); const field=node(item.kind==='rating7'?'select':'textarea');
-      field.id='field-'+item.id; field.name=item.id;field.required=item.kind==='rating7'||!item.optional;label.htmlFor=field.id;
-      if(item.kind==='rating7') {
-        const empty=node('option','Choose a rating');empty.value='';field.append(empty);
-        for(let i=1;i<=7;i++){const option=node('option',i===1?'1 — Strongly disagree':i===7?'7 — Strongly agree':String(i));option.value=String(i);field.append(option);}
-        if(item.optional){const skip=node('option','Prefer not to answer');skip.value='SKIP';field.append(skip);
-          if(!item.id.includes('.umux.')){const na=node('option',item.id==='post.compliance'?'We did not reach execution':'Not applicable');na.value='NOT_APPLICABLE';field.append(na);}}
+      const wrapper=node('div'),label=node('label',item.prompt); const field=node(['rating7','choice'].includes(item.kind)?'select':'textarea');
+      field.id='field-'+item.id; field.name=item.id;field.required=['rating7','choice'].includes(item.kind)||!item.optional;label.htmlFor=field.id;
+      if(['rating7','choice'].includes(item.kind)) {
+        const empty=node('option','Choose a response');empty.value='';field.append(empty);
+        const values=item.kind==='choice'?item.choices:['1','2','3','4','5','6','7',...(item.optional?['UNSURE','SKIP','NOT_APPLICABLE']:[])];
+        const labels={READY:'Ready',NOT_READY:'Not ready',UNRESOLVED:'Unresolved',UNSURE:'Unsure',SKIP:'Prefer not to answer',NOT_APPLICABLE:'Not applicable',HEALTHCARE_PRACTITIONER:'Healthcare practitioner',HEALTHCARE_STUDENT:'Healthcare student',OTHER_STUDENT:'Student in another field',OTHER:'Another background'};
+        for(const value of values){const option=node('option',labels[value]??value);option.value=value;field.append(option);}
       }else {field.maxLength=2000;field.rows=3;}
       field.value=saved[item.id]??'';field.addEventListener('input',()=>local(key('form.'+stage),JSON.stringify(Object.fromEntries(new FormData($('step-form'))))));
       wrapper.append(label,field);
       if(item.optional&&item.kind==='text')wrapper.append(node('p','Optional. Leave blank if you have nothing to add.','hint'));
-      if(stage==='ASSESSMENT'){
+      if(stage==='ASSESSMENT'&&item.kind==='text'){
         const choices=node('div',undefined,'tools');for(const text of ["I don't know.",'Not applicable.']){const button=node('button',text,'secondary');button.type='button';button.addEventListener('click',()=>{field.value=text;field.dispatchEvent(new Event('input'));});choices.append(button);}wrapper.append(choices);
       }
       $('fields').append(wrapper);
     }
-    $('continue').textContent=stage==='PRIVATE'?'Begin conversation':stage==='ASSESSMENT'?'Save understanding answers':stage==='POST'?'Submit questionnaire and finish':'Save and continue';
+    $('continue').textContent=stage==='PRIVATE'?'Begin conversation':stage==='ASSESSMENT'?'Save readiness and freeze configuration':stage==='POST'?'Submit questionnaire and finish':'Save and continue';
   }
 }
 function renderPage(page) {
@@ -754,3 +754,7 @@ const compact=matchMedia('(max-width:760px)');function layout(){for(const id of 
 if(fragment.has('token')){history.replaceState(null,'',location.pathname);local('hri.token',state.token);}
 if(local('hri.expired')){local('hri.expired',null);notice('This invitation is no longer valid.');}
 if(state.token)void refresh();
+
+for(const [id,value] of [["prediction-unsure","UNSURE"],["prediction-skip","SKIP"]])$(id).addEventListener("click",()=>{$("prediction").value=value;$("prediction-form").requestSubmit();});
+
+$("completed-withdraw").addEventListener("click",()=>$("withdraw-dialog").showModal());

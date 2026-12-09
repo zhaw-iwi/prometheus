@@ -40,17 +40,17 @@
 <button id="delete-cohort" type="button" class="secondary" hidden>Delete cohort</button>
 <details id="new-cohort"><summary>Create a cohort</summary>
 <form id="cohort-form"><label for="cohort-name">Cohort name</label><input id="cohort-name" maxlength="100" required>
-<label for="cohort-materials">Study materials</label><select id="cohort-materials"><option value="">Existing protocol</option><option value="hri-text-v8">Numbered task guides (v8 camera)</option><option value="hri-text-v9">Workflow map comparison (v9 camera)</option></select>
+<label for="cohort-materials">Study materials</label><select id="cohort-materials"><option value="hri-cockpit-v1">Care game V2</option></select>
 <fieldset class="cohort-tasks"><legend>Tasks to balance</legend>
-<label><input type="checkbox" name="task" value="guess" checked> Guessing game</label>
-<label><input type="checkbox" name="task" value="signs" checked> Hand-sign questionnaire</label>
-<label><input type="checkbox" name="task" value="context" checked> Fictional check-in (adult helper required)</label>
+<label><input type="checkbox" name="task" value="L1" checked> L1: Typed clues</label>
+<label><input type="checkbox" name="task" value="L2" checked> L2: Sign for a clue</label>
+<label><input type="checkbox" name="task" value="L3" checked> L3: Visible acknowledgement</label>
 </fieldset><button type="submit">Create cohort</button></form></details></section>
 <section class="card"><h2>Create invitations</h2><form id="batch-form">
 <label for="batch-count">Number of invitations</label><input id="batch-count" type="number" min="1" max="50" value="3" required><p class="hint">Save the invitations as soon as they appear. Each access code is shown once.</p>
 <button id="provision">Create invitations</button><button id="retry-batch" type="button" class="secondary" hidden>Check the same provisioning request</button></form>
 <div id="invitations" hidden><label for="access-codes">Participant access codes</label><textarea id="access-codes" rows="4" readonly wrap="off" spellcheck="false"></textarea><button id="save-invitations" class="secondary">Download access codes</button></div></section>
-<section class="card"><h2>Progress and failures</h2><div class="tools"><button id="refresh-attempts" class="secondary">Refresh sessions</button><label id="export-arm-label" hidden>Export condition <select id="export-arm"><option value="">Both conditions</option><option value="CONTROL">Control</option><option value="MAP">Workflow map</option></select></label><button id="export-json" class="secondary">Export dataset JSON</button><button id="export-csv" class="secondary">Export assessment CSV</button></div><p id="listing-count" class="hint"></p>
+<section class="card"><h2>Progress and failures</h2><div class="tools"><button id="refresh-attempts" class="secondary">Refresh sessions</button><button id="export-json" class="secondary">Export dataset JSON</button><button id="export-csv" class="secondary">Export assessment CSV</button></div><p id="listing-count" class="hint"></p>
 <div class="table-scroll"><table><thead><tr><th>Attempt</th><th>Cohort</th><th>Task</th><th>Stage</th><th>Ending</th><th>Agreements</th><th>Unresolved</th><th>Assistance</th><th>Actions</th></tr></thead><tbody id="attempt-rows"></tbody></table></div>
 <div class="tools"><button id="previous-page" class="secondary">Previous page</button><button id="next-page" class="secondary">Next page</button></div></section>
 <section id="assistance-panel" class="card" hidden><h2>Record assistance</h2><p id="selected-attempt" class="hint"></p><form id="assistance-form"><label for="assistance-kind">Category</label><select id="assistance-kind"><option>TECHNICAL</option><option>PROCEDURAL</option><option>CONTENT</option></select><label for="assistance-note">What assistance was given?</label><textarea id="assistance-note" required maxlength="1000" rows="3"></textarea><p class="hint">Use a factual note and no names or unnecessary personal information. This record is not sent to the assistant.</p><button>Save assistance record</button></form></section>

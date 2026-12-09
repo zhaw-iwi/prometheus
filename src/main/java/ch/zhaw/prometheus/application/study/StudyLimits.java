@@ -10,7 +10,7 @@ import org.springframework.stereotype.Component;
 public class StudyLimits {
     private final int turns,minutes;
     private final StudyTurnRepository receipts;
-    public StudyLimits(@Value("${prometheus.study.max-turns:50}")int turns,@Value("${prometheus.study.interaction-minutes:45}")int minutes,StudyTurnRepository receipts){
+    public StudyLimits(@Value("${prometheus.study.max-turns:60}")int turns,@Value("${prometheus.study.interaction-minutes:30}")int minutes,StudyTurnRepository receipts){
         if(turns<1 || turns>100 || minutes<1 || minutes>120)throw new IllegalArgumentException("Invalid study interaction bounds");
         this.turns=turns;this.minutes=minutes;this.receipts=receipts;
     }

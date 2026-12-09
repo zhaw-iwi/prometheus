@@ -58,9 +58,9 @@ public class StudyController {
     @PostMapping("/admin/study/attempts/{id}/assistance")
     public ResponseEntity<Void> assist(@RequestHeader(name=AdminAccessCodeController.ADMIN_TOKEN_HEADER,required=false)String token,@PathVariable UUID id,@RequestBody StudyOperations.Assistance note){admin(token);operations.assist(id,note);return ResponseEntity.noContent().build();}
     @GetMapping("/admin/study/export")
-    public com.fasterxml.jackson.databind.JsonNode dataset(@RequestHeader(name=AdminAccessCodeController.ADMIN_TOKEN_HEADER,required=false)String token,@RequestParam StudyAttempt.Mode mode,@RequestParam(required=false)UUID cohortId,@RequestParam(required=false)StudyAttempt.WorkflowCondition workflowCondition){admin(token);return operations.dataset(mode,cohortId,workflowCondition);}
+    public com.fasterxml.jackson.databind.JsonNode dataset(@RequestHeader(name=AdminAccessCodeController.ADMIN_TOKEN_HEADER,required=false)String token,@RequestParam StudyAttempt.Mode mode,@RequestParam(required=false)UUID cohortId){admin(token);return operations.dataset(mode,cohortId);}
     @GetMapping(value="/admin/study/assessments.csv",produces="text/csv")
-    public String csv(@RequestHeader(name=AdminAccessCodeController.ADMIN_TOKEN_HEADER,required=false)String token,@RequestParam StudyAttempt.Mode mode,@RequestParam(required=false)UUID cohortId,@RequestParam(required=false)StudyAttempt.WorkflowCondition workflowCondition){admin(token);return StudyOperations.csv(operations.dataset(mode,cohortId,workflowCondition));}
+    public String csv(@RequestHeader(name=AdminAccessCodeController.ADMIN_TOKEN_HEADER,required=false)String token,@RequestParam StudyAttempt.Mode mode,@RequestParam(required=false)UUID cohortId){admin(token);return StudyOperations.csv(operations.dataset(mode,cohortId));}
     @GetMapping("/admin/study/attempts/{id}")
     public StudySessions.View inspect(@RequestHeader(name=AdminAccessCodeController.ADMIN_TOKEN_HEADER,required=false) String token,
             @PathVariable UUID id) { admin(token); return sessions.inspect(id); }
@@ -89,8 +89,6 @@ public class StudyController {
     @PostMapping(value="/api/study/finish",params="page=true")
     public StudySessions.Page finishPage(@RequestHeader(name=TOKEN_HEADER,required=false) String token,
             @RequestBody Finish request) { return sessions.finishPage(token,request.reason()); }
-    @PostMapping("/api/study/complete")
-    public StudySessions.View complete(@RequestHeader(name=TOKEN_HEADER,required=false) String token){return sessions.complete(token);}
     @PostMapping("/api/study/consent")
     public StudySessions.View consent(@RequestHeader(name=TOKEN_HEADER,required=false) String token,
             @RequestBody Consent consent) { return sessions.consent(token,consent.version()); }

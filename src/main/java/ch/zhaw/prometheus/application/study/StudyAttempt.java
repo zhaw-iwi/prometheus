@@ -8,10 +8,8 @@ import jakarta.persistence.*;
 @Entity
 @Table(name = "study_attempt", indexes={@Index(name="ix_study_attempt_cohort",columnList="cohort_id"),@Index(name="ix_study_attempt_participant",columnList="participant_id")})
 public class StudyAttempt {
-    public enum WorkflowCondition { CONTROL, MAP }
-    @Enumerated(EnumType.STRING) @Column(length=16) WorkflowCondition workflowCondition;
     public enum Mode { SYNTHETIC, PILOT, MAIN }
-    public enum Stage { INFORMATION, PRE, INTENTION, PRIVATE, COORDINATION, REVISION, TRIAL, ASSESSMENT, POST, DEBRIEF,
+    public enum Stage { INFORMATION, PRE, INTENTION, PRIVATE, COORDINATION, REVISION, TRIAL, ASSESSMENT, POST,
         COMPLETE, WITHDRAWN, REVOKED, REPLACED }
     @Id @GeneratedValue UUID id;
     @Version long version;
@@ -25,6 +23,11 @@ public class StudyAttempt {
     Instant interactionStartedAt;
     @Column(nullable=false) Instant createdAt;
     @Column(nullable=false) Instant updatedAt;
+    UUID primaryFreezeId;
+    UUID postLockId;
+    Instant postLockedAt;
+    @Column(nullable=false,length=64) String challengePack=StudyMaterials.CHALLENGE_PACK;
+    @Column(nullable=false,length=64) String rubricVersion=StudyMaterials.RUBRIC;
     UUID predecessorId;
     UUID participantId;
     @Column(name="cohort_id") UUID cohortId;
@@ -45,10 +48,10 @@ public class StudyAttempt {
     StudyAttempt(String tokenHash, Mode mode, String scenario, String materialsVersion, UUID predecessorId) {
         this.tokenHash=tokenHash; this.mode=mode; this.scenario=scenario;
         this.materialsVersion=materialsVersion; this.predecessorId=predecessorId;
-        stage=Stage.INFORMATION; createdAt=updatedAt=Instant.now();
+        stage=Stage.INFORMATION; createdAt=updatedAt=StudyTurn.now();
     }
     boolean closed() { return switch(stage) {
         case COMPLETE, WITHDRAWN, REVOKED, REPLACED -> true; default -> false;
     }; }
-    void advance(Stage next) { stage=next; updatedAt=Instant.now(); }
+    void advance(Stage next) { stage=next; updatedAt=StudyTurn.now(); }
 }

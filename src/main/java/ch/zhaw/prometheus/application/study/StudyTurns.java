@@ -118,10 +118,8 @@ public class StudyTurns {
                 return new Claim(attempt.id,attempt.agentId,false,view(receipt),false,attempt.sceneVersion);
             }
             open(attempt); interaction(attempt);
-            if(request.entryRoute()!=null && (attempt.workflowCondition==null || !Event.TYPE_USER_UTTERANCE.equals(type)
-                    || !Set.of("TYPED","MAP","STOP_BUTTON").contains(request.entryRoute()))
-                    || "MAP".equals(request.entryRoute())!=(request.navigationId()!=null)
-                    || "MAP".equals(request.entryRoute()) && attempt.workflowCondition!=StudyAttempt.WorkflowCondition.MAP)
+            if(request.entryRoute()!=null && (!Event.TYPE_USER_UTTERANCE.equals(type)
+                    || !Set.of("TYPED","STOP_BUTTON").contains(request.entryRoute())) || request.navigationId()!=null)
                 throw failure(HttpStatus.BAD_REQUEST,"Invalid message entry route");
             if(visual && !camera(attempt) || Event.TYPE_HUMAN_PRESENCE.equals(type) && camera(attempt))throw failure(HttpStatus.CONFLICT,"Observation source does not match this attempt");
             if(visual)limits.checkCamera(attempt);else limits.check(attempt);
@@ -150,9 +148,6 @@ public class StudyTurns {
             }
             if (attempt.pendingRequest!=null) throw new StudySubmissionConflict(StudySubmissionConflict.Reason.PENDING_REQUEST);
             if (!scene && request.expectedTurn()!=attempt.turnVersion) throw new StudySubmissionConflict(StudySubmissionConflict.Reason.STALE_TURN);
-            if(camera(attempt) && !scene && !request.text().strip().matches("(?i)(please )?(stop|pause)[.!]?")
-                    && (attempt.scenePayload==null || !StudyVision.fresh(com.google.gson.JsonParser.parseString(attempt.scenePayload).getAsJsonObject(),Instant.now())))
-                throw new StudySubmissionConflict(StudySubmissionConflict.Reason.STALE_CAMERA);
             if(sign)procedure.validateSign(attempt,com.google.gson.JsonParser.parseString(request.text()).getAsJsonObject());
             if(!scene && !procedure.sceneApplied(attempt))throw new StudySubmissionConflict(StudySubmissionConflict.Reason.STALE_CAMERA);
             boolean predicted=scene || procedure.permitsStart(attempt);
