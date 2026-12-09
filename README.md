@@ -2131,6 +2131,10 @@ and behaviour-board components. Study mode fixes Text input and starts in Robot
 view, with Details as a fallback. Private task/guide/form controls stay separate
 from the robot conversation. Pending submissions retain their identity across
 reload; recovery checks receipts without repeating inference or animation.
+Newer actions fence delayed movement, and display reports require the message
+to enter the visible chat viewport. A scoped outbox retries delivery evidence
+without replaying output. Study-owned agents also deny generic voice routes
+when general live features are enabled.
 The dedicated host serves those shared assets but closes generic cockpit routes.
 Camera-to-clue grounding is implemented: a fresh released/stable sign under the
 accepted round and revision can deliver one clue, with its agreed digital

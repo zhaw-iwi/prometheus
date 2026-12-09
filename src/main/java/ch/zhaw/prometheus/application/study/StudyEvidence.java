@@ -22,7 +22,7 @@ public class StudyEvidence {
     /** A browser rendering report is technical evidence, never a claim of human perception. */
     @Transactional
     public void movement(String token,Movement report){
-        var attempt=sessions.require(token,true);open(attempt);
+        var attempt=sessions.require(token,true);deliveryOpen(attempt);
         if(report==null || report.eventId()==null || report.disposition()==null || report.gesture()==null
                 || !Set.of("RENDERED","DETAILS","HIDDEN","REDUCED_MOTION","UNAVAILABLE","INTERRUPTED").contains(report.disposition())
                 || !Set.of("ACKNOWLEDGE","POLITE").contains(report.gesture()) || !"valerian-movement-v1".equals(report.rendererVersion())
@@ -87,7 +87,7 @@ public class StudyEvidence {
     }
     @Transactional
     public void display(String token,Display display) {
-        var attempt=sessions.require(token,true); open(attempt);
+        var attempt=sessions.require(token,true); deliveryOpen(attempt);
         if (display==null || display.eventId()==null) throw failure(HttpStatus.BAD_REQUEST,"Event ID required");
         clientTime(display.clientTime()); String key="display:"+display.eventId();
         if (records.findByAttemptIdAndRecordKey(attempt.id,key).isPresent()) return;
@@ -222,6 +222,10 @@ public class StudyEvidence {
         for (var record:evidence) if (Set.of("PROVISION","TURN").contains(record.kind))
             for (var event:recorder.parse(record.payload).path("events")) result.put(event.path("id").asText(),event);
         return result;
+    }
+    private static void deliveryOpen(StudyAttempt attempt) {
+        // Evidence may finish uploading after post locks; withdrawal still fences it.
+        if(attempt.stage!=StudyAttempt.Stage.COMPLETE)open(attempt);
     }
     private static void clientTime(String value) {
         try { if (value==null || value.length()>40) throw new IllegalArgumentException(); Instant.parse(value); }

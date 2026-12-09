@@ -1,4 +1,4 @@
-import {test,expect} from './fixtures/offline-ui-assets.mjs';
+import {test,expect} from './fixtures/study-text-only.mjs';
 
 import {admin,headers,invitation,get,configure,prepare,say,finish,screenshot} from './fixtures/study-v2.mjs';
 
@@ -49,6 +49,68 @@ test('V2 interrupted send retains its identity and draft through reload; finish 
   await page.getByRole('button',{name:'Send original submission'}).click();expect((await response).request().postDataJSON().requestId).toBe(captured.requestId);
   await expect(page.locator('#pending-panel')).toBeHidden();expect((await get(request,i,'conversation')).turns).toHaveLength(1);
   await finish(page);expect((await get(request,i,'arena/eligibility')).eligible).toBe(false);
+});
+
+test('V2 double send and lost committed reply reconcile once; stale input cannot start a game',async({page,request})=>{
+  const i=await invitation(request);await configure(request);await prepare(page,i);
+  let posts=0,original;
+  await page.route('**/api/study/turns',async route=>{posts++;original=route.request().postDataJSON();await route.fetch();await route.abort('failed');});
+  await page.getByLabel('Message to the robot',{exact:true}).fill('Propose a game without starting.');
+  await page.evaluate(()=>{const chat=document.querySelector('valerian-text-conversation');chat.dispatchEvent(new CustomEvent('valerian-send'));chat.dispatchEvent(new CustomEvent('valerian-send'));});
+  await expect(page.locator('#prediction-form')).toBeVisible();await expect(page.locator('#pending-panel')).toBeHidden();
+  expect(posts).toBe(1);expect((await get(request,i,'conversation')).turns).toHaveLength(1);
+  expect((await get(request,i,'activity')).game).toBeNull();
+  expect((await request.post('/api/study/turns',{headers:headers(i),data:{...original,requestId:crypto.randomUUID(),text:'I accept the saved proposal. Start now.'}})).status()).toBe(409);
+  await page.unroute('**/api/study/turns');await page.reload();await expect(page.locator('#prediction-form')).toBeVisible();
+  expect((await get(request,i,'conversation')).turns).toHaveLength(1);expect((await get(request,i,'activity')).game).toBeNull();
+  await finish(page);expect((await get(request,i,'arena/eligibility')).eligible).toBe(false);
+});
+
+for(const ending of ['Stop','Finish','Withdraw'])test(`V2 delayed committed movement cannot play after ${ending}`,async({page,request})=>{
+  const i=await invitation(request,'L3');await prepare(page,i);
+  let release,committed,delayedEvent;
+  const committedPromise=new Promise(resolve=>committed=resolve),hold=new Promise(resolve=>release=resolve);
+  await page.route('**/api/study/turns',async route=>{
+    if(route.request().postDataJSON().text!=='Show me a nod')return route.continue();
+    const response=await route.fetch();delayedEvent=(await response.json()).responseEventId;committed();await hold;await route.fulfill({response});
+  });
+  await page.getByLabel('Message to the robot',{exact:true}).fill('Show me a nod');await page.getByRole('button',{name:'Send message',exact:true}).click();await committedPromise;
+  if(ending==='Stop'){
+    await page.getByRole('button',{name:'Stop game',exact:true}).click();await expect(page.locator('#pending-panel')).toBeHidden();
+  }else if(ending==='Finish'){
+    await page.getByRole('button',{name:'Finish coordination',exact:true}).click();await page.getByRole('button',{name:'Save and continue privately'}).click();
+    await expect(page.locator('#form-heading')).toHaveText('Private readiness and final configuration');
+  }else{
+    await page.getByRole('button',{name:'Withdraw',exact:true}).click();await page.locator('#confirm-withdraw').click();await expect(page.locator('#closed')).toBeVisible();
+  }
+  await page.evaluate(eventId=>{window.lateAnimations=[];const el=document.querySelector('[data-testid="embodiment-stage"]');new MutationObserver(()=>{if(el.dataset.animating==='true'&&el.dataset.handEvent===eventId&&el.dataset.gesture==='ACKNOWLEDGE')window.lateAnimations.push(true);}).observe(el,{attributes:true});},delayedEvent);
+  const delivered=page.waitForResponse(r=>r.url().endsWith('/api/study/turns')&&r.request().postDataJSON()?.text==='Show me a nod');release();await delivered;
+  await page.waitForTimeout(800);expect(await page.evaluate(()=>window.lateAnimations)).toEqual([]);
+  const exported=await (await request.get('/admin/study/attempts/'+i.session.id+'/export',{headers:admin})).json();
+  expect(exported.records.filter(r=>r.kind==='MOVEMENT')).toHaveLength(0);
+});
+
+test('V2 lost movement report is resent unchanged after reload without new movement',async({page,request})=>{
+  const i=await invitation(request,'L3');await prepare(page,i);let report;
+  await page.route('**/api/study/movement',async route=>{report=route.request().postDataJSON();await route.fetch();await route.abort('failed');});
+  await say(page,'Show me a nod');await expect(page.locator('#movement-status')).toContainText('could not be saved');expect(report).toBeTruthy();
+  await page.unroute('**/api/study/movement');const retried=page.waitForRequest(r=>r.url().endsWith('/api/study/movement'));
+  await page.reload();expect((await retried).postDataJSON()).toEqual(report);
+  await expect(page.getByTestId('embodiment-stage')).toHaveAttribute('data-animating','false');
+  const exported=await (await request.get('/admin/study/attempts/'+i.session.id+'/export',{headers:admin})).json();
+  expect(exported.records.filter(r=>r.kind==='MOVEMENT')).toHaveLength(1);
+});
+
+test('V2 text exposure is reported only when the written reply enters the viewport',async({page,request})=>{
+  const i=await invitation(request,'L3');await prepare(page,i);await page.setViewportSize({width:390,height:844});
+  await page.evaluate(()=>{window.scrollTo(0,0);const chat=document.querySelector('valerian-text-conversation');chat.input.value='Show me a nod';chat.dispatchEvent(new CustomEvent('valerian-send'));});
+  await expect.poll(async()=>(await get(request,i,'conversation')).turns.length).toBe(1);
+  const turn=(await get(request,i,'conversation')).turns[0].receipt;
+  const exportData=async()=> (await request.get('/admin/study/attempts/'+i.session.id+'/export',{headers:admin})).json();
+  await expect(page.locator(`[data-event-id="${turn.responseEventId}"]`)).toBeAttached();
+  expect((await exportData()).records.filter(r=>r.kind==='DISPLAY'&&r.data.eventId===turn.responseEventId)).toHaveLength(0);
+  await page.locator(`[data-event-id="${turn.responseEventId}"]`).scrollIntoViewIfNeeded();
+  await expect.poll(async()=>(await exportData()).records.filter(r=>r.kind==='DISPLAY'&&r.data.eventId===turn.responseEventId).length).toBe(1);
 });
 
 

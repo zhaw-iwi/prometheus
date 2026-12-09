@@ -181,3 +181,26 @@ planned gesture. This is browser-reported technical rendering evidence, not
 proof that a participant perceived or understood the movement. Canonical terms
 promise movement alongside the clue; unsupported before-clue timing requires
 clarification rather than a hidden ordering promise.
+
+## Text delivery and recovery
+
+Study-owned agents deny ordinary speech, transcription and realtime routes even
+on a host where general live features are enabled. The participant surface does
+not create audio, microphone, speech-synthesis or realtime sessions; starting
+the optional camera requests video only. Restored ordinary-cockpit preferences
+cannot change this boundary.
+
+The composer locks before obtaining the current cursor. Each typed submission
+retains its request ID through interrupted delivery and reload. Receipt lookup
+does not run inference again; an unsent request requires an explicit resend of
+that same identity. Newer input, Stop, Finish, withdrawal and session exit fence
+older visual output. Recovered history remains static, and a delayed committed
+reply cannot replay its gesture after a newer action.
+
+Text-display reports require the written message to intersect the visible chat
+viewport. They establish reported exposure only, never reading or understanding.
+An invitation-scoped browser outbox retries the exact original display/movement
+report after reconnection or reload; it cannot execute a turn or movement.
+Delayed reports may finish uploading after the questionnaire locks, without
+changing that lock or the primary configuration. Withdrawal, revocation and
+replacement fence further reports. Missing reports remain missing evidence.

@@ -21,7 +21,7 @@ import static ch.zhaw.prometheus.application.study.StudyAttempt.*;
 public class StudySessions {
     public static final String SYNTHETIC_CONSENT = "synthetic-test-v1";
     private static final String PARTICIPATION_LABEL = "I have read the participant information and agree to participate.";
-    public static final String SYNTHETIC_INFORMATION="This is a synthetic software test, not research participation. Use invented information only. No microphone or camera is used. Private preparation answers are stored for testing and are not sent to the assistant.";
+    public static final String SYNTHETIC_INFORMATION="This is a synthetic software test, not research participation. Use invented information only. No microphone or audio is used. The optional camera sends derived observations only. Private preparation answers are stored for testing and are not sent to the assistant.";
     public record View(UUID id, long version, Mode mode, String scenario, String materialsVersion,
             Stage stage, String consentVersion, Instant consentedAt, Instant createdAt, Instant updatedAt,
             UUID predecessorId, long turnVersion, UUID pendingRequest, String finishReason,UUID participantId,String allocationKind,Long allocationOrdinal,Instant interactionStartedAt,UUID cohortId,UUID primaryFreezeId,UUID postLockId,Instant postLockedAt,String challengePack,String rubricVersion) {}

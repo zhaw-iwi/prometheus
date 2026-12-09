@@ -238,3 +238,44 @@ Physical detector accuracy and human movement legibility remain unverified.
 The real-detector network smoke was updated to V2 but has not been run here.
 M5 extends interrupted-delivery verification; M6 adds the complete research
 analysis/export and arena evidence. No paid provider calls have been made.
+
+
+## M5 - text-only boundaries and reliable delivery
+
+The composer now acquires its lock before cursor lookup. A newer action fences
+old visual output; committed responses arriving after Stop, Finish, withdrawal
+or session exit cannot replay movement. Recovery looks up the original durable
+receipt and renders static history. Browser display evidence requires an actual
+viewport intersection, not just insertion into the transcript. A scoped outbox
+persists exact display/movement reports and retries evidence only; post may
+finish before upload, but withdrawal/revocation/replacement fence callbacks.
+The synthetic information text now accurately describes optional derived camera
+observations and the absence of audio.
+
+Verification on owned disposable local MySQL:
+
+- `target/gptlive-acceptance-71f3bcbcf0/`: seven Java/API cases passed
+  (`StudyTextBoundaryIntegrationTest`, `StudyCockpitBoundaryTest`,
+  `CareGameIntegrationTest`). These cover generic voice denial with general live
+  enabled at all levels, private-field isolation/explicit acceptance, atomic
+  game operation and late evidence after post without changing frozen data.
+- `target/gptlive-acceptance-9f12f33d59/`: nine browser cases passed. They cover
+  L1 completion, lost pre-send and post-commit responses, duplicate send events,
+  stale cursors, reload, no-agreement finish, delayed movement after Stop/Finish/
+  Withdraw, exact movement-report resend, viewport exposure and operator erasure.
+- `target/gptlive-acceptance-84fc4f0b23/`: three camera browser cases passed,
+  including L2/L3 text-plus-sign journeys and actual L3 renderer delivery.
+- Eight JS camera/outbox cases passed. Browser guards detect Audio/AudioContext,
+  speech synthesis, speech recognition, MediaRecorder, peer connections and
+  voice/realtime/transcription network routes. General voice preferences are
+  restored before every page load. Generated camera streams require video only.
+
+The initial Stop browser assertion counted any renderer activity, including the
+new Stop response's normal settling, as a stale nod. It was corrected to inspect
+the delayed event identity and ACKNOWLEDGE gesture; the canonical movement
+record assertion remains independent. The final nine-case run passed.
+
+Arena audio/round-opening checks will use the same fixture in M6A/M6B because
+those surfaces are not implemented yet. No physical webcam/human qualification
+or real-provider execution is claimed. Paid API usage remains $0 against the
+user-authorized $100 total cap.

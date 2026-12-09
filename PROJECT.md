@@ -75,6 +75,13 @@ and regulation diagnostics remain future work.
 
 ### Current milestone state
 
+- Experiment V2 M5 (9 December 2026): typed delivery now fences late movement,
+  reconciles retries once, records actual viewport exposure and retries immutable
+  delivery receipts. Seven API/DB, nine participant/operator browser, three
+  camera browser and eight JS cases pass. Study agents deny generic voice routes
+  even with general live enabled; browser audio/realtime guards report no use.
+  M6 builds the versioned research export/replay. Arena-specific boundary checks
+  extend this coverage in M6A/M6B. Evidence: `.agents/EXPERIMENTV2_RESULTS.md`.
 - Experiment V2 M4 (9 December 2026): released, scoped camera signs can now
   request one care-game clue and its agreed digital acknowledgement. Movement
   reports distinguish visible rendering from fallback and remain technical

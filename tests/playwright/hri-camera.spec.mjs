@@ -1,4 +1,4 @@
-import {test,expect} from './fixtures/offline-ui-assets.mjs';
+import {test,expect} from './fixtures/study-text-only.mjs';
 import {admin,headers,agreement,move,invitation,get,prepare,say,finish,screenshot} from './fixtures/study-v2.mjs';
 
 async function pipeline(page){
