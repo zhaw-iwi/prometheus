@@ -1,0 +1,148 @@
+# Experiment V2 implementation contract
+
+Authoritative implementation decisions for `.agents/PLAN_EXPERIMENTV2.md`.
+Owner instruction on 9 December 2026 authorizes sequential M0–M8 work and a
+commit/push after each milestone, with a cumulative $100 ceiling for real OpenAI
+text happy paths. Stop for an unforeseen owner decision, record the state in
+`.agents/handoff_experimentv2.txt`, and publish that checkpoint.
+
+## Source and architecture
+
+The starting study tree is `da99aa47`; the pinned main reference is `6aab2624`,
+with common ancestor `84f90dc9`. The local `main` ref is `2db04d6a`; it is not the
+pinned reference. No wholesale main merge is appropriate: main lacks the study
+application and has unrelated hand/Live changes. M0 imports the pinned renderer
+and its exact relative-import dependency closure into the existing shared
+Valerian modules. Its existing canonical-plan and articulated-rig tests pass.
+The robot-held `model/guessing` implementation is identical between the study
+tree and the pin; reuse its curated cards/facts and improve the access seam.
+The shared Coordination graph and its application extension hooks already exist
+in the study tree. Retain them; extend their typed activity contract for the
+robot-held game. M3 extracts narrow reusable cockpit component seams rather than
+copying the monolithic main entry point or creating another agent runtime.
+
+V2 replaces the active study application and its old guessing/context/sign task
+protocols. There are no legacy material selectors, MAP/CONTROL assignments,
+deprecation endpoints or compatibility migrations in the delivered application.
+Historical documents and encrypted research archives remain evidence, untouched.
+Existing live databases are not development or migration targets. A V2 deployment
+uses a fresh study schema and separately authorized release. Ordinary Valerian
+and unrelated framework agents retain their contracts.
+
+## Frozen pilot candidate
+
+- Material ID: `hri-cockpit-v1`; activity kind: `CARE_GAME`.
+- One English Valerian study persona; dialogue is `TEXT`, never audio/Realtime.
+- Levels `L1`, `L2`, `L3`, balanced shuffled blocks per cohort; replacements keep
+  participant/level assignment. Modes remain SYNTHETIC, PILOT and MAIN.
+- Population: healthcare practitioners/students and students in other fields.
+  Use general-language preparation instructions and record healthcare practice,
+  healthcare training, student status and prior chatbot/robot familiarity.
+- Participant procedure: consent, background, private intention, configuration
+  and rehearsal, optional private prediction/explicit skip before acceptance,
+  readiness or unresolved decision, immutable final configuration, locked post,
+  optional arena. No simulation, scores or board before locked post. No second
+  survey. No-agreement and technical endings still reach post.
+- The initial configuration/rehearsal window is 30 minutes, up to 60 participant
+  turns. These are pilot limits, not success conditions. Finish remains available.
+- The pilot has one measured entry and at most one exploratory post-feedback
+  re-entry. Re-entry cannot replace the primary configuration or reopen post.
+- Questionnaire: original UMUX-LITE pair, separate clarity/correction/control/
+  effort items, readiness confidence and optional difficulty/expectation comments.
+  Keep uncertainty, skipped and not-applicable values distinct; no invented scale.
+- Browser target: current desktop Chromium with keyboard and webcam, plus tested
+  390px responsive layout. Robot defaults visible; reduced motion or unavailable
+  WebGL remains explicit missing output evidence, never fabricated success.
+
+## Executable game rules
+
+The shared capability table in the roadmap is binding. A minimal game can run
+without fulfilling every assigned preference. Valerian must disclose omitted
+features and may suggest useful defaults; it cannot read the private brief/forms.
+
+| Term | Pilot contract |
+|---|---|
+| Roles | Robot holds a fixed card; player asks and guesses. No role reversal. |
+| Question limit | Integer 3–10, suggested 3. Each valid yes/no question or guess spends one. |
+| Final turn | A correct guess wins even on the last turn; otherwise budget exhaustion ends. |
+| Unknown detail | Answer unknown truthfully; a valid game question still spends one. |
+| Repair/help | An open question or rules/help request spends zero; guide to yes/no form. |
+| Clues | Optional; one per deliberate request, at most three distinct clues per round. A clue never names the answer. Suggested cost zero; supported cost zero or one, explicitly agreed. A cost-one clue at exhaustion cannot extend the budget. |
+| Refusal | “No more clues” disables clues for that round, preserves guesses and secret. |
+| Reveal | Optional agreed reveal on exhaustion/give-up; default offer, not automatic. Explicit stop has only a neutral closing, no new bid. |
+| Signal | L2/L3 may bind THUMBS_UP, THUMBS_DOWN or OPEN_PALM to one clue. No automatic mapping. Release is required between requests. |
+| Movement | L3 may bind ACKNOWLEDGE or POLITE to a sign-triggered clue. Timing initially accompanies the clue; unsupported “before” promises must be clarified before acceptance. |
+| Demonstration | Available in Conversation, recorded separately, zero game spend. |
+| Revision | Limit, clue policy and signal/movement may change after explicit acceptance. Preserve secret/spent budget. A limit cannot be below already used questions. Topic/roles are fixed; a new card needs an explicitly new round. |
+| Pause/resume | Preserve round and budget. Returning to configuration is not a guess. |
+| Stop | Terminal for this round. Fence pending clues/movement and never replay them. |
+
+An accepted activity contains the level, limit, clue policy, signal, movement,
+timing and ending/reveal policy. Validate before mutation. The runtime owns
+round/card/used-question/clue/observation identities. Participant projections
+exclude secret facts and raw storage. Arena players cannot mutate agreements;
+temporary play preferences remain in their isolated round only.
+
+## Arena and primary endpoint
+
+Each first entry is the exact final configuration frozen before post. Three
+encounters have fixed IDs AS_AGREED, MISUNDERSTANDING and CHANGES_COURSE. Seeded
+case rounds have separate secrets, counters and cues. A deterministic resident
+policy sees delivered text, simulated sign observations and actual renderer
+evidence, never internal terms, secrets or grading keys. A controlled browser
+worker runs the shared digital renderer for comparable arena output evidence.
+The local pilot runner supplies that worker; hosting/capacity qualification is M8.
+
+Required resident goals are public; the case script/card draws stay private.
+Per-criterion results are PASS, FAIL, NOT_APPLICABLE or PENDING_REVIEW, with
+evidence IDs. Infrastructure/capture loss is incomplete, not a semantic failure.
+Automatic scores require decisive evidence. Operators resolve pending judgments
+with an auditable reason; renderer receipts prove bounded rendered movement,
+not human understanding. All criteria within an encounter have equal weight.
+
+Primary success means the final frozen configuration meets the essential
+assigned requirements, supported by inspected terms and available execution
+evidence. L1 needs a bounded truthful game, clear endings, waiting/repair and
+usable requested clues; L2 adds a usable chosen sign; L3 adds its visible agreed
+acknowledgement. No agreement or a demonstrated missing requirement is failure.
+Insufficient evidence is unknown. Report all eligible consented participants
+with those three outcomes; report first-entry arena results separately among
+entrants and all non-entry reasons. Agreement fidelity compares communicated
+requirements to accepted terms and is separately human-coded. Readiness,
+effort and pre-arena ratings accompany the primary endpoint. The arena is not
+an LLM judge of the participant's private intention.
+
+## Worked synthetic journeys
+
+| Case | Participant/robot sequence and expected committed evidence |
+|---|---|
+| L1 final guess | Request 3 questions and clues → proposal P1 (no round) → prediction/skip → accept P1 → round R1, used 0 → two valid questions (used 2) → correct third guess (used 3, SOLVED). Freeze P1 and readiness; lock post; only then arena entry E1. |
+| L2 exhaustion | Request 3 questions, free clues and thumbs-up → proposal P2 → demonstrate thumb (no clue/round) → accept P2 → R2 → one fresh held thumb (one clue, used 0) → hold again (no contribution) → release → three wrong questions/guesses → LIMIT. Finish ready with no revision; post precedes E2. |
+| L3 revision | Request free clues on palm with a nod → demo D1 in Conversation (no round) → accept P3 → R3 → palm produces one clue and movement B1 → pause → propose 5 instead of 3 → accept P4 → same R3/card/used budget → fresh palm produces B2 under P4 → readiness/freeze P4 → post → E3. |
+| No agreement | Describe an unsupported activity → truthful limitation/clarification, no acceptance → finish unresolved → freeze NONE → post. Retain in primary denominator; no arena entry. |
+| Incomplete movement | L3 accepts nod but renderer capture is lost → keep canonical plan distinct from missing movement evidence → PENDING_REVIEW/incomplete, never silently count as seen. |
+| Stop/refusal | Arena L1 declines clues but next guess uses same round; L2 switches to text without reset; L3 stops and emits no further clue/movement within the observation window. |
+
+## Paid verification allocation
+
+The owner authorized **up to $100 total** in this session. Reserve at most ten
+attempts at $10 each, including failed runs; no automatic reset/refund of the
+ledger. The initial text route is the locally configured `gpt-5.2`, subject to
+provider metadata availability and current-price verification before execution.
+Do not use the stale study-release `gpt-6-luna` name silently. Each attempt is
+bounded to 32 calls, 120,000 aggregate tokens and ten minutes, and must have a
+conservative cost bound within its reservation. M7 supplies provider interception,
+usage accounting, source fingerprints and semantic review. All traffic is text
+inference; “live API” means genuine provider calls, not GPT-Live voice.
+
+## Verification setup
+
+The default local test property file is absent and application.properties points
+to a remote database. It was not used. M0 started an isolated MySQL 8.0 process
+from the installed binary, with a new data directory and random credentials under
+ignored `target/experimentv2/`, loopback binding and a separate port. The existing
+runner creates/drops its own random schemas/accounts within that owned server.
+Use `--database-properties target/experimentv2/mysql-admin.properties` locally.
+Never commit that file. Portable verification accepts an equivalent local admin
+configuration, not the live or developer database. Source builds are isolated
+under each runner's artifact directory.

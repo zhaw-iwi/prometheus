@@ -75,6 +75,12 @@ and regulation diagnostics remain future work.
 
 ### Current milestone state
 
+- Experiment V2 M0 (9 December 2026): source reconciliation, shared renderer
+  dependency closure, clean-slate pilot contract and $100 paid-test allocation.
+  Baseline passed 21 runner, 14 study/camera JS, 15 renderer and 16 local-MySQL
+  cases. Sequential implementation continues with M1.
+  See `.agents/EXPERIMENTV2_RESULTS.md` and `.doc/papers/hri/EXPERIMENTV2.md`.
+
 - HRI coordination redesign (2 December 2026). The local `hri-text-v8` condition adds numbered task guides, state-specific help and revision evidence for all three tasks. The [classroom comparison and verification record](.agents/COORDINATION_UPDATE_RESULTS.md) documents the KK1 and KK2 consent windows, local checks and outstanding physical rehearsal.
 
 - HRI participant release (1 December 2026). The study owner requested PILOT and MAIN
