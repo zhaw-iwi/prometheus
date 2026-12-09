@@ -20,11 +20,8 @@ public class StudyProcedure {
     private final StudyFormRepository forms;
     private final AgentRepository agents;
     private final StudyRecorder recorder;
-    private final StudyRecordRepository records;
-    private final StudyProtocol protocol;
-    public StudyProcedure(StudySessions sessions,StudyFormRepository forms,AgentRepository agents,StudyRecorder recorder,StudyRecordRepository records,StudyProtocol protocol) {
-        this.sessions=sessions;this.forms=forms;this.agents=agents;this.recorder=recorder;this.records=records;
-        this.protocol=protocol;
+    public StudyProcedure(StudySessions sessions,StudyFormRepository forms,AgentRepository agents,StudyRecorder recorder) {
+        this.sessions=sessions;this.forms=forms;this.agents=agents;this.recorder=recorder;
     }
     Storage storage(StudyAttempt attempt) { return agents.findStorageById(attempt.agentId).orElseThrow(); }
     static String revision(Storage storage) { return TaskMemory.text(storage,TaskMemory.REVISION,"0"); }
@@ -37,7 +34,7 @@ public class StudyProcedure {
         var storage=storage(attempt);
         return new Activity(revision(storage),required(storage),saved(attempt,storage),text(ch.zhaw.prometheus.agentdefs.study.CareGame.publicState(storage)),
                 attempt.scenePayload,attempt.sceneVersion,text(ch.zhaw.prometheus.agentdefs.study.StudySigns.scope(storage)),
-                StudyWorkflow.read(attempt.scenario,storage,true,attempt.pendingRequest!=null));
+                StudyWorkflow.read(storage,attempt.pendingRequest!=null));
     }
     private static String text(JsonObject value){return value==null?null:value.toString();}
     @Transactional

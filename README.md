@@ -2140,6 +2140,10 @@ Camera-to-clue grounding is implemented: a fresh released/stable sign under the
 accepted round and revision can deliver one clue, with its agreed digital
 acknowledgement. Typed route switching preserves the round. Rendering reports
 separate visible movement from hidden/Details/reduced-motion/graphics fallback.
+The restricted V2 export replays frozen configuration, rehearsal, readiness,
+private post and delivery evidence. Its participant-level analysis retains
+no-agreement, missing-evidence and replacement paths; see the
+[research coding rules](.doc/papers/hri/CODING_EXPERIMENTV2.md).
 Arena execution/scoring remain subsequent milestones.
 No questionnaire follows arena feedback.
 

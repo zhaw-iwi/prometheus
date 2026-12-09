@@ -16,7 +16,7 @@ import ch.zhaw.prometheus.spi.*;
 /** Record at the mutation boundary. Failure aborts the enclosing agent/session commit. */
 @Component
 public class StudyRecorder {
-    public static final String SCHEMA="hri-record-v1";
+    public static final String SCHEMA="hri-record-v2";
     private final StudyRecordRepository records;
     private final ObjectMapper json;
     private final OpenAIProperties inference;
@@ -36,6 +36,10 @@ public class StudyRecorder {
     public void created(StudyAttempt attempt,StudyMaterials.Manifest selected) {
         var metadata=json.createObjectNode(); metadata.put("schema",SCHEMA);
         metadata.put("sourceRevision",sourceRevision); metadata.put("sourceDirty",sourceDirty);
+        metadata.put("dialogueChannel","TEXT");metadata.put("level",attempt.scenario);
+        metadata.set("capabilities",StudyResearchContract.capabilities(json));
+        metadata.put("materialsSha256",StudyResearchContract.hash(json.valueToTree(selected)));
+        metadata.set("assignedScenario",json.valueToTree(selected.scenarios().stream().filter(s->s.id().equals(attempt.scenario)).findFirst().orElseThrow()));
         metadata.put("language","en"); metadata.put("definition",StudyCoordinationAgent.KEY);
         metadata.put("persona",StudyCoordinationAgent.VOICE);
         metadata.put("foundationFixture",attempt.foundation);
@@ -88,7 +92,7 @@ public class StudyRecorder {
         var value=json.createObjectNode();value.set("configuration",parse(checkpoint.payload));
         value.put("level",attempt.scenario);value.put("challengePack",attempt.challengePack);value.put("rubricVersion",attempt.rubricVersion);
         value.put("readinessFormId",readiness.id.toString());value.set("readiness",parse(readiness.answers));
-        value.put("checkpointId",checkpoint.id.toString());
+        value.put("checkpointId",checkpoint.id.toString());value.put("evidenceRule",StudyResearchContract.VERSION);
         return append(attempt.id,"primary-freeze","PRIMARY_FREEZE",value).id;
     }
     public void turn(StudyAttempt attempt,StudyTurn receipt,Agent agent,long sourcePosition) {
@@ -97,7 +101,6 @@ public class StudyRecorder {
         record.put("inputEventId",receipt.inputEventId.toString()); record.put("turn",attempt.turnVersion);
         if(Event.TYPE_USER_UTTERANCE.equals(receipt.inputType)){
             record.put("entryRoute",receipt.entryRoute==null?"UNREPORTED":receipt.entryRoute);
-            if(receipt.navigationId!=null)record.put("navigationId",receipt.navigationId.toString());
         }
         record.set("events",events(agent,sourcePosition)); record.put("phase",CoordinationMemory.stage(storage));
         for (String key:List.of(CoordinationMemory.DRAFT,CoordinationMemory.AGREEMENT,CoordinationMemory.ACCEPTED_EVIDENCE,
@@ -116,7 +119,7 @@ public class StudyRecorder {
         if (accepted) {
             if (!record.has(CoordinationMemory.AGREEMENT)) throw new IllegalStateException("Acceptance without a saved agreement");
             var snapshot=json.createObjectNode(); snapshot.put("requestId",receipt.requestId.toString());
-            snapshot.put("sourceEventId",receipt.inputEventId.toString());
+            snapshot.put("sourceEventId",receipt.inputEventId.toString());snapshot.put("turn",attempt.turnVersion);
             snapshot.put("ordinal",records.countByAttemptIdAndKind(attempt.id,"ACCEPTANCE")+1);
             snapshot.set("agreement",record.get(CoordinationMemory.AGREEMENT).deepCopy());
             snapshot.set("evidence",record.get(CoordinationMemory.ACCEPTED_EVIDENCE));

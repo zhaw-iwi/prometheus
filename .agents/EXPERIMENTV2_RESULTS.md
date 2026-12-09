@@ -279,3 +279,61 @@ Arena audio/round-opening checks will use the same fixture in M6A/M6B because
 those surfaces are not implemented yet. No physical webcam/human qualification
 or real-provider execution is claimed. Paid API usage remains $0 against the
 user-authorized $100 total cap.
+
+
+## M6 - restricted research export and reproducible replay
+
+Every invitation now freezes the assigned level/material hash, TEXT channel,
+capability contract, executor and evidence-rule versions alongside the existing
+source/model/bounds metadata. `hri-record-v2` and `hri-dataset-v2` join private
+forms/answers by identity and link readiness, primary freeze and post lock.
+The pure replay reports frozen preparation, rehearsal coverage, readiness,
+background, effort, operation/delivery timeline and blank independent-coder
+rubrics. The exact pilot criterion/evidence mapping and inclusion rules are in
+`.doc/papers/hri/CODING_EXPERIMENTV2.md`.
+
+Primary evidence uses the exact frozen acceptance, never a newer draft or unused
+revision. Missing clues/sign/movement configuration fails the applicable task;
+untested or missing delivery stays unknown. Curated clue text is checked against
+the restricted card/index; revealing clues fail and other noncurated wording
+requires review. Incomplete recording cannot establish success. Behaviour
+coverage separately retains untried endings, missing capture, observed fallback,
+contradiction and absent configuration. The initial arena extension is still
+pending M6A/M6B, and no arena result is fabricated from rehearsal.
+
+The analyzer groups the latest consented attempt per person and level, preserves
+replacement/assistance flow, excludes withdrawn/revoked substantive observations
+and validates joins/version boundaries. Its CSV derivative has V2 fields and
+keeps formula escaping. The old MAP/CONTROL analysis, navigation endpoint,
+scene-sensitive withholding and unused probe fields were removed. Task/guide
+prompt exposure is now reported when visible, distinct from selecting a guide
+cue; queued exposure reports may upload after post while withdrawal still fences
+them.
+
+Verification:
+
+- `target/gptlive-acceptance-85bf8a34ba/`: ten application/DB cases passed:
+  care-game (4), camera/atomic evidence (3), text boundary (2), research export
+  and erasure (1).
+- `target/gptlive-acceptance-368e79ac8a/`: eight then-current replay/assessment
+  unit cases and the L1 shared-cockpit browser journey passed. The UI assertion
+  checks actual task-prompt exposure and keeps an unrequested clue unknown.
+- `target/gptlive-acceptance-7032e65ba1/`: final six replay + three assessment
+  units and one research DB case passed after clue/completeness checks.
+- `target/gptlive-acceptance-68d233aa3d/`: the final research DB case passed,
+  including delayed prompt evidence after locked post, actual form identities,
+  private-marker isolation and erasure fencing.
+- Nine independent coding/aggregation checks and two outbox tests pass. The
+  invented dataset replay has 15 attempts, 14 people and 12 eligible observations:
+  L1 success/failure/unknown = 1/2/2; L2 = 2/0/1; L3 = 1/1/2.
+  Output: `target/experimentv2/analysis.json`.
+- The exported application-generated L3 dataset also passed the standalone Node
+  analyzer with one eligible successful preparation:
+  `target/experimentv2/research-db-analysis.json`. The reported movement in this
+  Java case is an explicit synthetic receipt; M4/M5 browser checks establish the
+  real renderer path separately. Final compilation and diff whitespace checks
+  passed.
+
+No human coding, physical-camera qualification, human-study data or paid API
+execution is claimed. First-entry arena evidence and the separate encounter
+results extend this replay in M6A/M6B; exploratory entries must remain separate.

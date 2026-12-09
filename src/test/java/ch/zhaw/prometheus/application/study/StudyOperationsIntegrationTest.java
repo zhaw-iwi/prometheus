@@ -68,6 +68,6 @@ class StudyOperationsIntegrationTest {
         assertTrue(StudyOperations.csv(data).contains("WITHDRAWN"));assertFalse(data.toString().contains(invite.token()));
         http.perform(get("/admin/study/attempts?mode=SYNTHETIC").header("X-Prometheus-Study-Token",invite.token())).andExpect(status().isUnauthorized());
         http.perform(get("/admin/study/assessments.csv?mode=SYNTHETIC")).andExpect(status().isUnauthorized());
-        http.perform(get("/admin/study/export?mode=SYNTHETIC").header("X-Prometheus-Admin-Token","study-test-admin")).andExpect(status().isOk()).andExpect(jsonPath("$.schema").value("hri-dataset-v1"));
+        http.perform(get("/admin/study/export?mode=SYNTHETIC").header("X-Prometheus-Admin-Token","study-test-admin")).andExpect(status().isOk()).andExpect(jsonPath("$.schema").value("hri-dataset-v2"));
     }
 }

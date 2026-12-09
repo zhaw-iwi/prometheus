@@ -1,5 +1,12 @@
 # HRI 2027 paper workspace
 
+The active implementation is [Experiment V2](EXPERIMENTV2.md), with
+[its research replay and coding rules](CODING_EXPERIMENTV2.md),
+[the current roadmap](../../../.agents/PLAN_EXPERIMENTV2.md) and
+[engineering evidence](../../../.agents/EXPERIMENTV2_RESULTS.md).
+Older study documents below provide research context and historical decisions;
+they do not define the active tasks or UI.
+
 Start with [PAPER_BRIEF.md](PAPER_BRIEF.md). It captures the research direction
 developed with the project owner on 15 November 2026: motivation, contribution,
 coordination study with participants, implementation boundaries, and the next decisions.

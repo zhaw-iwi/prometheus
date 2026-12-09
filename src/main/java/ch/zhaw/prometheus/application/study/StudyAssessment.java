@@ -8,7 +8,7 @@ import com.fasterxml.jackson.databind.node.*;
 public final class StudyAssessment {
     private StudyAssessment(){}
     public static ObjectNode score(JsonNode exported){
-        var json=new ObjectMapper();var result=json.createObjectNode();result.put("schema","hri-assessment-v1");
+        var json=new ObjectMapper();var result=json.createObjectNode();result.put("schema","hri-assessment-v2");
         result.put("understandingAssessment","OPEN_REFERENCE_MANUAL_CODING");
         var values=new HashMap<String,String>();for(var row:exported.path("answers"))values.put(row.path("item").asText(),row.path("value").asText());
         Double capabilities=rating(values.get("post.umux.capabilities")),ease=rating(values.get("post.umux.ease"));
@@ -29,6 +29,7 @@ public final class StudyAssessment {
         result.put("acceptedAgreements",exported.path("agreements").size());
         result.put("agreementAssessmentApplicable",!exported.path("agreements").isEmpty());
         result.put("finishReason",exported.path("session").path("finishReason").asText("NOT_FINISHED"));
+        result.set("research",StudyReplay.replay(exported));
         return result;
     }
     private static Double rating(String value){return value!=null && value.matches("[1-7]")?Double.valueOf(value):null;}

@@ -47,31 +47,6 @@ public class StudyEvidence {
         }
         recorder.append(attempt.id,key,"MOVEMENT",data);
     }
-    public enum NavigationKind { DISPLAY, INSPECT, DISCUSS, CANCEL }
-    public enum MapStage { Explore, Develop, Agree, Try, Reflect }
-    public record Navigation(UUID id,NavigationKind type,String clientTime,MapStage stage,MapStage inspectedStage,
-            Long turn,Integer revision,UUID questionId) {}
-    @Transactional
-    public void navigation(String token,Navigation event) {
-        var attempt=sessions.require(token,true);
-        if(attempt.interactionStartedAt==null ||
-                event==null || event.id()==null || event.type()==null || event.turn()==null || event.turn()<0 ||
-                event.turn()>attempt.turnVersion || event.revision()==null || event.revision()<0 ||
-                (event.type()==NavigationKind.INSPECT)!=(event.inspectedStage()!=null))
-            throw failure(HttpStatus.BAD_REQUEST,"Invalid workflow observation");
-        clientTime(event.clientTime());
-        String key="navigation:"+event.id();
-        JsonNode data=json.valueToTree(event);
-        var existing=records.findByAttemptIdAndRecordKey(attempt.id,key);
-        if(existing.isPresent()){
-            if(!json.convertValue(recorder.parse(existing.get().payload),Navigation.class).equals(event))
-                throw failure(HttpStatus.CONFLICT,"Navigation ID reused");
-            return;
-        }
-        // A queued browser observation can arrive on the questionnaire or completed page.
-        if(attempt.closed() && attempt.stage!=StudyAttempt.Stage.COMPLETE) open(attempt);
-        recorder.append(attempt.id,key,"NAVIGATION",data);
-    }
     private final StudySessions sessions;
     private final StudyAttemptRepository attempts;
     private final StudyTurnRepository turns;
@@ -96,17 +71,16 @@ public class StudyEvidence {
         var event=events.get(display.eventId().toString());
         if (event==null || !Event.TYPE_ASSISTANT_BEHAVIOUR_PLAN.equals(event.path("type").asText()))
             throw failure(HttpStatus.NOT_FOUND,"Unknown generated study response");
-        boolean withheld=withheld(attempt,display.eventId().toString(),turns.findByAttemptIdOrderByReceivedAt(attempt.id),evidence);
         String disposition=display.disposition()==null?"DISPLAY":display.disposition();
-        if(!Set.of("DISPLAY","WITHHELD").contains(disposition) || disposition.equals("WITHHELD")&&!withheld)
+        if(!"DISPLAY".equals(disposition))
             throw failure(HttpStatus.BAD_REQUEST,"Invalid rendering disposition");
         ObjectNode payload=json.valueToTree(display);payload.put("serverSceneVersion",attempt.sceneVersion);
-        recorder.append(attempt.id,key,disposition.equals("WITHHELD")?"WITHHELD":withheld?"LATE_DISPLAY":"DISPLAY",payload);
+        recorder.append(attempt.id,key,"DISPLAY",payload);
     }
     @Transactional
     public void client(String token,ClientEvent event) {
-        var attempt=sessions.require(token,true); open(attempt);
-        if (event==null || event.id()==null || event.type()==null || !Set.of("DISCONNECT","RECONNECT","HELP","ERROR","STAGE_VIEW","GUIDE_CUE").contains(event.type())
+        var attempt=sessions.require(token,true); deliveryOpen(attempt);
+        if (event==null || event.id()==null || event.type()==null || !Set.of("DISCONNECT","RECONNECT","HELP","ERROR","STAGE_VIEW","GUIDE_CUE","PROMPT_EXPOSURE").contains(event.type())
                 || event.code()==null || !event.code().matches("[a-zA-Z0-9_.-]{0,80}"))
             throw failure(HttpStatus.BAD_REQUEST,"Invalid client evidence");
         clientTime(event.clientTime()); String key="client:"+event.id();
@@ -121,18 +95,8 @@ public class StudyEvidence {
     @Transactional(readOnly=true)
     public List<JsonNode> participantEvents(String token) {
         var attempt=sessions.require(token,false);
-        var evidence=records.findByAttemptIdOrderByRecordedAt(attempt.id);var receipts=turns.findByAttemptIdOrderByReceivedAt(attempt.id);
-        return events(evidence).values().stream().sorted(Comparator.comparingLong(e -> e.path("position").asLong())).map(event->{
-            if(!withheld(attempt,event.path("id").asText(),receipts,evidence))return event;
-            ObjectNode projected=event.deepCopy();projected.put("withheld",true);
-            projected.put("payload","{\"speech\":\"A response was withheld because the scene changed before confirmed display.\"}");
-            return (JsonNode)projected;
-        }).toList();
-    }
-    private boolean withheld(StudyAttempt attempt,String event,List<StudyTurn> receipts,List<StudyRecord> evidence) {
-        boolean sensitive=receipts.stream().anyMatch(r->r.responseEventId!=null && r.responseEventId.toString().equals(event)
-                && r.sceneSensitive && r.sceneVersion<attempt.sceneVersion);
-        return sensitive && evidence.stream().noneMatch(r->r.kind.equals("DISPLAY") && r.recordKey.equals("display:"+event));
+        return events(records.findByAttemptIdOrderByRecordedAt(attempt.id)).values().stream()
+                .sorted(Comparator.comparingLong(e -> e.path("position").asLong())).toList();
     }
     /** Authorized analysis includes private forms; callers must enforce the operator boundary. */
     @Transactional
@@ -146,7 +110,7 @@ public class StudyEvidence {
         var list=result.putArray("records"); var snapshots=result.putArray("agreements");
         var issues=manifest.putArray("issues"); var recordedRequests=new HashSet<String>();
         var acceptedRequests=new HashSet<String>(); var expectedAcceptances=new HashSet<String>();
-        var displayed=new HashSet<String>(); var withheldDisplays=new HashSet<String>();var lateDisplays=new HashSet<String>();var recordedForms=new HashSet<String>();
+        var displayed=new HashSet<String>(); var recordedForms=new HashSet<String>();
         boolean metadata=false, configurationComplete=false;
         for (var record:evidence) {
             var data=recorder.parse(record.payload); var row=list.addObject(); row.put("id",record.id.toString());
@@ -169,8 +133,6 @@ public class StudyEvidence {
                 }
                 case "ACCEPTANCE" -> { snapshots.add(data); acceptedRequests.add(data.path("requestId").asText()); }
                 case "DISPLAY" -> displayed.add(data.path("eventId").asText());
-                case "WITHHELD" -> withheldDisplays.add(data.path("eventId").asText());
-                case "LATE_DISPLAY" -> lateDisplays.add(data.path("eventId").asText());
                 default -> { }
             }
         }
@@ -199,18 +161,23 @@ public class StudyEvidence {
         if (!formsComplete) issues.add("private_form_record_mismatch");
         if (unresolved>0) issues.add("unresolved_requests");
         long generated=recordedEvents.values().stream().filter(e -> Event.TYPE_ASSISTANT_BEHAVIOUR_PLAN.equals(e.path("type").asText())).count();
+        long written=recordedEvents.values().stream().filter(e -> Event.TYPE_ASSISTANT_BEHAVIOUR_PLAN.equals(e.path("type").asText())
+                && !recorder.parse(e.path("payload").asText()).path("speech").asText().isBlank()).count();
+        manifest.put("writtenResponses",written);manifest.put("movementReceipts",evidence.stream().filter(r->r.kind.equals("MOVEMENT")).count());
         manifest.put("recordingComplete",complete); manifest.put("procedureComplete",attempt.stage==StudyAttempt.Stage.COMPLETE);
         manifest.put("configurationComplete",configurationComplete);
-        manifest.put("displayComplete",displayed.size()==generated); manifest.put("generatedResponses",generated);
+        manifest.put("displayComplete",displayed.size()==written); manifest.put("generatedResponses",generated);
         manifest.put("displayReceipts",displayed.size()); manifest.put("unresolvedRequests",unresolved);
-        manifest.put("withheldRenderReports",withheldDisplays.size());manifest.put("lateDisplayReports",lateDisplays.size());
-        manifest.put("deliveryAccounted",displayed.size()+withheldDisplays.size()+lateDisplays.size()==generated);
+        manifest.put("deliveryAccounted",displayed.size()==written);
         manifest.put("records",evidence.size()); manifest.put("turns",receipts.size()); manifest.put("agreements",snapshots.size());
-        if (displayed.size()!=generated) issues.add("missing_display_evidence");
-        var answers=result.putArray("answers");
+        if (displayed.size()!=written) issues.add("missing_display_evidence");
+        var answers=result.putArray("answers");var formList=result.putArray("forms");
         for (var form:privateForms) {
+            var formRow=formList.addObject();formRow.put("id",form.id.toString());formRow.put("kind",form.kind);
+            formRow.put("materialsVersion",form.materialsVersion);formRow.put("serverRecordedAt",form.createdAt.toString());
             var values=recorder.parse(form.answers); values.fields().forEachRemaining(entry -> {
                 var answer=answers.addObject(); answer.put("form",form.kind); answer.put("item",entry.getKey());
+                answer.put("formId",form.id.toString());
                 answer.set("value",entry.getValue()); answer.put("materialsVersion",form.materialsVersion);
                 answer.put("serverRecordedAt",form.createdAt.toString());
             });

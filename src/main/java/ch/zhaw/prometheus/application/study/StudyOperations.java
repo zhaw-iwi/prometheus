@@ -82,7 +82,7 @@ public class StudyOperations {
         if(cohortId!=null)cohorts.require(cohortId,mode,false);
         var selected=cohortId==null?attempts.findByModeOrderByCreatedAt(mode):attempts.findByCohortIdOrderByCreatedAt(cohortId);
         if(selected.size()>1000)throw failure(HttpStatus.CONFLICT,"Export at most 1000 attempts per dataset");
-        var result=json.createObjectNode();result.put("schema","hri-dataset-v1");result.put("mode",mode.name());
+        var result=json.createObjectNode();result.put("schema","hri-dataset-v2");result.put("mode",mode.name());
         result.set("cohorts",json.valueToTree(cohorts.list(mode).stream().filter(c->cohortId==null || c.id().equals(cohortId)).toList()));
         result.put("exportedAt",Instant.now().toString());var data=result.putArray("attempts");var participants=new HashSet<UUID>();var stages=new TreeMap<String,Integer>();var scenarios=new TreeMap<String,Integer>();
         for(var attempt:selected){data.add(evidence.export(attempt.id));participants.add(attempt.participantId==null?attempt.id:attempt.participantId);
@@ -92,23 +92,16 @@ public class StudyOperations {
         result.put("interpretation","Includes existing attempts in the selected dataset or cohort. Replacement attempts share participant identity. No automatic fidelity or comprehension judgment.");return result;
     }
     public static String csv(JsonNode dataset){
-        var rows=new StringBuilder("participant_id,attempt_id,predecessor_id,mode,scenario,materials_version,stage,finish_reason,accepted_agreements,recording_complete,procedure_complete,umux_lite_raw_0_100,umux_lite_adjusted_2013,item,form,value,cohort_id,revision_opportunity,guide_cue,revision_request,revised_proposal,assigned_change_accepted,revised_terms_used,task_outcome,questionnaire_complete,wording_needs_review,workflow_condition,map_display,stage_inspections,change_actions,cancel_actions,typed_messages,map_messages,unreported_route_messages,unlinked_map_actions,messages_to_revised_proposal,seconds_to_revised_proposal,satisfaction,satisfaction_missing,perceived_compliance,perceived_compliance_missing\r\n");
+        var rows=new StringBuilder("participant_id,attempt_id,predecessor_id,mode,level,materials_version,cohort_id,stage,finish_reason,primary_freeze_id,post_lock_id,post_locked_at,primary_outcome,readiness,background,typed_turns,accepted_configurations,used_revisions,first_agreement_seconds,first_rehearsal_seconds,recording_complete,umux_lite_raw_0_100,umux_lite_adjusted_2013,item,form,value\r\n");
         for(var attempt:dataset.path("attempts")){
-            var session=attempt.path("session");var assessment=attempt.path("assessment");var prefix=new ArrayList<String>();
-            for(String key:List.of("participantId","id","predecessorId","mode","scenario","materialsVersion","stage","finishReason"))prefix.add(cell(session.path(key)));
-            prefix.add(cell(assessment.path("acceptedAgreements")));prefix.add(cell(attempt.path("manifest").path("recordingComplete")));prefix.add(cell(attempt.path("manifest").path("procedureComplete")));
-            prefix.add(cell(assessment.path("umuxLite").path("raw0to100")));prefix.add(cell(assessment.path("umuxLite").path("regressionAdjusted2013")));
-            var suffix=new ArrayList<String>();
-            suffix.add(cell(session.path("cohortId")));
-            for(String key:List.of("opportunity","guideCue","request","revisedProposal","assignedAccepted","revisedTermsUsed","taskOutcome","questionnaireComplete","wordingNeedsReview")) suffix.add(cell(assessment.path("revision").path(key)));
-            var workflow=assessment.path("workflow");suffix.add(cell(session.path("workflowCondition")));
-            for(String key:List.of("display","inspections","discussions","cancellations","typedMessages","mapMessages","unreportedRouteMessages","unlinkedMapActions","participantMessagesToRevisedProposal","secondsFromConsentToRevisedProposal"))
-                suffix.add(cell(workflow.path(key)));
-            for(String item:List.of("post.satisfaction","post.compliance")){
-                suffix.add(cell(assessment.path("exploratoryRatings").path(item)));suffix.add(cell(assessment.path("missingness").path(item)));
-            }
-            if(attempt.path("answers").isEmpty())rows.append(String.join(",",prefix)).append(",,,,").append(String.join(",",suffix)).append("\r\n");
-            for(var answer:attempt.path("answers"))rows.append(String.join(",",prefix)).append(',').append(cell(answer.path("item"))).append(',').append(cell(answer.path("form"))).append(',').append(cell(answer.path("value"))).append(',').append(String.join(",",suffix)).append("\r\n");
+            var session=attempt.path("session");var assessment=attempt.path("assessment");var research=assessment.path("research");var prefix=new ArrayList<String>();
+            for(String key:List.of("participantId","id","predecessorId","mode","scenario","materialsVersion","cohortId","stage","finishReason","primaryFreezeId","postLockId","postLockedAt"))prefix.add(cell(session.path(key)));
+            prefix.add(cell(research.at("/primary/outcome")));prefix.add(cell(research.path("readiness")));prefix.add(cell(research.path("background")));
+            for(String key:List.of("typedTurns","acceptedConfigurations","usedRevisions"))prefix.add(cell(research.path("effort").path(key)));
+            prefix.add(cell(research.at("/effort/firstAgreement/secondsFromCoordination")));prefix.add(cell(research.at("/effort/firstRehearsal/secondsFromCoordination")));
+            prefix.add(cell(attempt.at("/manifest/recordingComplete")));prefix.add(cell(assessment.at("/umuxLite/raw0to100")));prefix.add(cell(assessment.at("/umuxLite/regressionAdjusted2013")));
+            if(attempt.path("answers").isEmpty())rows.append(String.join(",",prefix)).append(",,,\r\n");
+            for(var answer:attempt.path("answers"))rows.append(String.join(",",prefix)).append(',').append(cell(answer.path("item"))).append(',').append(cell(answer.path("form"))).append(',').append(cell(answer.path("value"))).append("\r\n");
         }return rows.toString();
     }
     private static String cell(JsonNode value){

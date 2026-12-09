@@ -59,9 +59,9 @@ function formView(page){
 function guide(page){
   if(state.guideId===page.session.id)return;state.guideId=page.session.id;$('guide-nav').replaceChildren();
   for(const step of page.guide??page.workflow?.steps??[]){const button=node('button',step.label);button.type='button';button.addEventListener('click',()=>{
-    $('guide-copy').textContent=step.prompt;for(const b of $('guide-nav').children)b.setAttribute('aria-current',String(b===button));report('GUIDE_CUE',step.label);
+    $('guide-copy').textContent=step.prompt;observePrompt($('guide-copy'),'GUIDE_'+step.label);for(const b of $('guide-nav').children)b.setAttribute('aria-current',String(b===button));report('GUIDE_CUE',step.label);
   });$('guide-nav').append(button);}
-  $('guide-copy').textContent=page.workflow?.introduction??'';
+  $('guide-copy').textContent=page.workflow?.introduction??'';observePrompt($('guide-copy'),'GUIDE_INTRO');
 }
 function pageView(page){
   const previous=state.page?.session.stage;state.page=page;const s=page.session,live=active(),assessment=['ASSESSMENT','POST'].includes(s.stage);
@@ -73,6 +73,7 @@ function pageView(page){
   $('closed-copy').textContent=s.stage==='WITHDRAWN'?'You have withdrawn. Further coordination and arena work are blocked.':'This invitation is closed. Your saved record has been retained.';
   $('withdraw').hidden=!$('closed').hidden;$('task-card').textContent=page.task??'';
   $('task-details').hidden=!page.task||['COMPLETE','WITHDRAWN','REVOKED','REPLACED'].includes(s.stage);
+  observePrompt($('task-card'),'TASK_'+s.scenario);
   if(previous!==s.stage){$('task-details').open=['INTENTION','PRIVATE'].includes(s.stage);if(live&&!camera.running)$('camera-status').textContent='Camera off. Select Start camera to explore, or continue by typing.';}
   if(previous!==s.stage&&!$('private-form').hidden)formView(page);
   if(live){guide(page);void stream();}else{globalThis.ValerianEmbodiment.settle();stopStream();camera.stop('Camera off while completing private study steps.');}
@@ -107,7 +108,7 @@ function renderEvent(event,{fresh=false}={}){
       }});
     if(fresh)state.rendered.add(event.id);
   }
-  if(assistant&&added){const row=chat.messages.querySelector(`[data-event-id="${event.id}"]`);if(row){row.dataset.disposition=event.withheld?'WITHHELD':'DISPLAY';exposure.observe(row);}}
+  if(assistant&&added){const row=chat.messages.querySelector(`[data-event-id="${event.id}"]`);if(row){row.dataset.disposition='DISPLAY';exposure.observe(row);}}
 }
 // A receipt means the text intersected the visible chat viewport, not that it was read.
 function recordExposure(row){
@@ -118,6 +119,18 @@ function recordExposure(row){
   state.outbox?.enqueue('display',{eventId:row.dataset.eventId,clientTime:new Date().toISOString(),disposition:row.dataset.disposition});
   exposure.unobserve(row);
 }
+function recordPrompt(el){
+  if(document.visibilityState!=='visible'||!state.token||el.dataset.reportedPrompt===el.dataset.promptIdentity)return;
+  const r=el.getBoundingClientRect();if(r.width<=0||r.height<=0||r.bottom<=0||r.top>=innerHeight)return;
+  el.dataset.reportedPrompt=el.dataset.promptIdentity;
+  state.outbox?.enqueue('client-events',{id:crypto.randomUUID(),type:'PROMPT_EXPOSURE',code:el.dataset.promptCode,clientTime:new Date().toISOString()});
+}
+const prompts=new IntersectionObserver(entries=>{for(const e of entries)if(e.isIntersecting)recordPrompt(e.target);});
+function observePrompt(el,code){
+  const identity=state.page?.session.id+'|'+code+'|'+el.textContent;if(el.dataset.promptIdentity===identity)return;
+  el.dataset.promptIdentity=identity;el.dataset.promptCode=code;prompts.unobserve(el);prompts.observe(el);
+}
+document.addEventListener('visibilitychange',()=>{for(const el of [$('task-card'),$('guide-copy')])recordPrompt(el);});
 const exposure=new IntersectionObserver(entries=>{for(const e of entries)if(e.isIntersecting)recordExposure(e.target);});
 document.addEventListener('visibilitychange',()=>{for(const row of chat.messages.querySelectorAll('.assistant[data-event-id]'))recordExposure(row);});
 let refreshing=null,refreshAgain=false,refreshEpoch=null;
@@ -145,7 +158,7 @@ async function refresh(){
       const [conversation,events,activity]=await Promise.all([api('conversation'),api('events'),api('activity')]);if(epoch!==state.epoch)return;
       activityView(conversation,activity);for(const event of events)renderEvent(event);
       if(!state.pending&&page.session.pendingRequest){const entry=conversation.turns.find(t=>t.receipt.requestId===page.session.pendingRequest);
-        if(entry)setPending({requestId:entry.receipt.requestId,expectedTurn:entry.receipt.expectedTurn,text:entry.input,entryRoute:entry.receipt.entryRoute,navigationId:entry.receipt.navigationId});}
+        if(entry)setPending({requestId:entry.receipt.requestId,expectedTurn:entry.receipt.expectedTurn,text:entry.input,entryRoute:entry.receipt.entryRoute});}
     }
     pendingView();
   }while(refreshAgain&&state.token);})().finally(()=>{refreshing=null;});

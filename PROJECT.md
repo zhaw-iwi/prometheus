@@ -75,6 +75,15 @@ and regulation diagnostics remain future work.
 
 ### Current milestone state
 
+- Experiment V2 M6 (9 December 2026): V2 restricted exports now freeze and
+  replay assigned capabilities, configuration, rehearsal, delivery, readiness,
+  private forms and post lock. Participant-level analysis preserves unknown,
+  no-agreement, replacement and withdrawal paths. Nine replay/assessment units,
+  ten application/DB cases, nine coding checks, two outbox checks and the L1
+  browser regression pass; invented and application-generated exports replay.
+  Rules: `.doc/papers/hri/CODING_EXPERIMENTV2.md`; detailed evidence:
+  `.agents/EXPERIMENTV2_RESULTS.md`. M6A implements frozen arena entries and
+  three independent resident encounters.
 - Experiment V2 M5 (9 December 2026): typed delivery now fences late movement,
   reconciles retries once, records actual viewport exposure and retries immutable
   delivery receipts. Seven API/DB, nine participant/operator browser, three

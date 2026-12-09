@@ -3,7 +3,7 @@ export class EvidenceOutbox {
   constructor({saved=[],save,send,onError=()=>{}}){this.items=new Map(saved.map(item=>[item.key,item]));this.save=save;this.send=send;this.onError=onError;this.running=null;this.closed=false;}
   enqueue(route,body){
     if(this.closed)return;
-    const key=route+':'+body.eventId;
+    const key=route+':'+(body.eventId??body.id);
     if(!this.items.has(key)){this.items.set(key,{key,route,body});this.persist();}
     void this.flush();
   }

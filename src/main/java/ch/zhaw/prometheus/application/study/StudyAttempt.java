@@ -40,7 +40,6 @@ public class StudyAttempt {
     long turnVersion;
     UUID pendingRequest;
     long sceneVersion;
-    int sceneProbeStep;
     @Column(columnDefinition="text") String scenePayload;
     @Column(length=24) String finishReason;
     protected StudyAttempt() {}

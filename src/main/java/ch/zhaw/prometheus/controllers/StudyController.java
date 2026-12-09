@@ -123,9 +123,6 @@ public class StudyController {
     public List<com.fasterxml.jackson.databind.JsonNode> events(@RequestHeader(name=TOKEN_HEADER,required=false) String token) {
         return evidence.participantEvents(token);
     }
-    @PostMapping("/api/study/navigation")
-    public ResponseEntity<Void> navigation(@RequestHeader(name=TOKEN_HEADER,required=false) String token,
-            @RequestBody StudyEvidence.Navigation event) { evidence.navigation(token,event); return ResponseEntity.noContent().build(); }
     @PostMapping("/api/study/client-events")
     public ResponseEntity<Void> client(@RequestHeader(name=TOKEN_HEADER,required=false) String token,
             @RequestBody StudyEvidence.ClientEvent event) { evidence.client(token,event); return ResponseEntity.noContent().build(); }

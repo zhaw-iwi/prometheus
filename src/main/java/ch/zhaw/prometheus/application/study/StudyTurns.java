@@ -21,8 +21,8 @@ import ch.zhaw.prometheus.agentdefs.study.StudyVision;
 /** Durable ingress. Pending provider work owns no transaction and can commit only through its receipt. */
 @Service
 public class StudyTurns {
-    public record Request(UUID requestId,long expectedTurn,String text,String entryRoute,UUID navigationId) {
-        public Request(UUID requestId,long expectedTurn,String text){this(requestId,expectedTurn,text,null,null);}
+    public record Request(UUID requestId,long expectedTurn,String text,String entryRoute) {
+        public Request(UUID requestId,long expectedTurn,String text){this(requestId,expectedTurn,text,null);}
     }
     public record SignRequest(UUID requestId,long expectedTurn,UUID observationId,String sign,String mode,
             String revision,UUID round,UUID captureId,String observedAt,Double confidence,Integer stabilityFrames) {}
@@ -30,7 +30,7 @@ public class StudyTurns {
             Boolean handPresent,Integer neutralFrames,String signContext) {}
     public record View(UUID requestId,StudyTurn.Status status,Long committedTurn,UUID inputEventId,
             UUID responseEventId,String responseType,String responsePayload,Instant receivedAt,Instant finishedAt,String reason,
-            String inputType,long expectedTurn,long sceneVersion,boolean sceneSensitive,String entryRoute,UUID navigationId) {}
+            String inputType,long expectedTurn,long sceneVersion,String entryRoute) {}
     public record Entry(String input,View receipt) {}
     public record Conversation(long turnVersion,List<Entry> turns,String phase,JsonNode draft,JsonNode agreement,int actions) {}
     private record Claim(UUID attemptId,UUID agentId,boolean claimed,View view,boolean predicted,long sceneVersion) {}
@@ -104,7 +104,7 @@ public class StudyTurns {
             if (existing.isPresent()) {
                 var receipt=existing.get();
                 if (!receipt.input.equals(request.text()) || receipt.expectedTurn!=request.expectedTurn()
-                        || !Objects.equals(receipt.entryRoute,request.entryRoute()) || !Objects.equals(receipt.navigationId,request.navigationId())
+                        || !Objects.equals(receipt.entryRoute,request.entryRoute())
                         || !type.equals(receipt.inputType==null?Event.TYPE_USER_UTTERANCE:receipt.inputType))
                     throw failure(HttpStatus.CONFLICT,"Request ID already used for different content");
                 reconcile(attempt,receipt);
@@ -112,7 +112,7 @@ public class StudyTurns {
             }
             open(attempt); interaction(attempt);
             if(request.entryRoute()!=null && (!Event.TYPE_USER_UTTERANCE.equals(type)
-                    || !Set.of("TYPED","STOP_BUTTON").contains(request.entryRoute())) || request.navigationId()!=null)
+                    || !Set.of("TYPED","STOP_BUTTON").contains(request.entryRoute())))
                 throw failure(HttpStatus.BAD_REQUEST,"Invalid message entry route");
             if(visual && !camera(attempt))throw failure(HttpStatus.CONFLICT,"Camera is unavailable for this attempt");
             if(!stopping){if(visual)limits.checkCamera(attempt);else limits.check(attempt);admission.acquire(attempt.id);}
@@ -142,7 +142,7 @@ public class StudyTurns {
                     || ch.zhaw.prometheus.agentdefs.core.CoordinationAcceptance.assent(request.text())))
                 throw new StudySubmissionConflict(StudySubmissionConflict.Reason.PREDICTION_REQUIRED);
             var receipt=new StudyTurn(attempt,request.requestId(),request.expectedTurn(),request.text(),Instant.now());
-            receipt.entryRoute=request.entryRoute();receipt.navigationId=request.navigationId();receipts.saveAndFlush(receipt);
+            receipt.entryRoute=request.entryRoute();receipts.saveAndFlush(receipt);
             receipt.inputType=type;receipt.sceneVersion=attempt.sceneVersion;receipts.saveAndFlush(receipt);
             attempt.pendingRequest=request.requestId(); attempts.saveAndFlush(attempt);
             return new Claim(attempt.id,attempt.agentId,true,view(receipt),predicted,attempt.sceneVersion);
@@ -262,6 +262,6 @@ public class StudyTurns {
     }
     static View view(StudyTurn r) {
         return new View(r.requestId,r.status,r.committedTurn,r.inputEventId,r.responseEventId,r.responseType,
-                r.responsePayload,r.receivedAt,r.finishedAt,r.reason,r.inputType==null?Event.TYPE_USER_UTTERANCE:r.inputType,r.expectedTurn,r.sceneVersion,r.sceneSensitive,r.entryRoute,r.navigationId);
+                r.responsePayload,r.receivedAt,r.finishedAt,r.reason,r.inputType==null?Event.TYPE_USER_UTTERANCE:r.inputType,r.expectedTurn,r.sceneVersion,r.entryRoute);
     }
 }

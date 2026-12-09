@@ -36,6 +36,9 @@ test('V2 shared cockpit completes L1, freezes readiness and locks post before ar
   expect((await get(request,i,'arena/eligibility')).eligible).toBe(true);
   const exported=await (await request.get('/admin/study/attempts/'+i.session.id+'/export',{headers:admin})).json();
   expect(exported.agreements).toHaveLength(1);expect(errors).toEqual([]);
+  expect(exported.records.some(r=>r.kind==='CLIENT'&&r.data.type==='PROMPT_EXPOSURE'&&r.data.code==='TASK_L1')).toBe(true);
+  expect(exported.assessment.research.primary.outcome).toBe('UNKNOWN'); // No clue was requested in this rehearsal.
+  expect(exported.assessment.research.behaviours.find(b=>b.behaviour==='limit_ending').state).toBe('NOT_TRIED');
 });
 
 test('V2 interrupted send retains its identity and draft through reload; finish stays reachable',async({page,request})=>{

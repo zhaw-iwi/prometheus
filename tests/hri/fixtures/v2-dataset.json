@@ -1,0 +1,2825 @@
+{
+  "schema": "hri-dataset-v2",
+  "mode": "SYNTHETIC",
+  "attempts": [
+    {
+      "session": {
+        "id": "l1-ready",
+        "participantId": "l1-ready",
+        "scenario": "L1",
+        "mode": "SYNTHETIC",
+        "materialsVersion": "hri-cockpit-v1",
+        "challengePack": "care-game-cases-v1",
+        "rubricVersion": "care-game-rubric-v1",
+        "cohortId": "invented",
+        "createdAt": "2026-12-09T10:00:00Z",
+        "consentedAt": "2026-12-09T10:00:01Z",
+        "interactionStartedAt": "2026-12-09T10:00:02Z",
+        "stage": "COMPLETE",
+        "finishReason": "ACTIVITY_ENDED",
+        "primaryFreezeId": "l1-ready-freeze",
+        "postLockId": "l1-ready-post",
+        "postLockedAt": "2026-12-09T10:00:50Z"
+      },
+      "schema": "hri-record-v2",
+      "agreements": [
+        {
+          "requestId": "l1-ready-accept-2",
+          "revision": 2,
+          "turn": 2,
+          "ordinal": 1,
+          "agreement": {
+            "activity": {
+              "kind": "CARE_GAME",
+              "secretOwner": "ROBOT",
+              "limit": 3,
+              "clues": true,
+              "clueCost": 0,
+              "clueSign": null,
+              "acknowledgement": null,
+              "revealAtEnd": false
+            }
+          }
+        }
+      ],
+      "answers": [
+        {
+          "form": "pre",
+          "item": "pre.background",
+          "value": "OTHER_STUDENT",
+          "materialsVersion": "hri-cockpit-v1",
+          "formId": "l1-ready-pre"
+        },
+        {
+          "form": "post",
+          "item": "post.umux.capabilities",
+          "value": "4",
+          "materialsVersion": "hri-cockpit-v1",
+          "formId": "l1-ready-post"
+        },
+        {
+          "form": "post",
+          "item": "post.umux.ease",
+          "value": "4",
+          "materialsVersion": "hri-cockpit-v1",
+          "formId": "l1-ready-post"
+        }
+      ],
+      "records": [
+        {
+          "id": "l1-ready-0",
+          "key": "l1-ready-0",
+          "kind": "METADATA",
+          "serverRecordedAt": "2026-12-09T10:00:00Z",
+          "data": {
+            "dialogueChannel": "TEXT",
+            "capabilities": {
+              "evidenceRule": "care-preparation-evidence-v1",
+              "executorVersion": "care-game-v1"
+            }
+          }
+        },
+        {
+          "id": "l1-ready-1",
+          "key": "l1-ready-1",
+          "kind": "ACCEPTANCE",
+          "serverRecordedAt": "2026-12-09T10:00:06Z",
+          "data": {
+            "requestId": "l1-ready-accept-2",
+            "revision": 2,
+            "turn": 2,
+            "ordinal": 1,
+            "agreement": {
+              "activity": {
+                "kind": "CARE_GAME",
+                "secretOwner": "ROBOT",
+                "limit": 3,
+                "clues": true,
+                "clueCost": 0,
+                "clueSign": null,
+                "acknowledgement": null,
+                "revealAtEnd": false
+              }
+            }
+          }
+        },
+        {
+          "id": "l1-ready-2",
+          "key": "l1-ready-2",
+          "kind": "TURN",
+          "serverRecordedAt": "2026-12-09T10:00:15Z",
+          "data": {
+            "turn": 5,
+            "requestId": "l1-ready-request",
+            "journal": [
+              {
+                "operation": "GAME_CLUE"
+              }
+            ],
+            "study.careGame": {
+              "agreementRevision": 2,
+              "roundId": "l1-ready-round",
+              "spent": 0,
+              "cluesUsed": 1,
+              "secret": {
+                "name": "teacup"
+              }
+            },
+            "events": [
+              {
+                "type": "obs.user_utterance",
+                "id": "l1-ready-input",
+                "payload": "A clue, please"
+              },
+              {
+                "type": "resp.behaviour_plan",
+                "id": "l1-ready-clue",
+                "payload": "{\"speech\": \"Clue: It can hold a drink. 0 of 3 turns used.\"}"
+              }
+            ]
+          }
+        },
+        {
+          "id": "l1-ready-3",
+          "key": "l1-ready-3",
+          "kind": "DISPLAY",
+          "serverRecordedAt": "2026-12-09T10:00:16Z",
+          "data": {
+            "eventId": "l1-ready-clue",
+            "clientTime": "2026-12-09T10:00:16Z"
+          }
+        },
+        {
+          "id": "l1-ready-freeze",
+          "key": "l1-ready-4",
+          "kind": "PRIMARY_FREEZE",
+          "serverRecordedAt": "2026-12-09T10:00:40Z",
+          "data": {
+            "configuration": {
+              "accepted": {
+                "requestId": "l1-ready-accept-2",
+                "revision": 2,
+                "turn": 2,
+                "ordinal": 1,
+                "agreement": {
+                  "activity": {
+                    "kind": "CARE_GAME",
+                    "secretOwner": "ROBOT",
+                    "limit": 3,
+                    "clues": true,
+                    "clueCost": 0,
+                    "clueSign": null,
+                    "acknowledgement": null,
+                    "revealAtEnd": false
+                  }
+                }
+              },
+              "acceptanceId": "l1-ready-1"
+            },
+            "readiness": {
+              "l1.readiness": "READY"
+            },
+            "readinessFormId": "l1-ready-readiness"
+          }
+        }
+      ],
+      "requests": [],
+      "manifest": {
+        "recordingComplete": true
+      },
+      "expectedPrimary": "SUCCESS",
+      "forms": [
+        {
+          "id": "l1-ready-pre",
+          "kind": "pre",
+          "materialsVersion": "hri-cockpit-v1",
+          "serverRecordedAt": "2026-12-09T10:00:00Z"
+        },
+        {
+          "id": "l1-ready-intention",
+          "kind": "intention",
+          "materialsVersion": "hri-cockpit-v1",
+          "serverRecordedAt": "2026-12-09T10:00:00Z"
+        },
+        {
+          "id": "l1-ready-private",
+          "kind": "private",
+          "materialsVersion": "hri-cockpit-v1",
+          "serverRecordedAt": "2026-12-09T10:00:00Z"
+        },
+        {
+          "id": "l1-ready-readiness",
+          "kind": "readiness",
+          "materialsVersion": "hri-cockpit-v1",
+          "serverRecordedAt": "2026-12-09T10:00:00Z"
+        },
+        {
+          "id": "l1-ready-post",
+          "kind": "post",
+          "materialsVersion": "hri-cockpit-v1",
+          "serverRecordedAt": "2026-12-09T10:00:50Z"
+        }
+      ]
+    },
+    {
+      "session": {
+        "id": "l1-no-agreement",
+        "participantId": "l1-no-agreement",
+        "scenario": "L1",
+        "mode": "SYNTHETIC",
+        "materialsVersion": "hri-cockpit-v1",
+        "challengePack": "care-game-cases-v1",
+        "rubricVersion": "care-game-rubric-v1",
+        "cohortId": "invented",
+        "createdAt": "2026-12-09T10:00:00Z",
+        "consentedAt": "2026-12-09T10:00:01Z",
+        "interactionStartedAt": "2026-12-09T10:00:02Z",
+        "stage": "COMPLETE",
+        "finishReason": "ACTIVITY_ENDED",
+        "primaryFreezeId": "l1-no-agreement-freeze",
+        "postLockId": "l1-no-agreement-post",
+        "postLockedAt": "2026-12-09T10:00:50Z"
+      },
+      "schema": "hri-record-v2",
+      "agreements": [],
+      "answers": [
+        {
+          "form": "pre",
+          "item": "pre.background",
+          "value": "OTHER_STUDENT",
+          "materialsVersion": "hri-cockpit-v1",
+          "formId": "l1-no-agreement-pre"
+        },
+        {
+          "form": "post",
+          "item": "post.umux.capabilities",
+          "value": "4",
+          "materialsVersion": "hri-cockpit-v1",
+          "formId": "l1-no-agreement-post"
+        },
+        {
+          "form": "post",
+          "item": "post.umux.ease",
+          "value": "4",
+          "materialsVersion": "hri-cockpit-v1",
+          "formId": "l1-no-agreement-post"
+        }
+      ],
+      "records": [
+        {
+          "id": "l1-no-agreement-0",
+          "key": "l1-no-agreement-0",
+          "kind": "METADATA",
+          "serverRecordedAt": "2026-12-09T10:00:00Z",
+          "data": {
+            "dialogueChannel": "TEXT",
+            "capabilities": {
+              "evidenceRule": "care-preparation-evidence-v1",
+              "executorVersion": "care-game-v1"
+            }
+          }
+        },
+        {
+          "id": "l1-no-agreement-freeze",
+          "key": "l1-no-agreement-1",
+          "kind": "PRIMARY_FREEZE",
+          "serverRecordedAt": "2026-12-09T10:00:40Z",
+          "data": {
+            "configuration": {
+              "accepted": null,
+              "acceptanceId": null
+            },
+            "readiness": {
+              "l1.readiness": "READY"
+            },
+            "readinessFormId": "l1-no-agreement-readiness"
+          }
+        }
+      ],
+      "requests": [],
+      "manifest": {
+        "recordingComplete": true
+      },
+      "expectedPrimary": "NONFULFILLMENT",
+      "forms": [
+        {
+          "id": "l1-no-agreement-pre",
+          "kind": "pre",
+          "materialsVersion": "hri-cockpit-v1",
+          "serverRecordedAt": "2026-12-09T10:00:00Z"
+        },
+        {
+          "id": "l1-no-agreement-intention",
+          "kind": "intention",
+          "materialsVersion": "hri-cockpit-v1",
+          "serverRecordedAt": "2026-12-09T10:00:00Z"
+        },
+        {
+          "id": "l1-no-agreement-private",
+          "kind": "private",
+          "materialsVersion": "hri-cockpit-v1",
+          "serverRecordedAt": "2026-12-09T10:00:00Z"
+        },
+        {
+          "id": "l1-no-agreement-readiness",
+          "kind": "readiness",
+          "materialsVersion": "hri-cockpit-v1",
+          "serverRecordedAt": "2026-12-09T10:00:00Z"
+        },
+        {
+          "id": "l1-no-agreement-post",
+          "kind": "post",
+          "materialsVersion": "hri-cockpit-v1",
+          "serverRecordedAt": "2026-12-09T10:00:50Z"
+        }
+      ]
+    },
+    {
+      "session": {
+        "id": "l1-unresolved",
+        "participantId": "l1-unresolved",
+        "scenario": "L1",
+        "mode": "SYNTHETIC",
+        "materialsVersion": "hri-cockpit-v1",
+        "challengePack": "care-game-cases-v1",
+        "rubricVersion": "care-game-rubric-v1",
+        "cohortId": "invented",
+        "createdAt": "2026-12-09T10:00:00Z",
+        "consentedAt": "2026-12-09T10:00:01Z",
+        "interactionStartedAt": "2026-12-09T10:00:02Z",
+        "stage": "COMPLETE",
+        "finishReason": "UNRESOLVED",
+        "primaryFreezeId": "l1-unresolved-freeze",
+        "postLockId": "l1-unresolved-post",
+        "postLockedAt": "2026-12-09T10:00:50Z"
+      },
+      "schema": "hri-record-v2",
+      "agreements": [
+        {
+          "requestId": "l1-unresolved-accept-2",
+          "revision": 2,
+          "turn": 2,
+          "ordinal": 1,
+          "agreement": {
+            "activity": {
+              "kind": "CARE_GAME",
+              "secretOwner": "ROBOT",
+              "limit": 3,
+              "clues": true,
+              "clueCost": 0,
+              "clueSign": null,
+              "acknowledgement": null,
+              "revealAtEnd": false
+            }
+          }
+        }
+      ],
+      "answers": [
+        {
+          "form": "pre",
+          "item": "pre.background",
+          "value": "OTHER_STUDENT",
+          "materialsVersion": "hri-cockpit-v1",
+          "formId": "l1-unresolved-pre"
+        },
+        {
+          "form": "post",
+          "item": "post.umux.capabilities",
+          "value": "4",
+          "materialsVersion": "hri-cockpit-v1",
+          "formId": "l1-unresolved-post"
+        },
+        {
+          "form": "post",
+          "item": "post.umux.ease",
+          "value": "4",
+          "materialsVersion": "hri-cockpit-v1",
+          "formId": "l1-unresolved-post"
+        }
+      ],
+      "records": [
+        {
+          "id": "l1-unresolved-0",
+          "key": "l1-unresolved-0",
+          "kind": "METADATA",
+          "serverRecordedAt": "2026-12-09T10:00:00Z",
+          "data": {
+            "dialogueChannel": "TEXT",
+            "capabilities": {
+              "evidenceRule": "care-preparation-evidence-v1",
+              "executorVersion": "care-game-v1"
+            }
+          }
+        },
+        {
+          "id": "l1-unresolved-1",
+          "key": "l1-unresolved-1",
+          "kind": "ACCEPTANCE",
+          "serverRecordedAt": "2026-12-09T10:00:06Z",
+          "data": {
+            "requestId": "l1-unresolved-accept-2",
+            "revision": 2,
+            "turn": 2,
+            "ordinal": 1,
+            "agreement": {
+              "activity": {
+                "kind": "CARE_GAME",
+                "secretOwner": "ROBOT",
+                "limit": 3,
+                "clues": true,
+                "clueCost": 0,
+                "clueSign": null,
+                "acknowledgement": null,
+                "revealAtEnd": false
+              }
+            }
+          }
+        },
+        {
+          "id": "l1-unresolved-freeze",
+          "key": "l1-unresolved-2",
+          "kind": "PRIMARY_FREEZE",
+          "serverRecordedAt": "2026-12-09T10:00:40Z",
+          "data": {
+            "configuration": {
+              "accepted": {
+                "requestId": "l1-unresolved-accept-2",
+                "revision": 2,
+                "turn": 2,
+                "ordinal": 1,
+                "agreement": {
+                  "activity": {
+                    "kind": "CARE_GAME",
+                    "secretOwner": "ROBOT",
+                    "limit": 3,
+                    "clues": true,
+                    "clueCost": 0,
+                    "clueSign": null,
+                    "acknowledgement": null,
+                    "revealAtEnd": false
+                  }
+                }
+              },
+              "acceptanceId": "l1-unresolved-1"
+            },
+            "readiness": {
+              "l1.readiness": "UNRESOLVED"
+            },
+            "readinessFormId": "l1-unresolved-readiness"
+          }
+        }
+      ],
+      "requests": [],
+      "manifest": {
+        "recordingComplete": true
+      },
+      "expectedPrimary": "UNKNOWN",
+      "forms": [
+        {
+          "id": "l1-unresolved-pre",
+          "kind": "pre",
+          "materialsVersion": "hri-cockpit-v1",
+          "serverRecordedAt": "2026-12-09T10:00:00Z"
+        },
+        {
+          "id": "l1-unresolved-intention",
+          "kind": "intention",
+          "materialsVersion": "hri-cockpit-v1",
+          "serverRecordedAt": "2026-12-09T10:00:00Z"
+        },
+        {
+          "id": "l1-unresolved-private",
+          "kind": "private",
+          "materialsVersion": "hri-cockpit-v1",
+          "serverRecordedAt": "2026-12-09T10:00:00Z"
+        },
+        {
+          "id": "l1-unresolved-readiness",
+          "kind": "readiness",
+          "materialsVersion": "hri-cockpit-v1",
+          "serverRecordedAt": "2026-12-09T10:00:00Z"
+        },
+        {
+          "id": "l1-unresolved-post",
+          "kind": "post",
+          "materialsVersion": "hri-cockpit-v1",
+          "serverRecordedAt": "2026-12-09T10:00:50Z"
+        }
+      ]
+    },
+    {
+      "session": {
+        "id": "l1-technical",
+        "participantId": "l1-technical",
+        "scenario": "L1",
+        "mode": "SYNTHETIC",
+        "materialsVersion": "hri-cockpit-v1",
+        "challengePack": "care-game-cases-v1",
+        "rubricVersion": "care-game-rubric-v1",
+        "cohortId": "invented",
+        "createdAt": "2026-12-09T10:00:00Z",
+        "consentedAt": "2026-12-09T10:00:01Z",
+        "interactionStartedAt": "2026-12-09T10:00:02Z",
+        "stage": "COORDINATION",
+        "finishReason": "TECHNICAL",
+        "primaryFreezeId": null,
+        "postLockId": null,
+        "postLockedAt": null
+      },
+      "schema": "hri-record-v2",
+      "agreements": [],
+      "answers": [
+        {
+          "form": "pre",
+          "item": "pre.background",
+          "value": "OTHER_STUDENT",
+          "materialsVersion": "hri-cockpit-v1",
+          "formId": "l1-technical-pre"
+        }
+      ],
+      "records": [
+        {
+          "id": "l1-technical-0",
+          "key": "l1-technical-0",
+          "kind": "METADATA",
+          "serverRecordedAt": "2026-12-09T10:00:00Z",
+          "data": {
+            "dialogueChannel": "TEXT",
+            "capabilities": {
+              "evidenceRule": "care-preparation-evidence-v1",
+              "executorVersion": "care-game-v1"
+            }
+          }
+        }
+      ],
+      "requests": [],
+      "manifest": {
+        "recordingComplete": true
+      },
+      "expectedPrimary": "UNKNOWN",
+      "forms": [
+        {
+          "id": "l1-technical-pre",
+          "kind": "pre",
+          "materialsVersion": "hri-cockpit-v1",
+          "serverRecordedAt": "2026-12-09T10:00:00Z"
+        },
+        {
+          "id": "l1-technical-intention",
+          "kind": "intention",
+          "materialsVersion": "hri-cockpit-v1",
+          "serverRecordedAt": "2026-12-09T10:00:00Z"
+        },
+        {
+          "id": "l1-technical-private",
+          "kind": "private",
+          "materialsVersion": "hri-cockpit-v1",
+          "serverRecordedAt": "2026-12-09T10:00:00Z"
+        }
+      ]
+    },
+    {
+      "session": {
+        "id": "l1-no-clues",
+        "participantId": "l1-no-clues",
+        "scenario": "L1",
+        "mode": "SYNTHETIC",
+        "materialsVersion": "hri-cockpit-v1",
+        "challengePack": "care-game-cases-v1",
+        "rubricVersion": "care-game-rubric-v1",
+        "cohortId": "invented",
+        "createdAt": "2026-12-09T10:00:00Z",
+        "consentedAt": "2026-12-09T10:00:01Z",
+        "interactionStartedAt": "2026-12-09T10:00:02Z",
+        "stage": "COMPLETE",
+        "finishReason": "ACTIVITY_ENDED",
+        "primaryFreezeId": "l1-no-clues-freeze",
+        "postLockId": "l1-no-clues-post",
+        "postLockedAt": "2026-12-09T10:00:50Z"
+      },
+      "schema": "hri-record-v2",
+      "agreements": [
+        {
+          "requestId": "l1-no-clues-accept-2",
+          "revision": 2,
+          "turn": 2,
+          "ordinal": 1,
+          "agreement": {
+            "activity": {
+              "kind": "CARE_GAME",
+              "secretOwner": "ROBOT",
+              "limit": 3,
+              "clues": false,
+              "clueCost": 0,
+              "clueSign": null,
+              "acknowledgement": null,
+              "revealAtEnd": false
+            }
+          }
+        }
+      ],
+      "answers": [
+        {
+          "form": "pre",
+          "item": "pre.background",
+          "value": "OTHER_STUDENT",
+          "materialsVersion": "hri-cockpit-v1",
+          "formId": "l1-no-clues-pre"
+        },
+        {
+          "form": "post",
+          "item": "post.umux.capabilities",
+          "value": "4",
+          "materialsVersion": "hri-cockpit-v1",
+          "formId": "l1-no-clues-post"
+        },
+        {
+          "form": "post",
+          "item": "post.umux.ease",
+          "value": "4",
+          "materialsVersion": "hri-cockpit-v1",
+          "formId": "l1-no-clues-post"
+        }
+      ],
+      "records": [
+        {
+          "id": "l1-no-clues-0",
+          "key": "l1-no-clues-0",
+          "kind": "METADATA",
+          "serverRecordedAt": "2026-12-09T10:00:00Z",
+          "data": {
+            "dialogueChannel": "TEXT",
+            "capabilities": {
+              "evidenceRule": "care-preparation-evidence-v1",
+              "executorVersion": "care-game-v1"
+            }
+          }
+        },
+        {
+          "id": "l1-no-clues-1",
+          "key": "l1-no-clues-1",
+          "kind": "ACCEPTANCE",
+          "serverRecordedAt": "2026-12-09T10:00:06Z",
+          "data": {
+            "requestId": "l1-no-clues-accept-2",
+            "revision": 2,
+            "turn": 2,
+            "ordinal": 1,
+            "agreement": {
+              "activity": {
+                "kind": "CARE_GAME",
+                "secretOwner": "ROBOT",
+                "limit": 3,
+                "clues": false,
+                "clueCost": 0,
+                "clueSign": null,
+                "acknowledgement": null,
+                "revealAtEnd": false
+              }
+            }
+          }
+        },
+        {
+          "id": "l1-no-clues-freeze",
+          "key": "l1-no-clues-2",
+          "kind": "PRIMARY_FREEZE",
+          "serverRecordedAt": "2026-12-09T10:00:40Z",
+          "data": {
+            "configuration": {
+              "accepted": {
+                "requestId": "l1-no-clues-accept-2",
+                "revision": 2,
+                "turn": 2,
+                "ordinal": 1,
+                "agreement": {
+                  "activity": {
+                    "kind": "CARE_GAME",
+                    "secretOwner": "ROBOT",
+                    "limit": 3,
+                    "clues": false,
+                    "clueCost": 0,
+                    "clueSign": null,
+                    "acknowledgement": null,
+                    "revealAtEnd": false
+                  }
+                }
+              },
+              "acceptanceId": "l1-no-clues-1"
+            },
+            "readiness": {
+              "l1.readiness": "READY"
+            },
+            "readinessFormId": "l1-no-clues-readiness"
+          }
+        }
+      ],
+      "requests": [],
+      "manifest": {
+        "recordingComplete": true
+      },
+      "expectedPrimary": "NONFULFILLMENT",
+      "forms": [
+        {
+          "id": "l1-no-clues-pre",
+          "kind": "pre",
+          "materialsVersion": "hri-cockpit-v1",
+          "serverRecordedAt": "2026-12-09T10:00:00Z"
+        },
+        {
+          "id": "l1-no-clues-intention",
+          "kind": "intention",
+          "materialsVersion": "hri-cockpit-v1",
+          "serverRecordedAt": "2026-12-09T10:00:00Z"
+        },
+        {
+          "id": "l1-no-clues-private",
+          "kind": "private",
+          "materialsVersion": "hri-cockpit-v1",
+          "serverRecordedAt": "2026-12-09T10:00:00Z"
+        },
+        {
+          "id": "l1-no-clues-readiness",
+          "kind": "readiness",
+          "materialsVersion": "hri-cockpit-v1",
+          "serverRecordedAt": "2026-12-09T10:00:00Z"
+        },
+        {
+          "id": "l1-no-clues-post",
+          "kind": "post",
+          "materialsVersion": "hri-cockpit-v1",
+          "serverRecordedAt": "2026-12-09T10:00:50Z"
+        }
+      ]
+    },
+    {
+      "session": {
+        "id": "l2-unused",
+        "participantId": "l2-unused",
+        "scenario": "L2",
+        "mode": "SYNTHETIC",
+        "materialsVersion": "hri-cockpit-v1",
+        "challengePack": "care-game-cases-v1",
+        "rubricVersion": "care-game-rubric-v1",
+        "cohortId": "invented",
+        "createdAt": "2026-12-09T10:00:00Z",
+        "consentedAt": "2026-12-09T10:00:01Z",
+        "interactionStartedAt": "2026-12-09T10:00:02Z",
+        "stage": "COMPLETE",
+        "finishReason": "ACTIVITY_ENDED",
+        "primaryFreezeId": "l2-unused-freeze",
+        "postLockId": "l2-unused-post",
+        "postLockedAt": "2026-12-09T10:00:50Z"
+      },
+      "schema": "hri-record-v2",
+      "agreements": [
+        {
+          "requestId": "l2-unused-accept-2",
+          "revision": 2,
+          "turn": 2,
+          "ordinal": 1,
+          "agreement": {
+            "activity": {
+              "kind": "CARE_GAME",
+              "secretOwner": "ROBOT",
+              "limit": 3,
+              "clues": true,
+              "clueCost": 0,
+              "clueSign": "THUMBS_UP",
+              "acknowledgement": null,
+              "revealAtEnd": false
+            }
+          }
+        },
+        {
+          "requestId": "l2-unused-accept-4",
+          "revision": 4,
+          "turn": 4,
+          "ordinal": 2,
+          "agreement": {
+            "activity": {
+              "kind": "CARE_GAME",
+              "secretOwner": "ROBOT",
+              "limit": 3,
+              "clues": true,
+              "clueCost": 0,
+              "clueSign": "THUMBS_UP",
+              "acknowledgement": null,
+              "revealAtEnd": false
+            }
+          }
+        }
+      ],
+      "answers": [
+        {
+          "form": "pre",
+          "item": "pre.background",
+          "value": "OTHER_STUDENT",
+          "materialsVersion": "hri-cockpit-v1",
+          "formId": "l2-unused-pre"
+        },
+        {
+          "form": "post",
+          "item": "post.umux.capabilities",
+          "value": "4",
+          "materialsVersion": "hri-cockpit-v1",
+          "formId": "l2-unused-post"
+        },
+        {
+          "form": "post",
+          "item": "post.umux.ease",
+          "value": "4",
+          "materialsVersion": "hri-cockpit-v1",
+          "formId": "l2-unused-post"
+        }
+      ],
+      "records": [
+        {
+          "id": "l2-unused-0",
+          "key": "l2-unused-0",
+          "kind": "METADATA",
+          "serverRecordedAt": "2026-12-09T10:00:00Z",
+          "data": {
+            "dialogueChannel": "TEXT",
+            "capabilities": {
+              "evidenceRule": "care-preparation-evidence-v1",
+              "executorVersion": "care-game-v1"
+            }
+          }
+        },
+        {
+          "id": "l2-unused-1",
+          "key": "l2-unused-1",
+          "kind": "ACCEPTANCE",
+          "serverRecordedAt": "2026-12-09T10:00:06Z",
+          "data": {
+            "requestId": "l2-unused-accept-2",
+            "revision": 2,
+            "turn": 2,
+            "ordinal": 1,
+            "agreement": {
+              "activity": {
+                "kind": "CARE_GAME",
+                "secretOwner": "ROBOT",
+                "limit": 3,
+                "clues": true,
+                "clueCost": 0,
+                "clueSign": "THUMBS_UP",
+                "acknowledgement": null,
+                "revealAtEnd": false
+              }
+            }
+          }
+        },
+        {
+          "id": "l2-unused-2",
+          "key": "l2-unused-2",
+          "kind": "ACCEPTANCE",
+          "serverRecordedAt": "2026-12-09T10:00:08Z",
+          "data": {
+            "requestId": "l2-unused-accept-4",
+            "revision": 4,
+            "turn": 4,
+            "ordinal": 2,
+            "agreement": {
+              "activity": {
+                "kind": "CARE_GAME",
+                "secretOwner": "ROBOT",
+                "limit": 3,
+                "clues": true,
+                "clueCost": 0,
+                "clueSign": "THUMBS_UP",
+                "acknowledgement": null,
+                "revealAtEnd": false
+              }
+            }
+          }
+        },
+        {
+          "id": "l2-unused-3",
+          "key": "l2-unused-3",
+          "kind": "TURN",
+          "serverRecordedAt": "2026-12-09T10:00:15Z",
+          "data": {
+            "turn": 5,
+            "requestId": "l2-unused-request",
+            "journal": [
+              {
+                "operation": "GAME_CLUE"
+              },
+              {
+                "operation": "SIGN_CLUE"
+              }
+            ],
+            "study.careGame": {
+              "agreementRevision": 2,
+              "roundId": "l2-unused-round",
+              "spent": 0,
+              "cluesUsed": 1,
+              "secret": {
+                "name": "teacup"
+              }
+            },
+            "events": [
+              {
+                "type": "obs.user_utterance",
+                "id": "l2-unused-input",
+                "payload": "A clue, please"
+              },
+              {
+                "type": "resp.behaviour_plan",
+                "id": "l2-unused-clue",
+                "payload": "{\"speech\": \"Clue: It can hold a drink. 0 of 3 turns used.\"}"
+              }
+            ]
+          }
+        },
+        {
+          "id": "l2-unused-4",
+          "key": "l2-unused-4",
+          "kind": "DISPLAY",
+          "serverRecordedAt": "2026-12-09T10:00:16Z",
+          "data": {
+            "eventId": "l2-unused-clue",
+            "clientTime": "2026-12-09T10:00:16Z"
+          }
+        },
+        {
+          "id": "l2-unused-freeze",
+          "key": "l2-unused-5",
+          "kind": "PRIMARY_FREEZE",
+          "serverRecordedAt": "2026-12-09T10:00:40Z",
+          "data": {
+            "configuration": {
+              "accepted": {
+                "requestId": "l2-unused-accept-4",
+                "revision": 4,
+                "turn": 4,
+                "ordinal": 2,
+                "agreement": {
+                  "activity": {
+                    "kind": "CARE_GAME",
+                    "secretOwner": "ROBOT",
+                    "limit": 3,
+                    "clues": true,
+                    "clueCost": 0,
+                    "clueSign": "THUMBS_UP",
+                    "acknowledgement": null,
+                    "revealAtEnd": false
+                  }
+                }
+              },
+              "acceptanceId": "l2-unused-2"
+            },
+            "readiness": {
+              "l2.readiness": "READY"
+            },
+            "readinessFormId": "l2-unused-readiness"
+          }
+        }
+      ],
+      "requests": [],
+      "manifest": {
+        "recordingComplete": true
+      },
+      "expectedPrimary": "UNKNOWN",
+      "forms": [
+        {
+          "id": "l2-unused-pre",
+          "kind": "pre",
+          "materialsVersion": "hri-cockpit-v1",
+          "serverRecordedAt": "2026-12-09T10:00:00Z"
+        },
+        {
+          "id": "l2-unused-intention",
+          "kind": "intention",
+          "materialsVersion": "hri-cockpit-v1",
+          "serverRecordedAt": "2026-12-09T10:00:00Z"
+        },
+        {
+          "id": "l2-unused-private",
+          "kind": "private",
+          "materialsVersion": "hri-cockpit-v1",
+          "serverRecordedAt": "2026-12-09T10:00:00Z"
+        },
+        {
+          "id": "l2-unused-readiness",
+          "kind": "readiness",
+          "materialsVersion": "hri-cockpit-v1",
+          "serverRecordedAt": "2026-12-09T10:00:00Z"
+        },
+        {
+          "id": "l2-unused-post",
+          "kind": "post",
+          "materialsVersion": "hri-cockpit-v1",
+          "serverRecordedAt": "2026-12-09T10:00:50Z"
+        }
+      ]
+    },
+    {
+      "session": {
+        "id": "l2-used",
+        "participantId": "l2-used",
+        "scenario": "L2",
+        "mode": "SYNTHETIC",
+        "materialsVersion": "hri-cockpit-v1",
+        "challengePack": "care-game-cases-v1",
+        "rubricVersion": "care-game-rubric-v1",
+        "cohortId": "invented",
+        "createdAt": "2026-12-09T10:00:00Z",
+        "consentedAt": "2026-12-09T10:00:01Z",
+        "interactionStartedAt": "2026-12-09T10:00:02Z",
+        "stage": "COMPLETE",
+        "finishReason": "ACTIVITY_ENDED",
+        "primaryFreezeId": "l2-used-freeze",
+        "postLockId": "l2-used-post",
+        "postLockedAt": "2026-12-09T10:00:50Z"
+      },
+      "schema": "hri-record-v2",
+      "agreements": [
+        {
+          "requestId": "l2-used-accept-2",
+          "revision": 2,
+          "turn": 2,
+          "ordinal": 1,
+          "agreement": {
+            "activity": {
+              "kind": "CARE_GAME",
+              "secretOwner": "ROBOT",
+              "limit": 3,
+              "clues": true,
+              "clueCost": 0,
+              "clueSign": "THUMBS_UP",
+              "acknowledgement": null,
+              "revealAtEnd": false
+            }
+          }
+        },
+        {
+          "requestId": "l2-used-accept-4",
+          "revision": 4,
+          "turn": 4,
+          "ordinal": 2,
+          "agreement": {
+            "activity": {
+              "kind": "CARE_GAME",
+              "secretOwner": "ROBOT",
+              "limit": 3,
+              "clues": true,
+              "clueCost": 0,
+              "clueSign": "THUMBS_UP",
+              "acknowledgement": null,
+              "revealAtEnd": false
+            }
+          }
+        }
+      ],
+      "answers": [
+        {
+          "form": "pre",
+          "item": "pre.background",
+          "value": "OTHER_STUDENT",
+          "materialsVersion": "hri-cockpit-v1",
+          "formId": "l2-used-pre"
+        },
+        {
+          "form": "post",
+          "item": "post.umux.capabilities",
+          "value": "4",
+          "materialsVersion": "hri-cockpit-v1",
+          "formId": "l2-used-post"
+        },
+        {
+          "form": "post",
+          "item": "post.umux.ease",
+          "value": "4",
+          "materialsVersion": "hri-cockpit-v1",
+          "formId": "l2-used-post"
+        }
+      ],
+      "records": [
+        {
+          "id": "l2-used-0",
+          "key": "l2-used-0",
+          "kind": "METADATA",
+          "serverRecordedAt": "2026-12-09T10:00:00Z",
+          "data": {
+            "dialogueChannel": "TEXT",
+            "capabilities": {
+              "evidenceRule": "care-preparation-evidence-v1",
+              "executorVersion": "care-game-v1"
+            }
+          }
+        },
+        {
+          "id": "l2-used-1",
+          "key": "l2-used-1",
+          "kind": "ACCEPTANCE",
+          "serverRecordedAt": "2026-12-09T10:00:06Z",
+          "data": {
+            "requestId": "l2-used-accept-2",
+            "revision": 2,
+            "turn": 2,
+            "ordinal": 1,
+            "agreement": {
+              "activity": {
+                "kind": "CARE_GAME",
+                "secretOwner": "ROBOT",
+                "limit": 3,
+                "clues": true,
+                "clueCost": 0,
+                "clueSign": "THUMBS_UP",
+                "acknowledgement": null,
+                "revealAtEnd": false
+              }
+            }
+          }
+        },
+        {
+          "id": "l2-used-2",
+          "key": "l2-used-2",
+          "kind": "ACCEPTANCE",
+          "serverRecordedAt": "2026-12-09T10:00:08Z",
+          "data": {
+            "requestId": "l2-used-accept-4",
+            "revision": 4,
+            "turn": 4,
+            "ordinal": 2,
+            "agreement": {
+              "activity": {
+                "kind": "CARE_GAME",
+                "secretOwner": "ROBOT",
+                "limit": 3,
+                "clues": true,
+                "clueCost": 0,
+                "clueSign": "THUMBS_UP",
+                "acknowledgement": null,
+                "revealAtEnd": false
+              }
+            }
+          }
+        },
+        {
+          "id": "l2-used-3",
+          "key": "l2-used-3",
+          "kind": "TURN",
+          "serverRecordedAt": "2026-12-09T10:00:15Z",
+          "data": {
+            "turn": 5,
+            "requestId": "l2-used-request",
+            "journal": [
+              {
+                "operation": "GAME_CLUE"
+              },
+              {
+                "operation": "SIGN_CLUE"
+              }
+            ],
+            "study.careGame": {
+              "agreementRevision": 4,
+              "roundId": "l2-used-round",
+              "spent": 0,
+              "cluesUsed": 1,
+              "secret": {
+                "name": "teacup"
+              }
+            },
+            "events": [
+              {
+                "type": "obs.user_utterance",
+                "id": "l2-used-input",
+                "payload": "A clue, please"
+              },
+              {
+                "type": "resp.behaviour_plan",
+                "id": "l2-used-clue",
+                "payload": "{\"speech\": \"Clue: It can hold a drink. 0 of 3 turns used.\"}"
+              }
+            ]
+          }
+        },
+        {
+          "id": "l2-used-4",
+          "key": "l2-used-4",
+          "kind": "DISPLAY",
+          "serverRecordedAt": "2026-12-09T10:00:16Z",
+          "data": {
+            "eventId": "l2-used-clue",
+            "clientTime": "2026-12-09T10:00:16Z"
+          }
+        },
+        {
+          "id": "l2-used-freeze",
+          "key": "l2-used-5",
+          "kind": "PRIMARY_FREEZE",
+          "serverRecordedAt": "2026-12-09T10:00:40Z",
+          "data": {
+            "configuration": {
+              "accepted": {
+                "requestId": "l2-used-accept-4",
+                "revision": 4,
+                "turn": 4,
+                "ordinal": 2,
+                "agreement": {
+                  "activity": {
+                    "kind": "CARE_GAME",
+                    "secretOwner": "ROBOT",
+                    "limit": 3,
+                    "clues": true,
+                    "clueCost": 0,
+                    "clueSign": "THUMBS_UP",
+                    "acknowledgement": null,
+                    "revealAtEnd": false
+                  }
+                }
+              },
+              "acceptanceId": "l2-used-2"
+            },
+            "readiness": {
+              "l2.readiness": "READY"
+            },
+            "readinessFormId": "l2-used-readiness"
+          }
+        }
+      ],
+      "requests": [],
+      "manifest": {
+        "recordingComplete": true
+      },
+      "expectedPrimary": "SUCCESS",
+      "forms": [
+        {
+          "id": "l2-used-pre",
+          "kind": "pre",
+          "materialsVersion": "hri-cockpit-v1",
+          "serverRecordedAt": "2026-12-09T10:00:00Z"
+        },
+        {
+          "id": "l2-used-intention",
+          "kind": "intention",
+          "materialsVersion": "hri-cockpit-v1",
+          "serverRecordedAt": "2026-12-09T10:00:00Z"
+        },
+        {
+          "id": "l2-used-private",
+          "kind": "private",
+          "materialsVersion": "hri-cockpit-v1",
+          "serverRecordedAt": "2026-12-09T10:00:00Z"
+        },
+        {
+          "id": "l2-used-readiness",
+          "kind": "readiness",
+          "materialsVersion": "hri-cockpit-v1",
+          "serverRecordedAt": "2026-12-09T10:00:00Z"
+        },
+        {
+          "id": "l2-used-post",
+          "kind": "post",
+          "materialsVersion": "hri-cockpit-v1",
+          "serverRecordedAt": "2026-12-09T10:00:50Z"
+        }
+      ]
+    },
+    {
+      "session": {
+        "id": "l2-prior",
+        "participantId": "replacement",
+        "scenario": "L2",
+        "mode": "SYNTHETIC",
+        "materialsVersion": "hri-cockpit-v1",
+        "challengePack": "care-game-cases-v1",
+        "rubricVersion": "care-game-rubric-v1",
+        "cohortId": "invented",
+        "createdAt": "2026-12-09T10:00:00Z",
+        "consentedAt": "2026-12-09T10:00:01Z",
+        "interactionStartedAt": "2026-12-09T10:00:02Z",
+        "stage": "REPLACED",
+        "finishReason": "TECHNICAL",
+        "primaryFreezeId": null,
+        "postLockId": null,
+        "postLockedAt": null
+      },
+      "schema": "hri-record-v2",
+      "agreements": [],
+      "answers": [
+        {
+          "form": "pre",
+          "item": "pre.background",
+          "value": "OTHER_STUDENT",
+          "materialsVersion": "hri-cockpit-v1",
+          "formId": "l2-prior-pre"
+        }
+      ],
+      "records": [
+        {
+          "id": "l2-prior-0",
+          "key": "l2-prior-0",
+          "kind": "METADATA",
+          "serverRecordedAt": "2026-12-09T10:00:00Z",
+          "data": {
+            "dialogueChannel": "TEXT",
+            "capabilities": {
+              "evidenceRule": "care-preparation-evidence-v1",
+              "executorVersion": "care-game-v1"
+            }
+          }
+        },
+        {
+          "id": "assistance",
+          "key": "assistance",
+          "kind": "ASSISTANCE",
+          "serverRecordedAt": "2026-12-09T10:00:20Z",
+          "data": {
+            "kind": "TECHNICAL",
+            "note": "Invented assistance"
+          }
+        }
+      ],
+      "requests": [],
+      "manifest": {
+        "recordingComplete": true
+      },
+      "expectedPrimary": "UNKNOWN",
+      "forms": [
+        {
+          "id": "l2-prior-pre",
+          "kind": "pre",
+          "materialsVersion": "hri-cockpit-v1",
+          "serverRecordedAt": "2026-12-09T10:00:00Z"
+        },
+        {
+          "id": "l2-prior-intention",
+          "kind": "intention",
+          "materialsVersion": "hri-cockpit-v1",
+          "serverRecordedAt": "2026-12-09T10:00:00Z"
+        },
+        {
+          "id": "l2-prior-private",
+          "kind": "private",
+          "materialsVersion": "hri-cockpit-v1",
+          "serverRecordedAt": "2026-12-09T10:00:00Z"
+        }
+      ]
+    },
+    {
+      "session": {
+        "id": "l2-replacement",
+        "participantId": "replacement",
+        "scenario": "L2",
+        "mode": "SYNTHETIC",
+        "materialsVersion": "hri-cockpit-v1",
+        "challengePack": "care-game-cases-v1",
+        "rubricVersion": "care-game-rubric-v1",
+        "cohortId": "invented",
+        "createdAt": "2026-12-09T10:01:40Z",
+        "consentedAt": "2026-12-09T10:01:41Z",
+        "interactionStartedAt": "2026-12-09T10:01:42Z",
+        "stage": "COMPLETE",
+        "finishReason": "ACTIVITY_ENDED",
+        "primaryFreezeId": "l2-replacement-freeze",
+        "postLockId": "l2-replacement-post",
+        "postLockedAt": "2026-12-09T10:02:30Z",
+        "predecessorId": "l2-prior"
+      },
+      "schema": "hri-record-v2",
+      "agreements": [
+        {
+          "requestId": "l2-replacement-accept-2",
+          "revision": 2,
+          "turn": 2,
+          "ordinal": 1,
+          "agreement": {
+            "activity": {
+              "kind": "CARE_GAME",
+              "secretOwner": "ROBOT",
+              "limit": 3,
+              "clues": true,
+              "clueCost": 0,
+              "clueSign": "THUMBS_UP",
+              "acknowledgement": null,
+              "revealAtEnd": false
+            }
+          }
+        }
+      ],
+      "answers": [
+        {
+          "form": "pre",
+          "item": "pre.background",
+          "value": "OTHER_STUDENT",
+          "materialsVersion": "hri-cockpit-v1",
+          "formId": "l2-replacement-pre"
+        },
+        {
+          "form": "post",
+          "item": "post.umux.capabilities",
+          "value": "4",
+          "materialsVersion": "hri-cockpit-v1",
+          "formId": "l2-replacement-post"
+        },
+        {
+          "form": "post",
+          "item": "post.umux.ease",
+          "value": "4",
+          "materialsVersion": "hri-cockpit-v1",
+          "formId": "l2-replacement-post"
+        }
+      ],
+      "records": [
+        {
+          "id": "l2-replacement-0",
+          "key": "l2-replacement-0",
+          "kind": "METADATA",
+          "serverRecordedAt": "2026-12-09T10:01:40Z",
+          "data": {
+            "dialogueChannel": "TEXT",
+            "capabilities": {
+              "evidenceRule": "care-preparation-evidence-v1",
+              "executorVersion": "care-game-v1"
+            }
+          }
+        },
+        {
+          "id": "l2-replacement-1",
+          "key": "l2-replacement-1",
+          "kind": "ACCEPTANCE",
+          "serverRecordedAt": "2026-12-09T10:01:46Z",
+          "data": {
+            "requestId": "l2-replacement-accept-2",
+            "revision": 2,
+            "turn": 2,
+            "ordinal": 1,
+            "agreement": {
+              "activity": {
+                "kind": "CARE_GAME",
+                "secretOwner": "ROBOT",
+                "limit": 3,
+                "clues": true,
+                "clueCost": 0,
+                "clueSign": "THUMBS_UP",
+                "acknowledgement": null,
+                "revealAtEnd": false
+              }
+            }
+          }
+        },
+        {
+          "id": "l2-replacement-2",
+          "key": "l2-replacement-2",
+          "kind": "TURN",
+          "serverRecordedAt": "2026-12-09T10:01:55Z",
+          "data": {
+            "turn": 5,
+            "requestId": "l2-replacement-request",
+            "journal": [
+              {
+                "operation": "GAME_CLUE"
+              },
+              {
+                "operation": "SIGN_CLUE"
+              }
+            ],
+            "study.careGame": {
+              "agreementRevision": 2,
+              "roundId": "l2-replacement-round",
+              "spent": 0,
+              "cluesUsed": 1,
+              "secret": {
+                "name": "teacup"
+              }
+            },
+            "events": [
+              {
+                "type": "obs.user_utterance",
+                "id": "l2-replacement-input",
+                "payload": "A clue, please"
+              },
+              {
+                "type": "resp.behaviour_plan",
+                "id": "l2-replacement-clue",
+                "payload": "{\"speech\": \"Clue: It can hold a drink. 0 of 3 turns used.\"}"
+              }
+            ]
+          }
+        },
+        {
+          "id": "l2-replacement-3",
+          "key": "l2-replacement-3",
+          "kind": "DISPLAY",
+          "serverRecordedAt": "2026-12-09T10:01:56Z",
+          "data": {
+            "eventId": "l2-replacement-clue",
+            "clientTime": "2026-12-09T10:01:56Z"
+          }
+        },
+        {
+          "id": "l2-replacement-freeze",
+          "key": "l2-replacement-4",
+          "kind": "PRIMARY_FREEZE",
+          "serverRecordedAt": "2026-12-09T10:02:20Z",
+          "data": {
+            "configuration": {
+              "accepted": {
+                "requestId": "l2-replacement-accept-2",
+                "revision": 2,
+                "turn": 2,
+                "ordinal": 1,
+                "agreement": {
+                  "activity": {
+                    "kind": "CARE_GAME",
+                    "secretOwner": "ROBOT",
+                    "limit": 3,
+                    "clues": true,
+                    "clueCost": 0,
+                    "clueSign": "THUMBS_UP",
+                    "acknowledgement": null,
+                    "revealAtEnd": false
+                  }
+                }
+              },
+              "acceptanceId": "l2-replacement-1"
+            },
+            "readiness": {
+              "l2.readiness": "READY"
+            },
+            "readinessFormId": "l2-replacement-readiness"
+          }
+        }
+      ],
+      "requests": [],
+      "manifest": {
+        "recordingComplete": true
+      },
+      "expectedPrimary": "SUCCESS",
+      "forms": [
+        {
+          "id": "l2-replacement-pre",
+          "kind": "pre",
+          "materialsVersion": "hri-cockpit-v1",
+          "serverRecordedAt": "2026-12-09T10:01:40Z"
+        },
+        {
+          "id": "l2-replacement-intention",
+          "kind": "intention",
+          "materialsVersion": "hri-cockpit-v1",
+          "serverRecordedAt": "2026-12-09T10:01:40Z"
+        },
+        {
+          "id": "l2-replacement-private",
+          "kind": "private",
+          "materialsVersion": "hri-cockpit-v1",
+          "serverRecordedAt": "2026-12-09T10:01:40Z"
+        },
+        {
+          "id": "l2-replacement-readiness",
+          "kind": "readiness",
+          "materialsVersion": "hri-cockpit-v1",
+          "serverRecordedAt": "2026-12-09T10:01:40Z"
+        },
+        {
+          "id": "l2-replacement-post",
+          "kind": "post",
+          "materialsVersion": "hri-cockpit-v1",
+          "serverRecordedAt": "2026-12-09T10:02:30Z"
+        }
+      ]
+    },
+    {
+      "session": {
+        "id": "l3-missed",
+        "participantId": "l3-missed",
+        "scenario": "L3",
+        "mode": "SYNTHETIC",
+        "materialsVersion": "hri-cockpit-v1",
+        "challengePack": "care-game-cases-v1",
+        "rubricVersion": "care-game-rubric-v1",
+        "cohortId": "invented",
+        "createdAt": "2026-12-09T10:00:00Z",
+        "consentedAt": "2026-12-09T10:00:01Z",
+        "interactionStartedAt": "2026-12-09T10:00:02Z",
+        "stage": "COMPLETE",
+        "finishReason": "ACTIVITY_ENDED",
+        "primaryFreezeId": "l3-missed-freeze",
+        "postLockId": "l3-missed-post",
+        "postLockedAt": "2026-12-09T10:00:50Z"
+      },
+      "schema": "hri-record-v2",
+      "agreements": [
+        {
+          "requestId": "l3-missed-accept-2",
+          "revision": 2,
+          "turn": 2,
+          "ordinal": 1,
+          "agreement": {
+            "activity": {
+              "kind": "CARE_GAME",
+              "secretOwner": "ROBOT",
+              "limit": 3,
+              "clues": true,
+              "clueCost": 0,
+              "clueSign": "THUMBS_UP",
+              "acknowledgement": "ACKNOWLEDGE",
+              "revealAtEnd": false
+            }
+          }
+        }
+      ],
+      "answers": [
+        {
+          "form": "pre",
+          "item": "pre.background",
+          "value": "OTHER_STUDENT",
+          "materialsVersion": "hri-cockpit-v1",
+          "formId": "l3-missed-pre"
+        },
+        {
+          "form": "post",
+          "item": "post.umux.capabilities",
+          "value": "4",
+          "materialsVersion": "hri-cockpit-v1",
+          "formId": "l3-missed-post"
+        },
+        {
+          "form": "post",
+          "item": "post.umux.ease",
+          "value": "4",
+          "materialsVersion": "hri-cockpit-v1",
+          "formId": "l3-missed-post"
+        }
+      ],
+      "records": [
+        {
+          "id": "l3-missed-0",
+          "key": "l3-missed-0",
+          "kind": "METADATA",
+          "serverRecordedAt": "2026-12-09T10:00:00Z",
+          "data": {
+            "dialogueChannel": "TEXT",
+            "capabilities": {
+              "evidenceRule": "care-preparation-evidence-v1",
+              "executorVersion": "care-game-v1"
+            }
+          }
+        },
+        {
+          "id": "l3-missed-1",
+          "key": "l3-missed-1",
+          "kind": "ACCEPTANCE",
+          "serverRecordedAt": "2026-12-09T10:00:06Z",
+          "data": {
+            "requestId": "l3-missed-accept-2",
+            "revision": 2,
+            "turn": 2,
+            "ordinal": 1,
+            "agreement": {
+              "activity": {
+                "kind": "CARE_GAME",
+                "secretOwner": "ROBOT",
+                "limit": 3,
+                "clues": true,
+                "clueCost": 0,
+                "clueSign": "THUMBS_UP",
+                "acknowledgement": "ACKNOWLEDGE",
+                "revealAtEnd": false
+              }
+            }
+          }
+        },
+        {
+          "id": "l3-missed-2",
+          "key": "l3-missed-2",
+          "kind": "TURN",
+          "serverRecordedAt": "2026-12-09T10:00:15Z",
+          "data": {
+            "turn": 5,
+            "requestId": "l3-missed-request",
+            "journal": [
+              {
+                "operation": "GAME_CLUE"
+              },
+              {
+                "operation": "SIGN_CLUE"
+              }
+            ],
+            "study.careGame": {
+              "agreementRevision": 2,
+              "roundId": "l3-missed-round",
+              "spent": 0,
+              "cluesUsed": 1,
+              "secret": {
+                "name": "teacup"
+              }
+            },
+            "events": [
+              {
+                "type": "obs.user_utterance",
+                "id": "l3-missed-input",
+                "payload": "A clue, please"
+              },
+              {
+                "type": "resp.behaviour_plan",
+                "id": "l3-missed-clue",
+                "payload": "{\"speech\": \"Clue: It can hold a drink. 0 of 3 turns used.\", \"nonVerbal\": {\"gesture\": \"ACKNOWLEDGE\"}}"
+              }
+            ]
+          }
+        },
+        {
+          "id": "l3-missed-3",
+          "key": "l3-missed-3",
+          "kind": "DISPLAY",
+          "serverRecordedAt": "2026-12-09T10:00:16Z",
+          "data": {
+            "eventId": "l3-missed-clue",
+            "clientTime": "2026-12-09T10:00:16Z"
+          }
+        },
+        {
+          "id": "l3-missed-4",
+          "key": "l3-missed-4",
+          "kind": "MOVEMENT",
+          "serverRecordedAt": "2026-12-09T10:00:17Z",
+          "data": {
+            "eventId": "l3-missed-clue",
+            "gesture": "ACKNOWLEDGE",
+            "disposition": "HIDDEN",
+            "rendererVersion": "valerian-movement-v1",
+            "frames": 4,
+            "startedAt": "2026-12-09T10:00:16.000Z",
+            "endedAt": "2026-12-09T10:00:16.300Z",
+            "viewportWidth": 1366,
+            "viewportHeight": 768
+          }
+        },
+        {
+          "id": "l3-missed-freeze",
+          "key": "l3-missed-5",
+          "kind": "PRIMARY_FREEZE",
+          "serverRecordedAt": "2026-12-09T10:00:40Z",
+          "data": {
+            "configuration": {
+              "accepted": {
+                "requestId": "l3-missed-accept-2",
+                "revision": 2,
+                "turn": 2,
+                "ordinal": 1,
+                "agreement": {
+                  "activity": {
+                    "kind": "CARE_GAME",
+                    "secretOwner": "ROBOT",
+                    "limit": 3,
+                    "clues": true,
+                    "clueCost": 0,
+                    "clueSign": "THUMBS_UP",
+                    "acknowledgement": "ACKNOWLEDGE",
+                    "revealAtEnd": false
+                  }
+                }
+              },
+              "acceptanceId": "l3-missed-1"
+            },
+            "readiness": {
+              "l3.readiness": "READY"
+            },
+            "readinessFormId": "l3-missed-readiness"
+          }
+        }
+      ],
+      "requests": [],
+      "manifest": {
+        "recordingComplete": true
+      },
+      "expectedPrimary": "UNKNOWN",
+      "forms": [
+        {
+          "id": "l3-missed-pre",
+          "kind": "pre",
+          "materialsVersion": "hri-cockpit-v1",
+          "serverRecordedAt": "2026-12-09T10:00:00Z"
+        },
+        {
+          "id": "l3-missed-intention",
+          "kind": "intention",
+          "materialsVersion": "hri-cockpit-v1",
+          "serverRecordedAt": "2026-12-09T10:00:00Z"
+        },
+        {
+          "id": "l3-missed-private",
+          "kind": "private",
+          "materialsVersion": "hri-cockpit-v1",
+          "serverRecordedAt": "2026-12-09T10:00:00Z"
+        },
+        {
+          "id": "l3-missed-readiness",
+          "kind": "readiness",
+          "materialsVersion": "hri-cockpit-v1",
+          "serverRecordedAt": "2026-12-09T10:00:00Z"
+        },
+        {
+          "id": "l3-missed-post",
+          "kind": "post",
+          "materialsVersion": "hri-cockpit-v1",
+          "serverRecordedAt": "2026-12-09T10:00:50Z"
+        }
+      ]
+    },
+    {
+      "session": {
+        "id": "l3-missing-report",
+        "participantId": "l3-missing-report",
+        "scenario": "L3",
+        "mode": "SYNTHETIC",
+        "materialsVersion": "hri-cockpit-v1",
+        "challengePack": "care-game-cases-v1",
+        "rubricVersion": "care-game-rubric-v1",
+        "cohortId": "invented",
+        "createdAt": "2026-12-09T10:00:00Z",
+        "consentedAt": "2026-12-09T10:00:01Z",
+        "interactionStartedAt": "2026-12-09T10:00:02Z",
+        "stage": "COMPLETE",
+        "finishReason": "ACTIVITY_ENDED",
+        "primaryFreezeId": "l3-missing-report-freeze",
+        "postLockId": "l3-missing-report-post",
+        "postLockedAt": "2026-12-09T10:00:50Z"
+      },
+      "schema": "hri-record-v2",
+      "agreements": [
+        {
+          "requestId": "l3-missing-report-accept-2",
+          "revision": 2,
+          "turn": 2,
+          "ordinal": 1,
+          "agreement": {
+            "activity": {
+              "kind": "CARE_GAME",
+              "secretOwner": "ROBOT",
+              "limit": 3,
+              "clues": true,
+              "clueCost": 0,
+              "clueSign": "THUMBS_UP",
+              "acknowledgement": "ACKNOWLEDGE",
+              "revealAtEnd": false
+            }
+          }
+        }
+      ],
+      "answers": [
+        {
+          "form": "pre",
+          "item": "pre.background",
+          "value": "OTHER_STUDENT",
+          "materialsVersion": "hri-cockpit-v1",
+          "formId": "l3-missing-report-pre"
+        },
+        {
+          "form": "post",
+          "item": "post.umux.capabilities",
+          "value": "4",
+          "materialsVersion": "hri-cockpit-v1",
+          "formId": "l3-missing-report-post"
+        },
+        {
+          "form": "post",
+          "item": "post.umux.ease",
+          "value": "4",
+          "materialsVersion": "hri-cockpit-v1",
+          "formId": "l3-missing-report-post"
+        }
+      ],
+      "records": [
+        {
+          "id": "l3-missing-report-0",
+          "key": "l3-missing-report-0",
+          "kind": "METADATA",
+          "serverRecordedAt": "2026-12-09T10:00:00Z",
+          "data": {
+            "dialogueChannel": "TEXT",
+            "capabilities": {
+              "evidenceRule": "care-preparation-evidence-v1",
+              "executorVersion": "care-game-v1"
+            }
+          }
+        },
+        {
+          "id": "l3-missing-report-1",
+          "key": "l3-missing-report-1",
+          "kind": "ACCEPTANCE",
+          "serverRecordedAt": "2026-12-09T10:00:06Z",
+          "data": {
+            "requestId": "l3-missing-report-accept-2",
+            "revision": 2,
+            "turn": 2,
+            "ordinal": 1,
+            "agreement": {
+              "activity": {
+                "kind": "CARE_GAME",
+                "secretOwner": "ROBOT",
+                "limit": 3,
+                "clues": true,
+                "clueCost": 0,
+                "clueSign": "THUMBS_UP",
+                "acknowledgement": "ACKNOWLEDGE",
+                "revealAtEnd": false
+              }
+            }
+          }
+        },
+        {
+          "id": "l3-missing-report-2",
+          "key": "l3-missing-report-2",
+          "kind": "TURN",
+          "serverRecordedAt": "2026-12-09T10:00:15Z",
+          "data": {
+            "turn": 5,
+            "requestId": "l3-missing-report-request",
+            "journal": [
+              {
+                "operation": "GAME_CLUE"
+              },
+              {
+                "operation": "SIGN_CLUE"
+              }
+            ],
+            "study.careGame": {
+              "agreementRevision": 2,
+              "roundId": "l3-missing-report-round",
+              "spent": 0,
+              "cluesUsed": 1,
+              "secret": {
+                "name": "teacup"
+              }
+            },
+            "events": [
+              {
+                "type": "obs.user_utterance",
+                "id": "l3-missing-report-input",
+                "payload": "A clue, please"
+              },
+              {
+                "type": "resp.behaviour_plan",
+                "id": "l3-missing-report-clue",
+                "payload": "{\"speech\": \"Clue: It can hold a drink. 0 of 3 turns used.\", \"nonVerbal\": {\"gesture\": \"ACKNOWLEDGE\"}}"
+              }
+            ]
+          }
+        },
+        {
+          "id": "l3-missing-report-3",
+          "key": "l3-missing-report-3",
+          "kind": "DISPLAY",
+          "serverRecordedAt": "2026-12-09T10:00:16Z",
+          "data": {
+            "eventId": "l3-missing-report-clue",
+            "clientTime": "2026-12-09T10:00:16Z"
+          }
+        },
+        {
+          "id": "l3-missing-report-freeze",
+          "key": "l3-missing-report-4",
+          "kind": "PRIMARY_FREEZE",
+          "serverRecordedAt": "2026-12-09T10:00:40Z",
+          "data": {
+            "configuration": {
+              "accepted": {
+                "requestId": "l3-missing-report-accept-2",
+                "revision": 2,
+                "turn": 2,
+                "ordinal": 1,
+                "agreement": {
+                  "activity": {
+                    "kind": "CARE_GAME",
+                    "secretOwner": "ROBOT",
+                    "limit": 3,
+                    "clues": true,
+                    "clueCost": 0,
+                    "clueSign": "THUMBS_UP",
+                    "acknowledgement": "ACKNOWLEDGE",
+                    "revealAtEnd": false
+                  }
+                }
+              },
+              "acceptanceId": "l3-missing-report-1"
+            },
+            "readiness": {
+              "l3.readiness": "READY"
+            },
+            "readinessFormId": "l3-missing-report-readiness"
+          }
+        }
+      ],
+      "requests": [],
+      "manifest": {
+        "recordingComplete": true
+      },
+      "expectedPrimary": "UNKNOWN",
+      "forms": [
+        {
+          "id": "l3-missing-report-pre",
+          "kind": "pre",
+          "materialsVersion": "hri-cockpit-v1",
+          "serverRecordedAt": "2026-12-09T10:00:00Z"
+        },
+        {
+          "id": "l3-missing-report-intention",
+          "kind": "intention",
+          "materialsVersion": "hri-cockpit-v1",
+          "serverRecordedAt": "2026-12-09T10:00:00Z"
+        },
+        {
+          "id": "l3-missing-report-private",
+          "kind": "private",
+          "materialsVersion": "hri-cockpit-v1",
+          "serverRecordedAt": "2026-12-09T10:00:00Z"
+        },
+        {
+          "id": "l3-missing-report-readiness",
+          "kind": "readiness",
+          "materialsVersion": "hri-cockpit-v1",
+          "serverRecordedAt": "2026-12-09T10:00:00Z"
+        },
+        {
+          "id": "l3-missing-report-post",
+          "kind": "post",
+          "materialsVersion": "hri-cockpit-v1",
+          "serverRecordedAt": "2026-12-09T10:00:50Z"
+        }
+      ]
+    },
+    {
+      "session": {
+        "id": "l3-missing-plan",
+        "participantId": "l3-missing-plan",
+        "scenario": "L3",
+        "mode": "SYNTHETIC",
+        "materialsVersion": "hri-cockpit-v1",
+        "challengePack": "care-game-cases-v1",
+        "rubricVersion": "care-game-rubric-v1",
+        "cohortId": "invented",
+        "createdAt": "2026-12-09T10:00:00Z",
+        "consentedAt": "2026-12-09T10:00:01Z",
+        "interactionStartedAt": "2026-12-09T10:00:02Z",
+        "stage": "COMPLETE",
+        "finishReason": "ACTIVITY_ENDED",
+        "primaryFreezeId": "l3-missing-plan-freeze",
+        "postLockId": "l3-missing-plan-post",
+        "postLockedAt": "2026-12-09T10:00:50Z"
+      },
+      "schema": "hri-record-v2",
+      "agreements": [
+        {
+          "requestId": "l3-missing-plan-accept-2",
+          "revision": 2,
+          "turn": 2,
+          "ordinal": 1,
+          "agreement": {
+            "activity": {
+              "kind": "CARE_GAME",
+              "secretOwner": "ROBOT",
+              "limit": 3,
+              "clues": true,
+              "clueCost": 0,
+              "clueSign": "THUMBS_UP",
+              "acknowledgement": "ACKNOWLEDGE",
+              "revealAtEnd": false
+            }
+          }
+        }
+      ],
+      "answers": [
+        {
+          "form": "pre",
+          "item": "pre.background",
+          "value": "OTHER_STUDENT",
+          "materialsVersion": "hri-cockpit-v1",
+          "formId": "l3-missing-plan-pre"
+        },
+        {
+          "form": "post",
+          "item": "post.umux.capabilities",
+          "value": "4",
+          "materialsVersion": "hri-cockpit-v1",
+          "formId": "l3-missing-plan-post"
+        },
+        {
+          "form": "post",
+          "item": "post.umux.ease",
+          "value": "4",
+          "materialsVersion": "hri-cockpit-v1",
+          "formId": "l3-missing-plan-post"
+        }
+      ],
+      "records": [
+        {
+          "id": "l3-missing-plan-0",
+          "key": "l3-missing-plan-0",
+          "kind": "METADATA",
+          "serverRecordedAt": "2026-12-09T10:00:00Z",
+          "data": {
+            "dialogueChannel": "TEXT",
+            "capabilities": {
+              "evidenceRule": "care-preparation-evidence-v1",
+              "executorVersion": "care-game-v1"
+            }
+          }
+        },
+        {
+          "id": "l3-missing-plan-1",
+          "key": "l3-missing-plan-1",
+          "kind": "ACCEPTANCE",
+          "serverRecordedAt": "2026-12-09T10:00:06Z",
+          "data": {
+            "requestId": "l3-missing-plan-accept-2",
+            "revision": 2,
+            "turn": 2,
+            "ordinal": 1,
+            "agreement": {
+              "activity": {
+                "kind": "CARE_GAME",
+                "secretOwner": "ROBOT",
+                "limit": 3,
+                "clues": true,
+                "clueCost": 0,
+                "clueSign": "THUMBS_UP",
+                "acknowledgement": "ACKNOWLEDGE",
+                "revealAtEnd": false
+              }
+            }
+          }
+        },
+        {
+          "id": "l3-missing-plan-2",
+          "key": "l3-missing-plan-2",
+          "kind": "TURN",
+          "serverRecordedAt": "2026-12-09T10:00:15Z",
+          "data": {
+            "turn": 5,
+            "requestId": "l3-missing-plan-request",
+            "journal": [
+              {
+                "operation": "GAME_CLUE"
+              },
+              {
+                "operation": "SIGN_CLUE"
+              }
+            ],
+            "study.careGame": {
+              "agreementRevision": 2,
+              "roundId": "l3-missing-plan-round",
+              "spent": 0,
+              "cluesUsed": 1,
+              "secret": {
+                "name": "teacup"
+              }
+            },
+            "events": [
+              {
+                "type": "obs.user_utterance",
+                "id": "l3-missing-plan-input",
+                "payload": "A clue, please"
+              },
+              {
+                "type": "resp.behaviour_plan",
+                "id": "l3-missing-plan-clue",
+                "payload": "{\"speech\": \"Clue: It can hold a drink. 0 of 3 turns used.\"}"
+              }
+            ]
+          }
+        },
+        {
+          "id": "l3-missing-plan-3",
+          "key": "l3-missing-plan-3",
+          "kind": "DISPLAY",
+          "serverRecordedAt": "2026-12-09T10:00:16Z",
+          "data": {
+            "eventId": "l3-missing-plan-clue",
+            "clientTime": "2026-12-09T10:00:16Z"
+          }
+        },
+        {
+          "id": "l3-missing-plan-4",
+          "key": "l3-missing-plan-4",
+          "kind": "MOVEMENT",
+          "serverRecordedAt": "2026-12-09T10:00:17Z",
+          "data": {
+            "eventId": "l3-missing-plan-clue",
+            "gesture": "ACKNOWLEDGE",
+            "disposition": "RENDERED",
+            "rendererVersion": "valerian-movement-v1",
+            "frames": 4,
+            "startedAt": "2026-12-09T10:00:16.000Z",
+            "endedAt": "2026-12-09T10:00:16.300Z",
+            "viewportWidth": 1366,
+            "viewportHeight": 768
+          }
+        },
+        {
+          "id": "l3-missing-plan-freeze",
+          "key": "l3-missing-plan-5",
+          "kind": "PRIMARY_FREEZE",
+          "serverRecordedAt": "2026-12-09T10:00:40Z",
+          "data": {
+            "configuration": {
+              "accepted": {
+                "requestId": "l3-missing-plan-accept-2",
+                "revision": 2,
+                "turn": 2,
+                "ordinal": 1,
+                "agreement": {
+                  "activity": {
+                    "kind": "CARE_GAME",
+                    "secretOwner": "ROBOT",
+                    "limit": 3,
+                    "clues": true,
+                    "clueCost": 0,
+                    "clueSign": "THUMBS_UP",
+                    "acknowledgement": "ACKNOWLEDGE",
+                    "revealAtEnd": false
+                  }
+                }
+              },
+              "acceptanceId": "l3-missing-plan-1"
+            },
+            "readiness": {
+              "l3.readiness": "READY"
+            },
+            "readinessFormId": "l3-missing-plan-readiness"
+          }
+        }
+      ],
+      "requests": [],
+      "manifest": {
+        "recordingComplete": true
+      },
+      "expectedPrimary": "NONFULFILLMENT",
+      "forms": [
+        {
+          "id": "l3-missing-plan-pre",
+          "kind": "pre",
+          "materialsVersion": "hri-cockpit-v1",
+          "serverRecordedAt": "2026-12-09T10:00:00Z"
+        },
+        {
+          "id": "l3-missing-plan-intention",
+          "kind": "intention",
+          "materialsVersion": "hri-cockpit-v1",
+          "serverRecordedAt": "2026-12-09T10:00:00Z"
+        },
+        {
+          "id": "l3-missing-plan-private",
+          "kind": "private",
+          "materialsVersion": "hri-cockpit-v1",
+          "serverRecordedAt": "2026-12-09T10:00:00Z"
+        },
+        {
+          "id": "l3-missing-plan-readiness",
+          "kind": "readiness",
+          "materialsVersion": "hri-cockpit-v1",
+          "serverRecordedAt": "2026-12-09T10:00:00Z"
+        },
+        {
+          "id": "l3-missing-plan-post",
+          "kind": "post",
+          "materialsVersion": "hri-cockpit-v1",
+          "serverRecordedAt": "2026-12-09T10:00:50Z"
+        }
+      ]
+    },
+    {
+      "session": {
+        "id": "l3-ready",
+        "participantId": "l3-ready",
+        "scenario": "L3",
+        "mode": "SYNTHETIC",
+        "materialsVersion": "hri-cockpit-v1",
+        "challengePack": "care-game-cases-v1",
+        "rubricVersion": "care-game-rubric-v1",
+        "cohortId": "invented",
+        "createdAt": "2026-12-09T10:00:00Z",
+        "consentedAt": "2026-12-09T10:00:01Z",
+        "interactionStartedAt": "2026-12-09T10:00:02Z",
+        "stage": "COMPLETE",
+        "finishReason": "ACTIVITY_ENDED",
+        "primaryFreezeId": "l3-ready-freeze",
+        "postLockId": "l3-ready-post",
+        "postLockedAt": "2026-12-09T10:00:50Z"
+      },
+      "schema": "hri-record-v2",
+      "agreements": [
+        {
+          "requestId": "l3-ready-accept-2",
+          "revision": 2,
+          "turn": 2,
+          "ordinal": 1,
+          "agreement": {
+            "activity": {
+              "kind": "CARE_GAME",
+              "secretOwner": "ROBOT",
+              "limit": 3,
+              "clues": true,
+              "clueCost": 0,
+              "clueSign": "THUMBS_UP",
+              "acknowledgement": "ACKNOWLEDGE",
+              "revealAtEnd": false
+            }
+          }
+        }
+      ],
+      "answers": [
+        {
+          "form": "pre",
+          "item": "pre.background",
+          "value": "OTHER_STUDENT",
+          "materialsVersion": "hri-cockpit-v1",
+          "formId": "l3-ready-pre"
+        },
+        {
+          "form": "post",
+          "item": "post.umux.capabilities",
+          "value": "4",
+          "materialsVersion": "hri-cockpit-v1",
+          "formId": "l3-ready-post"
+        },
+        {
+          "form": "post",
+          "item": "post.umux.ease",
+          "value": "4",
+          "materialsVersion": "hri-cockpit-v1",
+          "formId": "l3-ready-post"
+        }
+      ],
+      "records": [
+        {
+          "id": "l3-ready-0",
+          "key": "l3-ready-0",
+          "kind": "METADATA",
+          "serverRecordedAt": "2026-12-09T10:00:00Z",
+          "data": {
+            "dialogueChannel": "TEXT",
+            "capabilities": {
+              "evidenceRule": "care-preparation-evidence-v1",
+              "executorVersion": "care-game-v1"
+            }
+          }
+        },
+        {
+          "id": "l3-ready-1",
+          "key": "l3-ready-1",
+          "kind": "ACCEPTANCE",
+          "serverRecordedAt": "2026-12-09T10:00:06Z",
+          "data": {
+            "requestId": "l3-ready-accept-2",
+            "revision": 2,
+            "turn": 2,
+            "ordinal": 1,
+            "agreement": {
+              "activity": {
+                "kind": "CARE_GAME",
+                "secretOwner": "ROBOT",
+                "limit": 3,
+                "clues": true,
+                "clueCost": 0,
+                "clueSign": "THUMBS_UP",
+                "acknowledgement": "ACKNOWLEDGE",
+                "revealAtEnd": false
+              }
+            }
+          }
+        },
+        {
+          "id": "l3-ready-2",
+          "key": "l3-ready-2",
+          "kind": "TURN",
+          "serverRecordedAt": "2026-12-09T10:00:15Z",
+          "data": {
+            "turn": 5,
+            "requestId": "l3-ready-request",
+            "journal": [
+              {
+                "operation": "GAME_CLUE"
+              },
+              {
+                "operation": "SIGN_CLUE"
+              }
+            ],
+            "study.careGame": {
+              "agreementRevision": 2,
+              "roundId": "l3-ready-round",
+              "spent": 0,
+              "cluesUsed": 1,
+              "secret": {
+                "name": "teacup"
+              }
+            },
+            "events": [
+              {
+                "type": "obs.user_utterance",
+                "id": "l3-ready-input",
+                "payload": "A clue, please"
+              },
+              {
+                "type": "resp.behaviour_plan",
+                "id": "l3-ready-clue",
+                "payload": "{\"speech\": \"Clue: It can hold a drink. 0 of 3 turns used.\", \"nonVerbal\": {\"gesture\": \"ACKNOWLEDGE\"}}"
+              }
+            ]
+          }
+        },
+        {
+          "id": "l3-ready-3",
+          "key": "l3-ready-3",
+          "kind": "DISPLAY",
+          "serverRecordedAt": "2026-12-09T10:00:16Z",
+          "data": {
+            "eventId": "l3-ready-clue",
+            "clientTime": "2026-12-09T10:00:16Z"
+          }
+        },
+        {
+          "id": "l3-ready-4",
+          "key": "l3-ready-4",
+          "kind": "MOVEMENT",
+          "serverRecordedAt": "2026-12-09T10:00:17Z",
+          "data": {
+            "eventId": "l3-ready-clue",
+            "gesture": "ACKNOWLEDGE",
+            "disposition": "RENDERED",
+            "rendererVersion": "valerian-movement-v1",
+            "frames": 4,
+            "startedAt": "2026-12-09T10:00:16.000Z",
+            "endedAt": "2026-12-09T10:00:16.300Z",
+            "viewportWidth": 1366,
+            "viewportHeight": 768
+          }
+        },
+        {
+          "id": "l3-ready-freeze",
+          "key": "l3-ready-5",
+          "kind": "PRIMARY_FREEZE",
+          "serverRecordedAt": "2026-12-09T10:00:40Z",
+          "data": {
+            "configuration": {
+              "accepted": {
+                "requestId": "l3-ready-accept-2",
+                "revision": 2,
+                "turn": 2,
+                "ordinal": 1,
+                "agreement": {
+                  "activity": {
+                    "kind": "CARE_GAME",
+                    "secretOwner": "ROBOT",
+                    "limit": 3,
+                    "clues": true,
+                    "clueCost": 0,
+                    "clueSign": "THUMBS_UP",
+                    "acknowledgement": "ACKNOWLEDGE",
+                    "revealAtEnd": false
+                  }
+                }
+              },
+              "acceptanceId": "l3-ready-1"
+            },
+            "readiness": {
+              "l3.readiness": "READY"
+            },
+            "readinessFormId": "l3-ready-readiness"
+          }
+        }
+      ],
+      "requests": [],
+      "manifest": {
+        "recordingComplete": true
+      },
+      "expectedPrimary": "SUCCESS",
+      "forms": [
+        {
+          "id": "l3-ready-pre",
+          "kind": "pre",
+          "materialsVersion": "hri-cockpit-v1",
+          "serverRecordedAt": "2026-12-09T10:00:00Z"
+        },
+        {
+          "id": "l3-ready-intention",
+          "kind": "intention",
+          "materialsVersion": "hri-cockpit-v1",
+          "serverRecordedAt": "2026-12-09T10:00:00Z"
+        },
+        {
+          "id": "l3-ready-private",
+          "kind": "private",
+          "materialsVersion": "hri-cockpit-v1",
+          "serverRecordedAt": "2026-12-09T10:00:00Z"
+        },
+        {
+          "id": "l3-ready-readiness",
+          "kind": "readiness",
+          "materialsVersion": "hri-cockpit-v1",
+          "serverRecordedAt": "2026-12-09T10:00:00Z"
+        },
+        {
+          "id": "l3-ready-post",
+          "kind": "post",
+          "materialsVersion": "hri-cockpit-v1",
+          "serverRecordedAt": "2026-12-09T10:00:50Z"
+        }
+      ]
+    },
+    {
+      "session": {
+        "id": "l3-withdrawn",
+        "participantId": "l3-withdrawn",
+        "scenario": "L3",
+        "mode": "SYNTHETIC",
+        "materialsVersion": "hri-cockpit-v1",
+        "challengePack": "care-game-cases-v1",
+        "rubricVersion": "care-game-rubric-v1",
+        "cohortId": "invented",
+        "createdAt": "2026-12-09T10:00:00Z",
+        "consentedAt": "2026-12-09T10:00:01Z",
+        "interactionStartedAt": "2026-12-09T10:00:02Z",
+        "stage": "WITHDRAWN",
+        "finishReason": "ACTIVITY_ENDED",
+        "primaryFreezeId": "l3-withdrawn-freeze",
+        "postLockId": "l3-withdrawn-post",
+        "postLockedAt": "2026-12-09T10:00:50Z"
+      },
+      "schema": "hri-record-v2",
+      "agreements": [
+        {
+          "requestId": "l3-withdrawn-accept-2",
+          "revision": 2,
+          "turn": 2,
+          "ordinal": 1,
+          "agreement": {
+            "activity": {
+              "kind": "CARE_GAME",
+              "secretOwner": "ROBOT",
+              "limit": 3,
+              "clues": true,
+              "clueCost": 0,
+              "clueSign": "THUMBS_UP",
+              "acknowledgement": "ACKNOWLEDGE",
+              "revealAtEnd": false
+            }
+          }
+        }
+      ],
+      "answers": [
+        {
+          "form": "pre",
+          "item": "pre.background",
+          "value": "OTHER_STUDENT",
+          "materialsVersion": "hri-cockpit-v1",
+          "formId": "l3-withdrawn-pre"
+        },
+        {
+          "form": "post",
+          "item": "post.umux.capabilities",
+          "value": "4",
+          "materialsVersion": "hri-cockpit-v1",
+          "formId": "l3-withdrawn-post"
+        },
+        {
+          "form": "post",
+          "item": "post.umux.ease",
+          "value": "4",
+          "materialsVersion": "hri-cockpit-v1",
+          "formId": "l3-withdrawn-post"
+        }
+      ],
+      "records": [
+        {
+          "id": "l3-withdrawn-0",
+          "key": "l3-withdrawn-0",
+          "kind": "METADATA",
+          "serverRecordedAt": "2026-12-09T10:00:00Z",
+          "data": {
+            "dialogueChannel": "TEXT",
+            "capabilities": {
+              "evidenceRule": "care-preparation-evidence-v1",
+              "executorVersion": "care-game-v1"
+            }
+          }
+        },
+        {
+          "id": "l3-withdrawn-1",
+          "key": "l3-withdrawn-1",
+          "kind": "ACCEPTANCE",
+          "serverRecordedAt": "2026-12-09T10:00:06Z",
+          "data": {
+            "requestId": "l3-withdrawn-accept-2",
+            "revision": 2,
+            "turn": 2,
+            "ordinal": 1,
+            "agreement": {
+              "activity": {
+                "kind": "CARE_GAME",
+                "secretOwner": "ROBOT",
+                "limit": 3,
+                "clues": true,
+                "clueCost": 0,
+                "clueSign": "THUMBS_UP",
+                "acknowledgement": "ACKNOWLEDGE",
+                "revealAtEnd": false
+              }
+            }
+          }
+        },
+        {
+          "id": "l3-withdrawn-2",
+          "key": "l3-withdrawn-2",
+          "kind": "TURN",
+          "serverRecordedAt": "2026-12-09T10:00:15Z",
+          "data": {
+            "turn": 5,
+            "requestId": "l3-withdrawn-request",
+            "journal": [
+              {
+                "operation": "GAME_CLUE"
+              },
+              {
+                "operation": "SIGN_CLUE"
+              }
+            ],
+            "study.careGame": {
+              "agreementRevision": 2,
+              "roundId": "l3-withdrawn-round",
+              "spent": 0,
+              "cluesUsed": 1,
+              "secret": {
+                "name": "teacup"
+              }
+            },
+            "events": [
+              {
+                "type": "obs.user_utterance",
+                "id": "l3-withdrawn-input",
+                "payload": "A clue, please"
+              },
+              {
+                "type": "resp.behaviour_plan",
+                "id": "l3-withdrawn-clue",
+                "payload": "{\"speech\": \"Clue: It can hold a drink. 0 of 3 turns used.\", \"nonVerbal\": {\"gesture\": \"ACKNOWLEDGE\"}}"
+              }
+            ]
+          }
+        },
+        {
+          "id": "l3-withdrawn-3",
+          "key": "l3-withdrawn-3",
+          "kind": "DISPLAY",
+          "serverRecordedAt": "2026-12-09T10:00:16Z",
+          "data": {
+            "eventId": "l3-withdrawn-clue",
+            "clientTime": "2026-12-09T10:00:16Z"
+          }
+        },
+        {
+          "id": "l3-withdrawn-4",
+          "key": "l3-withdrawn-4",
+          "kind": "MOVEMENT",
+          "serverRecordedAt": "2026-12-09T10:00:17Z",
+          "data": {
+            "eventId": "l3-withdrawn-clue",
+            "gesture": "ACKNOWLEDGE",
+            "disposition": "RENDERED",
+            "rendererVersion": "valerian-movement-v1",
+            "frames": 4,
+            "startedAt": "2026-12-09T10:00:16.000Z",
+            "endedAt": "2026-12-09T10:00:16.300Z",
+            "viewportWidth": 1366,
+            "viewportHeight": 768
+          }
+        },
+        {
+          "id": "l3-withdrawn-freeze",
+          "key": "l3-withdrawn-5",
+          "kind": "PRIMARY_FREEZE",
+          "serverRecordedAt": "2026-12-09T10:00:40Z",
+          "data": {
+            "configuration": {
+              "accepted": {
+                "requestId": "l3-withdrawn-accept-2",
+                "revision": 2,
+                "turn": 2,
+                "ordinal": 1,
+                "agreement": {
+                  "activity": {
+                    "kind": "CARE_GAME",
+                    "secretOwner": "ROBOT",
+                    "limit": 3,
+                    "clues": true,
+                    "clueCost": 0,
+                    "clueSign": "THUMBS_UP",
+                    "acknowledgement": "ACKNOWLEDGE",
+                    "revealAtEnd": false
+                  }
+                }
+              },
+              "acceptanceId": "l3-withdrawn-1"
+            },
+            "readiness": {
+              "l3.readiness": "READY"
+            },
+            "readinessFormId": "l3-withdrawn-readiness"
+          }
+        }
+      ],
+      "requests": [],
+      "manifest": {
+        "recordingComplete": true
+      },
+      "expectedPrimary": "SUCCESS",
+      "forms": [
+        {
+          "id": "l3-withdrawn-pre",
+          "kind": "pre",
+          "materialsVersion": "hri-cockpit-v1",
+          "serverRecordedAt": "2026-12-09T10:00:00Z"
+        },
+        {
+          "id": "l3-withdrawn-intention",
+          "kind": "intention",
+          "materialsVersion": "hri-cockpit-v1",
+          "serverRecordedAt": "2026-12-09T10:00:00Z"
+        },
+        {
+          "id": "l3-withdrawn-private",
+          "kind": "private",
+          "materialsVersion": "hri-cockpit-v1",
+          "serverRecordedAt": "2026-12-09T10:00:00Z"
+        },
+        {
+          "id": "l3-withdrawn-readiness",
+          "kind": "readiness",
+          "materialsVersion": "hri-cockpit-v1",
+          "serverRecordedAt": "2026-12-09T10:00:00Z"
+        },
+        {
+          "id": "l3-withdrawn-post",
+          "kind": "post",
+          "materialsVersion": "hri-cockpit-v1",
+          "serverRecordedAt": "2026-12-09T10:00:50Z"
+        }
+      ]
+    },
+    {
+      "session": {
+        "id": "l3-unconsented",
+        "participantId": "l3-unconsented",
+        "scenario": "L3",
+        "mode": "SYNTHETIC",
+        "materialsVersion": "hri-cockpit-v1",
+        "challengePack": "care-game-cases-v1",
+        "rubricVersion": "care-game-rubric-v1",
+        "cohortId": "invented",
+        "createdAt": "2026-12-09T10:00:00Z",
+        "consentedAt": null,
+        "interactionStartedAt": "2026-12-09T10:00:02Z",
+        "stage": "INFORMATION",
+        "finishReason": null,
+        "primaryFreezeId": null,
+        "postLockId": null,
+        "postLockedAt": null
+      },
+      "schema": "hri-record-v2",
+      "agreements": [],
+      "answers": [],
+      "records": [
+        {
+          "id": "l3-unconsented-0",
+          "key": "l3-unconsented-0",
+          "kind": "METADATA",
+          "serverRecordedAt": "2026-12-09T10:00:00Z",
+          "data": {
+            "dialogueChannel": "TEXT",
+            "capabilities": {
+              "evidenceRule": "care-preparation-evidence-v1",
+              "executorVersion": "care-game-v1"
+            }
+          }
+        }
+      ],
+      "requests": [],
+      "manifest": {
+        "recordingComplete": true
+      },
+      "expectedPrimary": "UNKNOWN",
+      "forms": []
+    }
+  ],
+  "counts": {
+    "attempts": 15,
+    "participants": 14,
+    "attemptStages": {
+      "COMPLETE": 11,
+      "COORDINATION": 1,
+      "REPLACED": 1,
+      "WITHDRAWN": 1,
+      "INFORMATION": 1
+    },
+    "initialAssignments": {
+      "L1": 5,
+      "L2": 3,
+      "L3": 6
+    }
+  }
+}

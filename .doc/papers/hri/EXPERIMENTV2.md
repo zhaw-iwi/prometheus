@@ -204,3 +204,21 @@ report after reconnection or reload; it cannot execute a turn or movement.
 Delayed reports may finish uploading after the questionnaire locks, without
 changing that lock or the primary configuration. Withdrawal, revocation and
 replacement fence further reports. Missing reports remain missing evidence.
+
+## Restricted research replay
+
+The active export schemas are `hri-record-v2` and `hri-dataset-v2`, with the
+`care-preparation-evidence-v1` rule frozen in each invitation's metadata.
+[CODING_EXPERIMENTV2.md](CODING_EXPERIMENTV2.md) specifies the exact
+criterion/evidence mapping, latest-consented-participant inclusion rule,
+withdrawal/replacement handling, independent coding rubric and replay command.
+Private forms have stable identities; answer rows link to forms, the primary
+freeze links to readiness, and the post lock links to the post form. Operator
+CSV retains missing answers and safely escapes spreadsheet formulas.
+
+The replay reports primary preparation, self-rated readiness, coordination
+effort, actual behaviour coverage and questionnaire results separately. It
+retains nonfulfillment and unknown cases, prompt-exposure reports, assistance,
+accepted unused revisions and missing display/render evidence. The nine-cell
+arena results and exploratory entries are added in M6A/M6B; they are not inferred
+from rehearsal or folded into a questionnaire score.
