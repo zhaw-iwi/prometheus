@@ -47,7 +47,7 @@ def main():
     parser.add_argument('--study-wave',type=int,default=8,help='Capacity wave size, 3..8 or one named camera scenario')
     parser.add_argument('--study-capacity',type=int,metavar='SECONDS',help='Dedicated offline capacity workload; acceptance requires at least 1800 seconds')
     parser.add_argument('--study-acceptance', action='store_true', help='Complete offline study regression, analysis and configuration-free package smoke')
-    parser.add_argument('--study-scenario', choices=['foundation','guess','context','signs'],default='foundation',help='Study provider journey or single-session camera capacity scenario')
+    parser.add_argument('--study-level', choices=['L1','L2','L3'], help='V2 provider journey or focused offline browser level')
     parser.add_argument('--embodiment', action='store_true', help='Robot browser regression or real-provider persisted-plan rendering smoke')
     parser.add_argument('--update-study-snapshots',action='store_true',help='Write camera study screenshot baselines for review')
     parser.add_argument('--browser-grep', help='Optional Playwright title filter for focused reruns')
@@ -75,28 +75,28 @@ def main():
         parser.error('--study-wave requires --study-capacity')
     solo_camera = args.study_camera and args.study_capacity is not None and args.study_wave == 1
     if args.study_capacity is not None:
-        if solo_camera and args.study_scenario == 'foundation':
-            parser.error('Single-session camera capacity requires --study-scenario guess, context or signs')
+        if solo_camera and args.study_level is None:
+            parser.error('Single-session camera capacity requires --study-level L1, L2 or L3')
         if not solo_camera and not 3 <= args.study_wave <= 8:
             parser.error('--study-wave must be 3..8 or one named camera scenario')
         if not 60<=args.study_capacity<=3600 or args.paid_core or args.browser or args.study_acceptance or args.java_tests!='LiveCockpitSmokeIntegrationTest':
             parser.error('--study-capacity requires 60..3600 seconds and owns its offline selection')
         args.study=True;args.java_tests='none'
     if args.study_acceptance:
-        if args.paid_core or args.classroom_capacity or args.browser_grep or args.java_tests!='LiveCockpitSmokeIntegrationTest':
+        if args.paid_core or args.classroom_capacity or args.browser_grep or args.study_level or args.java_tests!='LiveCockpitSmokeIntegrationTest':
             parser.error('--study-acceptance owns its complete offline selection')
         args.study=True;args.browser=True
         # Dedicated classroom capacity is a separately invoked measurement, not a skipped acceptance case.
         args.java_tests='*,!ClassroomCapacityIntegrationTest'
-    if args.study_scenario!='foundation' and not (solo_camera or args.study and args.paid_core):
-        parser.error('--study-scenario requires --study and --paid-core')
+    if args.study_level is not None and not (solo_camera or args.study and (args.paid_core or args.browser)):
+        parser.error('--study-level requires --study and --paid-core or --browser')
     if args.study:
         if args.paid_core and args.paid_core != 'coordination-text':
             parser.error('--study paid inference requires --paid-core coordination-text')
         if args.classroom_capacity or args.live_only or args.coordination_scenario != 'baseline':
             parser.error('--study cannot select unrelated capacity/Live/Coordination scenarios')
         if args.java_tests == 'LiveCockpitSmokeIntegrationTest':
-            args.java_tests = 'StudyMaterialsTest,StudyDefinitionIntegrationTest,StudySessionsIntegrationTest,StudyRestartIntegrationTest,StudyTurnsIntegrationTest,StudyRecorderIntegrationTest,StudyGuessingTest,StudyGuessingIntegrationTest,StudyContextTest,StudyContextIntegrationTest,StudySignsTest,StudySignsIntegrationTest,StudyAssessmentTest,StudyOperationsIntegrationTest'
+            args.java_tests = 'Study*Test,CareGame*Test,Arena*Test'
         if args.java_tests == 'none' and not (args.browser or args.paid_core or args.study_capacity):
             parser.error('--study requires a test, browser, or provider selection')
         if args.browser:
@@ -143,8 +143,12 @@ def main():
         if args.study:
             study_defaults = dict(line.split('=', 1) for line in study_defaults_file.read_text().splitlines()
                                   if line.strip() and not line.lstrip().startswith('#'))
-            model = os.environ.get('OPENAI_MODEL') or study_defaults['openai.model']
-            effort = os.environ.get('OPENAI_REASONING_EFFORT') or study_defaults['openai.reasoning-effort']
+            study_plan=json.loads((root/'tests/hri/paid-plan.json').read_text(encoding='utf-8'))
+            model = os.environ.get('OPENAI_MODEL') or study_plan['model']
+            effort = os.environ.get('OPENAI_REASONING_EFFORT') or study_plan['reasoningEffort']
+            if model != study_plan['model'] or effort != study_plan['reasoningEffort']:
+                raise SystemExit('Study model/effort differs from the priced paid plan; no billing permitted.')
+            if not args.study_level: parser.error('Paid V2 requires --study-level L1, L2 or L3')
         else:
             model = os.environ.get('OPENAI_MODEL') or provider_props.get('openai.model', '')
         if not key or key.startswith('${') or not re.fullmatch(r'[a-zA-Z0-9._:-]{1,128}', model):
@@ -181,9 +185,10 @@ def main():
         sources += [study_defaults_file,root/'pom.xml',root/'tests/gptlive/run_acceptance.py',root/'playwright.config.mjs']
         manifest={'schema':'hri-acceptance-v1','sourceRevision':subprocess.check_output(['git','rev-parse','HEAD'],text=True).strip(),
                   'dirty':bool(subprocess.check_output(['git','status','--porcelain'],text=True).strip()),
-                  'selection':{'java':args.java_tests,'browser':args.browser,'scenario':args.study_scenario,'paid':bool(args.paid_core),'camera':args.study_camera,'realModels':args.study_models,'integrated':args.study_acceptance,'capacitySeconds':args.study_capacity,'capacityWave':args.study_wave if args.study_capacity else None},
+                  'selection':{'java':args.java_tests,'browser':args.browser,'scenario':args.study_level,'paid':bool(args.paid_core),'camera':args.study_camera,'realModels':args.study_models,'integrated':args.study_acceptance,'capacitySeconds':args.study_capacity,'capacityWave':args.study_wave if args.study_capacity else None},
                   'files':{str(p.relative_to(root)).replace('\\','/'):hashlib.sha256(p.read_bytes()).hexdigest() for p in sources},
-                  'limits':{'dbPool':10,'scheduledTicks':False,'providerCalls':20 if args.paid_core else 0,'providerTokens':80000 if args.paid_core else 0}}
+                  'limits':{'dbPool':10,'scheduledTicks':False,'providerCalls':32 if args.paid_core else 0,'providerTokens':120000 if args.paid_core else 0}}
+        manifest['expectedCases'] = ([args.study_level+'-COCKPIT'] + ([args.study_level+'-'+e for e in ('AS_AGREED','MISUNDERSTANDING','CHANGES_COURSE')] if args.study_level=='L3' else [])) if args.paid_core else [level+'-'+e for level in ([args.study_level] if args.study_level else ['L1','L2','L3']) for e in ('COCKPIT','AS_AGREED','MISUNDERSTANDING','CHANGES_COURSE')]
         (artifacts/'manifest.json').write_text(json.dumps(manifest,indent=2),encoding='utf-8')
     elif args.embodiment:
         sources = [p for directory in ('src/main', 'src/test', 'tests/playwright', 'tests/js/embodiment')
@@ -222,7 +227,7 @@ def main():
         PROMETHEUS_RUNTIME_TICK_ENABLED='false', SERVER_SHUTDOWN='immediate', PROMETHEUS_ADMIN_TOKEN=secrets.token_hex(20),
         PROMETHEUS_STUDY_MAX_ACTIVE=str(args.study_wave) if args.study_capacity else '4' if args.study and args.paid_core else '0',
         PROMETHEUS_STUDY_WAVE=str(args.study_wave),
-        PROMETHEUS_STUDY_SOLO_SCENARIO=args.study_scenario if solo_camera else '',
+        PROMETHEUS_STUDY_SOLO_SCENARIO=args.study_level if solo_camera else '',
         PROMETHEUS_STUDY_SENSING='camera' if args.study_camera else 'simulation',
         SPRING_DATASOURCE_HIKARI_MAXIMUM_POOL_SIZE='10',
         PROMETHEUS_SKIP_WEBSERVER='true')
@@ -238,7 +243,7 @@ def main():
 
     def run(command, name):
         with (artifacts / (name + '.log')).open('w', encoding='utf-8') as log:
-            timeout = (390 if commanding else 420) if name == 'paid-journey' else (args.study_capacity + 600 if name == 'capacity' else 1800)
+            timeout = (600 if args.study else 390 if commanding else 420) if name == 'paid-journey' else (args.study_capacity + 600 if name == 'capacity' else 1800)
             code = run_owned(command, env, log, timeout)
         print(f'{name}: exit {code}', flush=True)
         if code:
@@ -310,13 +315,17 @@ def main():
                 PROMETHEUS_LIVE_SESSIONS_URL='https://api.openai.com/v1/live/sessions',
                 PROMETHEUS_LIVE_ENABLED='true', PROMETHEUS_LIVE_REQUEST_TIMEOUT_MS='30000')
             if args.study:
-                env.update(PROMETHEUS_LIVE_ENABLED='false', PROMETHEUS_PROVIDER_MAX_REQUESTS='20',
-                    PROMETHEUS_PROVIDER_MAX_TOKENS='80000', PROMETHEUS_PROVIDER_MAX_SESSIONS='0',
+                env.update(PROMETHEUS_LIVE_ENABLED='false', PROMETHEUS_PROVIDER_MAX_REQUESTS='32',
+                    PROMETHEUS_PROVIDER_MAX_TOKENS='120000', PROMETHEUS_PROVIDER_MAX_SESSIONS='0',
                     OPENAI_MAX_COMPLETION_TOKENS='2048', OPENAI_REQUEST_TIMEOUT_MS='30000')
                 env['OPENAI_REASONINGEFFORT'] = effort
+                env['PROMETHEUS_PROVIDER_STUDY_BOUNDED']='true'
+                env['PROMETHEUS_PROVIDER_MAX_SPEECH_CALLS']='0'
+                env['PROMETHEUS_STUDY_LEVEL']=args.study_level
                 for purpose in ('BEHAVIOUR', 'NONVERBAL', 'DECISION', 'EXTRACTION', 'SUMMARY'):
                     env['OPENAI_ROUTES_' + purpose + '_MODEL'] = model
                     env['OPENAI_ROUTES_' + purpose + '_REASONINGEFFORT'] = effort
+                    env['OPENAI_ROUTES_' + purpose + '_MAX_COMPLETION_TOKENS']='2048'
             elif args.embodiment:
                 env.update(PROMETHEUS_LIVE_ENABLED='false', PROMETHEUS_PROVIDER_MAX_REQUESTS='24',
                     PROMETHEUS_PROVIDER_MAX_TOKENS='200000', PROMETHEUS_PROVIDER_MAX_SESSIONS='0',
@@ -357,6 +366,10 @@ def main():
                 env['PROMETHEUS_COMMANDING_BUDGET_LEDGER' if commanding else 'PROMETHEUS_REPAIR_BUDGET_LEDGER'] = str(ledger)
                 if commanding: env['PROMETHEUS_COMMANDING_PAID_PLAN'] = str(artifacts/'paid-plan.json')
                 print('Paid '+('commanding' if commanding else 'repair')+' cumulative reserved ceiling: $' + str(reservation['reservedUsd']), flush=True)
+            if args.study:
+                reservation=reserve(root/'target/experimentv2-paid-budget.json',study_plan,args.study_level,artifacts)
+                (artifacts/'paid-plan.json').write_text(json.dumps(study_plan,indent=2),encoding='utf-8')
+                print('Study cumulative reserved ceiling: $'+str(reservation['reservedUsd']),flush=True)
             with socket.socket() as port_socket:
                 port_socket.bind(('127.0.0.1', 0))
                 port = port_socket.getsockname()[1]
@@ -381,34 +394,18 @@ def main():
                 if commanding:
                     journey = 'commanding_journey.mjs'
                 journey_path = 'tests/hri/provider_journey.mjs' if args.study else 'tests/gptlive/' + journey
-                if args.study and args.study_scenario=='guess': journey_path='tests/hri/guessing_journey.mjs'
-                if args.study and args.study_scenario=='context': journey_path='tests/hri/context_journey.mjs'
-                if args.study and args.study_scenario=='signs': journey_path='tests/hri/signs_journey.mjs'
                 if args.embodiment:
                     env['PROMETHEUS_EMBODIMENT_SMOKE'] = 'true'
                 run(['node', journey_path, '--allow-paid-provider', str(artifacts / 'journey.json'),
                     '--agent=' + args.paid_core, '--scenario=' + args.coordination_scenario], 'paid-journey')
-                if args.study_camera and args.study_scenario in ('guess','context','signs'):
+                if args.study:
                     trace=[json.loads(line) for line in (artifacts/'provider.jsonl').read_text(encoding='utf-8').splitlines()]
-                    if not trace or any('failureType' in call or 'PRIVATE_' in json.dumps(call) for call in trace):
-                        raise RuntimeError('Study provider evidence missing, failed or contains a private fixture marker')
-                    spans=[span for call in trace for span in call['timing']['spans'] if span.get('promptTokens')]
-                    if not spans or trace[-1]['cumulativeTokens']<=0:
-                        raise RuntimeError('Missing real study provider usage')
-                    journey_result=json.loads((artifacts/'journey.json').read_text(encoding='utf-8'))
-                    session=journey_result['export']['session']
-                    if not journey_result['passed'] or session['workflowCondition']!='MAP' or session['materialsVersion']!=journey_result['materialsVersion']:
-                        raise RuntimeError('Incomplete workflow comparison journey')
-                    with (artifacts/'assessment.csv').open(encoding='utf-8',newline='') as source_csv:
-                        rows=list(csv.DictReader(source_csv))
-                    expected={'attempt_id':session['id'],'materials_version':session['materialsVersion'],'workflow_condition':'MAP',
-                        'map_display':'NO_REPORT','map_messages':'0','assigned_change_accepted':'true','revised_terms_used':'true',
-                        'satisfaction':'4.0','perceived_compliance':'4.0','task_outcome':journey_result['export']['assessment']['revision']['taskOutcome']}
-                    if not rows or any(any(row[k]!=v for k,v in expected.items()) for row in rows):
-                        raise RuntimeError('Arm-specific assessment CSV disagrees with the completed journey')
-                    (artifacts/'study-provider.json').write_text(json.dumps(dict(materialsVersion=session['materialsVersion'],condition=session['workflowCondition'],
-                        configuredModel=model,calls=len(trace),tokens=trace[-1]['cumulativeTokens'],privateMarkersFound=False,
-                        routes=[{k:s[k] for k in ('model','purpose','promptTokens','completionTokens') if k in s} for s in spans]),indent=2))
+                    if not trace or any('failureType' in c or 'PRIVATE_' in json.dumps(c) for c in trace):
+                        raise RuntimeError('Study provider evidence missing, failed or contains private markers')
+                    spans=[span for c in trace for span in c['timing']['spans'] if span.get('promptTokens')]
+                    if not spans: raise RuntimeError('No real provider usage')
+                    cost=sum(s.get('promptTokens',0)*study_plan['inputUsdPerMillion']+s.get('completionTokens',0)*study_plan['outputUsdPerMillion'] for s in spans)/1000000
+                    (artifacts/'study-provider.json').write_text(json.dumps(dict(model=model,effort=effort,calls=len(trace),tokens=trace[-1]['cumulativeTokens'],uncachedCostUpperEstimateUsd=cost,routes=spans),indent=2),encoding='utf-8')
                 stop()
         if args.browser or args.study_capacity:
             run([*maven, '-q', '-DskipTests', 'test-compile', 'dependency:build-classpath',
@@ -487,14 +484,14 @@ def main():
                         *(['--reporter=list,json'] if args.study else []),
                         *(['--update-snapshots'] if args.update_study_snapshots else []),
                         '--output=' + str(artifacts / ('browser-' + enabled)),
-                        *(['--grep', args.browser_grep] if args.browser_grep else [])], 'browser-' + enabled)
+                        *(['--grep', args.browser_grep or args.study_level] if args.browser_grep or args.study_level else [])], 'browser-' + enabled)
                     if args.study:
                         stats = json.loads((artifacts / 'study-browser.json').read_text(encoding='utf-8'))['stats']
                         if not stats['expected'] or stats['unexpected'] or stats['skipped'] or stats['flaky']:
                             raise SystemExit('Study browser acceptance requires passing selected cases without skips or retries')
                     stop()
         if args.study_acceptance:
-            run(['node','tests/hri/analyze.mjs',str(artifacts/'browser-false')],'analysis')
+            run(['node','tests/hri/analyze.mjs','tests/hri/fixtures/v2-dataset.json',str(artifacts/'analysis.json')],'analysis')
             release=artifacts/'release'
             run([*maven,'-Pstudy-release','-Dprometheus.build.directory='+str(release),'-DskipTests','package'],'package')
             jar=release/'prometheus-0.0.1-SNAPSHOT.jar'
@@ -519,8 +516,8 @@ def main():
                 else:raise RuntimeError('Study package health timeout')
                 with urlopen(f'http://127.0.0.1:{port}/hri-study/operator.html',timeout=5) as response:
                     operator=response.read()
-                    if b'Workflow map comparison' not in operator or b'Export condition' not in operator:
-                        raise RuntimeError('Study package lacks workflow comparison operations')
+                    if b'Arena evidence and human review' not in operator or b'Export dataset JSON' not in operator:
+                        raise RuntimeError('Study package lacks V2 arena/export operations')
                 with urlopen(f'http://127.0.0.1:{port}/hri-study/',timeout=5) as response:
                     if b'Coordinating an activity with a robotic assistant' not in response.read():raise RuntimeError('Study package UI missing')
                 stop()
@@ -528,6 +525,15 @@ def main():
                 'localConfigurationExcluded':True,'fixtureClassesExcluded':True,'databaseHealth':'UP'}),encoding='utf-8')
     finally:
         stop()
+        if args.study and args.paid_core and (artifacts/'provider.jsonl').exists():
+            calls=[json.loads(line) for line in (artifacts/'provider.jsonl').read_text(encoding='utf-8').splitlines()]
+            spans=[span for call in calls for span in call.get('timing',{}).get('spans',[]) if span.get('promptTokens')]
+            usage={key:sum(span.get(key,0) for span in spans) for key in ('promptTokens','completionTokens')}
+            cost=(usage['promptTokens']*study_plan['inputUsdPerMillion']+usage['completionTokens']*study_plan['outputUsdPerMillion'])/1000000
+            (artifacts/'study-provider.json').write_text(json.dumps(dict(model=model,effort=effort,calls=len(calls),usage=usage,
+                failedCalls=sum('failureType' in c for c in calls),uncachedCostEstimateUsd=cost,
+                usageMissingCalls=sum(not any(s.get('promptTokens') for s in c.get('timing',{}).get('spans',[])) for c in calls),
+                reservedUsd=10,routes=spans),indent=2),encoding='utf-8')
         if args.study or args.embodiment or commanding:
             final_hashes = {str(p.relative_to(root)).replace('\\','/'): hashlib.sha256(p.read_bytes()).hexdigest() for p in sources if p.exists()}
             manifest['filesAtEnd'] = final_hashes

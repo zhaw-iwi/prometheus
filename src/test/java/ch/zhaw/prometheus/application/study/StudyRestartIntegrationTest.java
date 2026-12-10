@@ -34,7 +34,7 @@ class StudyRestartIntegrationTest {
         UUID responseId;
         try (var first=new SpringApplicationBuilder(PrometheusApplication.class).web(WebApplicationType.NONE).run()) {
             var sessions=first.getBean(StudySessions.class);
-            var invitation=sessions.invite(StudyAttempt.Mode.SYNTHETIC,"L3",null,true);
+            var invitation=sessions.invite(StudyAttempt.Mode.SYNTHETIC,"L3",null);
             version=invitation.session().materialsVersion();token=invitation.token(); id=invitation.session().id();
             sessions.consent(token,StudySessions.SYNTHETIC_CONSENT);
             var answers=new HashMap<String,String>();

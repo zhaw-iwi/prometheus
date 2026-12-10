@@ -21,7 +21,7 @@ function fixture() {
     },
     Headers, performance: { now: () => now }, HTMLMediaElement: { HAVE_CURRENT_DATA: 2 },
     state: { agentId: "agent", accessCode: "code" }, liveVoice: { ui: { active: true } },
-    document: { getElementById: element },
+    document: { getElementById: element, querySelector: () => ({ details() {} }) },
     setText(id, value) { element(id).textContent = value; },
     renderHandSignReport(sign, options) { context.setHandSignStatus(options.statusText, options.statusMode); },
     resetHandSignReport(status) { context.setHandSignStatus(status); },

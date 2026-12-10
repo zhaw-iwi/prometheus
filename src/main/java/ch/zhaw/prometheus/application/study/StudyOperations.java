@@ -43,7 +43,7 @@ public class StudyOperations {
             for(int i=0;i<request.count();i++)invitations.add(sessions.invite(request.mode(),null,null));
         } else {
             for(var assignment:allocator.forCohort(cohort,request.count()))
-                invitations.add(sessions.issue(request.mode(),null,null,false,cohort,assignment));
+                invitations.add(sessions.issue(request.mode(),null,null,cohort,assignment));
             batch.cohortId=cohort.id;
         }
         batch.mode=request.mode();batch.requested=request.count();batch.createdAt=Instant.now();

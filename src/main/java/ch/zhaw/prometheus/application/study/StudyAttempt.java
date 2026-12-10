@@ -37,7 +37,6 @@ public class StudyAttempt {
     @Column(name="cohort_id") UUID cohortId;
     @Column(length=32) String allocationKind;
     Long allocationOrdinal;
-    boolean foundation;
     @Column(length=100) String informationVersion;
     @Column(columnDefinition="text") String informationText;
     @Column(unique=true) UUID agentId;

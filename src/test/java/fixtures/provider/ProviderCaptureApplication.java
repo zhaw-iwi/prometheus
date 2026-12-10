@@ -33,6 +33,8 @@ public final class ProviderCaptureApplication {
             var count = new AtomicInteger();
             var sessions = new AtomicInteger(); var tokens = new AtomicLong();
             var speechCalls = new AtomicInteger(); var speechCharacters = new AtomicInteger();
+            boolean studyBounded = "true".equals(System.getenv("PROMETHEUS_PROVIDER_STUDY_BOUNDED"));
+            long started = System.nanoTime();
             return new BeanPostProcessor() {
                 @Override public Object postProcessAfterInitialization(Object bean, String name) {
                     if (bean instanceof ch.zhaw.prometheus.spi.LiveTranscriptionSessionClient) {
@@ -67,6 +69,10 @@ public final class ProviderCaptureApplication {
                     if (!(bean instanceof LanguageModelGateway)) return bean;
                     return Proxy.newProxyInstance(bean.getClass().getClassLoader(), new Class<?>[]{LanguageModelGateway.class}, (proxy, method, args) -> {
                         boolean inference = java.util.Set.of("infer", "complete", "decide", "extract", "summarise", "summariseOffline").contains(method.getName());
+                        // Reserve conservative UTF-8 input bytes and the capped output before billing.
+                        if (inference && studyBounded && (System.nanoTime()-started > java.time.Duration.ofMinutes(10).toNanos()
+                                || tokens.get()+new Gson().toJson(args).getBytes(java.nio.charset.StandardCharsets.UTF_8).length+2048 > maxTokens))
+                            throw new IllegalStateException("Study provider time/token reservation exhausted");
                         if (inference && (count.incrementAndGet() > maxRequests || tokens.get() >= maxTokens))
                             throw new IllegalStateException("Provider journey request/token budget exhausted");
                         if (inference && new Gson().toJson(args).getBytes(java.nio.charset.StandardCharsets.UTF_8).length > 80000)
@@ -79,17 +85,23 @@ public final class ProviderCaptureApplication {
                                 return result;
                             } catch (InvocationTargetException failure) {
                                 record.addProperty("failureType", failure.getCause().getClass().getSimpleName());
+                                String message=failure.getCause().getMessage();
+                                if(message!=null && message.matches("Inference provider returned HTTP [0-9]{3}.*"))
+                                    record.addProperty("failureStatus",message.substring(0,"Inference provider returned HTTP 000".length()));
                                 throw failure.getCause();
                             } finally {
                                 if (inference) {
                                     record.addProperty("method", method.getName()); record.add("request", new Gson().toJsonTree(args));
                                     var timing = JsonParser.parseString(new String(java.util.Base64.getDecoder().decode(LatencyTrace.responseHeader()), java.nio.charset.StandardCharsets.UTF_8)).getAsJsonObject();
                                     record.add("timing", timing);
+                                    long used=0;
                                     for (var item : timing.getAsJsonArray("spans")) {
                                         var span = item.getAsJsonObject();
                                         for (String key : java.util.List.of("promptTokens", "completionTokens"))
-                                            if (span.has(key)) tokens.addAndGet(span.get(key).getAsLong());
+                                            if (span.has(key)) used+=span.get(key).getAsLong();
                                     }
+                                    if(studyBounded && used==0)used=new Gson().toJson(args).getBytes(java.nio.charset.StandardCharsets.UTF_8).length+2048;
+                                    tokens.addAndGet(used);
                                     record.addProperty("cumulativeTokens", tokens.get());
                                     synchronized (count) { Files.writeString(output, record + System.lineSeparator(), StandardOpenOption.CREATE, StandardOpenOption.APPEND); }
                                 }

@@ -10,8 +10,13 @@ RUNNER = Path(__file__).with_name('run_acceptance.py')
 
 
 class AcceptanceRunnerTest(unittest.TestCase):
+    def test_study_rejects_unpriced_model_and_missing_level_before_billing(self):
+        self.run_rejected(['--study','--paid-core','coordination-text','--study-level','L1'],
+                          {'OPENAI_MODEL':'another-model','OPENAI_API_KEY':'not-a-real-key'},'differs from the priced paid plan')
+        self.run_rejected(['--study','--paid-core','coordination-text'],
+                          {'OPENAI_MODEL':'gpt-5.2','OPENAI_REASONING_EFFORT':'none','OPENAI_API_KEY':'not-a-real-key'},'requires --study-level')
     def test_integrated_study_selection_cannot_hide_cases_or_bill(self):
-        for extra in (['--browser-grep','guess'],['--paid-core','coordination-text'],['--java-tests','none']):
+        for extra in (['--browser-grep','guess'],['--study-level','L1'],['--paid-core','coordination-text'],['--java-tests','none']):
             self.run_rejected(['--study-acceptance',*extra],{},'owns its complete offline selection')
     def test_study_rejects_empty_and_unrelated_paid_selections(self):
         self.run_rejected(['--study', '--java-tests', 'none'], {}, 'requires a test, browser, or provider selection')
@@ -20,7 +25,7 @@ class AcceptanceRunnerTest(unittest.TestCase):
         self.run_rejected(['--study'], {'GPTLIVE_MYSQL_ADMIN_URL': 'jdbc:mysql://example.invalid/research'},
                           'no remote database is permitted')
     def test_study_scenario_cannot_be_ignored(self):
-        self.run_rejected(['--study-scenario','guess'], {}, 'requires --study and --paid-core')
+        self.run_rejected(['--study-level','L1'], {}, 'requires --study and --paid-core')
     def test_escalation_requires_real_live_transport(self):
         for scenario in ('escalation-recovery', 'escalation-dialogue', 'escalation-social'):
             self.run_rejected(['--paid-core', 'coordination-text', '--coordination-scenario', scenario], {},
@@ -32,8 +37,8 @@ class AcceptanceRunnerTest(unittest.TestCase):
         for extra in (['--paid-core','coordination-text'],['--browser'],['--study-acceptance'],['--java-tests','all']):
             self.run_rejected(['--study-capacity','1800',*extra],{},'owns its offline selection')
         self.run_rejected(['--study-capacity','1'],{},'owns its offline selection')
-        self.run_rejected(['--study-wave','1','--study-capacity','1800','--study-camera'],{},'requires --study-scenario')
-        self.run_rejected(['--study-wave','1','--study-capacity','1800','--study-camera','--study-scenario','signs'],
+        self.run_rejected(['--study-wave','1','--study-capacity','1800','--study-camera'],{},'requires --study-level')
+        self.run_rejected(['--study-wave','1','--study-capacity','1800','--study-camera','--study-level','L3'],
                           {'GPTLIVE_MYSQL_ADMIN_URL':'jdbc:mysql://example.invalid/capacity'},'no remote database')
         self.run_rejected(['--study-wave','4'],{},'requires --study-capacity')
         self.run_rejected(['--study-capacity','1800','--study-wave','9'],{},'must be 3..8')

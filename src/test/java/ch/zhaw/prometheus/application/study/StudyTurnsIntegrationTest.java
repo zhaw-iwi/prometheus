@@ -31,10 +31,10 @@ class StudyTurnsIntegrationTest {
     @MockitoBean ch.zhaw.prometheus.logging.AgentMonitorBroadcaster monitor;
     static final String ANSWER="{\"operation\":\"KEEP\",\"agreement\":null,\"reply\":{\"speech\":\"Tell me about your task.\"}}";
     StudySessions.Invitation ready() {
-        var invitation=sessions.invite(StudyAttempt.Mode.SYNTHETIC,"guess",null,true);
+        var invitation=sessions.invite(StudyAttempt.Mode.SYNTHETIC,"L1",null);
         sessions.consent(invitation.token(),StudySessions.SYNTHETIC_CONSENT);
         var pre=new HashMap<String,String>();
-        materials.manifest().pre().forEach(i -> pre.put(i.id(),i.kind().equals("rating7")?"4":"None"));
+        materials.manifest().pre().forEach(i -> pre.put(i.id(),i.kind().equals("rating7")?"4":"OTHER_STUDENT"));
         sessions.form(invitation.token(),"pre",pre);
         sessions.form(invitation.token(),"intention",Map.of("intention","A short activity"));
         sessions.form(invitation.token(),"private",Map.of("private","hidden-umbrella")); return invitation;

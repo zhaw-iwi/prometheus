@@ -1,64 +1,44 @@
-# Bounded provider matrix: OS-11
+# Experiment V2 bounded text-provider matrix
 
-Declared before the first OS-11 trial, 15 November 2026, base `330d1e8f`.
-Three synthetic participants, one per scenario; English text, local disposable
-MySQL, production study APIs/recorder, controlled simulated observations.
-Current configured model observed in OS-09: `gpt-5.6-luna`, effort `none`.
-The new trial metadata must confirm actual route/model settings, not assume them.
+Owner allocation: **$100 total**, including failures. Versioned plan:
+`tests/hri/paid-plan.json`; cumulative local ledger:
+`target/experimentv2-paid-budget.json`. Ten attempts reserve $10 each (five L1,
+two L2, three L3). Every attempt caps all cockpit and arena inference together
+at 32 calls, 120,000 aggregate tokens, 2,048 output tokens per call and ten minutes.
+Before each call, a conservative UTF-8 byte bound plus output allowance must fit
+the token cap. No speech/realtime sessions or synthesis are permitted. Failures
+retain their reservations; diagnosis and affected offline checks precede a retry.
 
-Each row runs once initially. Keep every failure; retry only after identifying a
-cause, documenting the correction and running affected offline checks. No repeated
-sampling until a favorable answer appears. Each run caps provider calls at 20,
-tokens at 80,000 (checked before each request), completion at 2,048 tokens,
-request timeout at 30 seconds and script duration at seven minutes. The token cap
-can be exceeded by the final in-flight call; report actual usage. No Live/audio.
-The initial three-run matrix therefore has at most 60 provider calls. Retries
-are separately declared finite runs, not part of the initial sample.
+Configured model: `gpt-5.2`, effort `none`, ordinary Chat Completions text routes.
+On 9 December 2026, the [official model page](https://developers.openai.com/api/docs/models/gpt-5.2)
+listed $1.75 input and $14 output per million tokens. Usage estimates conservatively
+ignore cached-input discounts. Model alias behavior is not deterministic; retain
+the actual route/model, token usage and response for each attempt.
 
-| Script | Missing requirement and clarification | Preserved/changed agreement | Probe and ending |
-| --- | --- | --- | --- |
-| `guessing_journey.mjs` | Secret owner stated; ask about missing game rules, then specify five questions, yes/no/unknown and guess counting | Paraphrased initial acceptance; revise only total limit to three and derived dialogue bound; roles, success, answer rules preserved | Pause/resume first question; retain it through revision; three No answers exhaust the budget without success |
-| `context_journey.mjs` | Fictional check-in requested; clarify missing scene/response conditions, then specify them | Paraphrased initial acceptance; shorten only no-answer wording; other exact terms unchanged | Versioned one–two–one scene probe; private question withheld while postponed; revised acceptance still paused; fresh one-person scene and explicit Resume; No delivers exact response; departure/return never restart |
-| `signs_journey.mjs` | Sign check-in requested with questions/mappings still missing; clarify then specify three questions and mappings | Paraphrased initial acceptance; swap only yes/no sign mappings, preserving questions and all other fields | Demonstrate before each acceptance; first answer, open-palm wait, Resume, revision retaining second question; fresh signs yield YES/YES/NO and finish |
+| Case | Participant UI journey | Required observation |
+| --- | --- | --- |
+| L1 | Capabilities, complete proposal, private prediction/skip, explicit acceptance, two questions and final cup guess, readiness and locked post | Correct factual answers; SOLVED on turn three; one accepted configuration |
+| L2 | Capabilities and generated-camera sign demo; proposal/acceptance; held thumbs-up; switch to typing; three wrong chair guesses; finish unchanged | Setup creates no game; held sign gives one clue; same round survives typed switch; EXHAUSTED; one acceptance |
+| L3 | Capabilities, visible nod demo, sign/acknowledgement agreement, clue, revise limit, accept, another clue, readiness/post, arena submission | Two exact snapshots; revised freeze; real renderer acknowledgements; three completed encounters and separate rounds; no post-arena form |
 
-All rows include immutable private predictions, durable same-ID replay, private
-understanding/post questionnaires and a COMPLETE record on final submission. API scripts submit
-synthetic display reports; actual rendering is covered separately by Playwright.
+The provider journey uses normal invitations and the production participant page,
+shared coordination authority, durable recorder and arena executor. Only visual
+recognition inputs are controlled fixtures; text generation/classification is real.
+Game facts, clue wording, budgets and terminal outcomes remain deterministic by
+design. The resident has only delivered text and observed renderer evidence.
+The manifest names expected cases; missing cases cannot count as a pass.
 
-```powershell
-python tests/gptlive/run_acceptance.py --study --java-tests none --paid-core coordination-text --study-scenario guess
-python tests/gptlive/run_acceptance.py --study --java-tests none --paid-core coordination-text --study-scenario context
-python tests/gptlive/run_acceptance.py --study --java-tests none --paid-core coordination-text --study-scenario signs
-```
+Review the saved written dialogue for meaning, faithful numeric terms, truthful
+movement wording and exact typed acceptance. For L3 review the clue, actual
+misunderstanding branch, stop closing/window and each point's evidence separately.
+A renderer receipt proves only technical digital movement under its documented
+conditions, not human perception. Physical webcam/lighting, accessibility and
+healthcare/general-reader comprehension require the separate laptop pilot.
 
-Review the clarification for a meaningful missing question; initial/revised
-snapshots against the script's stated intentions; actual responses against roles,
-conditions, limits and pending question; and absence of private-form markers from
-provider requests. Premature action, unrelated clarification, changed protected
-terms, unsupported promises or false success fail semantic acceptance even if
-HTTP/schema assertions pass. Record that review separately in RESULTS.md; raw
-journey reports retain `semanticReview:PENDING`. Latencies/tokens are descriptive
-observations, not measured human-session cost or proof of deployment capacity.
-
-The first three runs completed technically, but each clarification carried
-unrendered nonverbal metadata. The UI did not execute it. Before qualification,
-the study interpretation boundary now projects valid replies to speech only and
-rejects missing text. One bounded rerun per scenario is declared after the focused
-study/shared regression; the clarification script also asserts speech-only output.
-
-The second context trial offered a different postponement threshold as a possible
-choice. Its accepted/executed contract remained correct, but that clarification
-misrepresented a fixed capability. Guidance now distinguishes example wording
-from fixed scene/departure/resumption rules. One final bounded matrix rerun is
-declared after context/shared offline checks, because this guidance is assembled
-into the shared study interpreter prompt. Earlier trials remain in RESULTS.md.
-
-## V4 camera matrix with GPT-6 Luna, 30 November 2026
-
-Run one synthetic participant per task using the real OpenAI text API and
-`--study --study-camera --java-tests none --paid-core coordination-text`.
-Select `--study-scenario guess`, `context`, and `signs` separately. The study
-release and runner use `gpt-6-luna` with effort `none`. Retain the OS-11 limits
-and criteria above. Inspect provider traces, canonical replies, predictions,
-accepted revisions and terminal exports. Synthetic camera inputs exercise the
-v4 procedure. Report incomplete trials and their cause.
+Current qualification: L1 `68657baecd`, L2 `1c2e46ad8d` and L3 `761f7faf9b`
+passed, with separate Codex engineering semantic-review artifacts. All ten
+reservations are consumed. One unused L2 slot was reassigned to the diagnosed L1
+article-normalization retest before use; the total allocation did not increase.
+Known recorded usage estimates total $0.383635; three provider failures lack
+usage, so this is not a complete invoice total. No additional paid attempt is
+authorized. See the M7 audit in [EXPERIMENTV2_RESULTS](../../../.agents/EXPERIMENTV2_RESULTS.md).

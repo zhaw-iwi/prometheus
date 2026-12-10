@@ -33,10 +33,10 @@ class StudySessionsIntegrationTest {
     @Autowired ch.zhaw.prometheus.controllers.AgentMetaController legacy;
     @MockitoBean LanguageModelGateway gateway;
     @MockitoSpyBean AgentApplicationService agentService;
-    StudySessions.Invitation invite() { return sessions.invite(Mode.SYNTHETIC,"guess",null); }
+    StudySessions.Invitation invite() { return sessions.invite(Mode.SYNTHETIC,"L1",null); }
     Map<String,String> pre() {
         var answers=new HashMap<String,String>();
-        materials.manifest().pre().forEach(i -> answers.put(i.id(),i.kind().equals("rating7")?"4":"None"));
+        materials.manifest().pre().forEach(i -> answers.put(i.id(),i.kind().equals("rating7")?"4":"OTHER_STUDENT"));
         return answers;
     }
     void prepare(StudySessions.Invitation invite) {
@@ -94,15 +94,15 @@ class StudySessionsIntegrationTest {
         assertThrows(ResponseStatusException.class,() -> sessions.consent(withdrawn.token(),StudySessions.SYNTHETIC_CONSENT));
         var revoked=invite(); sessions.revoke(revoked.session().id());
         assertThrows(ResponseStatusException.class,() -> sessions.form(revoked.token(),"pre",pre()));
-        var original=invite(); var replacement=sessions.invite(Mode.SYNTHETIC,"guess",original.session().id());
+        var original=invite(); var replacement=sessions.invite(Mode.SYNTHETIC,"L1",original.session().id());
         assertNotEquals(original.session().id(),replacement.session().id());
         assertEquals(original.session().id(),replacement.session().predecessorId());
         assertEquals(Stage.REPLACED,sessions.get(original.token()).stage());
-        assertThrows(ResponseStatusException.class,() -> sessions.invite(Mode.SYNTHETIC,"guess",original.session().id()));
+        assertThrows(ResponseStatusException.class,() -> sessions.invite(Mode.SYNTHETIC,"L1",original.session().id()));
     }
     @Test void humanCollectionAndInvalidFormsFailClosed() {
-        assertThrows(ResponseStatusException.class,() -> sessions.invite(Mode.PILOT,"guess",null));
-        assertThrows(ResponseStatusException.class,() -> sessions.invite(Mode.MAIN,"context",null));
+        assertThrows(ResponseStatusException.class,() -> sessions.invite(Mode.PILOT,"L1",null));
+        assertThrows(ResponseStatusException.class,() -> sessions.invite(Mode.MAIN,"L2",null));
         var invitation=invite();
         assertThrows(ResponseStatusException.class,() -> sessions.form(invitation.token(),"pre",pre()));
         assertThrows(ResponseStatusException.class,() -> sessions.consent(invitation.token(),"wrong"));

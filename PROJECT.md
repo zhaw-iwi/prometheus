@@ -75,6 +75,16 @@ and regulation diagnostics remain future work.
 
 ### Current milestone state
 
+- Experiment V2 M7 (9 December 2026): real OpenAI text journeys pass for L1,
+  L2 and L3, including the revised L3 freeze and all three arena encounters.
+  Broad offline regression and focused corrective reruns pass; the evidence
+  audit distinguishes those runs from a single uninterrupted full-suite pass.
+  All ten reservations under the $100 authorization are consumed. Known usage
+  estimates total $0.383635, with three failed calls lacking usage; this is not
+  an invoice total. No further paid attempt is authorized. Semantic review and
+  three-export analysis are retained locally; L1 primary remains UNKNOWN because
+  its required clue was not tried, while L2/L3 are SUCCESS. M8 packages the build
+  and prepares pilot-review materials. See `.agents/EXPERIMENTV2_RESULTS.md`.
 - Experiment V2 M6B (9 December 2026): three resident scorecards now replay
   frozen criteria and link points to exchanges. Captured ambiguity supports
   auditable operator review; missing capture stays provisional. Opt-in boards

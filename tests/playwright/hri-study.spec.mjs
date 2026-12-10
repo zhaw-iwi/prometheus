@@ -146,7 +146,7 @@ test('V2 lost movement report is resent unchanged after reload without new movem
 test('V2 text exposure is reported only when the written reply enters the viewport',async({page,request})=>{
   const i=await invitation(request,'L3');await prepare(page,i);await page.setViewportSize({width:390,height:844});
   await page.evaluate(()=>{window.scrollTo(0,0);const chat=document.querySelector('valerian-text-conversation');chat.input.value='Show me a nod';chat.dispatchEvent(new CustomEvent('valerian-send'));});
-  await expect.poll(async()=>(await get(request,i,'conversation')).turns.length).toBe(1);
+  await expect.poll(async()=>(await get(request,i,'conversation')).turns[0]?.receipt.status).toBe('COMMITTED');
   const turn=(await get(request,i,'conversation')).turns[0].receipt;
   const exportData=async()=> (await request.get('/admin/study/attempts/'+i.session.id+'/export',{headers:admin})).json();
   await expect(page.locator(`[data-event-id="${turn.responseEventId}"]`)).toBeAttached();

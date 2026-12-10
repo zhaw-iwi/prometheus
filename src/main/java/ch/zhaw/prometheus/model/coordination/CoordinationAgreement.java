@@ -74,7 +74,6 @@ public record CoordinationAgreement(String goal, String humanRole, String agentR
     public JsonObject protectedTerms() {
         var value = json();
         for (String key : List.of("goal", "agentRole", "questions")) value.remove(key);
-        if(activity!=null && "CONTEXT_CHECKIN".equals(activity.get("kind").getAsString())) value.getAsJsonObject("activity").remove("noReply");
         if (!value.get("reactions").isJsonNull()) {
             var task = value.getAsJsonObject("reactions"); task.remove("goal");
             for (var rule : task.getAsJsonArray("rules")) rule.getAsJsonObject().remove("action");

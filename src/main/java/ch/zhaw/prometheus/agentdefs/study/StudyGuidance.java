@@ -10,6 +10,9 @@ final class StudyGuidance {
     static String answer(Storage storage,String text){
         if(!storage.containsKey(StudyCoordinationUpdateAction.REQUIRED_ACTIVITY))return null;
         String words=StudyCoordinationUpdateAction.normalized(text);
+        if(!CareGame.unfinished(CareGame.state(storage)) && words.matches(".*\\b(try|demonstrate|test)\\b.*\\b(hand sign|sign)\\b.*"))
+            return "You can try a sign before agreeing the game. Select Start camera, lower your hand until a release is recorded, then show thumbs up, thumbs down or an open palm. "
+                    +"The browser will report what it recognises. This demonstration uses no game turn or clue and does not configure the sign. You can stop the camera at any time.";
         if(words.equals("did you see that")){
             var game=CareGame.state(storage);
             return game!=null&&game.get("cluesUsed").getAsInt()>0

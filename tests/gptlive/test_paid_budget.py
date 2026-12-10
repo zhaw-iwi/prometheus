@@ -6,6 +6,15 @@ from paid_budget import reserve
 
 
 class PaidBudgetTest(unittest.TestCase):
+    def test_v2_cap_includes_all_failed_reservations(self):
+        plan=json.loads((Path(__file__).parents[1]/'hri/paid-plan.json').read_text(encoding='utf-8'))
+        with tempfile.TemporaryDirectory() as directory:
+            ledger=Path(directory)/'budget.json'
+            for index,mode in enumerate(['L1']*5+['L2']*2+['L3']*3):
+                self.assertEqual((index+1)*10,reserve(ledger,plan,mode,Path(directory)/str(index))['reservedUsd'])
+            with self.assertRaisesRegex(ValueError,'budget exhausted'):
+                reserve(ledger,plan,'L3',Path(directory)/'extra')
+            self.assertEqual(100,json.loads(ledger.read_text())['reservedUsd'])
     def test_failures_keep_reservations_and_followups_cannot_exceed_the_plan(self):
         plan = json.loads(Path(__file__).with_name('gptlivefix-paid-plan.json').read_text(encoding='utf-8'))
         with tempfile.TemporaryDirectory() as directory:

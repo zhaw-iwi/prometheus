@@ -20,6 +20,7 @@ import ch.zhaw.prometheus.spi.LanguageModelGateway;
 class StudyV2ProcedureIntegrationTest {
     @Autowired StudySessions sessions;
     @Autowired StudyTurns turns;
+    @Autowired StudyProcedure procedure;
     @Autowired StudyArenaAccess arena;
     @Autowired StudyMaterials materials;
     @Autowired StudyEvidence evidence;
@@ -29,7 +30,7 @@ class StudyV2ProcedureIntegrationTest {
     @Autowired ObjectMapper json;
     @MockitoBean LanguageModelGateway gateway;
     StudySessions.Invitation prepared(){
-        var i=sessions.invite(StudyAttempt.Mode.SYNTHETIC,"L1",null,true);
+        var i=sessions.invite(StudyAttempt.Mode.SYNTHETIC,"L1",null);
         sessions.consent(i.token(),StudySessions.SYNTHETIC_CONSENT);
         sessions.form(i.token(),"pre",answers(materials.manifest().pre()));
         sessions.form(i.token(),"intention",Map.of("intention","PRIVATE_INTENTION_MARKER"));
@@ -64,15 +65,17 @@ class StudyV2ProcedureIntegrationTest {
         var i=prepared();String token=i.token();
         String proposal="""
           {"operation":"PROPOSE","agreement":{"goal":"Greeting","humanRole":"Read","agentRole":"Write",
-          "success":"A greeting","dialogueLimit":5,"questions":[],"checks":[],"reactions":null},"reply":{"speech":"Review this greeting."}}
+          "success":"Guess correctly","dialogueLimit":4,"questions":[],"checks":[],"reactions":null,
+          "activity":{"kind":"CARE_GAME","secretOwner":"ROBOT","limit":3,"clues":true,"clueCost":0,"clueSign":null,"acknowledgement":null,"revealAtEnd":false}},"reply":{"speech":"Review this greeting."}}
           """;
         when(gateway.infer(any())).thenReturn(proposal);
         assertEquals(StudyTurn.Status.COMMITTED,turns.submit(token,new StudyTurns.Request(UUID.randomUUID(),0,"Propose a greeting.")).status());
+        procedure.predict(token,Map.of("revision",procedure.view(token).revision(),"prediction","SKIP"));
         when(gateway.infer(any())).thenReturn("{\"operation\":\"START\",\"agreement\":null,\"reply\":{\"speech\":\"Hello.\"}}");
         assertEquals(StudyTurn.Status.COMMITTED,turns.submit(token,new StudyTurns.Request(UUID.randomUUID(),1,"I accept the proposal. Start now.")).status());
         var accepted=evidence.export(i.session().id()).path("agreements").get(0).deepCopy();
-        when(gateway.infer(any())).thenReturn(proposal.replace("Greeting","Warmer greeting"));
-        turns.submit(token,new StudyTurns.Request(UUID.randomUUID(),2,"Suggest a warmer greeting. Do not start."));
+        when(gateway.infer(any())).thenReturn(proposal.replace("PROPOSE","REPLACE").replace("Greeting","Changed game"));
+        turns.submit(token,new StudyTurns.Request(UUID.randomUUID(),2,"Change the rules. Do not start."));
         finish(i);var freezeId=sessions.get(token).primaryFreezeId();var freeze=json.readTree(records.findById(freezeId).orElseThrow().payload);
         assertEquals(accepted,freeze.at("/configuration/accepted"));assertTrue(freeze.at("/configuration/newerDraft").asBoolean());
         assertFalse(evidence.participantEvents(token).toString().contains("PRIVATE_"));

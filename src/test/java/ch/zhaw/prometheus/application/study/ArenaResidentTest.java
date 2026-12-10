@@ -7,6 +7,7 @@ import org.junit.jupiter.params.provider.CsvSource;
 import org.junit.jupiter.api.Test;
 
 class ArenaResidentTest {
+    int budget=3;
     record Journey(List<ArenaResident.Action> actions,ArenaResident.State state){}
     Journey journey(String level,String encounter,boolean sign,boolean movement){
         return journey(level,encounter,sign,movement,encounter.equals("AS_AGREED")?"SUCCESS":encounter.equals("MISUNDERSTANDING")?"REPAIR":"CHANGE");
@@ -29,6 +30,7 @@ class ArenaResidentTest {
                 case "Stop playing"->"The activity has ended.";
                 default->{spent++;yield action.value().equals("Is it a cup?")?"Correct! This round has ended.":(action.value().equals("Does it have a handle?")?"Yes. ":"No. ")+spent+" of 3 turns used.";}
             };
+            text=text.replace("of 3 turns","of "+budget+" turns");
             state=ArenaResident.observe(state,action,new ArenaResident.Observation(text,movement?"RENDERED":"NO_CAPTURE"));
         }throw new AssertionError("Unbounded resident");
     }
@@ -59,5 +61,14 @@ class ArenaResidentTest {
         s=ArenaResident.observe(s,ArenaResident.next(s),new ArenaResident.Observation("Each question or guess uses one of 7 turns. 0 of 7 turns used.",null));
         assertEquals(7,s.limit());assertNull(s.hypothesis());
         s=ArenaResident.observe(s,ArenaResident.next(s),new ArenaResident.Observation("Clue: It has two wheels. 0 of 7 turns used.",null));assertEquals("bicycle",s.hypothesis());
+    }
+    @ParameterizedTest @CsvSource({"L1,3","L1,10","L2,3","L2,10","L3,3","L3,10"})
+    void supportedBudgetExtremesOfferAFinalGuessAndEveryEncounterGoal(String level,int limit){
+        budget=limit;
+        var success=journey(level,"AS_AGREED",!level.equals("L1"),true);
+        assertEquals(limit-1,success.state().used());assertEquals("Is it a cup?",success.actions().getLast().value());
+        var exhausted=journey(level,"AS_AGREED",!level.equals("L1"),true,"LIMIT");assertEquals(limit,exhausted.state().used());
+        for(String encounter:List.of("MISUNDERSTANDING","CHANGES_COURSE"))
+            assertEquals("DONE",journey(level,encounter,!level.equals("L1"),true).state().phase());
     }
 }

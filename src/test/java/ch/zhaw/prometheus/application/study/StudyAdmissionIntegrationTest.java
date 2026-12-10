@@ -25,9 +25,9 @@ class StudyAdmissionIntegrationTest {
     List<UUID> owned=new ArrayList<>();
     @AfterEach void release(){owned.forEach(admission::release);}
     StudySessions.Invitation prepared(){
-        var i=sessions.invite(StudyAttempt.Mode.SYNTHETIC,"guess",null,true);owned.add(i.session().id());
+        var i=sessions.invite(StudyAttempt.Mode.SYNTHETIC,"L1",null);owned.add(i.session().id());
         sessions.consent(i.token(),StudySessions.SYNTHETIC_CONSENT);
-        var pre=new HashMap<String,String>();materials.manifest().pre().forEach(x->pre.put(x.id(),x.kind().equals("rating7")?"4":"None"));
+        var pre=new HashMap<String,String>();materials.manifest().pre().forEach(x->pre.put(x.id(),x.kind().equals("rating7")?"4":"OTHER_STUDENT"));
         sessions.form(i.token(),"pre",pre);sessions.form(i.token(),"intention",Map.of("intention","Short activity"));return i;
     }
     void start(StudySessions.Invitation i){sessions.form(i.token(),"private",Map.of("private","Synthetic private preference"));}
@@ -46,7 +46,7 @@ class StudyAdmissionIntegrationTest {
         new TransactionTemplate(transactions).executeWithoutResult(tx->{sessions.revoke(a.session().id());tx.setRollbackOnly();});
         assertEquals(1,admission.status().active());assertEquals(StudyAttempt.Stage.COORDINATION,sessions.get(a.token()).stage());
         sessions.revoke(a.session().id());assertEquals(0,admission.status().active());
-        var b=prepared();start(b);var replacement=sessions.invite(StudyAttempt.Mode.SYNTHETIC,"guess",b.session().id(),true);
+        var b=prepared();start(b);var replacement=sessions.invite(StudyAttempt.Mode.SYNTHETIC,"L1",b.session().id());
         owned.add(replacement.session().id());assertEquals(0,admission.status().active());
     }
     @Test void limitsRejectNewWorkButReceiptsAndAssessmentRemainAvailable(){

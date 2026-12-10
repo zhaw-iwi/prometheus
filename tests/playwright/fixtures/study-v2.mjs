@@ -46,9 +46,9 @@ export async function prepare(page,i){
   await page.locator('#fields textarea').fill('PRIVATE_PREPARATION');await page.getByRole('button',{name:'Begin coordination'}).click();
   await expect(page.getByRole('button',{name:'Send message',exact:true})).toBeEnabled();
 }
-export async function say(page,text){
+export async function say(page,text,timeout=15000){
   await page.getByLabel('Message to the robot',{exact:true}).fill(text);await page.getByRole('button',{name:'Send message',exact:true}).click();
-  await expect(page.getByLabel('Message to the robot',{exact:true})).toHaveValue('');await expect(page.getByRole('button',{name:'Send message',exact:true})).toBeEnabled();
+  await expect(page.getByLabel('Message to the robot',{exact:true})).toHaveValue('',{timeout});await expect(page.getByRole('button',{name:'Send message',exact:true})).toBeEnabled({timeout});
 }
 export async function finish(page,level="L1"){
   await page.getByRole('button',{name:'Finish coordination',exact:true}).click();await page.getByRole('button',{name:'Save and continue privately'}).click();

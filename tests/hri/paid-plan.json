@@ -1,0 +1,18 @@
+{
+  "authorization": "Experiment V2 owner approval: up to $100 total, including failed attempts",
+  "model": "gpt-5.2",
+  "reasoningEffort": "none",
+  "maximumAttempts": 10,
+  "maximumReservedUsd": 100,
+  "reserveUsdPerAttempt": 10,
+  "maximumCalls": 32,
+  "maximumTokens": 120000,
+  "maximumSeconds": 600,
+  "maximumOutputTokensPerCall": 2048,
+  "inputUsdPerMillion": 1.75,
+  "outputUsdPerMillion": 14,
+  "pricingChecked": "2026-12-09",
+  "pricingSource": "https://developers.openai.com/api/docs/models/gpt-5.2",
+  "maximumAttemptsByMode": {"L1": 5, "L2": 2, "L3": 3},
+  "allocationNote": "One unused L2 retest transferred to diagnose L1 article normalization; total remains ten attempts and $100."
+}

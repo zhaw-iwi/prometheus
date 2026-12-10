@@ -63,20 +63,15 @@ public class StudySessions {
     }
     @Transactional
     public Invitation invite(Mode mode, String scenario, UUID predecessor) {
-        return invite(mode,scenario,predecessor,false);
+        return issue(mode,scenario,predecessor,null,null);
     }
     public boolean invitationsOpen(Mode mode) {
         return mode == Mode.SYNTHETIC || (collectionEnabled && admission.enabled()
                 && !informationText.isBlank() && !informationVersion.isBlank()
                 && materials.manifest().scenarios().stream().allMatch(StudyMaterials.Scenario::ready));
     }
-    @Transactional
-    public Invitation invite(Mode mode, String scenario, UUID predecessor,boolean foundation) {
-        return issue(mode,scenario,predecessor,foundation,null,null);
-    }
-    Invitation issue(Mode mode,String scenario,UUID predecessor,boolean foundation,StudyCohort cohort,StudyAllocator.Assignment allocation) {
+    Invitation issue(Mode mode,String scenario,UUID predecessor,StudyCohort cohort,StudyAllocator.Assignment allocation) {
         if (mode==null) throw failure(HttpStatus.BAD_REQUEST,"Attempt mode is required");
-        if(foundation && mode!=Mode.SYNTHETIC)throw failure(HttpStatus.BAD_REQUEST,"Foundation fixtures are synthetic only");
         if (!invitationsOpen(mode)) throw failure(HttpStatus.CONFLICT,"Human collection is not open");
         UUID participant=UUID.randomUUID();
         UUID cohortId=cohort==null?null:cohort.id;
@@ -91,7 +86,6 @@ public class StudySessions {
             if (previous.stage==Stage.REPLACED) throw failure(HttpStatus.CONFLICT,"Attempt already replaced");
             if(previous.mode!=mode || !previous.scenario.equals(scenario))throw failure(HttpStatus.CONFLICT,"A replacement preserves participant mode and scenario");
             participant=previous.participantId==null?previous.id:previous.participantId;
-            foundation=previous.foundation;
             previous.advance(Stage.REPLACED);
             attempts.saveAndFlush(previous); recorder.procedure(previous,"replaced");
             release(previous);
@@ -104,7 +98,6 @@ public class StudySessions {
         byte[] secret=new byte[32]; new SecureRandom().nextBytes(secret);
         String token=Base64.getUrlEncoder().withoutPadding().encodeToString(secret);
         var attempt=new StudyAttempt(hash(token),mode,scenario,selected.version(),predecessor);
-        attempt.foundation=foundation;
         attempt.cohortId=cohortId;
         attempt.challengePack=selected.challengePack();
         attempt.rubricVersion=selected.rubricVersion();
@@ -237,7 +230,7 @@ public class StudySessions {
             var guide = protocol.materials(attempt).workflow();
             var instance = guide == null ? definition.createInstance(creation) : definition.createInstance(creation, guide.opening());
             var agent=agents.persistCreatedAgent(instance);
-            if(!attempt.foundation)((ch.zhaw.prometheus.model.task.TaskPolicy)agent.getCurrentState().ownPolicy()).storage().put(
+            ((ch.zhaw.prometheus.model.task.TaskPolicy)agent.getCurrentState().ownPolicy()).storage().put(
                     ch.zhaw.prometheus.agentdefs.study.StudyCoordinationUpdateAction.REQUIRED_ACTIVITY,new com.google.gson.JsonPrimitive(
                             "CARE_GAME"));
             ((ch.zhaw.prometheus.model.task.TaskPolicy)agent.getCurrentState().ownPolicy()).storage().put(

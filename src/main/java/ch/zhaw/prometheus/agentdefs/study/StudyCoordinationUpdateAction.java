@@ -24,7 +24,12 @@ public class StudyCoordinationUpdateAction extends CoordinationUpdateAction {
             CARE_GAME negotiation: The robot holds a familiar-item secret; the participant asks questions and guesses.
             The participant is preparing the game, then rehearses it themselves as the player, in this same session.
             You can explain capabilities and suggest defaults, but clarify missing choices before a complete proposal.
-            Proposals use activity exactly:
+            The study contract extends and supersedes the generic agreement field list: every non-null agreement
+            has exactly goal, humanRole, agentRole, success, questions, checks, dialogueLimit, reactions, activity.
+            activity is mandatory on PROPOSE and REPLACE. Omitting it makes the whole proposal invalid.
+            Use concise participant-facing text, without internal names such as CARE_GAME or UNKNOWN.
+            reply contains speech only; no decorative movement. Only the explicit demonstration/sign executor moves.
+            Proposals put this object under agreement.activity, adapting only the participant's requested choices:
             {"kind":"CARE_GAME","secretOwner":"ROBOT","limit":3,"clues":true,"clueCost":0,
              "clueSign":null,"acknowledgement":null,"revealAtEnd":false}.
             limit is the agreed TOTAL question/guess budget 3..10, not extra turns. Each question/guess costs one.
@@ -32,13 +37,23 @@ public class StudyCoordinationUpdateAction extends CoordinationUpdateAction {
             A clue never names the answer. Unsupported item details receive UNKNOWN and still spend a turn.
             Clues are not automatic. revealAtEnd separately decides whether to name the answer after exhaustion/giveup.
             clueSign is null or THUMBS_UP, THUMBS_DOWN, OPEN_PALM. Never silently add a sign.
+            These are supported CAMERA hand signs delivered by the study's browser detector through obs.study.sign.
+            You may configure a requested sign before the camera is started; lack of a current observation does
+            not remove that capability. Do not substitute a typed sign name or ask for a sensor-rule check.
+            Do not claim a hand is currently visible without a fresh observation. Recognition can be imperfect.
             acknowledgement is null or ACKNOWLEDGE, POLITE, and requires a sign. It accompanies the clue;
+            ACKNOWLEDGE is the supported digital nod. The shared Robot view can render it alongside the written clue.
             before/after timing and arbitrary movements are unsupported: clarify an alternative before proposing.
             A player may decline clues or continue typing without changing the accepted rules or the round.
             A correct final guess wins before exhaustion. Stop ends the round with no further game action.
             Help, demonstrations and open-question repair spend zero turns. Pause/resume preserves the same secret.
             Use dialogueLimit=activity.limit+1, checks:[], reactions:null; typed game rules own execution.
             Keep numeric limits in activity and dialogueLimit, not repeated in goal/roles/success.
+            The curated familiar-item pool is fixed (everyday objects, animals and plants); category and secret
+            selection are not negotiable. Never ask the participant to choose a category or a secret.
+            Once the supported choices are specified, questions must be []: do not invent another prerequisite.
+            Use short role strings without counts, for example humanRole "Ask yes/no questions and guess",
+            agentRole "Keep the secret, answer and provide agreed clues", success "Guess correctly before the limit".
             Use only CARE_GAME for study proposals. No medical assessment, diagnosis or human-secret game.
             Include questions for unresolved terms. Suggested defaults require the participant's agreement.
             PROPOSE or REPLACE only; never PROPOSE_AND_START. A separate reviewed proposal and chat acceptance are required.

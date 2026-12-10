@@ -449,3 +449,80 @@ The study now uses a neutral closing, and the scorer rejects a renewed game bid.
 The synthetic fixture records that corrected closing explicitly. Paid API use
 is still $0. M7 supplies genuine provider qualification; M8 packages the build
 and distinguishes engineering readiness from permission to recruit.
+
+## M7 — genuine text-provider acceptance
+
+The clean V2 runner now exercises normal invitation-bound participant pages,
+coordination proposals/acceptance, private checkpoints, camera evidence, durable
+exports and L3's complete arena. Removed obsolete guess/context/sign journeys
+and the study foundation bypass. Study tests always install the care game.
+Provider diagnosis corrected the final study-specific agreement schema prompt,
+supported camera/nod capability wording, JSON extraction instruction and narrow
+guess normalization (`a cup` -> `cup`). Deterministic game authority is preserved.
+The shared coordination hook is empty for ordinary agents. Camera-release
+fixtures now wait for the current capture scope; viewport checks wait for a
+committed response before testing visibility.
+
+Actual verification (local artifacts use execution-host timestamps):
+
+- `f538c8cc71`: 234 JavaScript checks passed. Broad Java regression ran 1,120
+  cases across 205 suites, with 1,116 passing and four obsolete index-only
+  static markup assertions failing. The static contract now reads the shared
+  component templates. This was not an uninterrupted integrated acceptance pass.
+- `59e1f4dd9a`: all 40 focused Java checks passed (19 resident, seven care-game,
+  14 static contracts); all three camera browser cases passed, including an L3
+  revision while the camera remains active, held-sign suppression and a new
+  clue after release in the same round. `761f7faf9b` also passed seven final
+  sign tests, including the new deterministic sign-demo help.
+- `681eff846f`: 11 of 12 participant/operator browser cases passed, including
+  every level's three arena encounters, retries/fences, lost delivery, allocation
+  and erasure. The remaining viewport test raced a pending receipt; after the
+  harness correction it passed separately in `35d95bfebc`. Audio guards stayed
+  clear. Earlier diagnostic failures remain in their artifact directories.
+- Runner argument/boundary tests: 22 passed; paid reservation tests: three
+  passed. The separate analysis of the three actual provider exports passed.
+
+All genuine provider attempts used gpt-5.2, effort none, real text inference,
+generated camera observations and the real digital renderer. Each reserved $10
+with combined cockpit/arena limits of 32 calls, 120,000 tokens, 2,048 output per
+call and ten minutes. Five L1, two L2 and three L3 slots consumed the complete
+$100 authorization; one unused L2 slot moved to a diagnosed L1 retest. The
+persistent ledger must not be reset and no further paid calls are authorized.
+
+| Artifact suffix | Level | Result / diagnosed issue |
+| --- | --- | --- |
+| ab7d4693d0 | L1 | Incomplete proposal: generic schema omitted activity |
+| 792b3c529b | L1 | Unnecessary secret-category question |
+| 7b404538e0 | L1 | JSON-object request lacked explicit JSON instruction |
+| f7ecec974b | L1 | Extracted `a cup` did not match the cup alias |
+| f1cc8961ab | L2 | Participant flow complete; harness read absent export.events |
+| 68657baecd | L1 | PASS: factual answers and correct final guess; locked post |
+| 2db1038eec | L3 | Proposal substituted typed sign words for camera capability |
+| 1c2e46ad8d | L2 | PASS: setup, one held-sign clue, same-round typing, exhaustion |
+| 88cb21e21c | L3 | Correct revision; harness sign preceded fresh local release scope |
+| 761f7faf9b | L3 | PASS: revised rehearsal/freeze, post, all three arena encounters |
+
+Successful L1/L2/L3 used 6/7/16 provider calls respectively. All ten attempts'
+known token usage estimates total $0.383635 at uncached list rates. Three failed
+calls have no usage, so this is not a complete invoice total. Failed attempts
+retain their reservation regardless of actual cost. Summary:
+`target/experimentv2/provider-cost-review.json`.
+
+Saved dialogue was reviewed against actual agreements and game facts. L1's
+third-turn cup guess wins. L2's setup creates no game and held sign yields one
+clue; its initially generic demo help was improved after that paid pass and
+verified offline. L3 accepts both exact snapshots, preserves the rehearsal
+round, renders the agreed nod, freezes the revision before post, and receives
+separate scores 6/6, 4/4 and 2/2. Its misunderstanding includes open-question
+repair, wrong-sign repair, held-sign suppression and typing; stop is neutral
+with no renewed bid. Each passing artifact has `semantic-review.json` identifying
+Codex engineering review, not an independent human review or participant coding.
+Minor double punctuation in generated task labels remains a fluency limitation.
+
+`target/experimentv2/provider-dataset.json` and `provider-analysis.json` reconcile
+three synthetic participants. L1 primary is UNKNOWN (requested clue untried),
+L2 and L3 are SUCCESS; this deliberately differs from happy-path test status.
+The arena's three scores remain separate. Provider output and synthetic
+transcripts stay local. Physical webcam, human movement perception, accessible
+use and healthcare/general-reader review are NOT RUN. M8 covers package and
+pilot-review handover; no recruitment or deployment is implied.

@@ -15,7 +15,7 @@ class ValerianClientStaticResourceContractTest {
 
     @Test
     void valerianClientExposesSinglePageAgentAndInteractionControls() throws IOException {
-        String index = Files.readString(INDEX);
+        String index = Files.readString(INDEX) + Files.readString(Path.of("src/main/resources/public/valerian/components/templates.js"));
 
         assertTrue(index.contains("<title>Valerian Cockpit</title>"));
         assertTrue(index.contains("Valerian Cockpit"));
@@ -76,7 +76,7 @@ class ValerianClientStaticResourceContractTest {
 
     @Test
     void valerianClientSupportsMaximizableCockpitColumns() throws IOException {
-        String index = Files.readString(INDEX);
+        String index = Files.readString(INDEX) + Files.readString(Path.of("src/main/resources/public/valerian/components/templates.js"));
         String script = Files.readString(SCRIPT);
 
         assertTrue(index.contains("data-column-panel=\"sensing\""));
@@ -220,7 +220,7 @@ class ValerianClientStaticResourceContractTest {
 
     @Test
     void valerianClientExposesDecoupledTranscriptionAndSpeechOutputControls() throws IOException {
-        String index = Files.readString(INDEX);
+        String index = Files.readString(INDEX) + Files.readString(Path.of("src/main/resources/public/valerian/components/templates.js"));
         String script = Files.readString(SCRIPT);
 
         assertTrue(index.contains("data-testid=\"continuous-speech-tab\""));
@@ -288,7 +288,7 @@ class ValerianClientStaticResourceContractTest {
     }
     @Test
     void valerianClientExposesDiagnosticsDrawerControlsAndSnapshots() throws IOException {
-        String index = Files.readString(INDEX);
+        String index = Files.readString(INDEX) + Files.readString(Path.of("src/main/resources/public/valerian/components/templates.js"));
         String script = Files.readString(SCRIPT);
 
         assertTrue(index.contains("data-testid=\"clear-activity-log\""));
@@ -375,7 +375,7 @@ class ValerianClientStaticResourceContractTest {
 
     @Test
     void valerianClientExposesUnifiedVisualSensingControls() throws IOException {
-        String index = Files.readString(INDEX);
+        String index = Files.readString(INDEX) + Files.readString(Path.of("src/main/resources/public/valerian/components/templates.js"));
         String script = Files.readString(SCRIPT);
 
         assertTrue(index.contains("data-testid=\"camera-video\""));
@@ -618,7 +618,7 @@ class ValerianClientStaticResourceContractTest {
 
     @Test
     void valerianClientRendersBehaviourModalitiesAndManualEventShortcuts() throws IOException {
-        String index = Files.readString(INDEX);
+        String index = Files.readString(INDEX) + Files.readString(Path.of("src/main/resources/public/valerian/components/templates.js"));
         String script = Files.readString(SCRIPT);
 
         assertTrue(index.contains("Signals Sensed"));
@@ -747,7 +747,7 @@ class ValerianClientStaticResourceContractTest {
 
     @Test
     void valerianClientConsumesAgentInteractionProfileForUiVisibility() throws IOException {
-        String index = Files.readString(INDEX);
+        String index = Files.readString(INDEX) + Files.readString(Path.of("src/main/resources/public/valerian/components/templates.js"));
         String script = Files.readString(SCRIPT);
 
         assertTrue(index.contains("data-profile-observations=\"obs.emotion.face\""));

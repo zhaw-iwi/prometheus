@@ -28,7 +28,7 @@ class StudyHumanInvitationsIntegrationTest {
     private static final String LABEL = "I have read the participant information and agree to participate.";
 
     @Test
-    void issuedInvitationWithDamagedQuotesDisplaysTheReviewedCheckboxWording() throws Exception {
+    void issuedInvitationPreservesItsFrozenInformationExactly() throws Exception {
         var invitation = sessions.invite(StudyAttempt.Mode.PILOT, null, null);
         var attempt = attempts.findById(invitation.session().id()).orElseThrow();
         String damaged = "Please tick \uFFFD\uFFFD\uFFFD" + LABEL + "\uFFFD\uFFFD\uFFFD The helper decides separately.";
@@ -37,7 +37,7 @@ class StudyHumanInvitationsIntegrationTest {
 
         http.perform(get("/api/study/page").header("X-Prometheus-Study-Token", invitation.token()))
                 .andExpect(status().isOk())
-                .andExpect(jsonPath("$.information").value("Please tick “" + LABEL + "” The helper decides separately."));
+                .andExpect(jsonPath("$.information").value(damaged));
         assertEquals(damaged, attempts.findById(attempt.id).orElseThrow().informationText);
     }
 
@@ -66,6 +66,6 @@ class StudyHumanInvitationsIntegrationTest {
                             .contentType("application/json").content("{\"version\":\"participant-fixture\"}"))
                     .andExpect(status().isOk()).andExpect(jsonPath("$.stage").value("PRE"));
         }
-        assertEquals(Set.of("guess", "context", "signs"), scenarios);
+        assertEquals(Set.of("L1", "L2", "L3"), scenarios);
     }
 }

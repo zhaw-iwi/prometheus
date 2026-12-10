@@ -92,7 +92,7 @@ public class CoordinationUpdateAction extends Action {
                 operation = "SUPPORT"; reply = BehaviourPlan.speechOnly(CoordinationSupport.explain(storage, now));
             } else {
                 boolean selectedStart = CoordinationMemory.ready(storage) && CoordinationAcceptance.explicit(text);
-                String prompt = getPolicy().describe() + additionalInstructions() + "\n" + CoordinationMemory.facts(storage)
+                String prompt = getPolicy().describe() + "\n" + CoordinationMemory.facts(storage)
                         + CoordinationSupport.GUIDANCE
                         + CoordinationTaskContract.GUIDANCE
                         + CoordinationSocialContract.GUIDANCE
@@ -115,6 +115,7 @@ public class CoordinationUpdateAction extends Action {
                 if (selectedStart) messages.add(PromptMessage.system("The backend has selected START of the unchanged ready proposal from explicit acceptance. "
                         + "Supply its first agreed contribution in reply.speech; for a riddle, ask the question without its solution. "
                         + "Return operation START and agreement null. Do not ask for acceptance again or treat this as a later STEP."));
+                if (!additionalInstructions().isBlank()) messages.add(PromptMessage.system(additionalInstructions()));
                 String raw = runtime.languageModelGateway().infer(new InferenceRequest(InferencePurpose.EXTRACTION,
                         messages, InferenceRequest.Output.JSON_OBJECT));
                 if (!runtime.taskContinuation().getAsBoolean() || !revision.equals(TaskMemory.text(storage, TaskMemory.REVISION, "0"))) return;

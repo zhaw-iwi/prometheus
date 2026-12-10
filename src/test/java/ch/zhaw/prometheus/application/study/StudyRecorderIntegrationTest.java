@@ -19,6 +19,7 @@ import com.google.gson.*;
 class StudyRecorderIntegrationTest {
     @Autowired StudySessions sessions;
     @Autowired StudyTurns turns;
+    @Autowired StudyProcedure procedure;
     @Autowired StudyEvidence evidence;
     @Autowired StudyMaterials materials;
     @Autowired StudyRecordRepository records;
@@ -27,10 +28,10 @@ class StudyRecorderIntegrationTest {
     @MockitoSpyBean StudyRecorder recorder;
     @MockitoBean LanguageModelGateway gateway;
     StudySessions.Invitation ready() {
-        var invitation=sessions.invite(StudyAttempt.Mode.SYNTHETIC,"guess",null,true);
+        var invitation=sessions.invite(StudyAttempt.Mode.SYNTHETIC,"L1",null);
         sessions.consent(invitation.token(),StudySessions.SYNTHETIC_CONSENT);
         var pre=new HashMap<String,String>();
-        materials.manifest().pre().forEach(i -> pre.put(i.id(),i.kind().equals("rating7")?"4":"None"));
+        materials.manifest().pre().forEach(i -> pre.put(i.id(),i.kind().equals("rating7")?"4":"OTHER_STUDENT"));
         sessions.form(invitation.token(),"pre",pre);
         sessions.form(invitation.token(),"intention",Map.of("intention","A friendly greeting"));
         sessions.form(invitation.token(),"private",Map.of("private","private-umbrella")); return invitation;
@@ -38,10 +39,12 @@ class StudyRecorderIntegrationTest {
     JsonObject agreement(String goal) {
         var value=JsonParser.parseString("""
             {"goal":"Greeting","humanRole":"Judge the wording","agentRole":"Write a greeting",
-             "success":"I accept the wording","dialogueLimit":5,"questions":[],"checks":[],"reactions":null}
+             "success":"Guess correctly","dialogueLimit":4,"questions":[],"checks":[],"reactions":null,
+             "activity":{"kind":"CARE_GAME","secretOwner":"ROBOT","limit":3,"clues":true,"clueCost":0,"clueSign":null,"acknowledgement":null,"revealAtEnd":false}}
             """).getAsJsonObject(); value.addProperty("goal",goal); return value;
     }
     StudyTurns.View turn(StudySessions.Invitation invitation,String text,String operation,JsonObject agreement) {
+        if(operation.equals("START"))procedure.predict(invitation.token(),Map.of("revision",procedure.view(invitation.token()).revision(),"prediction","SKIP"));
         var answer=new JsonObject(); answer.addProperty("operation",operation);
         answer.add("agreement",agreement); answer.add("reply",JsonParser.parseString("{\"speech\":\"Welcome.\"}"));
         when(gateway.infer(any())).thenReturn(answer.toString());
@@ -54,7 +57,7 @@ class StudyRecorderIntegrationTest {
     @Test void acceptedSnapshotsAreExactIndependentAndPrivateAnswersStayOutOfPublicData() {
         var invitation=ready(); accept(invitation,"Greeting");
         var initial=evidence.export(invitation.session().id()).path("agreements").get(0).deepCopy();
-        turn(invitation,"Make the greeting warmer","PROPOSE",agreement("Warm greeting"));
+        turn(invitation,"Change the rules without starting","REPLACE",agreement("Warm greeting"));
         var accepted=turn(invitation,"I accept the revised proposal. Start now.","START",null);
         var exported=evidence.export(invitation.session().id()); var snapshots=exported.path("agreements");
         assertEquals(2,snapshots.size()); assertEquals(initial,snapshots.get(0));

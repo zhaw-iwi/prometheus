@@ -16,7 +16,9 @@ async function pipeline(page){
 async function script(request,level){
   const c=structuredClone(agreement);c.activity.clueSign='THUMBS_UP';c.activity.acknowledgement=level==='L3'?'ACKNOWLEDGE':null;
   const reply=operation=>JSON.stringify({operation,agreement:operation==='PROPOSE'?c:null,reply:{speech:'Review the rules.'}});
-  expect((await request.post('/__live-fixture/study-script',{data:{replies:{'Propose a game without starting.':reply('PROPOSE'),'I accept the saved proposal. Start now.':reply('START'),'Is it a cup?':move('GUESS','','cup')},delayMillis:0}})).ok()).toBeTruthy();
+  const revised=structuredClone(c);revised.activity.limit=4;revised.dialogueLimit=5;
+  expect((await request.post('/__live-fixture/study-script',{data:{replies:{'Propose a game without starting.':reply('PROPOSE'),'I accept the saved proposal. Start now.':reply('START'),'Is it a cup?':move('GUESS','','cup'),
+    'Change the limit to four.':JSON.stringify({operation:'REPLACE',agreement:revised,reply:{speech:'Review the new limit.'}})},delayMillis:0}})).ok()).toBeTruthy();
 }
 async function release(page,request,i){
   await page.evaluate(()=>{window.cue=null;window.handPresent=false;});
@@ -51,6 +53,13 @@ for(const level of ['L2','L3'])test(`V2 ${level} camera edge gives one clue, rec
     const movements=exportData.records.filter(r=>r.kind==='MOVEMENT');expect(movements).toHaveLength(1);expect(movements[0].data.disposition).toBe('RENDERED');
   }
   await page.waitForTimeout(1500);expect((await game(request,i)).cluesUsed).toBe(1);
+  if(level==='L3'){
+    await say(page,'Change the limit to four.');await page.getByRole('button',{name:'Skip prediction'}).click();await say(page,'I accept the saved proposal. Start now.');
+    await page.waitForTimeout(1200);expect((await game(request,i)).cluesUsed).toBe(1);
+    await release(page,request,i);await page.getByTestId('embodiment-stage').scrollIntoViewIfNeeded();await show(page,'Thumb_Up');
+    await expect.poll(async()=>(await game(request,i)).cluesUsed,{timeout:15000}).toBe(2);expect((await game(request,i)).roundId).toBe(round);
+    await expect(page.locator('#movement-status')).toContainText('was drawn');
+  }
   await screenshot(page,info,level+'-robot-desktop',1366,768);await page.getByRole('button',{name:'Details',exact:true}).click();
   await screenshot(page,info,level+'-details-desktop',1366,768);
   await screenshot(page,info,level+'-details-narrow',390,844);await page.getByRole('button',{name:'Robot',exact:true}).click();

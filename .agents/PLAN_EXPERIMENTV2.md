@@ -233,8 +233,8 @@ Use JDK 21+, the repo’s Node/Playwright dependencies, Python with `pymysql`, a
 ```sh
 python3 -m unittest discover -s tests/gptlive -p test_acceptance_runner.py
 node --test tests/hri/coding.test.mjs tests/js/hri/camera.test.mjs
-python3 tests/gptlive/run_acceptance.py --study --java-tests StudySignsIntegrationTest,StudyTurnsIntegrationTest,StudyRecorderIntegrationTest,StudyRestartIntegrationTest
-python3 tests/gptlive/run_acceptance.py --study --study-camera --java-tests StudyCameraIntegrationTest,StudyMaterialsTest --browser
+python3 tests/gptlive/run_acceptance.py --study --java-tests CareGameCameraIntegrationTest,StudyTurnsIntegrationTest,StudyRecorderIntegrationTest,StudyRestartIntegrationTest
+python3 tests/gptlive/run_acceptance.py --study --study-camera --java-tests CareGameCameraIntegrationTest,StudyMaterialsTest --browser
 python3 tests/gptlive/run_acceptance.py --study-acceptance
 ```
 

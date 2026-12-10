@@ -20,7 +20,7 @@ public class StudyController {
     private final StudyOperations operations;
     private final StudyCohorts cohorts;
     private final StudyErasure erasure;
-    public record Invite(StudyAttempt.Mode mode, String scenario, UUID predecessor,boolean foundation) {}
+    public record Invite(StudyAttempt.Mode mode, String scenario, UUID predecessor) {}
     public record Consent(String version) {}
     public record Finish(String reason) {}
     public StudyController(StudySessions sessions, StudyTurns turns, StudyEvidence evidence, StudyProcedure procedure,StudyOperations operations,StudyCohorts cohorts,StudyErasure erasure,@Value("${prometheus.admin.token:}") String adminToken) {
@@ -48,7 +48,7 @@ public class StudyController {
     @PostMapping("/admin/study/attempts")
     public StudySessions.Invitation invite(@RequestHeader(name=AdminAccessCodeController.ADMIN_TOKEN_HEADER,required=false) String token,
             @RequestBody Invite request) {
-        admin(token); return sessions.invite(request.mode(),request.scenario(),request.predecessor(),request.foundation());
+        admin(token); return sessions.invite(request.mode(),request.scenario(),request.predecessor());
     }
     @GetMapping("/admin/study/attempts")
     public StudyOperations.Listing list(@RequestHeader(name=AdminAccessCodeController.ADMIN_TOKEN_HEADER,required=false) String token,

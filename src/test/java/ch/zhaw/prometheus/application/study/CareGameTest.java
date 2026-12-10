@@ -56,9 +56,14 @@ class CareGameTest {
         assertFalse(CareGame.publicState(storage()).toString().contains("secret"));
         assertFalse(CareGame.publicState(storage()).toString().contains("teacup"));
         var requests=mockingDetails(gateway).getInvocations();
-        for(var request:requests)for(var argument:request.getArguments())if(argument instanceof InferenceRequest r)
+        for(var request:requests)for(var argument:request.getArguments())if(argument instanceof InferenceRequest r){
             assertFalse(r.messages().stream().anyMatch(m->m.getContent().contains("reusable ceramic")));
-        assertTrue(guess("cup").contains("Correct!"));
+            if(r.messages().getFirst().getContent().contains("CARE_GAME_INPUT:"))
+                assertTrue(r.messages().getFirst().getContent().contains("JSON"),"JSON mode requires an explicit instruction");
+            else assertTrue(r.messages().getLast().getContent().contains("activity is mandatory"),"Study contract must follow generic guidance");
+        }
+        when(gateway.infer(any())).thenReturn(input("GUESS","",false,"a cup"));
+        assertTrue(say("Is it a cup?").contains("Correct!"));
         var state=CareGame.state(storage());assertEquals(3,state.get("spent").getAsInt());assertEquals("SOLVED",state.get("outcome").getAsString());
         assertEquals("REFLECTION",CoordinationMemory.stage(storage()));
     }

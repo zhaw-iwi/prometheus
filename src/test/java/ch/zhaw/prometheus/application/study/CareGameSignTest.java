@@ -20,11 +20,15 @@ class CareGameSignTest {
     JsonObject release(){
         var scope=StudySigns.scope(f.storage());assertNotNull(scope);
         var p=new JsonObject();p.addProperty("signContext",scope.get("context").getAsString());p.addProperty("handPresent",false);p.addProperty("neutralFrames",2);p.addProperty("ts",Instant.now().toString());
+        var game=CareGame.state(f.storage());
+        if(game!=null)p.addProperty("ts",Instant.parse(game.get("acceptedAt").getAsString()).plusMillis(1).toString());
         StudySigns.release(f.storage(),p);return StudySigns.scope(f.storage());
     }
     JsonObject cue(String sign){
         var p=StudySigns.scope(f.storage()).deepCopy();p.remove("context");p.addProperty("sign",sign);p.addProperty("simulation",false);p.addProperty("source","study.browser.camera");
-        p.addProperty("observationId",UUID.randomUUID().toString());p.addProperty("confidence",.9);p.addProperty("stabilityFrames",3);p.addProperty("ts",Instant.now().plusMillis(1).toString());return p;
+        p.addProperty("observationId",UUID.randomUUID().toString());p.addProperty("confidence",.9);p.addProperty("stabilityFrames",3);
+        var gate=f.storage().get(StudySigns.KEY).getAsJsonObject();
+        p.addProperty("ts",Instant.parse(gate.get("releasedAt").getAsString()).plusMillis(1).toString());return p;
     }
     BehaviourPlan send(JsonObject p){return BehaviourPlan.fromJson(f.agent.acknowledge(Event.observation(StudySigns.EVENT,"study-camera",p.toString()),f.runtime).getPayload());}
     @Test void freshSignGivesOneClueAndMovementHeldOrRepeatedSignCannotGiveAnother(){
@@ -48,6 +52,7 @@ class CareGameSignTest {
         assertNotNull(StudySigns.rejection(f.storage(),old,Instant.now()));release();assertEquals("wrong_revision",StudySigns.rejection(f.storage(),old,Instant.now()));
     }
     @Test void demonstrationsDoNotCreateRoundsAndMovementRequiresExplicitRequest(){
+        assertTrue(f.say("Can I try a hand sign before we agree to the game?").contains("Start camera"));
         release();var sign=send(cue("THUMBS_DOWN"));assertTrue(sign.getSpeech().contains("demonstration"));assertNull(CareGame.state(f.storage()));
         var movement=f.agent.acknowledge(Event.observation(Event.TYPE_USER_UTTERANCE,"user","Show me a nod"),f.runtime);
         assertEquals("ACKNOWLEDGE",BehaviourPlan.fromJson(movement.getPayload()).getNonVerbal().getAsJsonObject().get("gesture").getAsString());

@@ -42,7 +42,6 @@ public class StudyRecorder {
         metadata.set("assignedScenario",json.valueToTree(selected.scenarios().stream().filter(s->s.id().equals(attempt.scenario)).findFirst().orElseThrow()));
         metadata.put("language","en"); metadata.put("definition",StudyCoordinationAgent.KEY);
         metadata.put("persona",StudyCoordinationAgent.VOICE);
-        metadata.put("foundationFixture",attempt.foundation);
         metadata.put("challengePack",attempt.challengePack);metadata.put("rubricVersion",attempt.rubricVersion);
         metadata.set("arenaCriteria",json.valueToTree(ArenaScoring.publicRequirements(attempt.scenario)));
         if(StudySessions.camera(attempt)) {
