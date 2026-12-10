@@ -1,5 +1,14 @@
 # Study operator and pilot handoff
 
+**V2 checkpoint:** the instructions below describe the historical deployment
+and need the M8 rewrite before use. Branch pushes no longer deploy automatically.
+The previous push workflow deployed M7, but the hosted health endpoint returned
+HTTP 503. Deployment target, fresh-schema handling and preservation of existing
+study data await the owner decision in
+[the continuation handoff](../../../.agents/handoff_experimentv2.txt).
+Do not reuse the old collection approval, capacity limits or upgrade procedure
+for V2. Manual workflow dispatch remains available only for a reviewed release.
+
 Read PAPER_BRIEF.md and STUDY.md for the research purpose; INSTRUMENTS.md defines
 assessment/coding. The dedicated coordination deployment supports PILOT and MAIN
 invitations. Software tests use invented SYNTHETIC records only.
@@ -70,8 +79,9 @@ participant credentials are removed from the URL and held in tab session storage
 
 ## Dedicated Heroku deployment
 
-Push `experiment/hri-2027-coordination` to GitHub to deploy that revision to
-`coordination`. The branch workflow uses the repository's Heroku deploy secret.
+The GitHub branch workflow is now manual-only. Its existing target is
+`coordination`; review that target and the database before any dispatch.
+The workflow uses the repository's Heroku deploy secret.
 For the equivalent CLI deployment, `heroku git:remote -a coordination -r coordination`
 adds the remote, then `git push coordination experiment/hri-2027-coordination:main`
 deploys the experiment branch. The [study entry](https://coordination-04ee437b1a57.herokuapp.com/)

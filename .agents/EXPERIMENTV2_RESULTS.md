@@ -526,3 +526,24 @@ The arena's three scores remain separate. Provider output and synthetic
 transcripts stay local. Physical webcam, human movement perception, accessible
 use and healthcare/general-reader review are NOT RUN. M8 covers package and
 pilot-review handover; no recruitment or deployment is implied.
+
+## M8 checkpoint — unforeseen automatic deployment
+
+During release/runbook inspection after the M7 push, the existing
+`.github/workflows/coordination.yml` was found to deploy every experiment-branch
+push to Heroku `coordination`. Public GitHub Actions metadata confirms successful
+deploy jobs for M6B `66e36c5a` (run 48606051919) and M7 `ab483432` (run
+48612175958). A subsequent GET of the public `/actuator/health` returned HTTP
+503. A successful push job therefore does not establish application health.
+The cause of the 503, hosted schema contents, collection settings and any data
+impact have not been determined. No authenticated remote inspection, rollback,
+schema reset or collection change was performed.
+
+This conflicts with V2's fresh-schema boundary and the roadmap's requirement
+that historical deployment/collection authority not transfer to V2. The push
+trigger is removed; manual dispatch remains for an explicitly reviewed release.
+This prevents the handoff checkpoint from starting another deployment but does
+not undo the completed deployment. Per the owner's halt condition, M8 stops
+pending the deployment/data-preservation decision. Detailed continuation prompt:
+`.agents/handoff_experimentv2.txt`. Local package/capacity, current participant
+materials and M8 qualification remain unfinished; do not label M8 complete.

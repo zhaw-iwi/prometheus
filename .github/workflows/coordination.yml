@@ -1,7 +1,8 @@
 name: Deploy coordination study
 on:
-  push:
-    branches: [experiment/hri-2027-coordination]
+  # V2 uses a fresh study schema. Milestone pushes are review checkpoints,
+  # not releases to the existing study host. Dispatch only after its target,
+  # archived-data preservation and collection settings have been reviewed.
   workflow_dispatch:
 permissions:
   contents: read

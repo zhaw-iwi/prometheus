@@ -1,0 +1,191 @@
+Continue PROMETHEUS Experiment V2 on branch experiment/hri-2027-coordination.
+
+FIRST RESOLVE THE OWNER DECISION BELOW. This is a deliberate checkpoint under
+the instruction to halt for an unforeseen decision, not a completed M8.
+
+UNFORESEEN DEPLOYMENT / DATA DECISION
+The existing .github/workflows/coordination.yml deployed every branch push to
+Heroku app coordination. This was discovered while inspecting the M8 release
+runbook after pushing M7. Public GitHub Actions metadata confirms success for:
+- M6B 66e36c5ae01c32e64be29b60c07045c6a0dac33b:
+  https://github.com/zhaw-iwi/prometheus/actions/runs/48606051919
+- M7 ab483432d1f3c826432724e32b82f14c25cac7f6:
+  https://github.com/zhaw-iwi/prometheus/actions/runs/48612175958
+The public endpoint
+https://coordination-04ee437b1a57.herokuapp.com/actuator/health
+returned HTTP 503 after M7. Cause, hosted schema contents, collection settings
+and data impact are UNVERIFIED. Do not claim that deployment is healthy or that
+existing data is unchanged. No remote rollback, reset or collection change was
+attempted. No authenticated hosted logs/config/database were inspected.
+
+This checkpoint removes the automatic push trigger; workflow_dispatch remains.
+It prevents another deployment from this handoff push but does not undo prior
+deployments. The owner must choose the V2 destination and archive handling:
+new deployment plus fresh schema, or the existing app with a fresh schema after
+explicitly preserving its old database. Also decide whether/how to restore the
+existing host. The default application database is REMOTE: never use it for tests.
+Do not dispatch a release, reset/convert a populated schema, or reopen human
+collection merely because previous versions were deployed. V2 is clean-slate;
+historical cohorts stay outside the active application. Ask for the owner's
+decision if not already supplied. Authenticated read-only diagnosis can inform it.
+
+BOOTSTRAP
+1. Read .agents/CODEX.md and .agents/CONTEXT.MD. The latter's HRI section still
+   describes retired tasks and is an M8 update target; code/current V2 docs win.
+2. Read PROJECT.md through Current milestone state, stopping before Historical
+   milestones checklist. Inspect branch/worktree and preserve user changes.
+3. Read .agents/PLAN_EXPERIMENTV2.md, .doc/papers/hri/EXPERIMENTV2.md,
+   CODING_EXPERIMENTV2.md, ARENA_EXPERIMENTV2.md, ACCEPTANCE.md,
+   PROVIDER_MATRIX.md and .agents/EXPERIMENTV2_RESULTS.md.
+4. Before editing, give a concise mental model, focused scope and guiding files/
+   tests. Do not restate all documentation. No subagents unless explicitly asked.
+5. User authorized sequential milestones with commit and push after each. Resume
+   M8 after the decision, complete it, commit/push, then stop for review. If a new
+   unforeseen owner decision arises, update this handoff and commit/push again.
+   No backward compatibility/deprecation layers. Do not revert unrelated work.
+
+RESEARCH / SYSTEM MODEL
+Mixed population: healthcare practitioners, healthcare students and other students.
+Use wording understandable to general readers without sounding wrong to clinicians.
+One participant prepares and rehearses a familiar-object guessing game for an adult
+in a care setting. No helper, healthcare expertise or real patient information.
+L1: typed questions/guesses and requested written clues. L2 adds an agreed camera
+hand sign for one clue until release, with same-round typing. L3 adds a visible
+acknowledgement alongside the clue. Shared capability table separates guaranteed
+protections from negotiated behaviors/defaults; useful features can remain absent.
+Shared Coordination graph owns explicit proposal/acceptance/revision. Study-only
+CareGame owns secrets, facts, limits, clues and outcomes. Preserve this separation.
+
+Preparation/self-rehearsal -> readiness and immutable accepted-configuration freeze
+-> private post questionnaire LOCK -> optional arena -> feedback/optional board.
+No post-arena questionnaire. Primary endpoint is successful preparation meeting
+assigned requirements, separate from three encounter results and readiness/effort.
+One optional later accepted revision/re-entry is exploratory only. No-agreement,
+unresolved, technical, unknown-evidence, withdrawn and replacement paths matter.
+
+Arena freezes settings and exact accepted snapshot; four independent case rounds
+form three encounters: AS_AGREED (success and limit), MISUNDERSTANDING and
+CHANGES_COURSE. Deterministic residents consume delivered text and observed movement,
+not hidden robot state. Durable step/lease identity avoids inference/animation
+replay; interruptions support bounded linked technical reruns. Automatic scoring
+uses decisive evidence; captured ambiguity can await auditable human review;
+missing capture stays pending. Renderer receipt is technical evidence, not proof
+of human perception. Boards require complete results and explicit opt-in, separate
+level/model/pack/rubric/cohort/ordinal and preserve ties. Withdrawal removes entry.
+
+IMPLEMENTED / PUSHED
+M0 2fc0656f, M1 7d223f8a, M2 99b301f9, M3 444e2006, M4 428c10ec,
+M5 28ec53b2, M6 c3215f0d, M6A f7c1d011, M6B 66e36c5a, M7 ab483432.
+Current checkpoint adds only deployment-trigger containment, status/audit and this
+handoff. M8 production packaging/material changes have not been started.
+
+M7 EVIDENCE / PAID CALLS — DO NOT REPEAT PAID RUNS
+User authorized $100 total. ALL TEN $10 RESERVATIONS ARE CONSUMED including failures.
+tests/hri/paid-plan.json: gpt-5.2/none; 5 L1, 2 L2, 3 L3; max32 calls,
+120,000 aggregate tokens, 2,048 output/call, 600 seconds per attempt, no audio.
+Preserve target/experimentv2-paid-budget.json. Never reset a ledger to regain funds.
+Passing artifacts under target/gptlive-acceptance-<suffix>:
+- 68657baecd L1: 6 calls, truthful answers, correct cup on final turn, post locked.
+- 1c2e46ad8d L2: 7 calls, no game during sign demo, one held-sign clue, typing
+  preserves round, three wrong guesses exhaust, finish without revision.
+- 761f7faf9b L3: 16 calls, real nod demo, exact limit3->4 revision/acceptance,
+  fresh release and second clue in same round, freeze/post, arena6/6,4/4,2/2.
+All use real OpenAI text inference, generated camera observations, real digital
+renderer and deterministic game mechanics. Saved semantic-review.json files are
+Codex engineering reviews, not independent human reviews or participant research.
+All ten attempts' known usage estimates total $0.383635; three failed calls lack
+usage, so this is not a full invoice total. Local provider-cost-review.json in
+target/experimentv2 records all attempts. No additional paid call is authorized.
+L1 primary UNKNOWN (clue untried), L2/L3 SUCCESS in the actual three-export analysis:
+target/experimentv2/provider-dataset.json and provider-analysis.json. Happy-path
+script status is distinct from preparation outcome. Retain failed attempts.
+
+Offline:
+- f538c8cc71: 234 JS pass; 1120 Java cases/205 suites,1116 pass,4 outdated static
+  assertions fail. Fixed shared-template lookup; not a single integrated green run.
+- 59e1f4dd9a: final40 Java pass (resident19,care7,static14);3 camera browser pass.
+- 761f7faf9b: final7 sign tests pass including deterministic setup-help improvement.
+- 681eff846f:11/12 participant/operator browser pass including all9 level/encounter
+  combinations. Remaining viewport test raced pending receipt; corrected and passed
+  separately in35d95bfebc. All owned runner apps/schema/accounts cleaned up.
+- Python argument tests22 pass; budgettests3 pass; actualexport analyzer passes.
+M7 fixes include final study-specific prompt override, camera/nod capability wording,
+explicit JSON classification instruction, article-normalized guesses, scoped camera
+release fixture, committed-receipt viewport test and removal of foundation bypass.
+Initial L2 demo help was generic; improved afterwards and verified offline. Minor
+double punctuation in generated task labels remains. Do not spend again to polish.
+
+M8 STILL REQUIRED AFTER OWNER DECISION
+Read the exact roadmap M8. Keep changes focused on a reviewable package/handover.
+- Rewrite active .doc/papers/hri/README.md, RUNBOOK.md, IMPLEMENTATION.md,
+  CAPACITY.md, participant information and schema notes for V2. Older research
+  STUDY/PLAN/SCENARIOS/RESULTS/review files should remain clearly historical context.
+  Active RUNBOOK currently incorrectly advertises old deployment approval,
+  v7/v8 tasks, helper, 20 users and 50turn/45min bounds. Do not propagate these.
+- src/main/resources/public/hri-study/privacy.html still mentions helper and
+  assumes historical Heroku/JawsDB deployment. Update to one-person V2, actual
+  reviewed hosting when known, private post before arena, optional board/removal,
+  derived observations reaching provider, no raw media/audio, retention/deletion
+  arrangements pending owner review. Remove obsolete helper.html and its link.
+- src/study-release/resources/config/application.properties still uses gpt-6-luna;
+  align with tested gpt-5.2/none. Template still says 50 turns/45 min; V2 is 60/30.
+  Keep collection disabled; supply dedicated-web flag and source/config metadata.
+- README line 240 wrongly says study does not acquire Robot view. Replace old
+  instrument/runbook links in study section with active V2 links. Update HRI
+  section of .agents/CONTEXT.MD and PROJECT current state; maintain evidence audit.
+- Provide one-person laptop rehearsal sheet: physical webcam/lighting, sign and
+  movement legibility, denied camera, reduced motion, keyboard chat/readability,
+  interrupted submissions/reload, time/effort, independent pre-arena forms, early
+  exit, distinguishing preparation/private forms/resident simulation/scorecards.
+  Healthcare-informed and general-reader review NOT RUN; don't invent it.
+- Test a configuration-free study-release JAR on disposable MySQL with dedicated
+  web settings. StudyWebDeployment is under controllers, not application/study.
+  It closes generic routes and allows study APIs/shared component/renderer/hand
+  assets. Run synthetic invitation->rehearsal->freeze->lockedpost->3encounters,
+  inspect results/export. Existing M6A restart tests cover pending step/lease;
+  document production recovery and provisional-score review with exact evidence.
+  Package must exclude local config/credentials/test fixtures. Do not use default
+  packaged model route for an offline journey: supply an owned local text-provider
+  stub or another explicit nonbillable mechanism outside the release artifact.
+- Existing run_acceptance.py --study-acceptance builds/packages only after all
+  tests. A focused --study-package selection may avoid repeating1120unaffected
+  cases. If added, test selection safety. Capacity mode already builds JAR and
+  restarts same schema with validate; it checks completed entries but not a full
+  fresh journey through the JAR. Keep those claims separate.
+- tests/hri/capacity.mjs was rewritten for V2 in M7 but NOT RUN. It supports local
+  generated-camera, deterministic inference, 3..8 clients, 60..3600 sec (or one named
+  camera level). It completes post/arena and saves recovery credentials locally.
+  --recover checks complete entries after restart. Qualify only the workload
+  actually exercised. Real provider concurrency, physical cameras and production
+  hosting are NOT qualified. No historical capacity result transfers to V2.
+- Actual detector model browser smoke not yet run; uses generated video and
+  network GET downloads, no paid text calls. Ordinary Valerian embodiment browser
+  regression may be a useful final shared-component check; do not broaden tests
+  unnecessarily. Inspect desktop/narrow screenshot artifacts and record limits.
+- Deliver build/config hashes, matrix, screenshot review, replay outputs and
+  remaining protocol choices. Mixed population and primary endpoint are settled.
+  Recruitment numbers/voluntariness, applicable review, consent/publication,
+  withdrawal/deletion/retention, sample-size rationale and final materials require
+  owner review before collection. Engineering readiness is not recruitment approval.
+
+LOCAL EXECUTION / SECRETS
+Workspace at D:\VSCWorkSpace\prometheus, PowerShell, JDK21, Node/Playwright,
+Python3.11+pymysql. Use UTF-8. Prefer apply_patch; shell-embedded Python quoting
+previously mangled Java quotes. Write temporary scripts under target when needed.
+Do not print local properties/keys. Do not commit targetartifacts or credentials.
+An owned MySQL was created under target/experimentv2/mysql-data, port61183,
+PID58668, with identity mysql-process.json and private mysql-admin.properties.
+It is being shut down for this checkpoint; verify current process state before
+reuse. bootstrap_mysql.py intentionally refuses an existing datadir. Restart
+the existing owned datadir with no-defaults/loopback/mysqlxdisabled if needed;
+do not reinitialize or delete it. Other MySQL/Java processes are not ours.
+At home provision an equivalent disposable local administration instance.
+
+Safe commands (replace admin path if needed):
+python tests/gptlive/run_acceptance.py --study --database-properties target/experimentv2/mysql-admin.properties --java-tests <focusedclasses>
+python tests/gptlive/run_acceptance.py --study --browser --java-tests none --database-properties target/experimentv2/mysql-admin.properties
+python tests/gptlive/run_acceptance.py --study --study-camera --study-models --browser --java-tests none --database-properties target/experimentv2/mysql-admin.properties
+python tests/gptlive/run_acceptance.py --study-camera --study-capacity 60 --study-wave 3 --database-properties target/experimentv2/mysql-admin.properties
+The runner owns random DB/account, isolated build and loopback app, and cleans up.
+Never run bare Playwright's default webServer or Maven integration tests against
+the configured application DB. Keep all synthetic evidence separate from humans.

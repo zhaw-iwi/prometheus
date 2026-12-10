@@ -75,6 +75,14 @@ and regulation diagnostics remain future work.
 
 ### Current milestone state
 
+- Experiment V2 deployment checkpoint: M7 is pushed as `ab483432`; M8 is
+  paused for the owner's deployment/data decision. The existing branch-push
+  workflow deployed M6B and M7 to the `coordination` Heroku app. GitHub reports
+  success, but a subsequent public health request returned HTTP 503; the cause
+  and hosted schema/data state are unverified. The workflow is now manual-only
+  so checkpoint pushes do not deploy. No rollback, schema reset or collection
+  change was attempted. Resume from `.agents/handoff_experimentv2.txt` after
+  deciding V2's deployment target and preservation of the existing study data.
 - Experiment V2 M7 (9 December 2026): real OpenAI text journeys pass for L1,
   L2 and L3, including the revised L3 freeze and all three arena encounters.
   Broad offline regression and focused corrective reruns pass; the evidence
