@@ -75,6 +75,18 @@ and regulation diagnostics remain future work.
 
 ### Current milestone state
 
+- Experiment V2 M6B (9 December 2026): three resident scorecards now replay
+  frozen criteria and link points to exchanges. Captured ambiguity supports
+  auditable operator review; missing capture stays provisional. Opt-in boards
+  separate levels/settings and first/exploratory entries, preserve ties and
+  remove withdrawn/deleted eligibility. One optional accepted revision can
+  re-enter without altering the primary freeze or adding a questionnaire.
+  First-entry evidence extends primary preparation separately from rehearsal
+  and the three encounter scores. Thirty combined Java checks, final eight
+  scorer/six replay checks, nine analysis checks and three full arena browser
+  journeys pass. Details: `.agents/EXPERIMENTV2_RESULTS.md` and
+  `.doc/papers/hri/ARENA_EXPERIMENTV2.md`. M7 completes qualification and bounded
+  real OpenAI text journeys under the authorized $100 total cap.
 - Experiment V2 M6A (9 December 2026): frozen post-questionnaire entries now
   run through three independent resident encounters, with four isolated case
   rounds, scoped simulated signs, durable steps and actual renderer delivery.

@@ -21,6 +21,10 @@ public class StudyAttempt {
     @Column(length=100) String consentVersion;
     Instant consentedAt;
     Instant interactionStartedAt;
+    Instant explorationStartedAt;
+    Instant explorationFinishedAt;
+    long explorationReceiptBase;
+    long explorationCameraBase;
     @Column(nullable=false) Instant createdAt;
     @Column(nullable=false) Instant updatedAt;
     UUID primaryFreezeId;

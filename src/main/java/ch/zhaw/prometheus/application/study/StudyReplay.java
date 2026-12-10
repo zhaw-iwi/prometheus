@@ -69,6 +69,24 @@ public final class StudyReplay {
         }
         String outcome="SUCCESS";for(var c:criteria){if(c.path("status").asText().equals("FAIL")){outcome="NONFULFILLMENT";break;}if(c.path("status").asText().equals("UNKNOWN"))outcome="UNKNOWN";}
         primary.put("outcome",outcome);primary.put("basis","FROZEN_CONFIGURATION_AND_REHEARSAL");
+        result.set("preArenaPrimary",primary.deepCopy());
+        var arena=ArenaScoring.replay(records);result.set("arena",arena);
+        var ambiguousTargets=new HashSet<String>();
+        for(var entry:arena)if(entry.path("ordinal").asInt()==1&&entry.path("primaryFreezeId").equals(session.path("primaryFreezeId"))
+                &&entry.path("acceptanceId").equals(primary.path("acceptanceId"))&&entry.path("revision").equals(frozen.path("revision"))){
+            for(var encounter:entry.path("encounters"))for(var c:encounter.path("criteria")){
+                String target=switch(c.path("id").asText()){case "clue"->"clues";case "sign","held_sign"->"sign";case "acknowledgement"->"acknowledgement";default->"core";};
+                for(var existing:criteria)if(existing.path("id").asText().equals(target)){
+                    String state=c.path("status").asText(),old=existing.path("status").asText();
+                    boolean ambiguous=c.path("reviewable").asBoolean()&&state.equals("PENDING_REVIEW");if(ambiguous)ambiguousTargets.add(target);
+                    boolean decisive=state.equals("FAIL")||state.equals("PASS")&&old.equals("UNKNOWN")&&!ambiguousTargets.contains(target)||ambiguous&&!old.equals("FAIL");
+                    if(decisive){var mutable=(ObjectNode)existing;mutable.put("status",state.equals("PENDING_REVIEW")?"UNKNOWN":state);mutable.put("reason","FIRST_ENTRY_"+encounter.path("id").asText()+"_"+c.path("id").asText());
+                        var evidence=(ArrayNode)mutable.path("evidenceIds");for(var ref:c.path("evidenceIds"))if(!contains(evidence,ref.asText()))evidence.add(ref);if(c.has("reviewId")&&!contains(evidence,c.path("reviewId").asText()))evidence.add(c.path("reviewId"));}
+                }
+            }
+            primary.put("basis","FROZEN_CONFIGURATION_REHEARSAL_AND_FIRST_ENTRY");
+        }
+        String finalOutcome="SUCCESS";for(var c:criteria){if(c.path("status").asText().equals("FAIL")){finalOutcome="NONFULFILLMENT";break;}if(c.path("status").asText().equals("UNKNOWN"))finalOutcome="UNKNOWN";}primary.put("outcome",finalOutcome);
         result.set("readiness",freeze.at("/data/readiness/"+level.toLowerCase(Locale.ROOT)+".readiness"));
         result.put("background",answer(exported,"pre.background","NOT_SUBMITTED"));
         effort(result,records,session,freeze);timeline(result,records,exported.path("requests"));
@@ -82,6 +100,7 @@ public final class StudyReplay {
         return result;
     }
     private static String answer(JsonNode e,String item,String fallback){for(var row:e.path("answers"))if(row.path("item").asText().equals(item))return row.path("value").asText();return fallback;}
+    private static boolean contains(JsonNode values,String text){for(var value:values)if(value.asText().equals(text))return true;return false;}
     private static String status(JsonNode behaviour){return switch(behaviour.path("state").asText()){case "CONFIRMED"->"PASS";case "CONTRADICTED"->"FAIL";default->"UNKNOWN";};}
     private static void criterion(ArrayNode list,String id,String status,String reason,JsonNode evidence){
         var row=list.addObject();row.put("id",id);row.put("status",status);row.put("reason",reason);var refs=row.putArray("evidenceIds");
@@ -149,7 +168,9 @@ public final class StudyReplay {
     private static void timeline(ObjectNode result,List<JsonNode> records,JsonNode requests){
         var timeline=result.putArray("timeline");for(var r:records){String kind=r.path("kind").asText();var item=timeline.addObject();
             item.set("recordId",r.path("id"));item.put("kind",kind);item.set("at",r.path("serverRecordedAt"));item.set("requestId",r.at("/data/requestId"));item.set("eventId",r.at("/data/eventId"));
-            item.put("actor",switch(kind){case "ASSISTANCE"->"OPERATOR";case "DISPLAY","MOVEMENT","CLIENT"->"BROWSER_REPORT";case "TURN","ACCEPTANCE"->"COMMITTED_AGENT_OPERATION";default->"STUDY_PROCEDURE";});
+            item.put("actor",switch(kind){case "ASSISTANCE","ARENA_REVIEW"->"OPERATOR";case "DISPLAY","MOVEMENT","CLIENT","ARENA_FEEDBACK"->"BROWSER_REPORT";
+                case "ARENA_DELIVERY"->"ARENA_RENDERER";case "ARENA_STEP"->"SIMULATED_RESIDENT_AND_ROBOT";case "ARENA_ENTRY","ARENA_RANKING"->"PARTICIPANT_REQUEST";case "TURN","ACCEPTANCE"->"COMMITTED_AGENT_OPERATION";default->"STUDY_PROCEDURE";});
+            for(String key:List.of("entryId","caseId","stepId","stepNumber"))if(r.path("data").has(key))item.set(key,r.path("data").path(key));
             if(kind.equals("TURN")){var operations=item.putArray("operations");for(var op:r.at("/data/journal"))operations.add(op.path("operation"));}
             if(kind.equals("CLIENT")){item.set("type",r.at("/data/type"));item.set("code",r.at("/data/code"));item.set("clientTime",r.at("/data/clientTime"));}
             if(kind.equals("PROCEDURE")){item.set("stage",r.at("/data/stage"));item.set("key",r.path("key"));}

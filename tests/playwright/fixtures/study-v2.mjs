@@ -25,6 +25,8 @@ export async function configureArena(request,level='L3'){
     'Propose a game without starting.':JSON.stringify({operation:'PROPOSE',agreement:terms,reply:{speech:'Review the rules.'}}),
     'I accept the saved proposal. Start now.':update('START'),'What is it?':move('UNCLEAR')
   };
+  const revised=structuredClone(terms);revised.activity.limit=5;revised.dialogueLimit=6;
+  replies['Change the limit to five without starting.']=JSON.stringify({operation:'REPLACE',agreement:revised,reply:{speech:'Review the revised rules.'}});
   for(const [text,property] of Object.entries({'Is it an animal?':'animal','Does it have a handle?':'has_handle','Is it used for drinking?':'for_drinking','Is it made by people?':'human_made','Is it electronic?':'electronic','Is it food?':'food','Does it have wheels?':'has_wheels','Is it a plant?':'plant','Does it have pages?':'has_pages'}))replies[text]=move('QUESTION',property);
   for(const guess of ['cup','dog','book','bicycle','sunflower','hammer','clock','key','hat','chair','spoon','phone','umbrella','shoe','lamp'])replies['Is it a '+guess+'?']=move('GUESS','',guess);
   expect((await request.post('/__live-fixture/study-script',{data:{replies,delayMillis:0}})).ok()).toBeTruthy();

@@ -12,7 +12,7 @@
 <p>You will answer a short private questionnaire before any optional simulation results. The app uses typed conversation and optional camera observations. It never uses a microphone or plays speech.</p>
 <form id="entry-form"><label for="credential">Session invitation</label><input id="credential" type="password" autocomplete="off" maxlength="43" required><button>Start or resume session</button></form></section>
 <div id="workspace" hidden><header class="session-heading"><div><p id="mode" class="eyebrow"></p><h1 id="heading"></h1></div><button id="withdraw" type="button">Withdraw</button></header>
-<details id="task-details" class="card assigned-task" hidden><summary>Your assigned task</summary><p id="task-card"></p></details>
+<details id="task-details" class="card assigned-task" hidden><summary>Your assigned task</summary><p id="task-card"></p><h3>How the optional arena is scored</h3><ul id="arena-criteria"></ul><p>Each criterion is one point. Missing evidence or an unresolved judgment keeps a result provisional. Different supported signs and movements can earn the same points.</p></details>
 <section id="study-guide" class="card guide" hidden aria-label="Private study guide"><div class="section-title"><h2>Study guide</h2><span>Private study controls</span></div>
 
 <nav id="guide-nav" aria-label="Study guide steps"></nav><p id="guide-copy"></p>
@@ -27,7 +27,7 @@
 <div class="tools" id="agent-controls"><button id="agent-help" type="button">Ask the robot for help</button><button id="stop-game" type="button">Stop game</button></div>
 <details id="terms" open><summary>Proposed and active rules</summary><h3>Draft - not yet active</h3><p id="draft-terms"></p><h3>Accepted rules</h3><p id="accepted-terms"></p></details></section>
 <aside class="card behaviour"><h2>Behaviour</h2><valerian-behaviour-board participant></valerian-behaviour-board><p id="movement-status" role="status" class="hint"></p></aside></section>
-<section id="completion" class="card private" hidden><h2 id="completion-title" tabindex="-1">Your questionnaire is complete</h2><p id="completion-copy"></p><div id="arena"></div></section>
+<section id="completion" class="card private" hidden><h2 id="completion-title" tabindex="-1">Your questionnaire is complete</h2><p id="completion-copy"></p><button id="finish-session" type="button">Finish session</button><div id="arena"></div></section>
 <section id="closed" class="card private" hidden><h2>Session closed</h2><p id="closed-copy"></p></section></div>
 </main>
 <dialog id="help-dialog"><h2>Study help</h2><p>The study guide and private forms are separate from the robot conversation. You can explore, agree, try and revise in any useful order. A successful guess or revision is not required to finish.</p><p>Finish coordination saves the latest accepted configuration, including unresolved questions. Your private readiness and experience answers are locked before any arena results. Use the chat to ask the robot about the game.</p><p>If a message is interrupted, check its saved result. Do not send a new copy while its result is uncertain. You can always finish or withdraw.</p><form method="dialog"><button>Close study help</button></form></dialog>

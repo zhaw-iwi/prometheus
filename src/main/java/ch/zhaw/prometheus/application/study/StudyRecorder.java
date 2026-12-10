@@ -44,6 +44,7 @@ public class StudyRecorder {
         metadata.put("persona",StudyCoordinationAgent.VOICE);
         metadata.put("foundationFixture",attempt.foundation);
         metadata.put("challengePack",attempt.challengePack);metadata.put("rubricVersion",attempt.rubricVersion);
+        metadata.set("arenaCriteria",json.valueToTree(ArenaScoring.publicRequirements(attempt.scenario)));
         if(StudySessions.camera(attempt)) {
             var sensing=metadata.putObject("sensing");sensing.put("mode","BROWSER_CAMERA");sensing.put("rawMediaStored",false);
             sensing.put("face","face-api.js@0.22.2/tinyFaceDetector+faceExpressionNet");sensing.put("people","coco-ssd@2.2.3/lite_mobilenet_v2");
@@ -79,6 +80,10 @@ public class StudyRecorder {
         append(attempt.id,"provision","PROVISION",value);
     }
     public void assessment(StudyAttempt attempt){
+        append(attempt.id,"assessment","ASSESSMENT_REFERENCE",configuration(attempt));
+    }
+    public void exploratoryAssessment(StudyAttempt attempt){append(attempt.id,"exploratory-final","EXPLORATORY_FINAL",configuration(attempt));}
+    private ObjectNode configuration(StudyAttempt attempt){
         var value=json.createObjectNode();value.put("materialsVersion",attempt.materialsVersion);value.put("access","OPEN_REFERENCE");value.put("finishReason",attempt.finishReason);
         if(attempt.agentId!=null){var storage=agents.findStorageById(attempt.agentId).orElseThrow();
             for(String key:List.of(CoordinationMemory.AGREEMENT,CoordinationMemory.RUN,CoordinationMemory.OUTCOME,TaskMemory.REVISION))
@@ -90,7 +95,7 @@ public class StudyRecorder {
         if(attempt.agentId!=null){var storage=agents.findStorageById(attempt.agentId).orElseThrow();
             value.put("newerDraft",storage.containsKey(CoordinationMemory.DRAFT));
         }
-        append(attempt.id,"assessment","ASSESSMENT_REFERENCE",value);
+        return value;
     }
     public UUID freeze(StudyAttempt attempt,StudyForm readiness){
         var checkpoint=records.findByAttemptIdAndRecordKey(attempt.id,"assessment").orElseThrow();

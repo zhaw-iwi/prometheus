@@ -382,3 +382,70 @@ M6B supplies scoring, human review, paired result/export replay, rankings and
 the one optional exploratory re-entry. No human perception, physical webcam,
 production capacity or recruitment qualification is claimed. Paid API use
 remains $0 of the authorized $100 total; genuine provider journeys are M7.
+
+## M6B - criterion scores, results, review and exploratory entries
+
+`ArenaScoring` now evaluates the frozen assigned goals from recorded canonical
+exchanges, item facts and renderer delivery. The three available point totals
+are 4/2/2 (L1), 5/3/2 (L2) and 6/4/2 (L3). Missing required configuration loses
+its point even when faithfully executed. Different supported configurations
+can earn the same credit. Missing evidence stays provisional; ambiguous
+captured clue wording is explicitly reviewable. An observed renderer fallback
+differs from a lost capture. A 500 ms stop window checks the neutral ending and
+absence of a further game bid. Public goals are displayed with the assigned
+task and retained in invitation metadata.
+
+Scores retain evidence identities and per-point replay links. Content hashes
+make repeated reads idempotent; explicit step numbers avoid timestamp-order
+ties. Operator decisions retain the original automatic state, rationale,
+linked evidence, basis hash and ordered history. Ranking consent also has
+ordered history. Boards require resolved complete entries and explicit opt-in,
+use generated pseudonyms, preserve ties, and separate level, mode/cohort,
+pack/rubric/settings and first/exploratory ordinal. Withdrawal/erasure removes
+eligibility. The participant can finish with a provisional result.
+
+After first feedback, one optional coordination window permits a changed,
+explicitly accepted exploratory entry. It preserves the primary freeze and
+locked readiness/post forms, adds no prediction or other questionnaire, and
+links its predecessor. The research replay keeps pre-arena evidence separately
+and uses only the exact first-entry configuration to resolve a primary evidence
+gap or establish a contradiction. The analyzer retains three paired scores,
+non-entry/incomplete flow, pending judgments and separate later/rerun counts.
+
+Verification:
+
+- `target/gptlive-acceptance-92996c5bf5/`: 30 combined Java cases passed:
+  four real arena DB journeys, three DB result/review/ranking/re-entry cases,
+  seven then-current scorer, seven care-game, six replay and three assessment
+  cases. Board/review fixtures seed invented captured exchanges; the separate
+  arena tests execute actual independent agents at all levels. Scoped gating,
+  preserved forms/primary result, duplicate review, opt-out, ties, level/model
+  separation, withdrawal and erasure are covered.
+- `target/experimentv2/m6b-final-replay.log`: the final eight scorer and six
+  research replay cases passed, including shuffled record order, useful versus
+  answer-revealing clues, equivalent configurations, missing versus observed
+  movement, original/reviewed judgments and a renewed bid after stop.
+- `target/gptlive-acceptance-c3a5a7dd5c/`: L1, L2 and L3 invitation-to-result
+  browser journeys passed (29.8 s, 33.7 s and about one minute). All enter only
+  after locked post, run three encounters through the renderer worker, show
+  provisional/final scorecards, link a clue point to its exchange, and exercise
+  ranking opt-in/opt-out and finish. L3 also returns to coordination, accepts
+  revised terms and submits a separately linked entry with no new private form.
+  Audio guards reported no microphone, speech, transcription or realtime use.
+- Desktop and 390 px scorecard screenshots were inspected: three side-by-side
+  cards on desktop, stacked readable cards on narrow screens, no horizontal
+  overflow, with finish and ranking controls reachable. These are digital
+  renderer/layout checks, not physical-webcam or human-perception qualification.
+- Nine independent Node analysis tests passed. The new application-generated
+  restricted L3 export reconciles as pre-arena UNKNOWN and final SUCCESS using
+  its exact completed first entry; the three scores remain separate. Artifacts:
+  `target/experimentv2/arena-db-export.json`, `arena-db-dataset.json` and
+  `arena-db-analysis.json`. Syntax and diff whitespace checks passed.
+
+Earlier failed checks exposed duplicate score writes, timestamp-tied fixture
+ordering and a ranking-save/render race; those were corrected and rerun.
+Reviewing stop text also found the shared control closing's new-activity offer.
+The study now uses a neutral closing, and the scorer rejects a renewed game bid.
+The synthetic fixture records that corrected closing explicitly. Paid API use
+is still $0. M7 supplies genuine provider qualification; M8 packages the build
+and distinguishes engineering readiness from permission to recruit.

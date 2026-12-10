@@ -39,34 +39,47 @@ public class StudyArena {
     private final StudyRecorder recorder;private final AgentApplicationService agents;private final AgentRepository agentRepository;
     private final StudyCoordinationAgent definition;private final AgentCreationContext creation;private final StudyAgentRegistry ownership;
     private final ObjectMapper json;private final TransactionTemplate tx;private final jakarta.persistence.EntityManager db;
+    private final StudyArenaResults results;
     public StudyArena(StudySessions sessions,StudyAttemptRepository attempts,StudyRecordRepository records,StudyArenaEntryRepository entries,
             StudyArenaCaseRepository cases,StudyArenaStepRepository steps,StudyRecorder recorder,AgentApplicationService agents,
             AgentRepository agentRepository,StudyCoordinationAgent definition,ch.zhaw.prometheus.model.policy.PromptMessageAssembler prompts,ch.zhaw.prometheus.spi.LanguageModelGateway gateway,StudyAgentRegistry ownership,
-            ObjectMapper json,PlatformTransactionManager transactions,jakarta.persistence.EntityManager db){
+            ObjectMapper json,PlatformTransactionManager transactions,jakarta.persistence.EntityManager db,StudyArenaResults results){
         this.sessions=sessions;this.attempts=attempts;this.records=records;this.entries=entries;this.cases=cases;this.steps=steps;this.recorder=recorder;
-        this.agents=agents;this.agentRepository=agentRepository;this.definition=definition;this.creation=new AgentCreationContext(prompts,gateway);this.ownership=ownership;this.json=json;this.db=db;tx=new TransactionTemplate(transactions);
+        this.agents=agents;this.agentRepository=agentRepository;this.definition=definition;this.creation=new AgentCreationContext(prompts,gateway);this.ownership=ownership;this.json=json;this.db=db;this.results=results;tx=new TransactionTemplate(transactions);
     }
     public EntryView enter(String token,UUID requestId){return tx.execute(status->{
         if(requestId==null)throw failure(HttpStatus.BAD_REQUEST,"Submission identity required");
         var attempt=sessions.require(token,true);StudyArenaAccess.requireLocked(attempt);
         var prior=entries.findByAttemptIdAndRequestId(attempt.id,requestId);if(prior.isPresent())return view(prior.get());
-        if(!entries.findByAttemptIdOrderByOrdinal(attempt.id).isEmpty())throw failure(HttpStatus.CONFLICT,"The first frozen entry has already been submitted");
-        var freeze=records.findById(attempt.primaryFreezeId).orElseThrow();var frozen=recorder.parse(freeze.payload).path("configuration");
+        var previous=entries.findByAttemptIdOrderByOrdinal(attempt.id);
+        if(previous.size()>=2||!previous.isEmpty()&&attempt.explorationFinishedAt==null)throw failure(HttpStatus.CONFLICT,"Finish the one optional exploratory interaction before a revised entry");
+        var freeze=records.findById(attempt.primaryFreezeId).orElseThrow();var frozen=previous.isEmpty()?recorder.parse(freeze.payload).path("configuration")
+            :recorder.parse(records.findByAttemptIdAndRecordKey(attempt.id,"exploratory-final").orElseThrow().payload);
         if(!frozen.hasNonNull("accepted"))throw failure(HttpStatus.CONFLICT,"There is no accepted configuration to enter");
+        if(!previous.isEmpty()&&frozen.path("acceptanceId").asText().equals(previous.getFirst().acceptanceId.toString()))throw failure(HttpStatus.CONFLICT,"Accept changed terms before entering a revised version");
         var accepted=frozen.path("accepted");var agreement=accepted.path("agreement");
         ch.zhaw.prometheus.model.coordination.CoordinationAgreement.parse(JsonParser.parseString(agreement.toString()));
-        var entry=new StudyArenaEntry();entry.id=UUID.randomUUID();entry.attemptId=attempt.id;entry.requestId=requestId;entry.ordinal=1;
+        var entry=new StudyArenaEntry();entry.id=UUID.randomUUID();entry.attemptId=attempt.id;entry.requestId=requestId;entry.ordinal=previous.size()+1;entry.predecessorId=previous.isEmpty()?null:previous.getLast().id;
         entry.primaryFreezeId=attempt.primaryFreezeId;entry.postLockId=attempt.postLockId;entry.postLockedAt=attempt.postLockedAt;
         entry.acceptanceId=UUID.fromString(frozen.path("acceptanceId").asText());entry.revision=accepted.path("revision").asLong();
         entry.level=attempt.scenario;entry.challengePack=attempt.challengePack;entry.rubricVersion=attempt.rubricVersion;entry.specification=agreement.toString();entry.createdAt=StudyTurn.now();
         var settings=recorder.runtimeSettings();
         settings.put("resident",ArenaResident.VERSION);settings.put("executor",StudyResearchContract.EXECUTOR);settings.put("renderer",RENDERING);
-        settings.put("width",1366);settings.put("height",768);settings.put("acknowledgementWindowMs",3000);settings.put("dialogueChannel","TEXT");
+        settings.put("width",1366);settings.put("height",768);settings.put("acknowledgementWindowMs",3000);settings.put("stopWindowMs",500);settings.put("dialogueChannel","TEXT");
         entry.settings=settings.toString();entry.settingsHash=StudyResearchContract.hash(settings);entries.saveAndFlush(entry);
         var record=json.valueToTree(entryViewData(entry));recorder.append(attempt.id,"arena-entry:"+entry.id,"ARENA_ENTRY",record);
         createCase(entry,"AS_AGREED","SUCCESS",0,null,null);createCase(entry,"AS_AGREED","LIMIT",1,null,null);
         createCase(entry,"MISUNDERSTANDING","REPAIR",2,null,null);createCase(entry,"CHANGES_COURSE","CHANGE",3,null,null);
         return view(entry);
+    });}
+    public StudySessions.View explore(String token){return tx.execute(status->{
+        var attempt=sessions.require(token,true);StudyArenaAccess.requireLocked(attempt);var submitted=entries.findByAttemptIdOrderByOrdinal(attempt.id);
+        if(submitted.size()!=1||view(submitted.getFirst()).status().equals("RUNNING"))throw failure(HttpStatus.CONFLICT,"Finish the first arena run before optional exploration");
+        boolean feedback=records.findByAttemptIdAndKindOrderByRecordedAt(attempt.id,"ARENA_FEEDBACK").stream().anyMatch(r->{var d=recorder.parse(r.payload);return d.path("entryId").asText().equals(submitted.getFirst().id.toString())&&d.path("surface").asText().equals("RESULTS");});
+        if(!feedback)throw failure(HttpStatus.CONFLICT,"View the first results before optional exploration");
+        var storage=agentRepository.findStorageById(attempt.agentId).orElseThrow();
+        storage.put(ch.zhaw.prometheus.model.coordination.CoordinationMemory.ACCEPTANCE_INVITATION,new JsonPrimitive("Review the proposal. If you agree, tell me in the conversation that you accept. This optional revision is separate from your first entry."));
+        sessions.beginExploration(attempt);return StudySessions.view(attempt);
     });}
     private StudyArenaCase createCase(StudyArenaEntry entry,String encounter,String name,int seed,StudyArenaCase previous,UUID rerunRequest){
         var run=new StudyArenaCase();run.id=UUID.randomUUID();run.entryId=entry.id;run.encounter=encounter;run.caseName=name;run.seed=seed;
@@ -121,6 +134,7 @@ public class StudyArena {
                         step.gameAfter=CareGame.state(((TaskPolicy)saved.getCurrentState().ownPolicy()).storage()).toString();step.committedAt=StudyTurn.now();step.status=StudyArenaStep.Status.COMMITTED;
                         run.status=StudyArenaCase.Status.AWAITING_DELIVERY;steps.saveAndFlush(step);cases.saveAndFlush(run);
                         var data=json.createObjectNode();data.put("entryId",entry.id.toString());data.put("caseId",run.id.toString());data.put("stepId",step.id.toString());
+                        data.put("stepNumber",step.stepNumber);
                         data.set("action",recorder.parse(step.action));data.set("input",json.valueToTree(new EventRequest(step.inputType,"arena-resident",Event.KIND_OBSERVATION,step.inputPayload)));
                         data.set("events",events);data.set("gameBefore",recorder.parse(step.gameBefore));data.set("gameAfter",recorder.parse(step.gameAfter));
                         recorder.append(entry.attemptId,"arena-step:"+step.id,"ARENA_STEP",data);
@@ -174,6 +188,8 @@ public class StudyArena {
         step.delivery=write(delivery);step.deliveredAt=StudyTurn.now();step.status=StudyArenaStep.Status.REPORTED;
         var data=json.valueToTree(delivery);var record=json.createObjectNode();record.put("entryId",entry.id.toString());record.put("caseId",run.id.toString());record.put("stepId",step.id.toString());
         if(step.responseEventId!=null)record.put("eventId",step.responseEventId.toString());record.set("delivery",data);
+        if(read(step.action,ArenaResident.Action.class).value().equals("Stop playing")&&step.renderStartedAt!=null)
+            record.put("stopWindowMs","OBSERVED".equals(delivery.capture())?Math.min(500,Duration.between(step.renderStartedAt,StudyTurn.now()).toMillis()):0);
         recorder.append(entry.attemptId,"arena-delivery:"+step.id,"ARENA_DELIVERY",record);
         if(!delivery.textVisible()){run.status=StudyArenaCase.Status.INTERRUPTED;run.reason="TEXT_DELIVERY_MISSING";}
         else{
@@ -187,6 +203,7 @@ public class StudyArena {
             var finished=json.createObjectNode();finished.put("entryId",entry.id.toString());finished.set("case",json.valueToTree(caseView(run)));finished.set("resident",recorder.parse(run.resident));
             recorder.append(entry.attemptId,"arena-finish:"+run.id,"ARENA_CASE_FINISHED",finished);}
         steps.saveAndFlush(step);cases.saveAndFlush(run);
+        if(run.finishedAt!=null)results.recordResults(entry.attemptId);
     }
     private void interrupt(StudyArenaEntry entry,StudyArenaCase run,StudyArenaStep step,String reason){
         step.status=StudyArenaStep.Status.UNCERTAIN;step.reason=reason;run.status=StudyArenaCase.Status.INTERRUPTED;run.reason=reason;run.finishedAt=StudyTurn.now();
@@ -206,7 +223,11 @@ public class StudyArena {
         for(var c:all){String key=c.encounter+":"+c.caseName;if(!latest.containsKey(key)||latest.get(key).runNumber<c.runNumber)latest.put(key,c);}
         String status=latest.size()==4&&latest.values().stream().allMatch(c->c.status==StudyArenaCase.Status.COMPLETE)?"COMPLETE":latest.values().stream().anyMatch(c->c.status==StudyArenaCase.Status.INTERRUPTED)?"INCOMPLETE":"RUNNING";
         return new EntryView(e.id,e.ordinal,e.predecessorId,e.primaryFreezeId,e.postLockId,e.acceptanceId,e.revision,e.level,e.challengePack,e.rubricVersion,status,recorder.parse(e.specification),all.stream().map(this::caseView).toList());}
-    private Map<String,Object> entryViewData(StudyArenaEntry e){var data=new LinkedHashMap<String,Object>();data.put("entryId",e.id);data.put("ordinal",e.ordinal);data.put("primaryFreezeId",e.primaryFreezeId);data.put("postLockId",e.postLockId);data.put("postLockedAt",e.postLockedAt);data.put("acceptanceId",e.acceptanceId);data.put("revision",e.revision);data.put("level",e.level);data.put("challengePack",e.challengePack);data.put("rubricVersion",e.rubricVersion);data.put("specification",recorder.parse(e.specification));data.put("settings",recorder.parse(e.settings));data.put("settingsHash",e.settingsHash);return data;}
+    private Map<String,Object> entryViewData(StudyArenaEntry e){
+        var data=new LinkedHashMap<String,Object>();data.put("entryId",e.id);data.put("ordinal",e.ordinal);data.put("predecessorId",e.predecessorId);
+        data.put("primaryFreezeId",e.primaryFreezeId);data.put("postLockId",e.postLockId);data.put("postLockedAt",e.postLockedAt);data.put("acceptanceId",e.acceptanceId);data.put("revision",e.revision);
+        data.put("level",e.level);data.put("challengePack",e.challengePack);data.put("rubricVersion",e.rubricVersion);data.put("specification",recorder.parse(e.specification));data.put("settings",recorder.parse(e.settings));data.put("settingsHash",e.settingsHash);return data;
+    }
     private CaseView caseView(StudyArenaCase c){return new CaseView(c.id,c.encounter,c.caseName,c.runNumber,c.rerunOf,c.status,c.nextStep,c.reason);}
     private StepView stepView(StudyArenaStep s){return new StepView(s.id,s.caseId,s.stepNumber,s.status,read(s.action,ArenaResident.Action.class),s.responseEventId,plan(s),s.renderOwner,s.renderStartedAt,s.delivery==null?null:recorder.parse(s.delivery),s.reason);}
     private JsonNode plan(StudyArenaStep s){return s.responsePayload==null?json.createObjectNode():recorder.parse(s.responsePayload);}

@@ -75,7 +75,7 @@ class CareGameTest {
         say("Stop giving clues");say("Clue");say("Continue typing");
         var after=CareGame.state(storage());assertEquals(before.get("roundId"),after.get("roundId"));assertEquals(before.get("secret"),after.get("secret"));
         assertEquals(1,after.get("cluesUsed").getAsInt());assertEquals(0,after.get("spent").getAsInt());
-        say("Stop playing");assertEquals("STOPPED",CareGame.state(storage()).get("outcome").getAsString());assertEquals("REFLECTION",CoordinationMemory.stage(storage()));
+        assertEquals("The activity has ended. I have stopped playing.",say("Stop playing"));assertEquals("STOPPED",CareGame.state(storage()).get("outcome").getAsString());assertEquals("REFLECTION",CoordinationMemory.stage(storage()));
     }
     @Test void compatibleRevisionAndPausePreserveSecretAndSpentBudget(){
         propose(5);start();question("animal",false,"Is it an animal?");var before=CareGame.state(storage());

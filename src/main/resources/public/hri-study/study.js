@@ -68,13 +68,19 @@ function pageView(page){
   const previous=state.page?.session.stage;state.page=page;const s=page.session,live=active(),assessment=['ASSESSMENT','POST'].includes(s.stage);
   $('entry').hidden=true;$('workspace').hidden=false;$('exit').hidden=false;$('mode').textContent=s.mode==='SYNTHETIC'?'Synthetic test':s.mode==='PILOT'?'Pilot study':'Study';
   $('heading').textContent=page.title;$('heading').dataset.session=s.id;
+  if(live&&s.postLockId)$('heading').textContent+=' · Optional exploration';
+  $('finish').textContent=s.postLockId?'Finish optional exploration':'Finish coordination';
+  $('finish-dialog').querySelector('p').textContent=s.postLockId?'Your first configuration and questionnaire remain locked. This optional exploration can produce one separate revised entry.':'The latest accepted configuration will be saved for your private readiness assessment. A newer unaccepted draft will not replace it.';
+  $('finish-form').querySelector('button').textContent=s.postLockId?'Save exploration and return to results':'Save and continue privately';
   $('study-guide').hidden=!live;$('cockpit').hidden=!live&&!assessment;
   $('private-form').hidden=s.stage!=='INFORMATION'&&!privateStages.has(s.stage);
   $('completion').hidden=s.stage!=='COMPLETE';$('closed').hidden=!['WITHDRAWN','REVOKED','REPLACED'].includes(s.stage);
   $('closed-copy').textContent=s.stage==='WITHDRAWN'?'You have withdrawn. Further coordination and arena work are blocked.':'This invitation is closed. Your saved record has been retained.';
   $('withdraw').hidden=!$('closed').hidden;$('task-card').textContent=page.task??'';
+  $('arena-criteria').replaceChildren(...(page.arenaCriteria??[]).map(text=>node('li',text)));
   $('task-details').hidden=!page.task||['COMPLETE','WITHDRAWN','REVOKED','REPLACED'].includes(s.stage);
   observePrompt($('task-card'),'TASK_'+s.scenario);
+  observePrompt($('arena-criteria'),'ARENA_CRITERIA_'+s.scenario);
   if(previous!==s.stage){$('task-details').open=['INTENTION','PRIVATE'].includes(s.stage);if(live&&!camera.running)$('camera-status').textContent='Camera off. Select Start camera to explore, or continue by typing.';}
   if(previous!==s.stage&&!$('private-form').hidden)formView(page);
   if(live){guide(page);void stream();}else{globalThis.ValerianEmbodiment.settle();stopStream();camera.stop('Camera off while completing private study steps.');}
@@ -257,10 +263,10 @@ $('finish').addEventListener('click',()=>$('finish-dialog').showModal());$('keep
 $('finish-form').addEventListener('submit',async event=>{event.preventDefault();fenceOutput();state.ending=true;camera.stop();pendingView();try{await api('finish',{reason:$('finish-reason').value});setPending(null);$('finish-dialog').close();await refresh();}catch(error){state.ending=false;errorNotice(error);await refresh();}});
 $('withdraw').addEventListener('click',()=>$('withdraw-dialog').showModal());$('stay').addEventListener('click',()=>$('withdraw-dialog').close());
 $('confirm-withdraw').addEventListener('click',async()=>{fenceOutput();state.ending=true;camera.stop();pendingView();try{await api('withdraw',{});setPending(null);$('withdraw-dialog').close();await refresh();}catch(error){state.ending=false;errorNotice(error);await refresh();}});
-$('exit').addEventListener('click',leave);$('start-camera').addEventListener('click',()=>void camera.start());$('stop-camera').addEventListener('click',()=>camera.stop());
+$('exit').addEventListener('click',leave);$('finish-session').addEventListener('click',leave);$('start-camera').addEventListener('click',()=>void camera.start());$('stop-camera').addEventListener('click',()=>camera.stop());
 window.addEventListener('online',()=>void state.outbox?.flush());
 window.addEventListener('pagehide',()=>{fenceOutput();stopStream();camera.stop();globalThis.ValerianEmbodiment.settle();});
 setInterval(()=>{if(active())void api('presence',{}).catch(errorNotice);},30000);
-const arena=new StudyArenaView({root:$('arena'),api,terms,onError:errorNotice});
+const arena=new StudyArenaView({root:$('arena'),api,terms,onError:errorNotice,onExplore:async()=>{state.ending=false;await refresh();}});
 globalThis.ValerianEmbodiment.init({defaultMode:'robot',persist:false,rawDisplay:false,requireViewport:true});
 state.token=storage.get('hri-v2-session');if(state.token)void refresh().then(()=>state.pending?checkPending():null).catch(errorNotice);

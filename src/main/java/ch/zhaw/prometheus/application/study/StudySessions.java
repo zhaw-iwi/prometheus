@@ -24,12 +24,12 @@ public class StudySessions {
     public static final String SYNTHETIC_INFORMATION="This is a synthetic software test, not research participation. Use invented information only. No microphone or audio is used. The optional camera sends derived observations only. Private preparation answers are stored for testing and are not sent to the assistant.";
     public record View(UUID id, long version, Mode mode, String scenario, String materialsVersion,
             Stage stage, String consentVersion, Instant consentedAt, Instant createdAt, Instant updatedAt,
-            UUID predecessorId, long turnVersion, UUID pendingRequest, String finishReason,UUID participantId,String allocationKind,Long allocationOrdinal,Instant interactionStartedAt,UUID cohortId,UUID primaryFreezeId,UUID postLockId,Instant postLockedAt,String challengePack,String rubricVersion) {}
+            UUID predecessorId, long turnVersion, UUID pendingRequest, String finishReason,UUID participantId,String allocationKind,Long allocationOrdinal,Instant interactionStartedAt,UUID cohortId,UUID primaryFreezeId,UUID postLockId,Instant postLockedAt,String challengePack,String rubricVersion,Instant explorationStartedAt,Instant explorationFinishedAt) {}
     public record Invitation(View session, String token) {
         @Override public String toString() { return "StudyInvitation[session="+session.id()+", credential=REDACTED]"; }
     }
     public record Page(View session,String title,String task,List<StudyMaterials.Item> fields,String information,
-            String informationVersion,String formKind,String debrief,boolean camera,Instant serverTime,StudyMaterials.Workflow workflow,List<StudyMaterials.WorkflowStep> guide) {}
+            String informationVersion,String formKind,String debrief,boolean camera,Instant serverTime,StudyMaterials.Workflow workflow,List<StudyMaterials.WorkflowStep> guide,List<String> arenaCriteria) {}
     private final StudyAttemptRepository attempts;
     private final StudyFormRepository forms;
     private final StudyMaterials materials;
@@ -147,7 +147,7 @@ public class StudySessions {
         return new Page(view(attempt),scenario.title(),task,fields,
                 attempt.informationText,
                 attempt.informationVersion==null?SYNTHETIC_CONSENT:attempt.informationVersion,kind,
-                attempt.stage==Stage.COMPLETE?frozen.debrief():null,camera(attempt),Instant.now(),frozen.workflow(), Set.of(Stage.INFORMATION,Stage.PRE,Stage.INTENTION).contains(attempt.stage)?null:scenario.guide());
+                attempt.stage==Stage.COMPLETE?frozen.debrief():null,camera(attempt),Instant.now(),frozen.workflow(), Set.of(Stage.INFORMATION,Stage.PRE,Stage.INTENTION).contains(attempt.stage)?null:scenario.guide(),ArenaScoring.publicRequirements(attempt.scenario));
     }
     @Transactional
     public org.springframework.web.servlet.mvc.method.annotation.SseEmitter stream(String token,String cursor) {
@@ -185,8 +185,18 @@ public class StudySessions {
             }
             attempt.pendingRequest=null; attempt.turnVersion++;
         }
+        if(attempt.postLockId!=null){
+            attempt.explorationFinishedAt=StudyTurn.now();attempt.advance(Stage.COMPLETE);attempts.saveAndFlush(attempt);
+            recorder.exploratoryAssessment(attempt);recorder.procedure(attempt,"exploratory-finish");release(attempt);return attempt;
+        }
         attempt.finishReason=reason; attempt.advance(Stage.ASSESSMENT);
         attempts.saveAndFlush(attempt);recorder.procedure(attempt,"finish");recorder.assessment(attempt);release(attempt);return attempt;
+    }
+    void beginExploration(StudyAttempt attempt){
+        if(attempt.explorationStartedAt!=null)throw failure(HttpStatus.CONFLICT,"The optional exploratory interaction has already been used");
+        admission.acquire(attempt.id);attempt.explorationStartedAt=StudyTurn.now();attempt.explorationReceiptBase=receipts.countByAttemptId(attempt.id);
+        attempt.explorationCameraBase=receipts.countByAttemptIdAndInputType(attempt.id,ch.zhaw.prometheus.agentdefs.study.StudyVision.EVENT);
+        attempt.advance(Stage.COORDINATION);attempts.saveAndFlush(attempt);recorder.procedure(attempt,"exploratory-start");
     }
     @Transactional
     public View consent(String token, String version) {
@@ -290,7 +300,7 @@ public class StudySessions {
     View saved(StudyAttempt attempt) { return view(attempts.saveAndFlush(attempt)); }
     static View view(StudyAttempt a) {
         return new View(a.id,a.version,a.mode,a.scenario,a.materialsVersion,a.stage,a.consentVersion,a.consentedAt,
-                a.createdAt,a.updatedAt,a.predecessorId,a.turnVersion,a.pendingRequest,a.finishReason,a.participantId==null?a.id:a.participantId,a.allocationKind,a.allocationOrdinal,a.interactionStartedAt,a.cohortId,a.primaryFreezeId,a.postLockId,a.postLockedAt,a.challengePack,a.rubricVersion);
+                a.createdAt,a.updatedAt,a.predecessorId,a.turnVersion,a.pendingRequest,a.finishReason,a.participantId==null?a.id:a.participantId,a.allocationKind,a.allocationOrdinal,a.interactionStartedAt,a.cohortId,a.primaryFreezeId,a.postLockId,a.postLockedAt,a.challengePack,a.rubricVersion,a.explorationStartedAt,a.explorationFinishedAt);
     }
     static String hash(String token) {
         if (token==null || !token.matches("[A-Za-z0-9_-]{43}")) throw failure(HttpStatus.UNAUTHORIZED,"Invalid study credential");

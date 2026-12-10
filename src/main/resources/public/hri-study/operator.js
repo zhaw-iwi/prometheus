@@ -43,10 +43,29 @@ async function refresh(preferred=$('cohort-select').value){
     replace.disabled=session.stage==='REPLACED';replace.addEventListener('click',async()=>{if(busy)return;busy=true;try{showInvitations([await api('attempts',{mode:session.mode,predecessor:session.id})]);notice('Replacement created with the same participant identity and task. Save its invitation.');await refresh();}catch(error){notice(error.message);}finally{busy=false;}});
     revoke.disabled=['COMPLETE','WITHDRAWN','REPLACED','REVOKED'].includes(session.stage);revoke.addEventListener('click',async()=>{try{await api(`attempts/${session.id}/revoke`,{});notice('Attempt revoked. Its record is retained.');await refresh();}catch(error){notice(error.message);}});
     const remove=element('button','Delete session');
+    const review=element('button','Review arena');review.type='button';actions.append(review);review.addEventListener('click',()=>reviewArena(session.id).catch(error=>notice(error.message)));
     remove.type='button';remove.className='secondary';actions.append(remove);
     remove.addEventListener('click',()=>erase('session',session.id,session.id,i=>i.session.participantId===session.participantId));
     tr.append(actions);$('attempt-rows').append(tr);
   }
+}
+async function reviewArena(attemptId){
+  const exported=await api('attempts/'+attemptId+'/export'),root=$('arena-review-items');root.replaceChildren();$('arena-review').hidden=false;
+  const entries=exported.assessment.research.arena??[];if(!entries.length)root.append(element('p','No submitted arena entry.'));
+  for(const entry of entries){root.append(element('h3',(entry.ordinal===1?'First':'Exploratory')+' entry '+entry.entryId));
+    for(const encounter of entry.encounters)for(const criterion of encounter.criteria){
+      const section=element('details');section.append(element('summary',encounter.label+' · '+criterion.label+' · '+criterion.status),element('p',criterion.reason));
+      for(const id of criterion.evidenceIds){const record=exported.records.find(r=>r.id===id);if(record)section.append(element('pre',JSON.stringify({id:record.id,kind:record.kind,data:record.data},null,2)));}
+      if(criterion.reviewable){const form=element('form'),decision=element('select'),rationale=element('textarea'),submit=element('button','Save reviewed decision');
+        decision.setAttribute('aria-label','Reviewed decision');decision.append(new Option('Choose a decision',''),new Option('Pass','PASS'),new Option('Fail','FAIL'));decision.required=true;
+        rationale.setAttribute('aria-label','Review rationale');rationale.placeholder='Explain the decision using the linked evidence.';rationale.required=true;rationale.maxLength=2000;
+        form.append(decision,rationale,submit);form.addEventListener('submit',async event=>{event.preventDefault();submit.disabled=true;try{
+          await api('arena/entries/'+entry.entryId+'/review',{requestId:crypto.randomUUID(),criterionId:encounter.id+'.'+criterion.id,basisHash:criterion.basisHash,decision:decision.value,rationale:rationale.value,evidenceIds:criterion.evidenceIds});
+          notice('Review saved with its original provisional evidence.');await reviewArena(attemptId);
+        }catch(error){notice(error.message);submit.disabled=false;}});section.append(form);
+      }root.append(section);
+    }
+  }$('arena-review').scrollIntoView({block:'start'});
 }
 async function provision(retry=false){if(busy)return;busy=true;$('provision').disabled=true;notice();
   if(!retry)lastBatch={requestId:crypto.randomUUID(),mode:$('dataset-mode').value,count:Number($('batch-count').value),cohortId:$('cohort-select').value||null};

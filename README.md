@@ -2153,8 +2153,13 @@ An operator runs `node tests/hri/arena-worker.mjs` with `PROMETHEUS_BASE_URL`
 and `PROMETHEUS_ADMIN_TOKEN` for the intended study host. It uses a controlled
 1366 × 768 browser and the shared renderer, retaining real movement receipts.
 Changed provider/model settings block new steps until the frozen settings are
-restored. A lost capture is retained without replaying movement. Scoring,
-review and leaderboards follow in M6B.
+restored. A lost capture is retained without replaying movement. Three separate
+scorecards link points to captured exchanges, with explicit provisional results
+and operator review of ambiguous captured judgments. Optional pseudonymous
+boards compare matching levels/settings and preserve ties. One optional
+exploratory return/re-entry keeps the first configuration and questionnaire
+locked and adds no further private form. See the
+[arena criteria and evidence rules](.doc/papers/hri/ARENA_EXPERIMENTV2.md).
 No questionnaire follows arena feedback.
 
 Private answers and predictions remain separate from agent instructions. A

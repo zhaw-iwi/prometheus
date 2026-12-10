@@ -9,7 +9,8 @@ const metric=()=>({count:0,denominator:0});
 const blank=()=>({invited:0,consented:0,eligible:0,withdrawnOrRevoked:0,unconsented:0,
   firstAgreement:metric(),firstRehearsal:metric(),ready:metric(),unresolved:metric(),technical:metric(),postComplete:metric(),
   primary:{SUCCESS:0,NONFULFILLMENT:0,UNKNOWN:0,denominator:0},background:{},behaviours:{},readinessVersusPrimary:{},
-  effort:[],assistedParticipants:0,linkedTechnicalAttempts:0,questionnaire:{completePairs:0,missingPairs:0},attemptIds:[]});
+  effort:[],assistedParticipants:0,linkedTechnicalAttempts:0,questionnaire:{completePairs:0,missingPairs:0},attemptIds:[],
+  arena:{denominator:0,entered:0,complete:0,incomplete:0,pendingCriteria:0,exploratoryEntries:0,technicalReruns:0,notEntered:{},pairedFirstResults:[]}});
 
 /** Replays participant denominators from versioned, restricted exports. Answer rows are never the analysis unit. */
 export function summarize(dataset){
@@ -32,6 +33,21 @@ export function summarize(dataset){
     if(s.postLockId){assert.ok(s.primaryFreezeId&&s.postLockedAt&&formIds.has(s.postLockId));const freeze=a.records.find(r=>r.id===s.primaryFreezeId);
       assert.ok(Date.parse(freeze.serverRecordedAt)<=Date.parse(s.postLockedAt),'Freeze must precede post');}
     for(const criterion of a.assessment.research.primary.criteria??[])for(const id of criterion.evidenceIds)assert.ok(recordIds.has(id),'Criterion evidence must join a record');
+    const submissions=a.assessment.research.arena??[];
+    const arenaCases=new Map(a.records.filter(r=>r.kind==='ARENA_CASE').map(r=>[r.data.case.id,r.data]));
+    const arenaSteps=new Map(a.records.filter(r=>r.kind==='ARENA_STEP').map(r=>[r.data.stepId,r.data]));
+    for(const [caseId,run] of arenaCases){const steps=[...arenaSteps.values()].filter(s=>s.caseId===caseId).sort((a,b)=>a.stepNumber-b.stepNumber);
+      for(let n=0;n<steps.length;n++){assert.equal(steps[n].stepNumber,n,'Arena steps must have explicit contiguous order');assert.equal(steps[n].entryId,run.entryId);}}
+    for(const r of a.records.filter(r=>r.kind==='ARENA_DELIVERY')){const step=arenaSteps.get(r.data.stepId);assert.ok(step,'Arena delivery must join a committed step');assert.equal(r.data.caseId,step.caseId);assert.equal(r.data.entryId,step.entryId);}
+    assert.ok(submissions.length<=2,'At most one first and one exploratory entry');
+    for(const entry of submissions){assert.equal(entry.primaryFreezeId,s.primaryFreezeId);assert.equal(entry.postLockId,s.postLockId);assert.equal(entry.level,s.scenario);
+      const record=a.records.find(r=>r.kind==='ARENA_ENTRY'&&r.data.entryId===entry.entryId);assert.ok(record,'Entry must join its frozen record');assert.ok(Date.parse(s.postLockedAt)<=Date.parse(record.serverRecordedAt),'Post must precede entry');
+      assert.deepEqual(entry.encounters.map(e=>e.id),['AS_AGREED','MISUNDERSTANDING','CHANGES_COURSE']);
+      for(const e of entry.encounters)for(const id of e.caseIds)assert.equal(arenaCases.get(id)?.entryId,entry.entryId,'Encounter must join its isolated cases');
+      if(entry.ordinal===1)assert.equal(entry.acceptanceId,a.records.find(r=>r.id===s.primaryFreezeId).data.configuration.acceptanceId);
+      else assert.ok(submissions.some(first=>first.ordinal===1&&first.entryId===entry.predecessorId),'Exploratory entry links its first submission');
+      for(const e of entry.encounters)for(const c of e.criteria){for(const id of c.evidenceIds)assert.ok(recordIds.has(id),'Arena criterion evidence must join');if(c.reviewId)assert.ok(recordIds.has(c.reviewId),'Review must join');}
+    }
   }
   assert.ok(versions.size<=1,'Export separate material/challenge/rubric versions');
   for(const a of dataset.attempts)if(a.session.predecessorId){const prior=ids.get(a.session.predecessorId);assert.ok(prior,'Missing replacement predecessor');
@@ -57,6 +73,12 @@ export function summarize(dataset){
     if(consented.some(a=>a.records.some(r=>r.kind==='ASSISTANCE')))level.assistedParticipants++;
     level.linkedTechnicalAttempts+=consented.filter(a=>['TECHNICAL','TIMEOUT'].includes(a.session.finishReason)).length;
     level.questionnaire[latest.assessment.umuxLite.complete?'completePairs':'missingPairs']++;
+    const arena=level.arena,entries=research.arena??[],first=entries.find(e=>e.ordinal===1);arena.denominator++;
+    arena.exploratoryEntries+=entries.filter(e=>e.ordinal>1).length;
+    arena.technicalReruns+=latest.records.filter(r=>r.kind==='ARENA_CASE'&&r.data.case?.runNumber>0).length;
+    if(!first)count(arena.notEntered,!s.postLockId?'POST_NOT_LOCKED':!research.primary.acceptanceId?'NO_ACCEPTED_CONFIGURATION':'OPTIONAL_NO_ENTRY');
+    else {arena.entered++;arena[first.status==='COMPLETE'?'complete':'incomplete']++;arena.pendingCriteria+=first.encounters.reduce((n,e)=>n+e.pending,0);
+      arena.pairedFirstResults.push({attemptId:s.id,entryId:first.entryId,level:s.scenario,encounters:first.encounters.map(e=>({id:e.id,earned:e.earned,available:e.available,pending:e.pending,status:e.status}))});}
   }
   return report;
 }

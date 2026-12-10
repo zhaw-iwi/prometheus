@@ -237,7 +237,7 @@ The replay reports primary preparation, self-rated readiness, coordination
 effort, actual behaviour coverage and questionnaire results separately. It
 retains nonfulfillment and unknown cases, prompt-exposure reports, assistance,
 accepted unused revisions and missing display/render evidence. Arena entry,
-case, step and delivery records now retain frozen source/lock identities and
-simulation provenance. M6B adds scoring, paired encounter replay and exploratory
-entries; results are never inferred from rehearsal or folded into a questionnaire
-score.
+case, step and delivery records retain frozen source/lock identities and
+simulation provenance. [Arena scoring and review](ARENA_EXPERIMENTV2.md) adds
+paired encounter replay, optional rankings and one exploratory entry. Results
+are never inferred from rehearsal or folded into a questionnaire score.

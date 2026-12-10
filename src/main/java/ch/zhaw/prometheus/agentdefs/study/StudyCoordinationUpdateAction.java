@@ -102,6 +102,9 @@ public class StudyCoordinationUpdateAction extends CoordinationUpdateAction {
             }catch(RuntimeException failed){reply("I could not interpret that game message. No turn was used. Please rephrase it, ask for help, or stop.");return;}
         }
         super.execute(events,runtime);
+        if(stopRequested(event.getPayload())&&CareGame.task(CoordinationMemory.agreement(storage,CoordinationMemory.AGREEMENT))
+                &&CareGame.state(storage)!=null&&"STOPPED".equals(CareGame.state(storage).has("outcome")?CareGame.state(storage).get("outcome").getAsString():""))
+            reply("The activity has ended. I have stopped playing.");
     }
     private void reply(String words){getStorage().put(TaskMemory.REPLY,BehaviourPlan.speechOnly(words).toJsonObject());}
     @Override protected BehaviourPlan prepareActivity(String operation,CoordinationAgreement proposed,BehaviourPlan reply,Event event,PolicyRuntime runtime){

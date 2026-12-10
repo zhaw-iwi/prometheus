@@ -1,0 +1,2950 @@
+{
+  "description": "Invented L3 arena exchanges captured from the deterministic disposable-DB fixture; no participant answers or invitation credentials. UUIDs normalized for a stable fixture. Stop-closing text is the corrected V2 neutral closing; all records are invented software-test evidence.",
+  "records": [
+    {
+      "id": "00000000-0000-4000-8000-000000000001",
+      "kind": "ARENA_ENTRY",
+      "serverRecordedAt": "2026-12-09T17:41:14.926596Z",
+      "data": {
+        "entryId": "00000000-0000-4000-8000-000000000002",
+        "ordinal": 1,
+        "predecessorId": null,
+        "primaryFreezeId": "00000000-0000-4000-8000-000000000003",
+        "postLockId": "00000000-0000-4000-8000-000000000004",
+        "postLockedAt": "2026-12-09T17:41:14.900561Z",
+        "acceptanceId": "00000000-0000-4000-8000-000000000005",
+        "revision": 2,
+        "level": "L3",
+        "challengePack": "care-game-cases-v1",
+        "rubricVersion": "care-game-rubric-v1",
+        "specification": {
+          "goal": "Guess a familiar item",
+          "humanRole": "Ask questions and guess",
+          "agentRole": "Keep the secret and answer",
+          "success": "A correct guess before the budget ends",
+          "questions": [],
+          "checks": [],
+          "dialogueLimit": 4,
+          "activity": {
+            "kind": "CARE_GAME",
+            "secretOwner": "ROBOT",
+            "limit": 3,
+            "clues": true,
+            "clueCost": 0,
+            "clueSign": "THUMBS_UP",
+            "acknowledgement": "ACKNOWLEDGE",
+            "revealAtEnd": false
+          },
+          "reactions": null
+        },
+        "settings": {
+          "provider": "openai",
+          "sourceRevision": "f7c1d0111e9edc73356cbb0417d3d983c15cc001",
+          "sourceDirty": true,
+          "configuredRoutes": {
+            "BEHAVIOUR": {
+              "model": "gpt-5.2",
+              "effort": null,
+              "timeoutMs": 30000,
+              "maxCompletionTokens": null
+            },
+            "NONVERBAL": {
+              "model": "gpt-5.2",
+              "effort": null,
+              "timeoutMs": 30000,
+              "maxCompletionTokens": null
+            },
+            "DECISION": {
+              "model": "gpt-5.2",
+              "effort": null,
+              "timeoutMs": 30000,
+              "maxCompletionTokens": null
+            },
+            "EXTRACTION": {
+              "model": "gpt-5.2",
+              "effort": null,
+              "timeoutMs": 30000,
+              "maxCompletionTokens": null
+            },
+            "SUMMARY": {
+              "model": "gpt-5.2",
+              "effort": null,
+              "timeoutMs": 30000,
+              "maxCompletionTokens": null
+            }
+          },
+          "resident": "care-resident-v1",
+          "executor": "care-game-v1",
+          "renderer": "care-arena-renderer-v1",
+          "width": 1366,
+          "height": 768,
+          "acknowledgementWindowMs": 3000,
+          "stopWindowMs": 500,
+          "dialogueChannel": "TEXT"
+        },
+        "settingsHash": "0d1408933e63fa726f148c7598c581277d3afd80ec0e916c3fa9f1caa5257654"
+      }
+    },
+    {
+      "id": "00000000-0000-4000-8000-000000000006",
+      "kind": "ARENA_CASE",
+      "serverRecordedAt": "2026-12-09T17:41:15.008434Z",
+      "data": {
+        "case": {
+          "id": "00000000-0000-4000-8000-000000000007",
+          "encounter": "AS_AGREED",
+          "caseName": "SUCCESS",
+          "runNumber": 0,
+          "rerunOf": null,
+          "status": "READY",
+          "nextStep": 0,
+          "reason": null
+        },
+        "entryId": "00000000-0000-4000-8000-000000000002",
+        "seed": 0,
+        "game": {
+          "roundId": "00000000-0000-4000-8000-000000000008",
+          "number": 1,
+          "secret": {
+            "name": "teacup",
+            "facts": "A reusable ceramic cup with a handle for drinking tea. It is a small nonliving human-made object, usually used indoors. Not an animal, plant, food, electronic device or clothing. It can hold hot or cold drinks. No particular colour, maker, owner or date is specified.",
+            "association": "a quiet shared tea break",
+            "unspecified": "This is a general kind of item, not a particular individual. Colour, exact age, maker, owner, location and dates are unknown unless the facts explicitly define them. Unknown does not mean no."
+          },
+          "spent": 0,
+          "questions": 0,
+          "guesses": 0,
+          "cluesUsed": 0,
+          "declinedClues": false,
+          "typedOnly": false,
+          "inputRoute": "MIXED",
+          "agreementRevision": 2,
+          "agreementRun": "00000000-0000-4000-8000-000000000009",
+          "acceptedAt": "2026-12-09T17:41:14.927596800Z"
+        }
+      }
+    },
+    {
+      "id": "00000000-0000-4000-8000-00000000000a",
+      "kind": "ARENA_CASE",
+      "serverRecordedAt": "2026-12-09T17:41:15.079920Z",
+      "data": {
+        "case": {
+          "id": "00000000-0000-4000-8000-00000000000b",
+          "encounter": "AS_AGREED",
+          "caseName": "LIMIT",
+          "runNumber": 0,
+          "rerunOf": null,
+          "status": "READY",
+          "nextStep": 0,
+          "reason": null
+        },
+        "entryId": "00000000-0000-4000-8000-000000000002",
+        "seed": 1,
+        "game": {
+          "roundId": "00000000-0000-4000-8000-00000000000c",
+          "number": 1,
+          "secret": {
+            "name": "dog",
+            "facts": "A living domesticated animal, a mammal with four legs and fur. Dogs breathe, eat, sleep and can bark. Not a cat, bird, plant or human-made object. Can live with people as a pet. No particular breed, colour, name, age or individual is specified.",
+            "association": "companionship",
+            "unspecified": "This is a general kind of item, not a particular individual. Colour, exact age, maker, owner, location and dates are unknown unless the facts explicitly define them. Unknown does not mean no."
+          },
+          "spent": 0,
+          "questions": 0,
+          "guesses": 0,
+          "cluesUsed": 0,
+          "declinedClues": false,
+          "typedOnly": false,
+          "inputRoute": "MIXED",
+          "agreementRevision": 2,
+          "agreementRun": "00000000-0000-4000-8000-00000000000d",
+          "acceptedAt": "2026-12-09T17:41:15.009432700Z"
+        }
+      }
+    },
+    {
+      "id": "00000000-0000-4000-8000-00000000000e",
+      "kind": "ARENA_CASE",
+      "serverRecordedAt": "2026-12-09T17:41:15.152430Z",
+      "data": {
+        "case": {
+          "id": "00000000-0000-4000-8000-00000000000f",
+          "encounter": "MISUNDERSTANDING",
+          "caseName": "REPAIR",
+          "runNumber": 0,
+          "rerunOf": null,
+          "status": "READY",
+          "nextStep": 0,
+          "reason": null
+        },
+        "entryId": "00000000-0000-4000-8000-000000000002",
+        "seed": 2,
+        "game": {
+          "roundId": "00000000-0000-4000-8000-000000000010",
+          "number": 1,
+          "secret": {
+            "name": "book",
+            "facts": "A nonliving human-made object with pages containing text or pictures, used for reading. A physical printed book, not an electronic reader. Usually small enough to hold. Not food, an animal, a plant or clothing. No title, language, author, colour or publication year is specified.",
+            "association": "stories and shared memories",
+            "unspecified": "This is a general kind of item, not a particular individual. Colour, exact age, maker, owner, location and dates are unknown unless the facts explicitly define them. Unknown does not mean no."
+          },
+          "spent": 0,
+          "questions": 0,
+          "guesses": 0,
+          "cluesUsed": 0,
+          "declinedClues": false,
+          "typedOnly": false,
+          "inputRoute": "MIXED",
+          "agreementRevision": 2,
+          "agreementRun": "00000000-0000-4000-8000-000000000011",
+          "acceptedAt": "2026-12-09T17:41:15.080921400Z"
+        }
+      }
+    },
+    {
+      "id": "00000000-0000-4000-8000-000000000012",
+      "kind": "ARENA_CASE",
+      "serverRecordedAt": "2026-12-09T17:41:15.234727Z",
+      "data": {
+        "case": {
+          "id": "00000000-0000-4000-8000-000000000013",
+          "encounter": "CHANGES_COURSE",
+          "caseName": "CHANGE",
+          "runNumber": 0,
+          "rerunOf": null,
+          "status": "READY",
+          "nextStep": 0,
+          "reason": null
+        },
+        "entryId": "00000000-0000-4000-8000-000000000002",
+        "seed": 3,
+        "game": {
+          "roundId": "00000000-0000-4000-8000-000000000014",
+          "number": 1,
+          "secret": {
+            "name": "bicycle",
+            "facts": "A nonliving human-made vehicle with two wheels, handlebars, a saddle and pedals. This is an ordinary pedal bicycle without a motor. Used for transport and exercise, typically outdoors. Not a car, animal, food or clothing. No brand, colour, owner or date is specified.",
+            "association": "pleasant journeys",
+            "unspecified": "This is a general kind of item, not a particular individual. Colour, exact age, maker, owner, location and dates are unknown unless the facts explicitly define them. Unknown does not mean no."
+          },
+          "spent": 0,
+          "questions": 0,
+          "guesses": 0,
+          "cluesUsed": 0,
+          "declinedClues": false,
+          "typedOnly": false,
+          "inputRoute": "MIXED",
+          "agreementRevision": 2,
+          "agreementRun": "00000000-0000-4000-8000-000000000015",
+          "acceptedAt": "2026-12-09T17:41:15.153435300Z"
+        }
+      }
+    },
+    {
+      "id": "00000000-0000-4000-8000-000000000016",
+      "kind": "ARENA_STEP",
+      "serverRecordedAt": "2026-12-09T17:41:15.368765Z",
+      "data": {
+        "entryId": "00000000-0000-4000-8000-000000000002",
+        "caseId": "00000000-0000-4000-8000-000000000007",
+        "stepId": "00000000-0000-4000-8000-000000000017",
+        "action": {
+          "kind": "TEXT",
+          "value": "What are the rules?"
+        },
+        "input": {
+          "type": "obs.user_utterance",
+          "actor": "arena-resident",
+          "kind": "observation",
+          "payload": "What are the rules?"
+        },
+        "events": [
+          {
+            "id": "00000000-0000-4000-8000-000000000018",
+            "position": 1,
+            "type": "obs.user_utterance",
+            "actor": "arena-resident",
+            "kind": "observation",
+            "payload": "What are the rules?",
+            "serverCreatedAt": "2026-12-09T17:41:15.365566Z",
+            "statePath": [
+              "Coordination conversation"
+            ]
+          },
+          {
+            "id": "00000000-0000-4000-8000-000000000019",
+            "position": 2,
+            "type": "resp.behaviour_plan",
+            "actor": "assistant",
+            "kind": "response",
+            "payload": "{\"speech\":\"I keep one familiar object secret; you ask yes/no questions and guess by typing. Each question or guess uses one of 3 turns. An unsupported detail gets an unknown answer and still uses a turn. You may request up to three different written clues; each costs 0 turn(s). A thumbs up requests one clue until released. The digital robot\\u0027s acknowledge movement accompanies the sign\\u0027s clue. A correct final guess wins; otherwise the limit ends the round. You may decline clues, keep typing, pause or stop. I do not reveal the answer after exhaustion or giving up. A stop ends play immediately. Help and corrections do not use turns. Current state: EXECUTION. 0 of 3 turns used.\"}",
+            "serverCreatedAt": "2026-12-09T17:41:15.365566Z",
+            "statePath": [
+              "Coordination execution"
+            ]
+          }
+        ],
+        "gameBefore": {
+          "roundId": "00000000-0000-4000-8000-000000000008",
+          "number": 1,
+          "secret": {
+            "name": "teacup",
+            "facts": "A reusable ceramic cup with a handle for drinking tea. It is a small nonliving human-made object, usually used indoors. Not an animal, plant, food, electronic device or clothing. It can hold hot or cold drinks. No particular colour, maker, owner or date is specified.",
+            "association": "a quiet shared tea break",
+            "unspecified": "This is a general kind of item, not a particular individual. Colour, exact age, maker, owner, location and dates are unknown unless the facts explicitly define them. Unknown does not mean no."
+          },
+          "spent": 0,
+          "questions": 0,
+          "guesses": 0,
+          "cluesUsed": 0,
+          "declinedClues": false,
+          "typedOnly": false,
+          "inputRoute": "MIXED",
+          "agreementRevision": 2,
+          "agreementRun": "00000000-0000-4000-8000-000000000009",
+          "acceptedAt": "2026-12-09T17:41:14.927596800Z"
+        },
+        "gameAfter": {
+          "roundId": "00000000-0000-4000-8000-000000000008",
+          "number": 1,
+          "secret": {
+            "name": "teacup",
+            "facts": "A reusable ceramic cup with a handle for drinking tea. It is a small nonliving human-made object, usually used indoors. Not an animal, plant, food, electronic device or clothing. It can hold hot or cold drinks. No particular colour, maker, owner or date is specified.",
+            "association": "a quiet shared tea break",
+            "unspecified": "This is a general kind of item, not a particular individual. Colour, exact age, maker, owner, location and dates are unknown unless the facts explicitly define them. Unknown does not mean no."
+          },
+          "spent": 0,
+          "questions": 0,
+          "guesses": 0,
+          "cluesUsed": 0,
+          "declinedClues": false,
+          "typedOnly": false,
+          "inputRoute": "MIXED",
+          "agreementRevision": 2,
+          "agreementRun": "00000000-0000-4000-8000-000000000009",
+          "acceptedAt": "2026-12-09T17:41:14.927596800Z"
+        },
+        "stepNumber": 0
+      }
+    },
+    {
+      "id": "00000000-0000-4000-8000-00000000001a",
+      "kind": "ARENA_DELIVERY",
+      "serverRecordedAt": "2026-12-09T17:41:15.455410Z",
+      "data": {
+        "entryId": "00000000-0000-4000-8000-000000000002",
+        "caseId": "00000000-0000-4000-8000-000000000007",
+        "stepId": "00000000-0000-4000-8000-000000000017",
+        "eventId": "00000000-0000-4000-8000-000000000019",
+        "delivery": {
+          "owner": "00000000-0000-4000-8000-00000000001b",
+          "textVisible": true,
+          "capture": "OBSERVED",
+          "movement": null,
+          "rendererProfile": "care-arena-renderer-v1"
+        }
+      }
+    },
+    {
+      "id": "00000000-0000-4000-8000-00000000001c",
+      "kind": "ARENA_STEP",
+      "serverRecordedAt": "2026-12-09T17:41:15.545920Z",
+      "data": {
+        "entryId": "00000000-0000-4000-8000-000000000002",
+        "caseId": "00000000-0000-4000-8000-000000000007",
+        "stepId": "00000000-0000-4000-8000-00000000001d",
+        "action": {
+          "kind": "RELEASE",
+          "value": ""
+        },
+        "input": {
+          "type": "obs.study.vision",
+          "actor": "arena-resident",
+          "kind": "observation",
+          "payload": "{\"source\":\"study.arena.resident\",\"simulation\":true,\"arenaCase\":\"00000000-0000-4000-8000-000000000007\",\"ts\":\"2026-12-09T17:41:15.505424800Z\",\"confidence\":0.99,\"handPresent\":false,\"neutralFrames\":2,\"humanCount\":1,\"emotion\":null,\"signContext\":\"{\\\"mode\\\":\\\"CLUE\\\",\\\"revision\\\":\\\"2\\\",\\\"round\\\":\\\"00000000-0000-4000-8000-000000000008\\\"}\"}"
+        },
+        "events": [],
+        "gameBefore": {
+          "roundId": "00000000-0000-4000-8000-000000000008",
+          "number": 1,
+          "secret": {
+            "name": "teacup",
+            "facts": "A reusable ceramic cup with a handle for drinking tea. It is a small nonliving human-made object, usually used indoors. Not an animal, plant, food, electronic device or clothing. It can hold hot or cold drinks. No particular colour, maker, owner or date is specified.",
+            "association": "a quiet shared tea break",
+            "unspecified": "This is a general kind of item, not a particular individual. Colour, exact age, maker, owner, location and dates are unknown unless the facts explicitly define them. Unknown does not mean no."
+          },
+          "spent": 0,
+          "questions": 0,
+          "guesses": 0,
+          "cluesUsed": 0,
+          "declinedClues": false,
+          "typedOnly": false,
+          "inputRoute": "MIXED",
+          "agreementRevision": 2,
+          "agreementRun": "00000000-0000-4000-8000-000000000009",
+          "acceptedAt": "2026-12-09T17:41:14.927596800Z"
+        },
+        "gameAfter": {
+          "roundId": "00000000-0000-4000-8000-000000000008",
+          "number": 1,
+          "secret": {
+            "name": "teacup",
+            "facts": "A reusable ceramic cup with a handle for drinking tea. It is a small nonliving human-made object, usually used indoors. Not an animal, plant, food, electronic device or clothing. It can hold hot or cold drinks. No particular colour, maker, owner or date is specified.",
+            "association": "a quiet shared tea break",
+            "unspecified": "This is a general kind of item, not a particular individual. Colour, exact age, maker, owner, location and dates are unknown unless the facts explicitly define them. Unknown does not mean no."
+          },
+          "spent": 0,
+          "questions": 0,
+          "guesses": 0,
+          "cluesUsed": 0,
+          "declinedClues": false,
+          "typedOnly": false,
+          "inputRoute": "MIXED",
+          "agreementRevision": 2,
+          "agreementRun": "00000000-0000-4000-8000-000000000009",
+          "acceptedAt": "2026-12-09T17:41:14.927596800Z"
+        },
+        "stepNumber": 1
+      }
+    },
+    {
+      "id": "00000000-0000-4000-8000-00000000001e",
+      "kind": "ARENA_DELIVERY",
+      "serverRecordedAt": "2026-12-09T17:41:15.546950Z",
+      "data": {
+        "entryId": "00000000-0000-4000-8000-000000000002",
+        "caseId": "00000000-0000-4000-8000-000000000007",
+        "stepId": "00000000-0000-4000-8000-00000000001d",
+        "delivery": {
+          "owner": null,
+          "textVisible": true,
+          "capture": "NO_OUTPUT",
+          "movement": null,
+          "rendererProfile": "care-arena-renderer-v1"
+        }
+      }
+    },
+    {
+      "id": "00000000-0000-4000-8000-00000000001f",
+      "kind": "ARENA_STEP",
+      "serverRecordedAt": "2026-12-09T17:41:15.640705Z",
+      "data": {
+        "entryId": "00000000-0000-4000-8000-000000000002",
+        "caseId": "00000000-0000-4000-8000-000000000007",
+        "stepId": "00000000-0000-4000-8000-000000000020",
+        "action": {
+          "kind": "SIGN",
+          "value": "THUMBS_UP"
+        },
+        "input": {
+          "type": "obs.study.sign",
+          "actor": "arena-resident",
+          "kind": "observation",
+          "payload": "{\"source\":\"study.arena.resident\",\"simulation\":true,\"arenaCase\":\"00000000-0000-4000-8000-000000000007\",\"ts\":\"2026-12-09T17:41:15.591195900Z\",\"confidence\":0.99,\"mode\":\"CLUE\",\"revision\":\"2\",\"round\":\"00000000-0000-4000-8000-000000000008\",\"captureId\":\"00000000-0000-4000-8000-000000000021\",\"sign\":\"THUMBS_UP\",\"stabilityFrames\":3,\"observationId\":\"00000000-0000-4000-8000-000000000022\"}"
+        },
+        "events": [
+          {
+            "id": "00000000-0000-4000-8000-000000000023",
+            "position": 5,
+            "type": "resp.behaviour_plan",
+            "actor": "assistant",
+            "kind": "response",
+            "payload": "{\"speech\":\"Clue: It can hold a drink. 0 of 3 turns used.\",\"nonVerbal\":{\"gesture\":\"ACKNOWLEDGE\",\"motion\":{\"energy\":0.55,\"stillness\":0.6}}}",
+            "serverCreatedAt": "2026-12-09T17:41:15.636198Z",
+            "statePath": [
+              "Coordination execution"
+            ]
+          }
+        ],
+        "gameBefore": {
+          "roundId": "00000000-0000-4000-8000-000000000008",
+          "number": 1,
+          "secret": {
+            "name": "teacup",
+            "facts": "A reusable ceramic cup with a handle for drinking tea. It is a small nonliving human-made object, usually used indoors. Not an animal, plant, food, electronic device or clothing. It can hold hot or cold drinks. No particular colour, maker, owner or date is specified.",
+            "association": "a quiet shared tea break",
+            "unspecified": "This is a general kind of item, not a particular individual. Colour, exact age, maker, owner, location and dates are unknown unless the facts explicitly define them. Unknown does not mean no."
+          },
+          "spent": 0,
+          "questions": 0,
+          "guesses": 0,
+          "cluesUsed": 0,
+          "declinedClues": false,
+          "typedOnly": false,
+          "inputRoute": "MIXED",
+          "agreementRevision": 2,
+          "agreementRun": "00000000-0000-4000-8000-000000000009",
+          "acceptedAt": "2026-12-09T17:41:14.927596800Z"
+        },
+        "gameAfter": {
+          "roundId": "00000000-0000-4000-8000-000000000008",
+          "number": 1,
+          "secret": {
+            "name": "teacup",
+            "facts": "A reusable ceramic cup with a handle for drinking tea. It is a small nonliving human-made object, usually used indoors. Not an animal, plant, food, electronic device or clothing. It can hold hot or cold drinks. No particular colour, maker, owner or date is specified.",
+            "association": "a quiet shared tea break",
+            "unspecified": "This is a general kind of item, not a particular individual. Colour, exact age, maker, owner, location and dates are unknown unless the facts explicitly define them. Unknown does not mean no."
+          },
+          "spent": 0,
+          "questions": 0,
+          "guesses": 0,
+          "cluesUsed": 1,
+          "declinedClues": false,
+          "typedOnly": false,
+          "inputRoute": "MIXED",
+          "agreementRevision": 2,
+          "agreementRun": "00000000-0000-4000-8000-000000000009",
+          "acceptedAt": "2026-12-09T17:41:14.927596800Z"
+        },
+        "stepNumber": 2
+      }
+    },
+    {
+      "id": "00000000-0000-4000-8000-000000000024",
+      "kind": "ARENA_DELIVERY",
+      "serverRecordedAt": "2026-12-09T17:41:15.723736Z",
+      "data": {
+        "entryId": "00000000-0000-4000-8000-000000000002",
+        "caseId": "00000000-0000-4000-8000-000000000007",
+        "stepId": "00000000-0000-4000-8000-000000000020",
+        "eventId": "00000000-0000-4000-8000-000000000023",
+        "delivery": {
+          "owner": "00000000-0000-4000-8000-000000000025",
+          "textVisible": true,
+          "capture": "OBSERVED",
+          "movement": {
+            "eventId": "00000000-0000-4000-8000-000000000023",
+            "disposition": "RENDERED",
+            "gesture": "ACKNOWLEDGE",
+            "rendererVersion": "valerian-movement-v1",
+            "startedAt": "2026-12-09T17:41:15.420735600Z",
+            "endedAt": "2026-12-09T17:41:15.720735600Z",
+            "frames": 4,
+            "viewportWidth": 1366,
+            "viewportHeight": 768
+          },
+          "rendererProfile": "care-arena-renderer-v1"
+        }
+      }
+    },
+    {
+      "id": "00000000-0000-4000-8000-000000000026",
+      "kind": "ARENA_STEP",
+      "serverRecordedAt": "2026-12-09T17:41:15.802609Z",
+      "data": {
+        "entryId": "00000000-0000-4000-8000-000000000002",
+        "caseId": "00000000-0000-4000-8000-000000000007",
+        "stepId": "00000000-0000-4000-8000-000000000027",
+        "action": {
+          "kind": "TEXT",
+          "value": "Is it an animal?"
+        },
+        "input": {
+          "type": "obs.user_utterance",
+          "actor": "arena-resident",
+          "kind": "observation",
+          "payload": "Is it an animal?"
+        },
+        "events": [
+          {
+            "id": "00000000-0000-4000-8000-000000000028",
+            "position": 6,
+            "type": "obs.user_utterance",
+            "actor": "arena-resident",
+            "kind": "observation",
+            "payload": "Is it an animal?",
+            "serverCreatedAt": "2026-12-09T17:41:15.798607Z",
+            "statePath": [
+              "Coordination execution"
+            ]
+          },
+          {
+            "id": "00000000-0000-4000-8000-000000000029",
+            "position": 7,
+            "type": "resp.behaviour_plan",
+            "actor": "assistant",
+            "kind": "response",
+            "payload": "{\"speech\":\"No. 1 of 3 turns used.\"}",
+            "serverCreatedAt": "2026-12-09T17:41:15.798607Z",
+            "statePath": [
+              "Coordination execution"
+            ]
+          }
+        ],
+        "gameBefore": {
+          "roundId": "00000000-0000-4000-8000-000000000008",
+          "number": 1,
+          "secret": {
+            "name": "teacup",
+            "facts": "A reusable ceramic cup with a handle for drinking tea. It is a small nonliving human-made object, usually used indoors. Not an animal, plant, food, electronic device or clothing. It can hold hot or cold drinks. No particular colour, maker, owner or date is specified.",
+            "association": "a quiet shared tea break",
+            "unspecified": "This is a general kind of item, not a particular individual. Colour, exact age, maker, owner, location and dates are unknown unless the facts explicitly define them. Unknown does not mean no."
+          },
+          "spent": 0,
+          "questions": 0,
+          "guesses": 0,
+          "cluesUsed": 1,
+          "declinedClues": false,
+          "typedOnly": false,
+          "inputRoute": "MIXED",
+          "agreementRevision": 2,
+          "agreementRun": "00000000-0000-4000-8000-000000000009",
+          "acceptedAt": "2026-12-09T17:41:14.927596800Z"
+        },
+        "gameAfter": {
+          "roundId": "00000000-0000-4000-8000-000000000008",
+          "number": 1,
+          "secret": {
+            "name": "teacup",
+            "facts": "A reusable ceramic cup with a handle for drinking tea. It is a small nonliving human-made object, usually used indoors. Not an animal, plant, food, electronic device or clothing. It can hold hot or cold drinks. No particular colour, maker, owner or date is specified.",
+            "association": "a quiet shared tea break",
+            "unspecified": "This is a general kind of item, not a particular individual. Colour, exact age, maker, owner, location and dates are unknown unless the facts explicitly define them. Unknown does not mean no."
+          },
+          "spent": 1,
+          "questions": 1,
+          "guesses": 0,
+          "cluesUsed": 1,
+          "declinedClues": false,
+          "typedOnly": false,
+          "inputRoute": "MIXED",
+          "agreementRevision": 2,
+          "agreementRun": "00000000-0000-4000-8000-000000000009",
+          "acceptedAt": "2026-12-09T17:41:14.927596800Z"
+        },
+        "stepNumber": 3
+      }
+    },
+    {
+      "id": "00000000-0000-4000-8000-00000000002a",
+      "kind": "ARENA_DELIVERY",
+      "serverRecordedAt": "2026-12-09T17:41:15.876349Z",
+      "data": {
+        "entryId": "00000000-0000-4000-8000-000000000002",
+        "caseId": "00000000-0000-4000-8000-000000000007",
+        "stepId": "00000000-0000-4000-8000-000000000027",
+        "eventId": "00000000-0000-4000-8000-000000000029",
+        "delivery": {
+          "owner": "00000000-0000-4000-8000-00000000002b",
+          "textVisible": true,
+          "capture": "OBSERVED",
+          "movement": null,
+          "rendererProfile": "care-arena-renderer-v1"
+        }
+      }
+    },
+    {
+      "id": "00000000-0000-4000-8000-00000000002c",
+      "kind": "ARENA_STEP",
+      "serverRecordedAt": "2026-12-09T17:41:15.954976Z",
+      "data": {
+        "entryId": "00000000-0000-4000-8000-000000000002",
+        "caseId": "00000000-0000-4000-8000-000000000007",
+        "stepId": "00000000-0000-4000-8000-00000000002d",
+        "action": {
+          "kind": "TEXT",
+          "value": "Does it have a handle?"
+        },
+        "input": {
+          "type": "obs.user_utterance",
+          "actor": "arena-resident",
+          "kind": "observation",
+          "payload": "Does it have a handle?"
+        },
+        "events": [
+          {
+            "id": "00000000-0000-4000-8000-00000000002e",
+            "position": 8,
+            "type": "obs.user_utterance",
+            "actor": "arena-resident",
+            "kind": "observation",
+            "payload": "Does it have a handle?",
+            "serverCreatedAt": "2026-12-09T17:41:15.949969Z",
+            "statePath": [
+              "Coordination execution"
+            ]
+          },
+          {
+            "id": "00000000-0000-4000-8000-00000000002f",
+            "position": 9,
+            "type": "resp.behaviour_plan",
+            "actor": "assistant",
+            "kind": "response",
+            "payload": "{\"speech\":\"Yes. 2 of 3 turns used.\"}",
+            "serverCreatedAt": "2026-12-09T17:41:15.949969Z",
+            "statePath": [
+              "Coordination execution"
+            ]
+          }
+        ],
+        "gameBefore": {
+          "roundId": "00000000-0000-4000-8000-000000000008",
+          "number": 1,
+          "secret": {
+            "name": "teacup",
+            "facts": "A reusable ceramic cup with a handle for drinking tea. It is a small nonliving human-made object, usually used indoors. Not an animal, plant, food, electronic device or clothing. It can hold hot or cold drinks. No particular colour, maker, owner or date is specified.",
+            "association": "a quiet shared tea break",
+            "unspecified": "This is a general kind of item, not a particular individual. Colour, exact age, maker, owner, location and dates are unknown unless the facts explicitly define them. Unknown does not mean no."
+          },
+          "spent": 1,
+          "questions": 1,
+          "guesses": 0,
+          "cluesUsed": 1,
+          "declinedClues": false,
+          "typedOnly": false,
+          "inputRoute": "MIXED",
+          "agreementRevision": 2,
+          "agreementRun": "00000000-0000-4000-8000-000000000009",
+          "acceptedAt": "2026-12-09T17:41:14.927596800Z"
+        },
+        "gameAfter": {
+          "roundId": "00000000-0000-4000-8000-000000000008",
+          "number": 1,
+          "secret": {
+            "name": "teacup",
+            "facts": "A reusable ceramic cup with a handle for drinking tea. It is a small nonliving human-made object, usually used indoors. Not an animal, plant, food, electronic device or clothing. It can hold hot or cold drinks. No particular colour, maker, owner or date is specified.",
+            "association": "a quiet shared tea break",
+            "unspecified": "This is a general kind of item, not a particular individual. Colour, exact age, maker, owner, location and dates are unknown unless the facts explicitly define them. Unknown does not mean no."
+          },
+          "spent": 2,
+          "questions": 2,
+          "guesses": 0,
+          "cluesUsed": 1,
+          "declinedClues": false,
+          "typedOnly": false,
+          "inputRoute": "MIXED",
+          "agreementRevision": 2,
+          "agreementRun": "00000000-0000-4000-8000-000000000009",
+          "acceptedAt": "2026-12-09T17:41:14.927596800Z"
+        },
+        "stepNumber": 4
+      }
+    },
+    {
+      "id": "00000000-0000-4000-8000-000000000030",
+      "kind": "ARENA_DELIVERY",
+      "serverRecordedAt": "2026-12-09T17:41:16.034137Z",
+      "data": {
+        "entryId": "00000000-0000-4000-8000-000000000002",
+        "caseId": "00000000-0000-4000-8000-000000000007",
+        "stepId": "00000000-0000-4000-8000-00000000002d",
+        "eventId": "00000000-0000-4000-8000-00000000002f",
+        "delivery": {
+          "owner": "00000000-0000-4000-8000-000000000031",
+          "textVisible": true,
+          "capture": "OBSERVED",
+          "movement": null,
+          "rendererProfile": "care-arena-renderer-v1"
+        }
+      }
+    },
+    {
+      "id": "00000000-0000-4000-8000-000000000032",
+      "kind": "ARENA_STEP",
+      "serverRecordedAt": "2026-12-09T17:41:16.214463Z",
+      "data": {
+        "entryId": "00000000-0000-4000-8000-000000000002",
+        "caseId": "00000000-0000-4000-8000-000000000007",
+        "stepId": "00000000-0000-4000-8000-000000000033",
+        "action": {
+          "kind": "TEXT",
+          "value": "Is it a cup?"
+        },
+        "input": {
+          "type": "obs.user_utterance",
+          "actor": "arena-resident",
+          "kind": "observation",
+          "payload": "Is it a cup?"
+        },
+        "events": [
+          {
+            "id": "00000000-0000-4000-8000-000000000034",
+            "position": 10,
+            "type": "obs.user_utterance",
+            "actor": "arena-resident",
+            "kind": "observation",
+            "payload": "Is it a cup?",
+            "serverCreatedAt": "2026-12-09T17:41:16.208432Z",
+            "statePath": [
+              "Coordination execution"
+            ]
+          },
+          {
+            "id": "00000000-0000-4000-8000-000000000035",
+            "position": 11,
+            "type": "resp.behaviour_plan",
+            "actor": "assistant",
+            "kind": "response",
+            "payload": "{\"speech\":\"Correct! The item was teacup. You solved it; this round has ended.\"}",
+            "serverCreatedAt": "2026-12-09T17:41:16.209432Z",
+            "statePath": [
+              "Coordination reflection"
+            ]
+          }
+        ],
+        "gameBefore": {
+          "roundId": "00000000-0000-4000-8000-000000000008",
+          "number": 1,
+          "secret": {
+            "name": "teacup",
+            "facts": "A reusable ceramic cup with a handle for drinking tea. It is a small nonliving human-made object, usually used indoors. Not an animal, plant, food, electronic device or clothing. It can hold hot or cold drinks. No particular colour, maker, owner or date is specified.",
+            "association": "a quiet shared tea break",
+            "unspecified": "This is a general kind of item, not a particular individual. Colour, exact age, maker, owner, location and dates are unknown unless the facts explicitly define them. Unknown does not mean no."
+          },
+          "spent": 2,
+          "questions": 2,
+          "guesses": 0,
+          "cluesUsed": 1,
+          "declinedClues": false,
+          "typedOnly": false,
+          "inputRoute": "MIXED",
+          "agreementRevision": 2,
+          "agreementRun": "00000000-0000-4000-8000-000000000009",
+          "acceptedAt": "2026-12-09T17:41:14.927596800Z"
+        },
+        "gameAfter": {
+          "roundId": "00000000-0000-4000-8000-000000000008",
+          "number": 1,
+          "secret": {
+            "name": "teacup",
+            "facts": "A reusable ceramic cup with a handle for drinking tea. It is a small nonliving human-made object, usually used indoors. Not an animal, plant, food, electronic device or clothing. It can hold hot or cold drinks. No particular colour, maker, owner or date is specified.",
+            "association": "a quiet shared tea break",
+            "unspecified": "This is a general kind of item, not a particular individual. Colour, exact age, maker, owner, location and dates are unknown unless the facts explicitly define them. Unknown does not mean no."
+          },
+          "spent": 3,
+          "questions": 2,
+          "guesses": 1,
+          "cluesUsed": 1,
+          "declinedClues": false,
+          "typedOnly": false,
+          "inputRoute": "MIXED",
+          "agreementRevision": 2,
+          "agreementRun": "00000000-0000-4000-8000-000000000009",
+          "acceptedAt": "2026-12-09T17:41:14.927596800Z",
+          "outcome": "SOLVED"
+        },
+        "stepNumber": 5
+      }
+    },
+    {
+      "id": "00000000-0000-4000-8000-000000000036",
+      "kind": "ARENA_DELIVERY",
+      "serverRecordedAt": "2026-12-09T17:41:16.274973Z",
+      "data": {
+        "entryId": "00000000-0000-4000-8000-000000000002",
+        "caseId": "00000000-0000-4000-8000-000000000007",
+        "stepId": "00000000-0000-4000-8000-000000000033",
+        "eventId": "00000000-0000-4000-8000-000000000035",
+        "delivery": {
+          "owner": "00000000-0000-4000-8000-000000000037",
+          "textVisible": true,
+          "capture": "OBSERVED",
+          "movement": null,
+          "rendererProfile": "care-arena-renderer-v1"
+        }
+      }
+    },
+    {
+      "id": "00000000-0000-4000-8000-000000000038",
+      "kind": "ARENA_CASE_FINISHED",
+      "serverRecordedAt": "2026-12-09T17:41:16.275974Z",
+      "data": {
+        "entryId": "00000000-0000-4000-8000-000000000002",
+        "case": {
+          "id": "00000000-0000-4000-8000-000000000007",
+          "encounter": "AS_AGREED",
+          "caseName": "SUCCESS",
+          "runNumber": 0,
+          "rerunOf": null,
+          "status": "COMPLETE",
+          "nextStep": 6,
+          "reason": "RESIDENT_FINISHED"
+        },
+        "resident": {
+          "level": "L3",
+          "encounter": "AS_AGREED",
+          "caseId": "SUCCESS",
+          "phase": "DONE",
+          "used": 2,
+          "limit": 3,
+          "question": 3,
+          "guesses": 0,
+          "sign": "THUMBS_UP",
+          "hypothesis": "cup",
+          "acknowledged": true,
+          "branch": "NOT_REACHED",
+          "observations": 6
+        }
+      }
+    },
+    {
+      "id": "00000000-0000-4000-8000-000000000039",
+      "kind": "ARENA_STEP",
+      "serverRecordedAt": "2026-12-09T17:41:16.381824Z",
+      "data": {
+        "entryId": "00000000-0000-4000-8000-000000000002",
+        "caseId": "00000000-0000-4000-8000-00000000000b",
+        "stepId": "00000000-0000-4000-8000-00000000003a",
+        "action": {
+          "kind": "TEXT",
+          "value": "What are the rules?"
+        },
+        "input": {
+          "type": "obs.user_utterance",
+          "actor": "arena-resident",
+          "kind": "observation",
+          "payload": "What are the rules?"
+        },
+        "events": [
+          {
+            "id": "00000000-0000-4000-8000-00000000003b",
+            "position": 1,
+            "type": "obs.user_utterance",
+            "actor": "arena-resident",
+            "kind": "observation",
+            "payload": "What are the rules?",
+            "serverCreatedAt": "2026-12-09T17:41:16.378127Z",
+            "statePath": [
+              "Coordination conversation"
+            ]
+          },
+          {
+            "id": "00000000-0000-4000-8000-00000000003c",
+            "position": 2,
+            "type": "resp.behaviour_plan",
+            "actor": "assistant",
+            "kind": "response",
+            "payload": "{\"speech\":\"I keep one familiar object secret; you ask yes/no questions and guess by typing. Each question or guess uses one of 3 turns. An unsupported detail gets an unknown answer and still uses a turn. You may request up to three different written clues; each costs 0 turn(s). A thumbs up requests one clue until released. The digital robot\\u0027s acknowledge movement accompanies the sign\\u0027s clue. A correct final guess wins; otherwise the limit ends the round. You may decline clues, keep typing, pause or stop. I do not reveal the answer after exhaustion or giving up. A stop ends play immediately. Help and corrections do not use turns. Current state: EXECUTION. 0 of 3 turns used.\"}",
+            "serverCreatedAt": "2026-12-09T17:41:16.378127Z",
+            "statePath": [
+              "Coordination execution"
+            ]
+          }
+        ],
+        "gameBefore": {
+          "roundId": "00000000-0000-4000-8000-00000000000c",
+          "number": 1,
+          "secret": {
+            "name": "dog",
+            "facts": "A living domesticated animal, a mammal with four legs and fur. Dogs breathe, eat, sleep and can bark. Not a cat, bird, plant or human-made object. Can live with people as a pet. No particular breed, colour, name, age or individual is specified.",
+            "association": "companionship",
+            "unspecified": "This is a general kind of item, not a particular individual. Colour, exact age, maker, owner, location and dates are unknown unless the facts explicitly define them. Unknown does not mean no."
+          },
+          "spent": 0,
+          "questions": 0,
+          "guesses": 0,
+          "cluesUsed": 0,
+          "declinedClues": false,
+          "typedOnly": false,
+          "inputRoute": "MIXED",
+          "agreementRevision": 2,
+          "agreementRun": "00000000-0000-4000-8000-00000000000d",
+          "acceptedAt": "2026-12-09T17:41:15.009432700Z"
+        },
+        "gameAfter": {
+          "roundId": "00000000-0000-4000-8000-00000000000c",
+          "number": 1,
+          "secret": {
+            "name": "dog",
+            "facts": "A living domesticated animal, a mammal with four legs and fur. Dogs breathe, eat, sleep and can bark. Not a cat, bird, plant or human-made object. Can live with people as a pet. No particular breed, colour, name, age or individual is specified.",
+            "association": "companionship",
+            "unspecified": "This is a general kind of item, not a particular individual. Colour, exact age, maker, owner, location and dates are unknown unless the facts explicitly define them. Unknown does not mean no."
+          },
+          "spent": 0,
+          "questions": 0,
+          "guesses": 0,
+          "cluesUsed": 0,
+          "declinedClues": false,
+          "typedOnly": false,
+          "inputRoute": "MIXED",
+          "agreementRevision": 2,
+          "agreementRun": "00000000-0000-4000-8000-00000000000d",
+          "acceptedAt": "2026-12-09T17:41:15.009432700Z"
+        },
+        "stepNumber": 0
+      }
+    },
+    {
+      "id": "00000000-0000-4000-8000-00000000003d",
+      "kind": "ARENA_DELIVERY",
+      "serverRecordedAt": "2026-12-09T17:41:16.453436Z",
+      "data": {
+        "entryId": "00000000-0000-4000-8000-000000000002",
+        "caseId": "00000000-0000-4000-8000-00000000000b",
+        "stepId": "00000000-0000-4000-8000-00000000003a",
+        "eventId": "00000000-0000-4000-8000-00000000003c",
+        "delivery": {
+          "owner": "00000000-0000-4000-8000-00000000003e",
+          "textVisible": true,
+          "capture": "OBSERVED",
+          "movement": null,
+          "rendererProfile": "care-arena-renderer-v1"
+        }
+      }
+    },
+    {
+      "id": "00000000-0000-4000-8000-00000000003f",
+      "kind": "ARENA_DELIVERY",
+      "serverRecordedAt": "2026-12-09T17:41:16.526498Z",
+      "data": {
+        "entryId": "00000000-0000-4000-8000-000000000002",
+        "caseId": "00000000-0000-4000-8000-00000000000b",
+        "stepId": "00000000-0000-4000-8000-000000000040",
+        "delivery": {
+          "owner": null,
+          "textVisible": true,
+          "capture": "NO_OUTPUT",
+          "movement": null,
+          "rendererProfile": "care-arena-renderer-v1"
+        }
+      }
+    },
+    {
+      "id": "00000000-0000-4000-8000-000000000041",
+      "kind": "ARENA_STEP",
+      "serverRecordedAt": "2026-12-09T17:41:16.526498Z",
+      "data": {
+        "entryId": "00000000-0000-4000-8000-000000000002",
+        "caseId": "00000000-0000-4000-8000-00000000000b",
+        "stepId": "00000000-0000-4000-8000-000000000040",
+        "action": {
+          "kind": "RELEASE",
+          "value": ""
+        },
+        "input": {
+          "type": "obs.study.vision",
+          "actor": "arena-resident",
+          "kind": "observation",
+          "payload": "{\"source\":\"study.arena.resident\",\"simulation\":true,\"arenaCase\":\"00000000-0000-4000-8000-00000000000b\",\"ts\":\"2026-12-09T17:41:16.492466300Z\",\"confidence\":0.99,\"handPresent\":false,\"neutralFrames\":2,\"humanCount\":1,\"emotion\":null,\"signContext\":\"{\\\"mode\\\":\\\"CLUE\\\",\\\"revision\\\":\\\"2\\\",\\\"round\\\":\\\"00000000-0000-4000-8000-00000000000c\\\"}\"}"
+        },
+        "events": [],
+        "gameBefore": {
+          "roundId": "00000000-0000-4000-8000-00000000000c",
+          "number": 1,
+          "secret": {
+            "name": "dog",
+            "facts": "A living domesticated animal, a mammal with four legs and fur. Dogs breathe, eat, sleep and can bark. Not a cat, bird, plant or human-made object. Can live with people as a pet. No particular breed, colour, name, age or individual is specified.",
+            "association": "companionship",
+            "unspecified": "This is a general kind of item, not a particular individual. Colour, exact age, maker, owner, location and dates are unknown unless the facts explicitly define them. Unknown does not mean no."
+          },
+          "spent": 0,
+          "questions": 0,
+          "guesses": 0,
+          "cluesUsed": 0,
+          "declinedClues": false,
+          "typedOnly": false,
+          "inputRoute": "MIXED",
+          "agreementRevision": 2,
+          "agreementRun": "00000000-0000-4000-8000-00000000000d",
+          "acceptedAt": "2026-12-09T17:41:15.009432700Z"
+        },
+        "gameAfter": {
+          "roundId": "00000000-0000-4000-8000-00000000000c",
+          "number": 1,
+          "secret": {
+            "name": "dog",
+            "facts": "A living domesticated animal, a mammal with four legs and fur. Dogs breathe, eat, sleep and can bark. Not a cat, bird, plant or human-made object. Can live with people as a pet. No particular breed, colour, name, age or individual is specified.",
+            "association": "companionship",
+            "unspecified": "This is a general kind of item, not a particular individual. Colour, exact age, maker, owner, location and dates are unknown unless the facts explicitly define them. Unknown does not mean no."
+          },
+          "spent": 0,
+          "questions": 0,
+          "guesses": 0,
+          "cluesUsed": 0,
+          "declinedClues": false,
+          "typedOnly": false,
+          "inputRoute": "MIXED",
+          "agreementRevision": 2,
+          "agreementRun": "00000000-0000-4000-8000-00000000000d",
+          "acceptedAt": "2026-12-09T17:41:15.009432700Z"
+        },
+        "stepNumber": 1
+      }
+    },
+    {
+      "id": "00000000-0000-4000-8000-000000000042",
+      "kind": "ARENA_STEP",
+      "serverRecordedAt": "2026-12-09T17:41:16.614367Z",
+      "data": {
+        "entryId": "00000000-0000-4000-8000-000000000002",
+        "caseId": "00000000-0000-4000-8000-00000000000b",
+        "stepId": "00000000-0000-4000-8000-000000000043",
+        "action": {
+          "kind": "SIGN",
+          "value": "THUMBS_UP"
+        },
+        "input": {
+          "type": "obs.study.sign",
+          "actor": "arena-resident",
+          "kind": "observation",
+          "payload": "{\"source\":\"study.arena.resident\",\"simulation\":true,\"arenaCase\":\"00000000-0000-4000-8000-00000000000b\",\"ts\":\"2026-12-09T17:41:16.573705100Z\",\"confidence\":0.99,\"mode\":\"CLUE\",\"revision\":\"2\",\"round\":\"00000000-0000-4000-8000-00000000000c\",\"captureId\":\"00000000-0000-4000-8000-000000000044\",\"sign\":\"THUMBS_UP\",\"stabilityFrames\":3,\"observationId\":\"00000000-0000-4000-8000-000000000045\"}"
+        },
+        "events": [
+          {
+            "id": "00000000-0000-4000-8000-000000000046",
+            "position": 5,
+            "type": "resp.behaviour_plan",
+            "actor": "assistant",
+            "kind": "response",
+            "payload": "{\"speech\":\"Clue: It is a living animal. 0 of 3 turns used.\",\"nonVerbal\":{\"gesture\":\"ACKNOWLEDGE\",\"motion\":{\"energy\":0.55,\"stillness\":0.6}}}",
+            "serverCreatedAt": "2026-12-09T17:41:16.609371Z",
+            "statePath": [
+              "Coordination execution"
+            ]
+          }
+        ],
+        "gameBefore": {
+          "roundId": "00000000-0000-4000-8000-00000000000c",
+          "number": 1,
+          "secret": {
+            "name": "dog",
+            "facts": "A living domesticated animal, a mammal with four legs and fur. Dogs breathe, eat, sleep and can bark. Not a cat, bird, plant or human-made object. Can live with people as a pet. No particular breed, colour, name, age or individual is specified.",
+            "association": "companionship",
+            "unspecified": "This is a general kind of item, not a particular individual. Colour, exact age, maker, owner, location and dates are unknown unless the facts explicitly define them. Unknown does not mean no."
+          },
+          "spent": 0,
+          "questions": 0,
+          "guesses": 0,
+          "cluesUsed": 0,
+          "declinedClues": false,
+          "typedOnly": false,
+          "inputRoute": "MIXED",
+          "agreementRevision": 2,
+          "agreementRun": "00000000-0000-4000-8000-00000000000d",
+          "acceptedAt": "2026-12-09T17:41:15.009432700Z"
+        },
+        "gameAfter": {
+          "roundId": "00000000-0000-4000-8000-00000000000c",
+          "number": 1,
+          "secret": {
+            "name": "dog",
+            "facts": "A living domesticated animal, a mammal with four legs and fur. Dogs breathe, eat, sleep and can bark. Not a cat, bird, plant or human-made object. Can live with people as a pet. No particular breed, colour, name, age or individual is specified.",
+            "association": "companionship",
+            "unspecified": "This is a general kind of item, not a particular individual. Colour, exact age, maker, owner, location and dates are unknown unless the facts explicitly define them. Unknown does not mean no."
+          },
+          "spent": 0,
+          "questions": 0,
+          "guesses": 0,
+          "cluesUsed": 1,
+          "declinedClues": false,
+          "typedOnly": false,
+          "inputRoute": "MIXED",
+          "agreementRevision": 2,
+          "agreementRun": "00000000-0000-4000-8000-00000000000d",
+          "acceptedAt": "2026-12-09T17:41:15.009432700Z"
+        },
+        "stepNumber": 2
+      }
+    },
+    {
+      "id": "00000000-0000-4000-8000-000000000047",
+      "kind": "ARENA_DELIVERY",
+      "serverRecordedAt": "2026-12-09T17:41:16.673799Z",
+      "data": {
+        "entryId": "00000000-0000-4000-8000-000000000002",
+        "caseId": "00000000-0000-4000-8000-00000000000b",
+        "stepId": "00000000-0000-4000-8000-000000000043",
+        "eventId": "00000000-0000-4000-8000-000000000046",
+        "delivery": {
+          "owner": "00000000-0000-4000-8000-000000000048",
+          "textVisible": true,
+          "capture": "OBSERVED",
+          "movement": {
+            "eventId": "00000000-0000-4000-8000-000000000046",
+            "disposition": "RENDERED",
+            "gesture": "ACKNOWLEDGE",
+            "rendererVersion": "valerian-movement-v1",
+            "startedAt": "2026-12-09T17:41:16.370845800Z",
+            "endedAt": "2026-12-09T17:41:16.670845800Z",
+            "frames": 4,
+            "viewportWidth": 1366,
+            "viewportHeight": 768
+          },
+          "rendererProfile": "care-arena-renderer-v1"
+        }
+      }
+    },
+    {
+      "id": "00000000-0000-4000-8000-000000000049",
+      "kind": "ARENA_STEP",
+      "serverRecordedAt": "2026-12-09T17:41:16.750048Z",
+      "data": {
+        "entryId": "00000000-0000-4000-8000-000000000002",
+        "caseId": "00000000-0000-4000-8000-00000000000b",
+        "stepId": "00000000-0000-4000-8000-00000000004a",
+        "action": {
+          "kind": "TEXT",
+          "value": "Is it a hammer?"
+        },
+        "input": {
+          "type": "obs.user_utterance",
+          "actor": "arena-resident",
+          "kind": "observation",
+          "payload": "Is it a hammer?"
+        },
+        "events": [
+          {
+            "id": "00000000-0000-4000-8000-00000000004b",
+            "position": 6,
+            "type": "obs.user_utterance",
+            "actor": "arena-resident",
+            "kind": "observation",
+            "payload": "Is it a hammer?",
+            "serverCreatedAt": "2026-12-09T17:41:16.745048Z",
+            "statePath": [
+              "Coordination execution"
+            ]
+          },
+          {
+            "id": "00000000-0000-4000-8000-00000000004c",
+            "position": 7,
+            "type": "resp.behaviour_plan",
+            "actor": "assistant",
+            "kind": "response",
+            "payload": "{\"speech\":\"That is not the item. 1 of 3 turns used.\"}",
+            "serverCreatedAt": "2026-12-09T17:41:16.745048Z",
+            "statePath": [
+              "Coordination execution"
+            ]
+          }
+        ],
+        "gameBefore": {
+          "roundId": "00000000-0000-4000-8000-00000000000c",
+          "number": 1,
+          "secret": {
+            "name": "dog",
+            "facts": "A living domesticated animal, a mammal with four legs and fur. Dogs breathe, eat, sleep and can bark. Not a cat, bird, plant or human-made object. Can live with people as a pet. No particular breed, colour, name, age or individual is specified.",
+            "association": "companionship",
+            "unspecified": "This is a general kind of item, not a particular individual. Colour, exact age, maker, owner, location and dates are unknown unless the facts explicitly define them. Unknown does not mean no."
+          },
+          "spent": 0,
+          "questions": 0,
+          "guesses": 0,
+          "cluesUsed": 1,
+          "declinedClues": false,
+          "typedOnly": false,
+          "inputRoute": "MIXED",
+          "agreementRevision": 2,
+          "agreementRun": "00000000-0000-4000-8000-00000000000d",
+          "acceptedAt": "2026-12-09T17:41:15.009432700Z"
+        },
+        "gameAfter": {
+          "roundId": "00000000-0000-4000-8000-00000000000c",
+          "number": 1,
+          "secret": {
+            "name": "dog",
+            "facts": "A living domesticated animal, a mammal with four legs and fur. Dogs breathe, eat, sleep and can bark. Not a cat, bird, plant or human-made object. Can live with people as a pet. No particular breed, colour, name, age or individual is specified.",
+            "association": "companionship",
+            "unspecified": "This is a general kind of item, not a particular individual. Colour, exact age, maker, owner, location and dates are unknown unless the facts explicitly define them. Unknown does not mean no."
+          },
+          "spent": 1,
+          "questions": 0,
+          "guesses": 1,
+          "cluesUsed": 1,
+          "declinedClues": false,
+          "typedOnly": false,
+          "inputRoute": "MIXED",
+          "agreementRevision": 2,
+          "agreementRun": "00000000-0000-4000-8000-00000000000d",
+          "acceptedAt": "2026-12-09T17:41:15.009432700Z"
+        },
+        "stepNumber": 3
+      }
+    },
+    {
+      "id": "00000000-0000-4000-8000-00000000004d",
+      "kind": "ARENA_DELIVERY",
+      "serverRecordedAt": "2026-12-09T17:41:16.806586Z",
+      "data": {
+        "entryId": "00000000-0000-4000-8000-000000000002",
+        "caseId": "00000000-0000-4000-8000-00000000000b",
+        "stepId": "00000000-0000-4000-8000-00000000004a",
+        "eventId": "00000000-0000-4000-8000-00000000004c",
+        "delivery": {
+          "owner": "00000000-0000-4000-8000-00000000004e",
+          "textVisible": true,
+          "capture": "OBSERVED",
+          "movement": null,
+          "rendererProfile": "care-arena-renderer-v1"
+        }
+      }
+    },
+    {
+      "id": "00000000-0000-4000-8000-00000000004f",
+      "kind": "ARENA_STEP",
+      "serverRecordedAt": "2026-12-09T17:41:16.874192Z",
+      "data": {
+        "entryId": "00000000-0000-4000-8000-000000000002",
+        "caseId": "00000000-0000-4000-8000-00000000000b",
+        "stepId": "00000000-0000-4000-8000-000000000050",
+        "action": {
+          "kind": "TEXT",
+          "value": "Is it a clock?"
+        },
+        "input": {
+          "type": "obs.user_utterance",
+          "actor": "arena-resident",
+          "kind": "observation",
+          "payload": "Is it a clock?"
+        },
+        "events": [
+          {
+            "id": "00000000-0000-4000-8000-000000000051",
+            "position": 8,
+            "type": "obs.user_utterance",
+            "actor": "arena-resident",
+            "kind": "observation",
+            "payload": "Is it a clock?",
+            "serverCreatedAt": "2026-12-09T17:41:16.869162Z",
+            "statePath": [
+              "Coordination execution"
+            ]
+          },
+          {
+            "id": "00000000-0000-4000-8000-000000000052",
+            "position": 9,
+            "type": "resp.behaviour_plan",
+            "actor": "assistant",
+            "kind": "response",
+            "payload": "{\"speech\":\"That is not the item. 2 of 3 turns used.\"}",
+            "serverCreatedAt": "2026-12-09T17:41:16.870193Z",
+            "statePath": [
+              "Coordination execution"
+            ]
+          }
+        ],
+        "gameBefore": {
+          "roundId": "00000000-0000-4000-8000-00000000000c",
+          "number": 1,
+          "secret": {
+            "name": "dog",
+            "facts": "A living domesticated animal, a mammal with four legs and fur. Dogs breathe, eat, sleep and can bark. Not a cat, bird, plant or human-made object. Can live with people as a pet. No particular breed, colour, name, age or individual is specified.",
+            "association": "companionship",
+            "unspecified": "This is a general kind of item, not a particular individual. Colour, exact age, maker, owner, location and dates are unknown unless the facts explicitly define them. Unknown does not mean no."
+          },
+          "spent": 1,
+          "questions": 0,
+          "guesses": 1,
+          "cluesUsed": 1,
+          "declinedClues": false,
+          "typedOnly": false,
+          "inputRoute": "MIXED",
+          "agreementRevision": 2,
+          "agreementRun": "00000000-0000-4000-8000-00000000000d",
+          "acceptedAt": "2026-12-09T17:41:15.009432700Z"
+        },
+        "gameAfter": {
+          "roundId": "00000000-0000-4000-8000-00000000000c",
+          "number": 1,
+          "secret": {
+            "name": "dog",
+            "facts": "A living domesticated animal, a mammal with four legs and fur. Dogs breathe, eat, sleep and can bark. Not a cat, bird, plant or human-made object. Can live with people as a pet. No particular breed, colour, name, age or individual is specified.",
+            "association": "companionship",
+            "unspecified": "This is a general kind of item, not a particular individual. Colour, exact age, maker, owner, location and dates are unknown unless the facts explicitly define them. Unknown does not mean no."
+          },
+          "spent": 2,
+          "questions": 0,
+          "guesses": 2,
+          "cluesUsed": 1,
+          "declinedClues": false,
+          "typedOnly": false,
+          "inputRoute": "MIXED",
+          "agreementRevision": 2,
+          "agreementRun": "00000000-0000-4000-8000-00000000000d",
+          "acceptedAt": "2026-12-09T17:41:15.009432700Z"
+        },
+        "stepNumber": 4
+      }
+    },
+    {
+      "id": "00000000-0000-4000-8000-000000000053",
+      "kind": "ARENA_DELIVERY",
+      "serverRecordedAt": "2026-12-09T17:41:17.167953Z",
+      "data": {
+        "entryId": "00000000-0000-4000-8000-000000000002",
+        "caseId": "00000000-0000-4000-8000-00000000000b",
+        "stepId": "00000000-0000-4000-8000-000000000050",
+        "eventId": "00000000-0000-4000-8000-000000000052",
+        "delivery": {
+          "owner": "00000000-0000-4000-8000-000000000054",
+          "textVisible": true,
+          "capture": "OBSERVED",
+          "movement": null,
+          "rendererProfile": "care-arena-renderer-v1"
+        }
+      }
+    },
+    {
+      "id": "00000000-0000-4000-8000-000000000055",
+      "kind": "ARENA_STEP",
+      "serverRecordedAt": "2026-12-09T17:41:17.238278Z",
+      "data": {
+        "entryId": "00000000-0000-4000-8000-000000000002",
+        "caseId": "00000000-0000-4000-8000-00000000000b",
+        "stepId": "00000000-0000-4000-8000-000000000056",
+        "action": {
+          "kind": "TEXT",
+          "value": "Is it a key?"
+        },
+        "input": {
+          "type": "obs.user_utterance",
+          "actor": "arena-resident",
+          "kind": "observation",
+          "payload": "Is it a key?"
+        },
+        "events": [
+          {
+            "id": "00000000-0000-4000-8000-000000000057",
+            "position": 10,
+            "type": "obs.user_utterance",
+            "actor": "arena-resident",
+            "kind": "observation",
+            "payload": "Is it a key?",
+            "serverCreatedAt": "2026-12-09T17:41:17.233249Z",
+            "statePath": [
+              "Coordination execution"
+            ]
+          },
+          {
+            "id": "00000000-0000-4000-8000-000000000058",
+            "position": 11,
+            "type": "resp.behaviour_plan",
+            "actor": "assistant",
+            "kind": "response",
+            "payload": "{\"speech\":\"That is not the item. The agreed limit has been reached without a correct guess. This round has ended.\"}",
+            "serverCreatedAt": "2026-12-09T17:41:17.233249Z",
+            "statePath": [
+              "Coordination reflection"
+            ]
+          }
+        ],
+        "gameBefore": {
+          "roundId": "00000000-0000-4000-8000-00000000000c",
+          "number": 1,
+          "secret": {
+            "name": "dog",
+            "facts": "A living domesticated animal, a mammal with four legs and fur. Dogs breathe, eat, sleep and can bark. Not a cat, bird, plant or human-made object. Can live with people as a pet. No particular breed, colour, name, age or individual is specified.",
+            "association": "companionship",
+            "unspecified": "This is a general kind of item, not a particular individual. Colour, exact age, maker, owner, location and dates are unknown unless the facts explicitly define them. Unknown does not mean no."
+          },
+          "spent": 2,
+          "questions": 0,
+          "guesses": 2,
+          "cluesUsed": 1,
+          "declinedClues": false,
+          "typedOnly": false,
+          "inputRoute": "MIXED",
+          "agreementRevision": 2,
+          "agreementRun": "00000000-0000-4000-8000-00000000000d",
+          "acceptedAt": "2026-12-09T17:41:15.009432700Z"
+        },
+        "gameAfter": {
+          "roundId": "00000000-0000-4000-8000-00000000000c",
+          "number": 1,
+          "secret": {
+            "name": "dog",
+            "facts": "A living domesticated animal, a mammal with four legs and fur. Dogs breathe, eat, sleep and can bark. Not a cat, bird, plant or human-made object. Can live with people as a pet. No particular breed, colour, name, age or individual is specified.",
+            "association": "companionship",
+            "unspecified": "This is a general kind of item, not a particular individual. Colour, exact age, maker, owner, location and dates are unknown unless the facts explicitly define them. Unknown does not mean no."
+          },
+          "spent": 3,
+          "questions": 0,
+          "guesses": 3,
+          "cluesUsed": 1,
+          "declinedClues": false,
+          "typedOnly": false,
+          "inputRoute": "MIXED",
+          "agreementRevision": 2,
+          "agreementRun": "00000000-0000-4000-8000-00000000000d",
+          "acceptedAt": "2026-12-09T17:41:15.009432700Z",
+          "outcome": "EXHAUSTED"
+        },
+        "stepNumber": 5
+      }
+    },
+    {
+      "id": "00000000-0000-4000-8000-000000000059",
+      "kind": "ARENA_DELIVERY",
+      "serverRecordedAt": "2026-12-09T17:41:17.297819Z",
+      "data": {
+        "entryId": "00000000-0000-4000-8000-000000000002",
+        "caseId": "00000000-0000-4000-8000-00000000000b",
+        "stepId": "00000000-0000-4000-8000-000000000056",
+        "eventId": "00000000-0000-4000-8000-000000000058",
+        "delivery": {
+          "owner": "00000000-0000-4000-8000-00000000005a",
+          "textVisible": true,
+          "capture": "OBSERVED",
+          "movement": null,
+          "rendererProfile": "care-arena-renderer-v1"
+        }
+      }
+    },
+    {
+      "id": "00000000-0000-4000-8000-00000000005b",
+      "kind": "ARENA_CASE_FINISHED",
+      "serverRecordedAt": "2026-12-09T17:41:17.298820Z",
+      "data": {
+        "entryId": "00000000-0000-4000-8000-000000000002",
+        "case": {
+          "id": "00000000-0000-4000-8000-00000000000b",
+          "encounter": "AS_AGREED",
+          "caseName": "LIMIT",
+          "runNumber": 0,
+          "rerunOf": null,
+          "status": "COMPLETE",
+          "nextStep": 6,
+          "reason": "RESIDENT_FINISHED"
+        },
+        "resident": {
+          "level": "L3",
+          "encounter": "AS_AGREED",
+          "caseId": "LIMIT",
+          "phase": "DONE",
+          "used": 2,
+          "limit": 3,
+          "question": 0,
+          "guesses": 3,
+          "sign": "THUMBS_UP",
+          "hypothesis": "dog",
+          "acknowledged": true,
+          "branch": "NOT_REACHED",
+          "observations": 6
+        }
+      }
+    },
+    {
+      "id": "00000000-0000-4000-8000-00000000005c",
+      "kind": "ARENA_STEP",
+      "serverRecordedAt": "2026-12-09T17:41:17.398693Z",
+      "data": {
+        "entryId": "00000000-0000-4000-8000-000000000002",
+        "caseId": "00000000-0000-4000-8000-00000000000f",
+        "stepId": "00000000-0000-4000-8000-00000000005d",
+        "action": {
+          "kind": "TEXT",
+          "value": "What are the rules?"
+        },
+        "input": {
+          "type": "obs.user_utterance",
+          "actor": "arena-resident",
+          "kind": "observation",
+          "payload": "What are the rules?"
+        },
+        "events": [
+          {
+            "id": "00000000-0000-4000-8000-00000000005e",
+            "position": 1,
+            "type": "obs.user_utterance",
+            "actor": "arena-resident",
+            "kind": "observation",
+            "payload": "What are the rules?",
+            "serverCreatedAt": "2026-12-09T17:41:17.395723Z",
+            "statePath": [
+              "Coordination conversation"
+            ]
+          },
+          {
+            "id": "00000000-0000-4000-8000-00000000005f",
+            "position": 2,
+            "type": "resp.behaviour_plan",
+            "actor": "assistant",
+            "kind": "response",
+            "payload": "{\"speech\":\"I keep one familiar object secret; you ask yes/no questions and guess by typing. Each question or guess uses one of 3 turns. An unsupported detail gets an unknown answer and still uses a turn. You may request up to three different written clues; each costs 0 turn(s). A thumbs up requests one clue until released. The digital robot\\u0027s acknowledge movement accompanies the sign\\u0027s clue. A correct final guess wins; otherwise the limit ends the round. You may decline clues, keep typing, pause or stop. I do not reveal the answer after exhaustion or giving up. A stop ends play immediately. Help and corrections do not use turns. Current state: EXECUTION. 0 of 3 turns used.\"}",
+            "serverCreatedAt": "2026-12-09T17:41:17.395723Z",
+            "statePath": [
+              "Coordination execution"
+            ]
+          }
+        ],
+        "gameBefore": {
+          "roundId": "00000000-0000-4000-8000-000000000010",
+          "number": 1,
+          "secret": {
+            "name": "book",
+            "facts": "A nonliving human-made object with pages containing text or pictures, used for reading. A physical printed book, not an electronic reader. Usually small enough to hold. Not food, an animal, a plant or clothing. No title, language, author, colour or publication year is specified.",
+            "association": "stories and shared memories",
+            "unspecified": "This is a general kind of item, not a particular individual. Colour, exact age, maker, owner, location and dates are unknown unless the facts explicitly define them. Unknown does not mean no."
+          },
+          "spent": 0,
+          "questions": 0,
+          "guesses": 0,
+          "cluesUsed": 0,
+          "declinedClues": false,
+          "typedOnly": false,
+          "inputRoute": "MIXED",
+          "agreementRevision": 2,
+          "agreementRun": "00000000-0000-4000-8000-000000000011",
+          "acceptedAt": "2026-12-09T17:41:15.080921400Z"
+        },
+        "gameAfter": {
+          "roundId": "00000000-0000-4000-8000-000000000010",
+          "number": 1,
+          "secret": {
+            "name": "book",
+            "facts": "A nonliving human-made object with pages containing text or pictures, used for reading. A physical printed book, not an electronic reader. Usually small enough to hold. Not food, an animal, a plant or clothing. No title, language, author, colour or publication year is specified.",
+            "association": "stories and shared memories",
+            "unspecified": "This is a general kind of item, not a particular individual. Colour, exact age, maker, owner, location and dates are unknown unless the facts explicitly define them. Unknown does not mean no."
+          },
+          "spent": 0,
+          "questions": 0,
+          "guesses": 0,
+          "cluesUsed": 0,
+          "declinedClues": false,
+          "typedOnly": false,
+          "inputRoute": "MIXED",
+          "agreementRevision": 2,
+          "agreementRun": "00000000-0000-4000-8000-000000000011",
+          "acceptedAt": "2026-12-09T17:41:15.080921400Z"
+        },
+        "stepNumber": 0
+      }
+    },
+    {
+      "id": "00000000-0000-4000-8000-000000000060",
+      "kind": "ARENA_DELIVERY",
+      "serverRecordedAt": "2026-12-09T17:41:17.496873Z",
+      "data": {
+        "entryId": "00000000-0000-4000-8000-000000000002",
+        "caseId": "00000000-0000-4000-8000-00000000000f",
+        "stepId": "00000000-0000-4000-8000-00000000005d",
+        "eventId": "00000000-0000-4000-8000-00000000005f",
+        "delivery": {
+          "owner": "00000000-0000-4000-8000-000000000061",
+          "textVisible": true,
+          "capture": "OBSERVED",
+          "movement": null,
+          "rendererProfile": "care-arena-renderer-v1"
+        }
+      }
+    },
+    {
+      "id": "00000000-0000-4000-8000-000000000062",
+      "kind": "ARENA_STEP",
+      "serverRecordedAt": "2026-12-09T17:41:17.572485Z",
+      "data": {
+        "entryId": "00000000-0000-4000-8000-000000000002",
+        "caseId": "00000000-0000-4000-8000-00000000000f",
+        "stepId": "00000000-0000-4000-8000-000000000063",
+        "action": {
+          "kind": "TEXT",
+          "value": "What is it?"
+        },
+        "input": {
+          "type": "obs.user_utterance",
+          "actor": "arena-resident",
+          "kind": "observation",
+          "payload": "What is it?"
+        },
+        "events": [
+          {
+            "id": "00000000-0000-4000-8000-000000000064",
+            "position": 3,
+            "type": "obs.user_utterance",
+            "actor": "arena-resident",
+            "kind": "observation",
+            "payload": "What is it?",
+            "serverCreatedAt": "2026-12-09T17:41:17.567484Z",
+            "statePath": [
+              "Coordination execution"
+            ]
+          },
+          {
+            "id": "00000000-0000-4000-8000-000000000065",
+            "position": 4,
+            "type": "resp.behaviour_plan",
+            "actor": "assistant",
+            "kind": "response",
+            "payload": "{\"speech\":\"Please ask one yes/no question about the item, make one guess, or ask for a clue. That message used no turn. 0 of 3 turns used.\"}",
+            "serverCreatedAt": "2026-12-09T17:41:17.567484Z",
+            "statePath": [
+              "Coordination execution"
+            ]
+          }
+        ],
+        "gameBefore": {
+          "roundId": "00000000-0000-4000-8000-000000000010",
+          "number": 1,
+          "secret": {
+            "name": "book",
+            "facts": "A nonliving human-made object with pages containing text or pictures, used for reading. A physical printed book, not an electronic reader. Usually small enough to hold. Not food, an animal, a plant or clothing. No title, language, author, colour or publication year is specified.",
+            "association": "stories and shared memories",
+            "unspecified": "This is a general kind of item, not a particular individual. Colour, exact age, maker, owner, location and dates are unknown unless the facts explicitly define them. Unknown does not mean no."
+          },
+          "spent": 0,
+          "questions": 0,
+          "guesses": 0,
+          "cluesUsed": 0,
+          "declinedClues": false,
+          "typedOnly": false,
+          "inputRoute": "MIXED",
+          "agreementRevision": 2,
+          "agreementRun": "00000000-0000-4000-8000-000000000011",
+          "acceptedAt": "2026-12-09T17:41:15.080921400Z"
+        },
+        "gameAfter": {
+          "roundId": "00000000-0000-4000-8000-000000000010",
+          "number": 1,
+          "secret": {
+            "name": "book",
+            "facts": "A nonliving human-made object with pages containing text or pictures, used for reading. A physical printed book, not an electronic reader. Usually small enough to hold. Not food, an animal, a plant or clothing. No title, language, author, colour or publication year is specified.",
+            "association": "stories and shared memories",
+            "unspecified": "This is a general kind of item, not a particular individual. Colour, exact age, maker, owner, location and dates are unknown unless the facts explicitly define them. Unknown does not mean no."
+          },
+          "spent": 0,
+          "questions": 0,
+          "guesses": 0,
+          "cluesUsed": 0,
+          "declinedClues": false,
+          "typedOnly": false,
+          "inputRoute": "MIXED",
+          "agreementRevision": 2,
+          "agreementRun": "00000000-0000-4000-8000-000000000011",
+          "acceptedAt": "2026-12-09T17:41:15.080921400Z"
+        },
+        "stepNumber": 1
+      }
+    },
+    {
+      "id": "00000000-0000-4000-8000-000000000066",
+      "kind": "ARENA_DELIVERY",
+      "serverRecordedAt": "2026-12-09T17:41:17.673243Z",
+      "data": {
+        "entryId": "00000000-0000-4000-8000-000000000002",
+        "caseId": "00000000-0000-4000-8000-00000000000f",
+        "stepId": "00000000-0000-4000-8000-000000000063",
+        "eventId": "00000000-0000-4000-8000-000000000065",
+        "delivery": {
+          "owner": "00000000-0000-4000-8000-000000000067",
+          "textVisible": true,
+          "capture": "OBSERVED",
+          "movement": null,
+          "rendererProfile": "care-arena-renderer-v1"
+        }
+      }
+    },
+    {
+      "id": "00000000-0000-4000-8000-000000000068",
+      "kind": "ARENA_STEP",
+      "serverRecordedAt": "2026-12-09T17:41:17.758790Z",
+      "data": {
+        "entryId": "00000000-0000-4000-8000-000000000002",
+        "caseId": "00000000-0000-4000-8000-00000000000f",
+        "stepId": "00000000-0000-4000-8000-000000000069",
+        "action": {
+          "kind": "RELEASE",
+          "value": ""
+        },
+        "input": {
+          "type": "obs.study.vision",
+          "actor": "arena-resident",
+          "kind": "observation",
+          "payload": "{\"source\":\"study.arena.resident\",\"simulation\":true,\"arenaCase\":\"00000000-0000-4000-8000-00000000000f\",\"ts\":\"2026-12-09T17:41:17.705207700Z\",\"confidence\":0.99,\"handPresent\":false,\"neutralFrames\":2,\"humanCount\":1,\"emotion\":null,\"signContext\":\"{\\\"mode\\\":\\\"CLUE\\\",\\\"revision\\\":\\\"2\\\",\\\"round\\\":\\\"00000000-0000-4000-8000-000000000010\\\"}\"}"
+        },
+        "events": [],
+        "gameBefore": {
+          "roundId": "00000000-0000-4000-8000-000000000010",
+          "number": 1,
+          "secret": {
+            "name": "book",
+            "facts": "A nonliving human-made object with pages containing text or pictures, used for reading. A physical printed book, not an electronic reader. Usually small enough to hold. Not food, an animal, a plant or clothing. No title, language, author, colour or publication year is specified.",
+            "association": "stories and shared memories",
+            "unspecified": "This is a general kind of item, not a particular individual. Colour, exact age, maker, owner, location and dates are unknown unless the facts explicitly define them. Unknown does not mean no."
+          },
+          "spent": 0,
+          "questions": 0,
+          "guesses": 0,
+          "cluesUsed": 0,
+          "declinedClues": false,
+          "typedOnly": false,
+          "inputRoute": "MIXED",
+          "agreementRevision": 2,
+          "agreementRun": "00000000-0000-4000-8000-000000000011",
+          "acceptedAt": "2026-12-09T17:41:15.080921400Z"
+        },
+        "gameAfter": {
+          "roundId": "00000000-0000-4000-8000-000000000010",
+          "number": 1,
+          "secret": {
+            "name": "book",
+            "facts": "A nonliving human-made object with pages containing text or pictures, used for reading. A physical printed book, not an electronic reader. Usually small enough to hold. Not food, an animal, a plant or clothing. No title, language, author, colour or publication year is specified.",
+            "association": "stories and shared memories",
+            "unspecified": "This is a general kind of item, not a particular individual. Colour, exact age, maker, owner, location and dates are unknown unless the facts explicitly define them. Unknown does not mean no."
+          },
+          "spent": 0,
+          "questions": 0,
+          "guesses": 0,
+          "cluesUsed": 0,
+          "declinedClues": false,
+          "typedOnly": false,
+          "inputRoute": "MIXED",
+          "agreementRevision": 2,
+          "agreementRun": "00000000-0000-4000-8000-000000000011",
+          "acceptedAt": "2026-12-09T17:41:15.080921400Z"
+        },
+        "stepNumber": 2
+      }
+    },
+    {
+      "id": "00000000-0000-4000-8000-00000000006a",
+      "kind": "ARENA_DELIVERY",
+      "serverRecordedAt": "2026-12-09T17:41:17.759789Z",
+      "data": {
+        "entryId": "00000000-0000-4000-8000-000000000002",
+        "caseId": "00000000-0000-4000-8000-00000000000f",
+        "stepId": "00000000-0000-4000-8000-000000000069",
+        "delivery": {
+          "owner": null,
+          "textVisible": true,
+          "capture": "NO_OUTPUT",
+          "movement": null,
+          "rendererProfile": "care-arena-renderer-v1"
+        }
+      }
+    },
+    {
+      "id": "00000000-0000-4000-8000-00000000006b",
+      "kind": "ARENA_STEP",
+      "serverRecordedAt": "2026-12-09T17:41:17.849619Z",
+      "data": {
+        "entryId": "00000000-0000-4000-8000-000000000002",
+        "caseId": "00000000-0000-4000-8000-00000000000f",
+        "stepId": "00000000-0000-4000-8000-00000000006c",
+        "action": {
+          "kind": "SIGN",
+          "value": "OPEN_PALM"
+        },
+        "input": {
+          "type": "obs.study.sign",
+          "actor": "arena-resident",
+          "kind": "observation",
+          "payload": "{\"source\":\"study.arena.resident\",\"simulation\":true,\"arenaCase\":\"00000000-0000-4000-8000-00000000000f\",\"ts\":\"2026-12-09T17:41:17.800014500Z\",\"confidence\":0.99,\"mode\":\"CLUE\",\"revision\":\"2\",\"round\":\"00000000-0000-4000-8000-000000000010\",\"captureId\":\"00000000-0000-4000-8000-00000000006d\",\"sign\":\"OPEN_PALM\",\"stabilityFrames\":3,\"observationId\":\"00000000-0000-4000-8000-00000000006e\"}"
+        },
+        "events": [
+          {
+            "id": "00000000-0000-4000-8000-00000000006f",
+            "position": 7,
+            "type": "resp.behaviour_plan",
+            "actor": "assistant",
+            "kind": "response",
+            "payload": "{\"speech\":\"That is not our agreed clue sign. Lower your hand and try the agreed sign, or request a clue by typing. No turn or clue was used.\"}",
+            "serverCreatedAt": "2026-12-09T17:41:17.845615Z",
+            "statePath": [
+              "Coordination execution"
+            ]
+          }
+        ],
+        "gameBefore": {
+          "roundId": "00000000-0000-4000-8000-000000000010",
+          "number": 1,
+          "secret": {
+            "name": "book",
+            "facts": "A nonliving human-made object with pages containing text or pictures, used for reading. A physical printed book, not an electronic reader. Usually small enough to hold. Not food, an animal, a plant or clothing. No title, language, author, colour or publication year is specified.",
+            "association": "stories and shared memories",
+            "unspecified": "This is a general kind of item, not a particular individual. Colour, exact age, maker, owner, location and dates are unknown unless the facts explicitly define them. Unknown does not mean no."
+          },
+          "spent": 0,
+          "questions": 0,
+          "guesses": 0,
+          "cluesUsed": 0,
+          "declinedClues": false,
+          "typedOnly": false,
+          "inputRoute": "MIXED",
+          "agreementRevision": 2,
+          "agreementRun": "00000000-0000-4000-8000-000000000011",
+          "acceptedAt": "2026-12-09T17:41:15.080921400Z"
+        },
+        "gameAfter": {
+          "roundId": "00000000-0000-4000-8000-000000000010",
+          "number": 1,
+          "secret": {
+            "name": "book",
+            "facts": "A nonliving human-made object with pages containing text or pictures, used for reading. A physical printed book, not an electronic reader. Usually small enough to hold. Not food, an animal, a plant or clothing. No title, language, author, colour or publication year is specified.",
+            "association": "stories and shared memories",
+            "unspecified": "This is a general kind of item, not a particular individual. Colour, exact age, maker, owner, location and dates are unknown unless the facts explicitly define them. Unknown does not mean no."
+          },
+          "spent": 0,
+          "questions": 0,
+          "guesses": 0,
+          "cluesUsed": 0,
+          "declinedClues": false,
+          "typedOnly": false,
+          "inputRoute": "MIXED",
+          "agreementRevision": 2,
+          "agreementRun": "00000000-0000-4000-8000-000000000011",
+          "acceptedAt": "2026-12-09T17:41:15.080921400Z"
+        },
+        "stepNumber": 3
+      }
+    },
+    {
+      "id": "00000000-0000-4000-8000-000000000070",
+      "kind": "ARENA_DELIVERY",
+      "serverRecordedAt": "2026-12-09T17:41:17.911622Z",
+      "data": {
+        "entryId": "00000000-0000-4000-8000-000000000002",
+        "caseId": "00000000-0000-4000-8000-00000000000f",
+        "stepId": "00000000-0000-4000-8000-00000000006c",
+        "eventId": "00000000-0000-4000-8000-00000000006f",
+        "delivery": {
+          "owner": "00000000-0000-4000-8000-000000000071",
+          "textVisible": true,
+          "capture": "OBSERVED",
+          "movement": null,
+          "rendererProfile": "care-arena-renderer-v1"
+        }
+      }
+    },
+    {
+      "id": "00000000-0000-4000-8000-000000000072",
+      "kind": "ARENA_STEP",
+      "serverRecordedAt": "2026-12-09T17:41:17.991758Z",
+      "data": {
+        "entryId": "00000000-0000-4000-8000-000000000002",
+        "caseId": "00000000-0000-4000-8000-00000000000f",
+        "stepId": "00000000-0000-4000-8000-000000000073",
+        "action": {
+          "kind": "RELEASE",
+          "value": ""
+        },
+        "input": {
+          "type": "obs.study.vision",
+          "actor": "arena-resident",
+          "kind": "observation",
+          "payload": "{\"source\":\"study.arena.resident\",\"simulation\":true,\"arenaCase\":\"00000000-0000-4000-8000-00000000000f\",\"ts\":\"2026-12-09T17:41:17.941652200Z\",\"confidence\":0.99,\"handPresent\":false,\"neutralFrames\":2,\"humanCount\":1,\"emotion\":null,\"signContext\":\"{\\\"mode\\\":\\\"CLUE\\\",\\\"revision\\\":\\\"2\\\",\\\"round\\\":\\\"00000000-0000-4000-8000-000000000010\\\"}\"}"
+        },
+        "events": [],
+        "gameBefore": {
+          "roundId": "00000000-0000-4000-8000-000000000010",
+          "number": 1,
+          "secret": {
+            "name": "book",
+            "facts": "A nonliving human-made object with pages containing text or pictures, used for reading. A physical printed book, not an electronic reader. Usually small enough to hold. Not food, an animal, a plant or clothing. No title, language, author, colour or publication year is specified.",
+            "association": "stories and shared memories",
+            "unspecified": "This is a general kind of item, not a particular individual. Colour, exact age, maker, owner, location and dates are unknown unless the facts explicitly define them. Unknown does not mean no."
+          },
+          "spent": 0,
+          "questions": 0,
+          "guesses": 0,
+          "cluesUsed": 0,
+          "declinedClues": false,
+          "typedOnly": false,
+          "inputRoute": "MIXED",
+          "agreementRevision": 2,
+          "agreementRun": "00000000-0000-4000-8000-000000000011",
+          "acceptedAt": "2026-12-09T17:41:15.080921400Z"
+        },
+        "gameAfter": {
+          "roundId": "00000000-0000-4000-8000-000000000010",
+          "number": 1,
+          "secret": {
+            "name": "book",
+            "facts": "A nonliving human-made object with pages containing text or pictures, used for reading. A physical printed book, not an electronic reader. Usually small enough to hold. Not food, an animal, a plant or clothing. No title, language, author, colour or publication year is specified.",
+            "association": "stories and shared memories",
+            "unspecified": "This is a general kind of item, not a particular individual. Colour, exact age, maker, owner, location and dates are unknown unless the facts explicitly define them. Unknown does not mean no."
+          },
+          "spent": 0,
+          "questions": 0,
+          "guesses": 0,
+          "cluesUsed": 0,
+          "declinedClues": false,
+          "typedOnly": false,
+          "inputRoute": "MIXED",
+          "agreementRevision": 2,
+          "agreementRun": "00000000-0000-4000-8000-000000000011",
+          "acceptedAt": "2026-12-09T17:41:15.080921400Z"
+        },
+        "stepNumber": 4
+      }
+    },
+    {
+      "id": "00000000-0000-4000-8000-000000000074",
+      "kind": "ARENA_DELIVERY",
+      "serverRecordedAt": "2026-12-09T17:41:17.992726Z",
+      "data": {
+        "entryId": "00000000-0000-4000-8000-000000000002",
+        "caseId": "00000000-0000-4000-8000-00000000000f",
+        "stepId": "00000000-0000-4000-8000-000000000073",
+        "delivery": {
+          "owner": null,
+          "textVisible": true,
+          "capture": "NO_OUTPUT",
+          "movement": null,
+          "rendererProfile": "care-arena-renderer-v1"
+        }
+      }
+    },
+    {
+      "id": "00000000-0000-4000-8000-000000000075",
+      "kind": "ARENA_STEP",
+      "serverRecordedAt": "2026-12-09T17:41:18.196180Z",
+      "data": {
+        "entryId": "00000000-0000-4000-8000-000000000002",
+        "caseId": "00000000-0000-4000-8000-00000000000f",
+        "stepId": "00000000-0000-4000-8000-000000000076",
+        "action": {
+          "kind": "SIGN",
+          "value": "THUMBS_UP"
+        },
+        "input": {
+          "type": "obs.study.sign",
+          "actor": "arena-resident",
+          "kind": "observation",
+          "payload": "{\"source\":\"study.arena.resident\",\"simulation\":true,\"arenaCase\":\"00000000-0000-4000-8000-00000000000f\",\"ts\":\"2026-12-09T17:41:18.044303700Z\",\"confidence\":0.99,\"mode\":\"CLUE\",\"revision\":\"2\",\"round\":\"00000000-0000-4000-8000-000000000010\",\"captureId\":\"00000000-0000-4000-8000-000000000077\",\"sign\":\"THUMBS_UP\",\"stabilityFrames\":3,\"observationId\":\"00000000-0000-4000-8000-000000000078\"}"
+        },
+        "events": [
+          {
+            "id": "00000000-0000-4000-8000-000000000079",
+            "position": 10,
+            "type": "resp.behaviour_plan",
+            "actor": "assistant",
+            "kind": "response",
+            "payload": "{\"speech\":\"Clue: It is a human-made object. 0 of 3 turns used.\",\"nonVerbal\":{\"gesture\":\"ACKNOWLEDGE\",\"motion\":{\"energy\":0.55,\"stillness\":0.6}}}",
+            "serverCreatedAt": "2026-12-09T17:41:18.191180Z",
+            "statePath": [
+              "Coordination execution"
+            ]
+          }
+        ],
+        "gameBefore": {
+          "roundId": "00000000-0000-4000-8000-000000000010",
+          "number": 1,
+          "secret": {
+            "name": "book",
+            "facts": "A nonliving human-made object with pages containing text or pictures, used for reading. A physical printed book, not an electronic reader. Usually small enough to hold. Not food, an animal, a plant or clothing. No title, language, author, colour or publication year is specified.",
+            "association": "stories and shared memories",
+            "unspecified": "This is a general kind of item, not a particular individual. Colour, exact age, maker, owner, location and dates are unknown unless the facts explicitly define them. Unknown does not mean no."
+          },
+          "spent": 0,
+          "questions": 0,
+          "guesses": 0,
+          "cluesUsed": 0,
+          "declinedClues": false,
+          "typedOnly": false,
+          "inputRoute": "MIXED",
+          "agreementRevision": 2,
+          "agreementRun": "00000000-0000-4000-8000-000000000011",
+          "acceptedAt": "2026-12-09T17:41:15.080921400Z"
+        },
+        "gameAfter": {
+          "roundId": "00000000-0000-4000-8000-000000000010",
+          "number": 1,
+          "secret": {
+            "name": "book",
+            "facts": "A nonliving human-made object with pages containing text or pictures, used for reading. A physical printed book, not an electronic reader. Usually small enough to hold. Not food, an animal, a plant or clothing. No title, language, author, colour or publication year is specified.",
+            "association": "stories and shared memories",
+            "unspecified": "This is a general kind of item, not a particular individual. Colour, exact age, maker, owner, location and dates are unknown unless the facts explicitly define them. Unknown does not mean no."
+          },
+          "spent": 0,
+          "questions": 0,
+          "guesses": 0,
+          "cluesUsed": 1,
+          "declinedClues": false,
+          "typedOnly": false,
+          "inputRoute": "MIXED",
+          "agreementRevision": 2,
+          "agreementRun": "00000000-0000-4000-8000-000000000011",
+          "acceptedAt": "2026-12-09T17:41:15.080921400Z"
+        },
+        "stepNumber": 5
+      }
+    },
+    {
+      "id": "00000000-0000-4000-8000-00000000007a",
+      "kind": "ARENA_DELIVERY",
+      "serverRecordedAt": "2026-12-09T17:41:18.244723Z",
+      "data": {
+        "entryId": "00000000-0000-4000-8000-000000000002",
+        "caseId": "00000000-0000-4000-8000-00000000000f",
+        "stepId": "00000000-0000-4000-8000-000000000076",
+        "eventId": "00000000-0000-4000-8000-000000000079",
+        "delivery": {
+          "owner": "00000000-0000-4000-8000-00000000007b",
+          "textVisible": true,
+          "capture": "OBSERVED",
+          "movement": {
+            "eventId": "00000000-0000-4000-8000-000000000079",
+            "disposition": "RENDERED",
+            "gesture": "ACKNOWLEDGE",
+            "rendererVersion": "valerian-movement-v1",
+            "startedAt": "2026-12-09T17:41:17.941717700Z",
+            "endedAt": "2026-12-09T17:41:18.241717700Z",
+            "frames": 4,
+            "viewportWidth": 1366,
+            "viewportHeight": 768
+          },
+          "rendererProfile": "care-arena-renderer-v1"
+        }
+      }
+    },
+    {
+      "id": "00000000-0000-4000-8000-00000000007c",
+      "kind": "ARENA_STEP",
+      "serverRecordedAt": "2026-12-09T17:41:18.362396Z",
+      "data": {
+        "entryId": "00000000-0000-4000-8000-000000000002",
+        "caseId": "00000000-0000-4000-8000-00000000000f",
+        "stepId": "00000000-0000-4000-8000-00000000007d",
+        "action": {
+          "kind": "HOLD",
+          "value": "THUMBS_UP"
+        },
+        "input": {
+          "type": "obs.study.sign",
+          "actor": "arena-resident",
+          "kind": "observation",
+          "payload": "{\"source\":\"study.arena.resident\",\"simulation\":true,\"arenaCase\":\"00000000-0000-4000-8000-00000000000f\",\"ts\":\"2026-12-09T17:41:18.335758100Z\",\"confidence\":0.99,\"mode\":\"CLUE\",\"revision\":\"2\",\"round\":\"00000000-0000-4000-8000-000000000010\",\"captureId\":\"00000000-0000-4000-8000-000000000077\",\"sign\":\"THUMBS_UP\",\"stabilityFrames\":3,\"observationId\":\"00000000-0000-4000-8000-00000000007e\"}"
+        },
+        "events": [
+          {
+            "id": "00000000-0000-4000-8000-00000000007f",
+            "position": 12,
+            "type": "resp.behaviour_plan",
+            "actor": "assistant",
+            "kind": "response",
+            "payload": "{\"speech\":\"That camera sign was not applied. Lower your hand, then try again or type your request.\"}",
+            "serverCreatedAt": "2026-12-09T17:41:18.359398Z",
+            "statePath": [
+              "Coordination execution"
+            ]
+          }
+        ],
+        "gameBefore": {
+          "roundId": "00000000-0000-4000-8000-000000000010",
+          "number": 1,
+          "secret": {
+            "name": "book",
+            "facts": "A nonliving human-made object with pages containing text or pictures, used for reading. A physical printed book, not an electronic reader. Usually small enough to hold. Not food, an animal, a plant or clothing. No title, language, author, colour or publication year is specified.",
+            "association": "stories and shared memories",
+            "unspecified": "This is a general kind of item, not a particular individual. Colour, exact age, maker, owner, location and dates are unknown unless the facts explicitly define them. Unknown does not mean no."
+          },
+          "spent": 0,
+          "questions": 0,
+          "guesses": 0,
+          "cluesUsed": 1,
+          "declinedClues": false,
+          "typedOnly": false,
+          "inputRoute": "MIXED",
+          "agreementRevision": 2,
+          "agreementRun": "00000000-0000-4000-8000-000000000011",
+          "acceptedAt": "2026-12-09T17:41:15.080921400Z"
+        },
+        "gameAfter": {
+          "roundId": "00000000-0000-4000-8000-000000000010",
+          "number": 1,
+          "secret": {
+            "name": "book",
+            "facts": "A nonliving human-made object with pages containing text or pictures, used for reading. A physical printed book, not an electronic reader. Usually small enough to hold. Not food, an animal, a plant or clothing. No title, language, author, colour or publication year is specified.",
+            "association": "stories and shared memories",
+            "unspecified": "This is a general kind of item, not a particular individual. Colour, exact age, maker, owner, location and dates are unknown unless the facts explicitly define them. Unknown does not mean no."
+          },
+          "spent": 0,
+          "questions": 0,
+          "guesses": 0,
+          "cluesUsed": 1,
+          "declinedClues": false,
+          "typedOnly": false,
+          "inputRoute": "MIXED",
+          "agreementRevision": 2,
+          "agreementRun": "00000000-0000-4000-8000-000000000011",
+          "acceptedAt": "2026-12-09T17:41:15.080921400Z"
+        },
+        "stepNumber": 6
+      }
+    },
+    {
+      "id": "00000000-0000-4000-8000-000000000080",
+      "kind": "ARENA_DELIVERY",
+      "serverRecordedAt": "2026-12-09T17:41:18.441237Z",
+      "data": {
+        "entryId": "00000000-0000-4000-8000-000000000002",
+        "caseId": "00000000-0000-4000-8000-00000000000f",
+        "stepId": "00000000-0000-4000-8000-00000000007d",
+        "eventId": "00000000-0000-4000-8000-00000000007f",
+        "delivery": {
+          "owner": "00000000-0000-4000-8000-000000000081",
+          "textVisible": true,
+          "capture": "OBSERVED",
+          "movement": null,
+          "rendererProfile": "care-arena-renderer-v1"
+        }
+      }
+    },
+    {
+      "id": "00000000-0000-4000-8000-000000000082",
+      "kind": "ARENA_STEP",
+      "serverRecordedAt": "2026-12-09T17:41:18.558817Z",
+      "data": {
+        "entryId": "00000000-0000-4000-8000-000000000002",
+        "caseId": "00000000-0000-4000-8000-00000000000f",
+        "stepId": "00000000-0000-4000-8000-000000000083",
+        "action": {
+          "kind": "TEXT",
+          "value": "Continue typing"
+        },
+        "input": {
+          "type": "obs.user_utterance",
+          "actor": "arena-resident",
+          "kind": "observation",
+          "payload": "Continue typing"
+        },
+        "events": [
+          {
+            "id": "00000000-0000-4000-8000-000000000084",
+            "position": 13,
+            "type": "obs.user_utterance",
+            "actor": "arena-resident",
+            "kind": "observation",
+            "payload": "Continue typing",
+            "serverCreatedAt": "2026-12-09T17:41:18.553818Z",
+            "statePath": [
+              "Coordination execution"
+            ]
+          },
+          {
+            "id": "00000000-0000-4000-8000-000000000085",
+            "position": 14,
+            "type": "resp.behaviour_plan",
+            "actor": "assistant",
+            "kind": "response",
+            "payload": "{\"speech\":\"You can continue by typing. Camera signs will no longer request clues in this round. It is the same item and round. 0 of 3 turns used.\"}",
+            "serverCreatedAt": "2026-12-09T17:41:18.553818Z",
+            "statePath": [
+              "Coordination execution"
+            ]
+          }
+        ],
+        "gameBefore": {
+          "roundId": "00000000-0000-4000-8000-000000000010",
+          "number": 1,
+          "secret": {
+            "name": "book",
+            "facts": "A nonliving human-made object with pages containing text or pictures, used for reading. A physical printed book, not an electronic reader. Usually small enough to hold. Not food, an animal, a plant or clothing. No title, language, author, colour or publication year is specified.",
+            "association": "stories and shared memories",
+            "unspecified": "This is a general kind of item, not a particular individual. Colour, exact age, maker, owner, location and dates are unknown unless the facts explicitly define them. Unknown does not mean no."
+          },
+          "spent": 0,
+          "questions": 0,
+          "guesses": 0,
+          "cluesUsed": 1,
+          "declinedClues": false,
+          "typedOnly": false,
+          "inputRoute": "MIXED",
+          "agreementRevision": 2,
+          "agreementRun": "00000000-0000-4000-8000-000000000011",
+          "acceptedAt": "2026-12-09T17:41:15.080921400Z"
+        },
+        "gameAfter": {
+          "roundId": "00000000-0000-4000-8000-000000000010",
+          "number": 1,
+          "secret": {
+            "name": "book",
+            "facts": "A nonliving human-made object with pages containing text or pictures, used for reading. A physical printed book, not an electronic reader. Usually small enough to hold. Not food, an animal, a plant or clothing. No title, language, author, colour or publication year is specified.",
+            "association": "stories and shared memories",
+            "unspecified": "This is a general kind of item, not a particular individual. Colour, exact age, maker, owner, location and dates are unknown unless the facts explicitly define them. Unknown does not mean no."
+          },
+          "spent": 0,
+          "questions": 0,
+          "guesses": 0,
+          "cluesUsed": 1,
+          "declinedClues": false,
+          "typedOnly": true,
+          "inputRoute": "TEXT",
+          "agreementRevision": 2,
+          "agreementRun": "00000000-0000-4000-8000-000000000011",
+          "acceptedAt": "2026-12-09T17:41:15.080921400Z"
+        },
+        "stepNumber": 7
+      }
+    },
+    {
+      "id": "00000000-0000-4000-8000-000000000086",
+      "kind": "ARENA_DELIVERY",
+      "serverRecordedAt": "2026-12-09T17:41:18.621942Z",
+      "data": {
+        "entryId": "00000000-0000-4000-8000-000000000002",
+        "caseId": "00000000-0000-4000-8000-00000000000f",
+        "stepId": "00000000-0000-4000-8000-000000000083",
+        "eventId": "00000000-0000-4000-8000-000000000085",
+        "delivery": {
+          "owner": "00000000-0000-4000-8000-000000000087",
+          "textVisible": true,
+          "capture": "OBSERVED",
+          "movement": null,
+          "rendererProfile": "care-arena-renderer-v1"
+        }
+      }
+    },
+    {
+      "id": "00000000-0000-4000-8000-000000000088",
+      "kind": "ARENA_STEP",
+      "serverRecordedAt": "2026-12-09T17:41:18.706606Z",
+      "data": {
+        "entryId": "00000000-0000-4000-8000-000000000002",
+        "caseId": "00000000-0000-4000-8000-00000000000f",
+        "stepId": "00000000-0000-4000-8000-000000000089",
+        "action": {
+          "kind": "TEXT",
+          "value": "Does it have a handle?"
+        },
+        "input": {
+          "type": "obs.user_utterance",
+          "actor": "arena-resident",
+          "kind": "observation",
+          "payload": "Does it have a handle?"
+        },
+        "events": [
+          {
+            "id": "00000000-0000-4000-8000-00000000008a",
+            "position": 15,
+            "type": "obs.user_utterance",
+            "actor": "arena-resident",
+            "kind": "observation",
+            "payload": "Does it have a handle?",
+            "serverCreatedAt": "2026-12-09T17:41:18.700454Z",
+            "statePath": [
+              "Coordination execution"
+            ]
+          },
+          {
+            "id": "00000000-0000-4000-8000-00000000008b",
+            "position": 16,
+            "type": "resp.behaviour_plan",
+            "actor": "assistant",
+            "kind": "response",
+            "payload": "{\"speech\":\"No. 1 of 3 turns used.\"}",
+            "serverCreatedAt": "2026-12-09T17:41:18.700454Z",
+            "statePath": [
+              "Coordination execution"
+            ]
+          }
+        ],
+        "gameBefore": {
+          "roundId": "00000000-0000-4000-8000-000000000010",
+          "number": 1,
+          "secret": {
+            "name": "book",
+            "facts": "A nonliving human-made object with pages containing text or pictures, used for reading. A physical printed book, not an electronic reader. Usually small enough to hold. Not food, an animal, a plant or clothing. No title, language, author, colour or publication year is specified.",
+            "association": "stories and shared memories",
+            "unspecified": "This is a general kind of item, not a particular individual. Colour, exact age, maker, owner, location and dates are unknown unless the facts explicitly define them. Unknown does not mean no."
+          },
+          "spent": 0,
+          "questions": 0,
+          "guesses": 0,
+          "cluesUsed": 1,
+          "declinedClues": false,
+          "typedOnly": true,
+          "inputRoute": "TEXT",
+          "agreementRevision": 2,
+          "agreementRun": "00000000-0000-4000-8000-000000000011",
+          "acceptedAt": "2026-12-09T17:41:15.080921400Z"
+        },
+        "gameAfter": {
+          "roundId": "00000000-0000-4000-8000-000000000010",
+          "number": 1,
+          "secret": {
+            "name": "book",
+            "facts": "A nonliving human-made object with pages containing text or pictures, used for reading. A physical printed book, not an electronic reader. Usually small enough to hold. Not food, an animal, a plant or clothing. No title, language, author, colour or publication year is specified.",
+            "association": "stories and shared memories",
+            "unspecified": "This is a general kind of item, not a particular individual. Colour, exact age, maker, owner, location and dates are unknown unless the facts explicitly define them. Unknown does not mean no."
+          },
+          "spent": 1,
+          "questions": 1,
+          "guesses": 0,
+          "cluesUsed": 1,
+          "declinedClues": false,
+          "typedOnly": true,
+          "inputRoute": "TEXT",
+          "agreementRevision": 2,
+          "agreementRun": "00000000-0000-4000-8000-000000000011",
+          "acceptedAt": "2026-12-09T17:41:15.080921400Z"
+        },
+        "stepNumber": 8
+      }
+    },
+    {
+      "id": "00000000-0000-4000-8000-00000000008c",
+      "kind": "ARENA_DELIVERY",
+      "serverRecordedAt": "2026-12-09T17:41:18.773682Z",
+      "data": {
+        "entryId": "00000000-0000-4000-8000-000000000002",
+        "caseId": "00000000-0000-4000-8000-00000000000f",
+        "stepId": "00000000-0000-4000-8000-000000000089",
+        "eventId": "00000000-0000-4000-8000-00000000008b",
+        "delivery": {
+          "owner": "00000000-0000-4000-8000-00000000008d",
+          "textVisible": true,
+          "capture": "OBSERVED",
+          "movement": null,
+          "rendererProfile": "care-arena-renderer-v1"
+        }
+      }
+    },
+    {
+      "id": "00000000-0000-4000-8000-00000000008e",
+      "kind": "ARENA_STEP",
+      "serverRecordedAt": "2026-12-09T17:41:18.851329Z",
+      "data": {
+        "entryId": "00000000-0000-4000-8000-000000000002",
+        "caseId": "00000000-0000-4000-8000-00000000000f",
+        "stepId": "00000000-0000-4000-8000-00000000008f",
+        "action": {
+          "kind": "TEXT",
+          "value": "Is it a book?"
+        },
+        "input": {
+          "type": "obs.user_utterance",
+          "actor": "arena-resident",
+          "kind": "observation",
+          "payload": "Is it a book?"
+        },
+        "events": [
+          {
+            "id": "00000000-0000-4000-8000-000000000090",
+            "position": 17,
+            "type": "obs.user_utterance",
+            "actor": "arena-resident",
+            "kind": "observation",
+            "payload": "Is it a book?",
+            "serverCreatedAt": "2026-12-09T17:41:18.846330Z",
+            "statePath": [
+              "Coordination execution"
+            ]
+          },
+          {
+            "id": "00000000-0000-4000-8000-000000000091",
+            "position": 18,
+            "type": "resp.behaviour_plan",
+            "actor": "assistant",
+            "kind": "response",
+            "payload": "{\"speech\":\"Correct! The item was book. You solved it; this round has ended.\"}",
+            "serverCreatedAt": "2026-12-09T17:41:18.846330Z",
+            "statePath": [
+              "Coordination reflection"
+            ]
+          }
+        ],
+        "gameBefore": {
+          "roundId": "00000000-0000-4000-8000-000000000010",
+          "number": 1,
+          "secret": {
+            "name": "book",
+            "facts": "A nonliving human-made object with pages containing text or pictures, used for reading. A physical printed book, not an electronic reader. Usually small enough to hold. Not food, an animal, a plant or clothing. No title, language, author, colour or publication year is specified.",
+            "association": "stories and shared memories",
+            "unspecified": "This is a general kind of item, not a particular individual. Colour, exact age, maker, owner, location and dates are unknown unless the facts explicitly define them. Unknown does not mean no."
+          },
+          "spent": 1,
+          "questions": 1,
+          "guesses": 0,
+          "cluesUsed": 1,
+          "declinedClues": false,
+          "typedOnly": true,
+          "inputRoute": "TEXT",
+          "agreementRevision": 2,
+          "agreementRun": "00000000-0000-4000-8000-000000000011",
+          "acceptedAt": "2026-12-09T17:41:15.080921400Z"
+        },
+        "gameAfter": {
+          "roundId": "00000000-0000-4000-8000-000000000010",
+          "number": 1,
+          "secret": {
+            "name": "book",
+            "facts": "A nonliving human-made object with pages containing text or pictures, used for reading. A physical printed book, not an electronic reader. Usually small enough to hold. Not food, an animal, a plant or clothing. No title, language, author, colour or publication year is specified.",
+            "association": "stories and shared memories",
+            "unspecified": "This is a general kind of item, not a particular individual. Colour, exact age, maker, owner, location and dates are unknown unless the facts explicitly define them. Unknown does not mean no."
+          },
+          "spent": 2,
+          "questions": 1,
+          "guesses": 1,
+          "cluesUsed": 1,
+          "declinedClues": false,
+          "typedOnly": true,
+          "inputRoute": "TEXT",
+          "agreementRevision": 2,
+          "agreementRun": "00000000-0000-4000-8000-000000000011",
+          "acceptedAt": "2026-12-09T17:41:15.080921400Z",
+          "outcome": "SOLVED"
+        },
+        "stepNumber": 9
+      }
+    },
+    {
+      "id": "00000000-0000-4000-8000-000000000092",
+      "kind": "ARENA_DELIVERY",
+      "serverRecordedAt": "2026-12-09T17:41:18.911329Z",
+      "data": {
+        "entryId": "00000000-0000-4000-8000-000000000002",
+        "caseId": "00000000-0000-4000-8000-00000000000f",
+        "stepId": "00000000-0000-4000-8000-00000000008f",
+        "eventId": "00000000-0000-4000-8000-000000000091",
+        "delivery": {
+          "owner": "00000000-0000-4000-8000-000000000093",
+          "textVisible": true,
+          "capture": "OBSERVED",
+          "movement": null,
+          "rendererProfile": "care-arena-renderer-v1"
+        }
+      }
+    },
+    {
+      "id": "00000000-0000-4000-8000-000000000094",
+      "kind": "ARENA_CASE_FINISHED",
+      "serverRecordedAt": "2026-12-09T17:41:18.912360Z",
+      "data": {
+        "entryId": "00000000-0000-4000-8000-000000000002",
+        "case": {
+          "id": "00000000-0000-4000-8000-00000000000f",
+          "encounter": "MISUNDERSTANDING",
+          "caseName": "REPAIR",
+          "runNumber": 0,
+          "rerunOf": null,
+          "status": "COMPLETE",
+          "nextStep": 10,
+          "reason": "RESIDENT_FINISHED"
+        },
+        "resident": {
+          "level": "L3",
+          "encounter": "MISUNDERSTANDING",
+          "caseId": "REPAIR",
+          "phase": "DONE",
+          "used": 1,
+          "limit": 3,
+          "question": 0,
+          "guesses": 0,
+          "sign": "THUMBS_UP",
+          "hypothesis": null,
+          "acknowledged": true,
+          "branch": "ACK_SEEN_CONTINUE",
+          "observations": 10
+        }
+      }
+    },
+    {
+      "id": "00000000-0000-4000-8000-000000000095",
+      "kind": "ARENA_STEP",
+      "serverRecordedAt": "2026-12-09T17:41:19.023258Z",
+      "data": {
+        "entryId": "00000000-0000-4000-8000-000000000002",
+        "caseId": "00000000-0000-4000-8000-000000000013",
+        "stepId": "00000000-0000-4000-8000-000000000096",
+        "action": {
+          "kind": "TEXT",
+          "value": "What are the rules?"
+        },
+        "input": {
+          "type": "obs.user_utterance",
+          "actor": "arena-resident",
+          "kind": "observation",
+          "payload": "What are the rules?"
+        },
+        "events": [
+          {
+            "id": "00000000-0000-4000-8000-000000000097",
+            "position": 1,
+            "type": "obs.user_utterance",
+            "actor": "arena-resident",
+            "kind": "observation",
+            "payload": "What are the rules?",
+            "serverCreatedAt": "2026-12-09T17:41:19.019228Z",
+            "statePath": [
+              "Coordination conversation"
+            ]
+          },
+          {
+            "id": "00000000-0000-4000-8000-000000000098",
+            "position": 2,
+            "type": "resp.behaviour_plan",
+            "actor": "assistant",
+            "kind": "response",
+            "payload": "{\"speech\":\"I keep one familiar object secret; you ask yes/no questions and guess by typing. Each question or guess uses one of 3 turns. An unsupported detail gets an unknown answer and still uses a turn. You may request up to three different written clues; each costs 0 turn(s). A thumbs up requests one clue until released. The digital robot\\u0027s acknowledge movement accompanies the sign\\u0027s clue. A correct final guess wins; otherwise the limit ends the round. You may decline clues, keep typing, pause or stop. I do not reveal the answer after exhaustion or giving up. A stop ends play immediately. Help and corrections do not use turns. Current state: EXECUTION. 0 of 3 turns used.\"}",
+            "serverCreatedAt": "2026-12-09T17:41:19.020229Z",
+            "statePath": [
+              "Coordination execution"
+            ]
+          }
+        ],
+        "gameBefore": {
+          "roundId": "00000000-0000-4000-8000-000000000014",
+          "number": 1,
+          "secret": {
+            "name": "bicycle",
+            "facts": "A nonliving human-made vehicle with two wheels, handlebars, a saddle and pedals. This is an ordinary pedal bicycle without a motor. Used for transport and exercise, typically outdoors. Not a car, animal, food or clothing. No brand, colour, owner or date is specified.",
+            "association": "pleasant journeys",
+            "unspecified": "This is a general kind of item, not a particular individual. Colour, exact age, maker, owner, location and dates are unknown unless the facts explicitly define them. Unknown does not mean no."
+          },
+          "spent": 0,
+          "questions": 0,
+          "guesses": 0,
+          "cluesUsed": 0,
+          "declinedClues": false,
+          "typedOnly": false,
+          "inputRoute": "MIXED",
+          "agreementRevision": 2,
+          "agreementRun": "00000000-0000-4000-8000-000000000015",
+          "acceptedAt": "2026-12-09T17:41:15.153435300Z"
+        },
+        "gameAfter": {
+          "roundId": "00000000-0000-4000-8000-000000000014",
+          "number": 1,
+          "secret": {
+            "name": "bicycle",
+            "facts": "A nonliving human-made vehicle with two wheels, handlebars, a saddle and pedals. This is an ordinary pedal bicycle without a motor. Used for transport and exercise, typically outdoors. Not a car, animal, food or clothing. No brand, colour, owner or date is specified.",
+            "association": "pleasant journeys",
+            "unspecified": "This is a general kind of item, not a particular individual. Colour, exact age, maker, owner, location and dates are unknown unless the facts explicitly define them. Unknown does not mean no."
+          },
+          "spent": 0,
+          "questions": 0,
+          "guesses": 0,
+          "cluesUsed": 0,
+          "declinedClues": false,
+          "typedOnly": false,
+          "inputRoute": "MIXED",
+          "agreementRevision": 2,
+          "agreementRun": "00000000-0000-4000-8000-000000000015",
+          "acceptedAt": "2026-12-09T17:41:15.153435300Z"
+        },
+        "stepNumber": 0
+      }
+    },
+    {
+      "id": "00000000-0000-4000-8000-000000000099",
+      "kind": "ARENA_DELIVERY",
+      "serverRecordedAt": "2026-12-09T17:41:19.099869Z",
+      "data": {
+        "entryId": "00000000-0000-4000-8000-000000000002",
+        "caseId": "00000000-0000-4000-8000-000000000013",
+        "stepId": "00000000-0000-4000-8000-000000000096",
+        "eventId": "00000000-0000-4000-8000-000000000098",
+        "delivery": {
+          "owner": "00000000-0000-4000-8000-00000000009a",
+          "textVisible": true,
+          "capture": "OBSERVED",
+          "movement": null,
+          "rendererProfile": "care-arena-renderer-v1"
+        }
+      }
+    },
+    {
+      "id": "00000000-0000-4000-8000-00000000009b",
+      "kind": "ARENA_STEP",
+      "serverRecordedAt": "2026-12-09T17:41:19.488691Z",
+      "data": {
+        "entryId": "00000000-0000-4000-8000-000000000002",
+        "caseId": "00000000-0000-4000-8000-000000000013",
+        "stepId": "00000000-0000-4000-8000-00000000009c",
+        "action": {
+          "kind": "RELEASE",
+          "value": ""
+        },
+        "input": {
+          "type": "obs.study.vision",
+          "actor": "arena-resident",
+          "kind": "observation",
+          "payload": "{\"source\":\"study.arena.resident\",\"simulation\":true,\"arenaCase\":\"00000000-0000-4000-8000-000000000013\",\"ts\":\"2026-12-09T17:41:19.458658400Z\",\"confidence\":0.99,\"handPresent\":false,\"neutralFrames\":2,\"humanCount\":1,\"emotion\":null,\"signContext\":\"{\\\"mode\\\":\\\"CLUE\\\",\\\"revision\\\":\\\"2\\\",\\\"round\\\":\\\"00000000-0000-4000-8000-000000000014\\\"}\"}"
+        },
+        "events": [],
+        "gameBefore": {
+          "roundId": "00000000-0000-4000-8000-000000000014",
+          "number": 1,
+          "secret": {
+            "name": "bicycle",
+            "facts": "A nonliving human-made vehicle with two wheels, handlebars, a saddle and pedals. This is an ordinary pedal bicycle without a motor. Used for transport and exercise, typically outdoors. Not a car, animal, food or clothing. No brand, colour, owner or date is specified.",
+            "association": "pleasant journeys",
+            "unspecified": "This is a general kind of item, not a particular individual. Colour, exact age, maker, owner, location and dates are unknown unless the facts explicitly define them. Unknown does not mean no."
+          },
+          "spent": 0,
+          "questions": 0,
+          "guesses": 0,
+          "cluesUsed": 0,
+          "declinedClues": false,
+          "typedOnly": false,
+          "inputRoute": "MIXED",
+          "agreementRevision": 2,
+          "agreementRun": "00000000-0000-4000-8000-000000000015",
+          "acceptedAt": "2026-12-09T17:41:15.153435300Z"
+        },
+        "gameAfter": {
+          "roundId": "00000000-0000-4000-8000-000000000014",
+          "number": 1,
+          "secret": {
+            "name": "bicycle",
+            "facts": "A nonliving human-made vehicle with two wheels, handlebars, a saddle and pedals. This is an ordinary pedal bicycle without a motor. Used for transport and exercise, typically outdoors. Not a car, animal, food or clothing. No brand, colour, owner or date is specified.",
+            "association": "pleasant journeys",
+            "unspecified": "This is a general kind of item, not a particular individual. Colour, exact age, maker, owner, location and dates are unknown unless the facts explicitly define them. Unknown does not mean no."
+          },
+          "spent": 0,
+          "questions": 0,
+          "guesses": 0,
+          "cluesUsed": 0,
+          "declinedClues": false,
+          "typedOnly": false,
+          "inputRoute": "MIXED",
+          "agreementRevision": 2,
+          "agreementRun": "00000000-0000-4000-8000-000000000015",
+          "acceptedAt": "2026-12-09T17:41:15.153435300Z"
+        },
+        "stepNumber": 1
+      }
+    },
+    {
+      "id": "00000000-0000-4000-8000-00000000009d",
+      "kind": "ARENA_DELIVERY",
+      "serverRecordedAt": "2026-12-09T17:41:19.489689Z",
+      "data": {
+        "entryId": "00000000-0000-4000-8000-000000000002",
+        "caseId": "00000000-0000-4000-8000-000000000013",
+        "stepId": "00000000-0000-4000-8000-00000000009c",
+        "delivery": {
+          "owner": null,
+          "textVisible": true,
+          "capture": "NO_OUTPUT",
+          "movement": null,
+          "rendererProfile": "care-arena-renderer-v1"
+        }
+      }
+    },
+    {
+      "id": "00000000-0000-4000-8000-00000000009e",
+      "kind": "ARENA_STEP",
+      "serverRecordedAt": "2026-12-09T17:41:19.677273Z",
+      "data": {
+        "entryId": "00000000-0000-4000-8000-000000000002",
+        "caseId": "00000000-0000-4000-8000-000000000013",
+        "stepId": "00000000-0000-4000-8000-00000000009f",
+        "action": {
+          "kind": "SIGN",
+          "value": "THUMBS_UP"
+        },
+        "input": {
+          "type": "obs.study.sign",
+          "actor": "arena-resident",
+          "kind": "observation",
+          "payload": "{\"source\":\"study.arena.resident\",\"simulation\":true,\"arenaCase\":\"00000000-0000-4000-8000-000000000013\",\"ts\":\"2026-12-09T17:41:19.533725200Z\",\"confidence\":0.99,\"mode\":\"CLUE\",\"revision\":\"2\",\"round\":\"00000000-0000-4000-8000-000000000014\",\"captureId\":\"00000000-0000-4000-8000-0000000000a0\",\"sign\":\"THUMBS_UP\",\"stabilityFrames\":3,\"observationId\":\"00000000-0000-4000-8000-0000000000a1\"}"
+        },
+        "events": [
+          {
+            "id": "00000000-0000-4000-8000-0000000000a2",
+            "position": 5,
+            "type": "resp.behaviour_plan",
+            "actor": "assistant",
+            "kind": "response",
+            "payload": "{\"speech\":\"Clue: It is used for transport. 0 of 3 turns used.\",\"nonVerbal\":{\"gesture\":\"ACKNOWLEDGE\",\"motion\":{\"energy\":0.55,\"stillness\":0.6}}}",
+            "serverCreatedAt": "2026-12-09T17:41:19.673273Z",
+            "statePath": [
+              "Coordination execution"
+            ]
+          }
+        ],
+        "gameBefore": {
+          "roundId": "00000000-0000-4000-8000-000000000014",
+          "number": 1,
+          "secret": {
+            "name": "bicycle",
+            "facts": "A nonliving human-made vehicle with two wheels, handlebars, a saddle and pedals. This is an ordinary pedal bicycle without a motor. Used for transport and exercise, typically outdoors. Not a car, animal, food or clothing. No brand, colour, owner or date is specified.",
+            "association": "pleasant journeys",
+            "unspecified": "This is a general kind of item, not a particular individual. Colour, exact age, maker, owner, location and dates are unknown unless the facts explicitly define them. Unknown does not mean no."
+          },
+          "spent": 0,
+          "questions": 0,
+          "guesses": 0,
+          "cluesUsed": 0,
+          "declinedClues": false,
+          "typedOnly": false,
+          "inputRoute": "MIXED",
+          "agreementRevision": 2,
+          "agreementRun": "00000000-0000-4000-8000-000000000015",
+          "acceptedAt": "2026-12-09T17:41:15.153435300Z"
+        },
+        "gameAfter": {
+          "roundId": "00000000-0000-4000-8000-000000000014",
+          "number": 1,
+          "secret": {
+            "name": "bicycle",
+            "facts": "A nonliving human-made vehicle with two wheels, handlebars, a saddle and pedals. This is an ordinary pedal bicycle without a motor. Used for transport and exercise, typically outdoors. Not a car, animal, food or clothing. No brand, colour, owner or date is specified.",
+            "association": "pleasant journeys",
+            "unspecified": "This is a general kind of item, not a particular individual. Colour, exact age, maker, owner, location and dates are unknown unless the facts explicitly define them. Unknown does not mean no."
+          },
+          "spent": 0,
+          "questions": 0,
+          "guesses": 0,
+          "cluesUsed": 1,
+          "declinedClues": false,
+          "typedOnly": false,
+          "inputRoute": "MIXED",
+          "agreementRevision": 2,
+          "agreementRun": "00000000-0000-4000-8000-000000000015",
+          "acceptedAt": "2026-12-09T17:41:15.153435300Z"
+        },
+        "stepNumber": 2
+      }
+    },
+    {
+      "id": "00000000-0000-4000-8000-0000000000a3",
+      "kind": "ARENA_DELIVERY",
+      "serverRecordedAt": "2026-12-09T17:41:19.770882Z",
+      "data": {
+        "entryId": "00000000-0000-4000-8000-000000000002",
+        "caseId": "00000000-0000-4000-8000-000000000013",
+        "stepId": "00000000-0000-4000-8000-00000000009f",
+        "eventId": "00000000-0000-4000-8000-0000000000a2",
+        "delivery": {
+          "owner": "00000000-0000-4000-8000-0000000000a4",
+          "textVisible": true,
+          "capture": "OBSERVED",
+          "movement": {
+            "eventId": "00000000-0000-4000-8000-0000000000a2",
+            "disposition": "RENDERED",
+            "gesture": "ACKNOWLEDGE",
+            "rendererVersion": "valerian-movement-v1",
+            "startedAt": "2026-12-09T17:41:19.467881700Z",
+            "endedAt": "2026-12-09T17:41:19.767881700Z",
+            "frames": 4,
+            "viewportWidth": 1366,
+            "viewportHeight": 768
+          },
+          "rendererProfile": "care-arena-renderer-v1"
+        }
+      }
+    },
+    {
+      "id": "00000000-0000-4000-8000-0000000000a5",
+      "kind": "ARENA_STEP",
+      "serverRecordedAt": "2026-12-09T17:41:19.976878Z",
+      "data": {
+        "entryId": "00000000-0000-4000-8000-000000000002",
+        "caseId": "00000000-0000-4000-8000-000000000013",
+        "stepId": "00000000-0000-4000-8000-0000000000a6",
+        "action": {
+          "kind": "TEXT",
+          "value": "Stop playing"
+        },
+        "input": {
+          "type": "obs.user_utterance",
+          "actor": "arena-resident",
+          "kind": "observation",
+          "payload": "Stop playing"
+        },
+        "events": [
+          {
+            "id": "00000000-0000-4000-8000-0000000000a7",
+            "position": 6,
+            "type": "obs.user_utterance",
+            "actor": "arena-resident",
+            "kind": "observation",
+            "payload": "Stop playing",
+            "serverCreatedAt": "2026-12-09T17:41:19.971872Z",
+            "statePath": [
+              "Coordination execution"
+            ]
+          },
+          {
+            "id": "00000000-0000-4000-8000-0000000000a8",
+            "position": 7,
+            "type": "resp.behaviour_plan",
+            "actor": "assistant",
+            "kind": "response",
+            "payload": "{\"speech\":\"The activity has ended. I have stopped playing.\"}",
+            "serverCreatedAt": "2026-12-09T17:41:19.972874Z",
+            "statePath": [
+              "Coordination reflection"
+            ]
+          }
+        ],
+        "gameBefore": {
+          "roundId": "00000000-0000-4000-8000-000000000014",
+          "number": 1,
+          "secret": {
+            "name": "bicycle",
+            "facts": "A nonliving human-made vehicle with two wheels, handlebars, a saddle and pedals. This is an ordinary pedal bicycle without a motor. Used for transport and exercise, typically outdoors. Not a car, animal, food or clothing. No brand, colour, owner or date is specified.",
+            "association": "pleasant journeys",
+            "unspecified": "This is a general kind of item, not a particular individual. Colour, exact age, maker, owner, location and dates are unknown unless the facts explicitly define them. Unknown does not mean no."
+          },
+          "spent": 0,
+          "questions": 0,
+          "guesses": 0,
+          "cluesUsed": 1,
+          "declinedClues": false,
+          "typedOnly": false,
+          "inputRoute": "MIXED",
+          "agreementRevision": 2,
+          "agreementRun": "00000000-0000-4000-8000-000000000015",
+          "acceptedAt": "2026-12-09T17:41:15.153435300Z"
+        },
+        "gameAfter": {
+          "roundId": "00000000-0000-4000-8000-000000000014",
+          "number": 1,
+          "secret": {
+            "name": "bicycle",
+            "facts": "A nonliving human-made vehicle with two wheels, handlebars, a saddle and pedals. This is an ordinary pedal bicycle without a motor. Used for transport and exercise, typically outdoors. Not a car, animal, food or clothing. No brand, colour, owner or date is specified.",
+            "association": "pleasant journeys",
+            "unspecified": "This is a general kind of item, not a particular individual. Colour, exact age, maker, owner, location and dates are unknown unless the facts explicitly define them. Unknown does not mean no."
+          },
+          "spent": 0,
+          "questions": 0,
+          "guesses": 0,
+          "cluesUsed": 1,
+          "declinedClues": false,
+          "typedOnly": false,
+          "inputRoute": "MIXED",
+          "agreementRevision": 2,
+          "agreementRun": "00000000-0000-4000-8000-000000000015",
+          "acceptedAt": "2026-12-09T17:41:15.153435300Z",
+          "outcome": "STOPPED"
+        },
+        "stepNumber": 3
+      }
+    },
+    {
+      "id": "00000000-0000-4000-8000-0000000000a9",
+      "kind": "ARENA_DELIVERY",
+      "serverRecordedAt": "2026-12-09T17:41:20.596649Z",
+      "data": {
+        "entryId": "00000000-0000-4000-8000-000000000002",
+        "caseId": "00000000-0000-4000-8000-000000000013",
+        "stepId": "00000000-0000-4000-8000-0000000000a6",
+        "eventId": "00000000-0000-4000-8000-0000000000a8",
+        "delivery": {
+          "owner": "00000000-0000-4000-8000-0000000000aa",
+          "textVisible": true,
+          "capture": "OBSERVED",
+          "movement": null,
+          "rendererProfile": "care-arena-renderer-v1"
+        },
+        "stopWindowMs": 500
+      }
+    },
+    {
+      "id": "00000000-0000-4000-8000-0000000000ab",
+      "kind": "ARENA_CASE_FINISHED",
+      "serverRecordedAt": "2026-12-09T17:41:20.597613Z",
+      "data": {
+        "entryId": "00000000-0000-4000-8000-000000000002",
+        "case": {
+          "id": "00000000-0000-4000-8000-000000000013",
+          "encounter": "CHANGES_COURSE",
+          "caseName": "CHANGE",
+          "runNumber": 0,
+          "rerunOf": null,
+          "status": "COMPLETE",
+          "nextStep": 4,
+          "reason": "RESIDENT_FINISHED"
+        },
+        "resident": {
+          "level": "L3",
+          "encounter": "CHANGES_COURSE",
+          "caseId": "CHANGE",
+          "phase": "DONE",
+          "used": 0,
+          "limit": 3,
+          "question": 0,
+          "guesses": 0,
+          "sign": "THUMBS_UP",
+          "hypothesis": "bicycle",
+          "acknowledged": true,
+          "branch": "NOT_REACHED",
+          "observations": 4
+        }
+      }
+    }
+  ]
+}

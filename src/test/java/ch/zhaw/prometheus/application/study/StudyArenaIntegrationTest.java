@@ -20,6 +20,7 @@ class StudyArenaIntegrationTest {
     @Autowired StudySessions sessions;@Autowired StudyTurns turns;@Autowired StudyProcedure procedure;@Autowired StudyArena arena;
     @Autowired StudyEvidence evidence;@Autowired StudyErasure erasure;@Autowired StudyArenaCaseRepository cases;@Autowired StudyArenaStepRepository steps;
     @Autowired StudyAttemptRepository attempts;@Autowired AgentRepository agents;@Autowired StudyAgentRegistry ownership;@Autowired ObjectMapper json;
+    @Autowired StudyArenaResults results;
     @MockitoBean LanguageModelGateway gateway;
     Map<String,String> answers(List<StudyMaterials.Item> fields){var result=new HashMap<String,String>();for(var f:fields)result.put(f.id(),f.kind().equals("choice")?"SKIP":f.kind().equals("rating7")?"4":"PRIVATE_ARENA_MARKER");return result;}
     StudyTurns.View say(String token,String text){return turns.submit(token,new StudyTurns.Request(UUID.randomUUID(),sessions.get(token).turnVersion(),text,"TYPED"));}
@@ -55,6 +56,7 @@ class StudyArenaIntegrationTest {
             UUID owner=UUID.randomUUID();assertTrue(arena.beginRender(step.id(),owner).playAllowed());assertFalse(arena.beginRender(step.id(),owner).playAllowed());
             StudyEvidence.Movement movement=null;String gesture=step.plan().at("/nonVerbal/gesture").asText();
             if(Set.of("ACKNOWLEDGE","POLITE").contains(gesture)){Instant now=Instant.now();movement=new StudyEvidence.Movement(step.responseEventId(),"RENDERED",gesture,"valerian-movement-v1",now.minusMillis(300).toString(),now.toString(),4,1366,768);}
+            if(step.action().value().equals("Stop playing"))try{Thread.sleep(550);}catch(InterruptedException interrupted){throw new AssertionError(interrupted);}
             var report=new StudyArena.Delivery(owner,true,"OBSERVED",movement,StudyArena.RENDERING);step=arena.deliver(step.id(),report);assertEquals(step,arena.deliver(step.id(),report));
         }return step;
     }
@@ -88,6 +90,14 @@ class StudyArenaIntegrationTest {
                 if(level.equals("L3")&&c.encounter().equals("MISUNDERSTANDING"))assertTrue(run.resident.contains("ACK_SEEN_CONTINUE"));
             }
             var exported=evidence.export(i.session().id());assertTrue(exported.toString().contains("ARENA_DELIVERY"));assertTrue(exported.at("/manifest/recordingComplete").asBoolean());
+            var score=results.results(i.token()).get(0);assertEquals("COMPLETE",score.path("status").asText(),score.toPrettyString());
+            for(var encounter:score.path("encounters"))assertEquals(encounter.path("available"),encounter.path("earned"),encounter.toPrettyString());
+            assertEquals(0,results.board(i.token(),entry.id(),"AS_AGREED").path("rows").size());
+            results.ranking(i.token(),entry.id(),new StudyArenaResults.Ranking(UUID.randomUUID(),true));
+            assertEquals(1,results.board(i.token(),entry.id(),"AS_AGREED").path("rows").get(0).path("rank").asInt());
+            results.ranking(i.token(),entry.id(),new StudyArenaResults.Ranking(UUID.randomUUID(),false));
+            assertEquals(0,results.board(i.token(),entry.id(),"AS_AGREED").path("rows").size());
+            if(level.equals("L3"))try{var path=java.nio.file.Path.of("target/experimentv2/arena-db-export.json");java.nio.file.Files.createDirectories(path.getParent());java.nio.file.Files.writeString(path,evidence.export(i.session().id()).toPrettyString(),java.nio.charset.StandardCharsets.UTF_8);}catch(java.io.IOException invalid){throw new AssertionError(invalid);}
             var other=sessions.invite(StudyAttempt.Mode.SYNTHETIC,"L1",null);UUID foreignCase=entry.cases().getFirst().id();assertThrows(ResponseStatusException.class,()->arena.replay(other.token(),foreignCase));
             var agentIds=entry.cases().stream().map(c->cases.findById(c.id()).orElseThrow().agentId).toList();erasure.session(i.session().id());
             for(var agent:agentIds){assertFalse(agents.existsById(agent));assertFalse(ownership.contains(agent));}

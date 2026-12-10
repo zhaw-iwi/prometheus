@@ -60,9 +60,14 @@ does not establish reading; a renderer report does not establish perception or
 understanding. Hidden/Details/reduced-motion/unavailable playback is different
 from a missing report. These states must not be recoded as successful movement.
 
-M6 supplies configuration/rehearsal evidence. M6A/M6B add separately identified
-first-entry arena observations that may resolve an evidence gap for the exact
-same primary configuration. Later exploratory versions cannot replace it.
+The export preserves `preArenaPrimary` and adds separately identified first-entry
+arena observations to `primary` for the exact same acceptance and freeze.
+Decisive positive evidence can resolve an unknown requirement; a contradiction
+establishes nonfulfillment. A controlled observed rendering fallback fails the
+arena movement criterion, whereas a lost capture stays unknown. Reviewable
+semantic ambiguity remains unknown. The [arena rules](ARENA_EXPERIMENTV2.md)
+specify the criteria, observation windows and review history. Later exploratory
+versions cannot replace the frozen configuration or supply primary evidence.
 Retain the three encounter scores separately, including missing entry and
 incomplete runs. Do not infer a post-arena experience rating: none is collected.
 

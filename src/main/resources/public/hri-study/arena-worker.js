@@ -32,6 +32,7 @@ async function render(step){
       board.receive(step.plan,{eventId:step.responseEventId,fromHistory:false,delivery:'acknowledgement',movementReceipt:report=>{clearTimeout(timeout);resolve({eventId:step.responseEventId,...report});}});
     });
   }else{board.receive(step.plan,{eventId:step.responseEventId,fromHistory:false,delivery:'acknowledgement'});await new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve)));}
+  if(step.action.value==='Stop playing')await pause(500);
   await deliver(step.id,{owner,textVisible:textVisible(),capture:['ACKNOWLEDGE','POLITE'].includes(gesture)&&!movement?'LOST_CAPTURE':'OBSERVED',movement,rendererProfile:PROFILE});
 }
 async function loop(){

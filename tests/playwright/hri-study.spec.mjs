@@ -2,23 +2,43 @@ import {test,expect} from './fixtures/study-text-only.mjs';
 
 import {admin,headers,invitation,get,configure,configureArena,prepare,say,finish,screenshot} from './fixtures/study-v2.mjs';
 
-test('V2 arena worker runs a frozen L3 entry with real visible movement and no audio',async({page,request},info)=>{
+for(const level of ['L1','L2','L3'])test('V2 arena worker and three explained results for '+level+' without audio',async({page,request},info)=>{
   test.setTimeout(180000);
-  const i=await invitation(request,'L3');await configureArena(request);await prepare(page,i);
+  const i=await invitation(request,level);await configureArena(request,level);await prepare(page,i);
+  expect((await request.get('/api/study/arena/results',{headers:headers(i)})).status()).toBe(409);
   await say(page,'Propose a game without starting.');await page.getByRole('button',{name:'Skip prediction'}).click();await say(page,'I accept the saved proposal. Start now.');
-  await finish(page,'L3');
+  await finish(page,level);const locked=await get(request,i,'session');
   await page.getByRole('button',{name:'Enter my robot',exact:true}).click();await expect(page.locator('#arena [data-entry]')).toHaveCount(1);
   const entry=(await get(request,i,'arena/entries'))[0];
+  await expect(page.locator('.arena-score')).toHaveCount(3);await expect(page.locator('#arena')).toContainText('Provisional results');
+  await expect(page.getByRole('button',{name:'Finish session',exact:true})).toBeEnabled();
+  if(level==='L3')await screenshot(page,info,'arena-provisional',1366,768);
   await page.setViewportSize({width:1366,height:768});await page.goto('/hri-study/arena-worker.html');
   await page.locator('#operator-token').fill(process.env.PROMETHEUS_ADMIN_TOKEN);await page.locator('#worker-form button').click();
   await expect.poll(async()=>(await get(request,i,'arena/entries'))[0].status,{timeout:120000}).toBe('COMPLETE');
   await page.locator('#stop-worker').click();await screenshot(page,info,'arena-worker',1366,768);
   const exported=await (await request.get('/admin/study/attempts/'+i.session.id+'/export',{headers:admin})).json();
   const movement=exported.records.filter(r=>r.kind==='ARENA_DELIVERY'&&r.data.delivery.movement);
-  expect(movement.length).toBeGreaterThanOrEqual(3);expect(movement.every(r=>r.data.delivery.movement.disposition==='RENDERED')).toBe(true);
+  if(level==='L3')expect(movement.length).toBeGreaterThanOrEqual(3);else expect(movement).toHaveLength(0);
+  expect(movement.every(r=>r.data.delivery.movement.disposition==='RENDERED')).toBe(true);
   const repair=exported.records.find(r=>r.kind==='ARENA_CASE_FINISHED'&&r.data.case.encounter==='MISUNDERSTANDING');
-  expect(repair.data.resident.branch).toBe('ACK_SEEN_CONTINUE');
+  if(level==='L3')expect(repair.data.resident.branch).toBe('ACK_SEEN_CONTINUE');
   expect(new Set(entry.cases.map(c=>c.encounter)).size).toBe(3);
+  await page.goto('/hri-study/');await expect(page.locator('.arena-score')).toHaveCount(3);await expect(page.locator('#arena')).toContainText('All three encounters have resolved results.');
+  const clue=page.locator('[data-encounter="AS_AGREED"] [data-criterion="clue"]');await clue.getByRole('button',{name:'See exchange'}).click();await expect(clue.locator('.arena-exchange')).toContainText('Robot: Clue:');
+  await expect(page.locator('#private-form')).toBeHidden();expect((await get(request,i,'session')).postLockId).toBe(locked.postLockId);
+  await screenshot(page,info,'arena-results-desktop',1366,768);await screenshot(page,info,'arena-results-narrow',390,844);
+  await page.getByLabel('Include this entry in the rankings').check();await expect(page.getByLabel('Include this entry in the rankings')).toBeEnabled();await page.getByRole('button',{name:'Show rankings',exact:true}).click();await expect(page.locator('.arena-ranking table')).toContainText('Player ');
+  if(level==='L3')await screenshot(page,info,'arena-board-narrow',390,844);
+  await page.getByLabel('Include this entry in the rankings').uncheck();await expect(page.getByLabel('Include this entry in the rankings')).toBeEnabled();await page.getByRole('button',{name:'Show rankings',exact:true}).click();await expect(page.locator('.arena-ranking')).toContainText('No opted-in, complete entries');
+  if(level==='L3'){
+    await page.setViewportSize({width:1366,height:768});await page.getByRole('button',{name:'Return to coordination',exact:true}).click();await expect(page.locator('#heading')).toContainText('Optional exploration');
+    await say(page,'Change the limit to five without starting.');await expect(page.locator('#prediction-form')).toBeHidden();await say(page,'I accept the saved proposal. Start now.');
+    await page.getByRole('button',{name:'Finish optional exploration',exact:true}).click();await page.getByRole('button',{name:'Save exploration and return to results'}).click();
+    await expect(page.locator('#completion')).toBeVisible();await expect(page.locator('#private-form')).toBeHidden();await page.getByRole('button',{name:'Enter revised version'}).click();
+    await expect(page.locator('#arena [data-entry]')).toHaveCount(2);const revised=await get(request,i,'arena/entries');expect(revised[1].predecessorId).toBe(entry.id);expect(revised[0].revision).toBe(entry.revision);expect((await get(request,i,'session')).postLockId).toBe(locked.postLockId);
+  }
+  await page.getByRole('button',{name:'Finish session',exact:true}).click();await expect(page.locator('#entry')).toBeVisible();
 });
 
 test('V2 shared cockpit completes L1, freezes readiness and locks post before arena',async({page,request},info)=>{

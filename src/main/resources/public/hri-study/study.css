@@ -72,3 +72,11 @@ td,th{padding:.5rem;text-align:left;border-bottom:1px solid var(--line)}
 
 .assigned-task{margin-bottom:1rem}.assigned-task p{max-width:100ch}
 valerian-behaviour-board[participant] [data-behaviour-tone="speech"]{max-height:130px;overflow:auto}
+#completion{max-width:1400px}.arena-entry{margin-top:1.5rem;border-top:1px solid var(--line);padding-top:1rem}
+.arena-cards{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:1rem}.arena-score h4{margin:0 0 .5rem}
+.arena-score ul{padding-left:1.1rem}.arena-score li{margin-bottom:1.2rem;font-size:.88rem}.arena-score li p{margin:.4rem 0}
+.arena-exchange{background:#edf4f5;padding:.7rem;margin:.5rem 0;border-left:3px solid var(--accent);overflow-wrap:anywhere}
+.arena-ranking{margin:1rem 0;padding:1rem;border:1px solid var(--line);border-radius:.5rem}.arena-ranking input{width:auto;margin-right:.5rem}
+.arena-ranking select{max-width:300px;margin:.5rem}.arena-ranking button{margin:.5rem}
+@media(max-width:800px){.arena-cards{grid-template-columns:1fr}.arena-ranking select{margin:.5rem 0}#completion{padding:1rem}}
+#arena-review pre{max-height:300px;overflow:auto;white-space:pre-wrap;overflow-wrap:anywhere;font-size:.75rem}
