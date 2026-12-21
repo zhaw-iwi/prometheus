@@ -46,6 +46,7 @@ def main():
     parser.add_argument('--study-camera', action='store_true', help='Use live-camera study materials and camera browser checks; media remains synthetic in automation')
     parser.add_argument('--study-wave',type=int,default=8,help='Capacity wave size, 3..8 or one named camera scenario')
     parser.add_argument('--study-capacity',type=int,metavar='SECONDS',help='Dedicated offline capacity workload; acceptance requires at least 1800 seconds')
+    parser.add_argument('--study-package', action='store_true', help='Offline study-release journey and restart with a loopback text stub')
     parser.add_argument('--study-acceptance', action='store_true', help='Complete offline study regression, analysis and configuration-free package smoke')
     parser.add_argument('--study-level', choices=['L1','L2','L3'], help='V2 provider journey or focused offline browser level')
     parser.add_argument('--embodiment', action='store_true', help='Robot browser regression or real-provider persisted-plan rendering smoke')
@@ -62,6 +63,12 @@ def main():
     commanding_authorization.add_argument('--commanding-retests', action='store_true', help='Use the separately authorized two-attempt/$10 envelope for HP-02 and HP-03')
     commanding_authorization.add_argument('--commanding-hp3-retest', action='store_true', help='Use the separately authorized one-attempt/$5 HP-03 follow-up envelope')
     args = parser.parse_args()
+    if args.study_package:
+        if (args.paid_core or args.study_acceptance or args.study_capacity is not None or args.study_camera
+                or args.browser or args.browser_grep or args.study_level or args.java_tests != 'LiveCockpitSmokeIntegrationTest'):
+            parser.error('--study-package owns its offline selection')
+        args.study = True
+        args.java_tests = 'none'
     if args.embodiment and (args.study or args.study_acceptance or args.study_capacity is not None
                             or args.study_camera or args.study_models or args.classroom_capacity
                             or not (args.browser or args.paid_core == 'coordination-text')):
@@ -97,7 +104,7 @@ def main():
             parser.error('--study cannot select unrelated capacity/Live/Coordination scenarios')
         if args.java_tests == 'LiveCockpitSmokeIntegrationTest':
             args.java_tests = 'Study*Test,CareGame*Test,Arena*Test'
-        if args.java_tests == 'none' and not (args.browser or args.paid_core or args.study_capacity):
+        if args.java_tests == 'none' and not (args.browser or args.paid_core or args.study_capacity or args.study_package):
             parser.error('--study requires a test, browser, or provider selection')
         if args.browser:
             args.browser_mode = 'disabled'
@@ -187,10 +194,12 @@ def main():
         sources += [study_defaults_file,root/'pom.xml',root/'tests/gptlive/run_acceptance.py',root/'playwright.config.mjs']
         manifest={'schema':'hri-acceptance-v1','sourceRevision':subprocess.check_output(['git','rev-parse','HEAD'],text=True).strip(),
                   'dirty':bool(subprocess.check_output(['git','status','--porcelain'],text=True).strip()),
-                  'selection':{'java':args.java_tests,'browser':args.browser,'scenario':args.study_level,'paid':bool(args.paid_core),'camera':args.study_camera,'realModels':args.study_models,'integrated':args.study_acceptance,'capacitySeconds':args.study_capacity,'capacityWave':args.study_wave if args.study_capacity else None},
+                  'selection':{'java':args.java_tests,'browser':args.browser,'scenario':args.study_level,'paid':bool(args.paid_core),'camera':args.study_camera,'realModels':args.study_models,'integrated':args.study_acceptance,'package':args.study_package or args.study_acceptance,'capacitySeconds':args.study_capacity,'capacityWave':args.study_wave if args.study_capacity else None},
                   'files':{str(p.relative_to(root)).replace('\\','/'):hashlib.sha256(p.read_bytes()).hexdigest() for p in sources},
                   'limits':{'dbPool':10,'scheduledTicks':False,'providerCalls':32 if args.paid_core else 0,'providerTokens':120000 if args.paid_core else 0}}
         manifest['expectedCases'] = ([args.study_level+'-COCKPIT'] + ([args.study_level+'-'+e for e in ('AS_AGREED','MISUNDERSTANDING','CHANGES_COURSE')] if args.study_level=='L3' else [])) if args.paid_core else [level+'-'+e for level in ([args.study_level] if args.study_level else ['L1','L2','L3']) for e in ('COCKPIT','AS_AGREED','MISUNDERSTANDING','CHANGES_COURSE')]
+        if args.study_package:
+            manifest['expectedCases'] = ['L1-COCKPIT','L1-AS_AGREED','L1-MISUNDERSTANDING','L1-CHANGES_COURSE','L1-RECOVERY']
         (artifacts/'manifest.json').write_text(json.dumps(manifest,indent=2),encoding='utf-8')
     elif args.embodiment:
         sources = [p for directory in ('src/main', 'src/test', 'tests/playwright', 'tests/js/embodiment')
@@ -205,6 +214,8 @@ def main():
                     'files': {str(p.relative_to(root)).replace('\\','/'): hashlib.sha256(p.read_bytes()).hexdigest() for p in sources},
                     'limits': {'dbPool': 10, 'scheduledTicks': False,
                                'providerCalls': 24 if args.paid_core else 0, 'providerTokens': 200000 if args.paid_core else 0}}
+        if args.study_package:
+            manifest['expectedCases'] = ['L1-COCKPIT','L1-AS_AGREED','L1-MISUNDERSTANDING','L1-CHANGES_COURSE','L1-RECOVERY']
         (artifacts/'manifest.json').write_text(json.dumps(manifest, indent=2), encoding='utf-8')
     if repair or commanding:
         sources = [p for directory in ('src/main/java', 'src/main/resources/public', 'src/test/java', 'tests/gptlive', 'tests/playwright')
@@ -222,6 +233,10 @@ def main():
     created_schema = created_user = False
     app = None
     env = dict(os.environ)
+    if args.study:
+        # Prevent ambient profiles, credentials or route overrides from changing an isolated study.
+        env = {k:v for k,v in env.items() if not k.upper().startswith(('SPRING_', 'OPENAI_', 'PROMETHEUS_', 'GPTLIVE_MYSQL_'))}
+        env.update(PROMETHEUS_STUDY_COLLECTION_ENABLED='false', OPENAI_OPENAIVSAZUREOPENAI='openai')
     env.update(SPRING_DATASOURCE_URL=f'jdbc:mysql://{url.hostname}:{url.port or 3306}/{schema}',
         SPRING_DATASOURCE_USERNAME=username, SPRING_DATASOURCE_PASSWORD=password,
         SPRING_JPA_HIBERNATE_DDL_AUTO='update', OPENAI_KEY='offline-test', OPENAI_URL='http://127.0.0.1:9/no-provider',
@@ -250,6 +265,45 @@ def main():
         print(f'{name}: exit {code}', flush=True)
         if code:
             raise SystemExit(code)
+
+    def build_release():
+        release = artifacts / 'release'
+        run([*maven, '-Pstudy-release', '-Dprometheus.build.directory='+str(release), '-DskipTests', 'package'], 'package')
+        jar = release / 'prometheus-0.0.1-SNAPSHOT.jar'
+        prefix = 'BOOT-INF/classes/'
+        with zipfile.ZipFile(jar) as archive:
+            names = [n[len(prefix):] for n in archive.namelist() if n.startswith(prefix)]
+            config = 'config/application.properties'
+            if any('/fixtures/' in '/'+n or n.endswith(('.pem','.key','.p12','.jks')) or
+                   (n != config and re.fullmatch(r'(?:config/)?[^/]+\.(?:properties|ya?ml)',n)) for n in names):
+                raise RuntimeError('Study release contains local configuration or fixtures')
+            defaults = archive.read(prefix+config)
+            if defaults != study_defaults_file.read_bytes() or re.search(rb'(?i)key|token|password|jdbc:|https?://', defaults):
+                raise RuntimeError('Unexpected study release defaults')
+            if 'public/hri-study/index.html' not in names:
+                raise RuntimeError('Study release lacks participant UI')
+        metadata = {'sha256':hashlib.sha256(jar.read_bytes()).hexdigest(),
+                    'defaultsSha256':hashlib.sha256(defaults).hexdigest(),
+                    'localConfigurationExcluded':True,'fixtureClassesExcluded':True}
+        return jar, metadata
+
+    def start_release(jar, log):
+        nonlocal app
+        env.update(SPRING_CONFIG_LOCATION='classpath:/config/application.properties',
+                   PROMETHEUS_LIVE_ENABLED='false', PROMETHEUS_STUDY_DEDICATED_WEB='true')
+        app = subprocess.Popen(['java','-jar',str(jar)],env=env,stdout=log,stderr=subprocess.STDOUT,
+                               creationflags=subprocess.CREATE_NO_WINDOW if os.name=='nt' else 0)
+        for attempt in range(180):
+            if app.poll() is not None:
+                raise RuntimeError('Study release exited. Inspect app log.')
+            try:
+                with urlopen(env['PROMETHEUS_BASE_URL']+'/actuator/health',timeout=1) as response:
+                    if json.load(response)['status']=='UP':
+                        return
+            except OSError:
+                pass
+            time.sleep(.5)
+        raise RuntimeError('Study release health timeout')
 
     def stop():
         nonlocal app
@@ -449,24 +503,10 @@ def main():
                             'server':dict(zip(['maxConnections','maxUserConnections'],server)), 'zeroMeansUnlimited':True,'referenceHostingQueriesPerHour':36000,'requiredHeadroom':.2}),encoding='utf-8')
                         run(['node','tests/hri/capacity.mjs',str(artifacts),str(args.study_capacity)],'capacity')
                         stop()
-                        release=artifacts/'release'
-                        run([*maven,'-Pstudy-release','-Dprometheus.build.directory='+str(release),'-DskipTests','package'],'capacity-package')
-                        jar=release/'prometheus-0.0.1-SNAPSHOT.jar'
-                        with zipfile.ZipFile(jar) as archive:
-                            names=archive.namelist()
-                            if any(n.startswith('BOOT-INF/classes/fixtures/') or re.fullmatch(r'BOOT-INF/classes/[^/]+\.properties',n) or re.fullmatch(r'BOOT-INF/classes/application[^/]*\.ya?ml',n) for n in names):
-                                raise RuntimeError('Capacity release contains local configuration or fixtures')
-                        (artifacts/'capacity-package.json').write_text(json.dumps({'sha256':hashlib.sha256(jar.read_bytes()).hexdigest(),'localConfigurationExcluded':True,'fixtureClassesExcluded':True}),encoding='utf-8')
+                        jar, metadata = build_release()
+                        (artifacts/'capacity-package.json').write_text(json.dumps(metadata),encoding='utf-8')
                         env['SPRING_JPA_HIBERNATE_DDL_AUTO']='validate'
-                        app=subprocess.Popen(['java','-jar',str(jar)],env=env,stdout=log,stderr=subprocess.STDOUT,
-                            creationflags=subprocess.CREATE_NO_WINDOW if os.name=='nt' else 0)
-                        for attempt in range(180):
-                            if app.poll() is not None:raise RuntimeError('Capacity recovery app exited')
-                            try:
-                                with urlopen(env['PROMETHEUS_BASE_URL']+'/actuator/health',timeout=1) as response:
-                                    if json.load(response)['status']=='UP':break
-                            except Exception:time.sleep(.5)
-                        else:raise RuntimeError('Capacity recovery startup timeout')
+                        start_release(jar, log)
                         run(['node','tests/hri/capacity.mjs',str(artifacts),'--recover'],'capacity-recovery')
                         stop();continue
                     specs = ['tests/playwright/valerian-instance-labels.spec.mjs', 'tests/playwright/valerian-commanding.spec.mjs', 'tests/playwright/valerian-gptlive-smoke.spec.mjs', 'tests/playwright/valerian-gptlive-native.spec.mjs', 'tests/playwright/valerian-continuous-smoke.spec.mjs', 'tests/playwright/valerian-state-view.spec.mjs',
@@ -492,39 +532,23 @@ def main():
                         if not stats['expected'] or stats['unexpected'] or stats['skipped'] or stats['flaky']:
                             raise SystemExit('Study browser acceptance requires passing selected cases without skips or retries')
                     stop()
-        if args.study_acceptance:
-            run(['node','tests/hri/analyze.mjs','tests/hri/fixtures/v2-dataset.json',str(artifacts/'analysis.json')],'analysis')
-            release=artifacts/'release'
-            run([*maven,'-Pstudy-release','-Dprometheus.build.directory='+str(release),'-DskipTests','package'],'package')
-            jar=release/'prometheus-0.0.1-SNAPSHOT.jar'
-            with zipfile.ZipFile(jar) as archive:
-                names=archive.namelist()
-                forbidden=[n for n in names if n.startswith('BOOT-INF/classes/') and
-                    (re.fullmatch(r'BOOT-INF/classes/(application[^/]*\.(properties|ya?ml)|openai[^/]*\.properties)',n) or '/fixtures/' in n)]
-                if forbidden:raise RuntimeError('Study release contains local configuration or test fixtures')
-                if 'BOOT-INF/classes/public/hri-study/index.html' not in names:raise RuntimeError('Study release lacks participant UI')
-            with socket.socket() as listener:
-                listener.bind(('127.0.0.1',0));port=listener.getsockname()[1]
-            env.update(SERVER_ADDRESS='127.0.0.1',SERVER_PORT=str(port),PROMETHEUS_LIVE_ENABLED='false',PROMETHEUS_STUDY_MAX_ACTIVE='4')
-            with (artifacts/'app-package.log').open('w',encoding='utf-8') as log:
-                app=subprocess.Popen(['java','-jar',str(jar)],env=env,stdout=log,stderr=subprocess.STDOUT,
-                    creationflags=subprocess.CREATE_NO_WINDOW if os.name=='nt' else 0)
-                for attempt in range(180):
-                    if app.poll() is not None:raise RuntimeError('Study package exited; inspect app-package.log')
-                    try:
-                        with urlopen(f'http://127.0.0.1:{port}/actuator/health',timeout=1) as response:
-                            if json.load(response)['status']=='UP':break
-                    except Exception:time.sleep(.5)
-                else:raise RuntimeError('Study package health timeout')
-                with urlopen(f'http://127.0.0.1:{port}/hri-study/operator.html',timeout=5) as response:
-                    operator=response.read()
-                    if b'Arena evidence and human review' not in operator or b'Export dataset JSON' not in operator:
-                        raise RuntimeError('Study package lacks V2 arena/export operations')
-                with urlopen(f'http://127.0.0.1:{port}/hri-study/',timeout=5) as response:
-                    if b'Coordinating an activity with a robotic assistant' not in response.read():raise RuntimeError('Study package UI missing')
-                stop()
-            (artifacts/'package.json').write_text(json.dumps({'passed':True,'sha256':hashlib.sha256(jar.read_bytes()).hexdigest(),
-                'localConfigurationExcluded':True,'fixtureClassesExcluded':True,'databaseHealth':'UP'}),encoding='utf-8')
+        if args.study_acceptance or args.study_package:
+            jar, metadata = build_release()
+            with socket.socket() as listener, socket.socket() as stub:
+                listener.bind(('127.0.0.1',0))
+                stub.bind(('127.0.0.1',0))
+                port = str(listener.getsockname()[1])
+                env.update(SERVER_ADDRESS='127.0.0.1', SERVER_PORT=port, PROMETHEUS_BASE_URL='http://127.0.0.1:'+port,
+                           PROMETHEUS_STUDY_MAX_ACTIVE='4', OPENAI_URL=f'http://127.0.0.1:{stub.getsockname()[1]}/v1/chat/completions')
+            with (artifacts/'app-package.log').open('w', encoding='utf-8') as log:
+                for mode in ('journey','recover'):
+                    start_release(jar, log)
+                    run(['node','tests/hri/package.mjs',str(artifacts),mode], 'package-'+mode)
+                    stop()
+                    env['SPRING_JPA_HIBERNATE_DDL_AUTO']='validate'
+            run(['node','tests/hri/analyze.mjs',str(artifacts/'package-dataset.json'),str(artifacts/'analysis.json')],'analysis')
+            (artifacts/'package.json').write_text(json.dumps({**metadata,'passed':True,'databaseHealth':'UP',
+                'provider':'LOOPBACK_STUB','recovered':True},indent=2), encoding='utf-8')
     finally:
         stop()
         if args.study and args.paid_core and (artifacts/'provider.jsonl').exists():

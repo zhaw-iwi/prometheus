@@ -277,21 +277,23 @@ sensor input, rendered output or confirmed action completion.
 
 ## Online HRI Study Application Branch
 
-`experiment/hri-2027-coordination` adds the English typed-dialogue study application
-under `application/study`, `agentdefs/study` and `/hri-study/`. It reuses the shared
-Coordination graph and canonical events, with typed guessing, fictional contextual
-check-in and scoped-sign executors. New v4 attempts use browser camera detectors
-for face estimates, person counts and hand signs; v2 simulation fixtures remain
-separate. The contextual task uses a participant-arranged consenting adult helper.
-Raw camera images and audio are not uploaded or stored. Read
-`.doc/papers/hri/CAMERA.md` for lifecycle, provenance, limits and validation gates.
-Private preparation/assessment data stays
-outside agent prompts. Durable request receipts, accepted snapshots and research
-records are separate from runtime journals. Admission and ownership assume one
-application process with scheduled ticks disabled. Do not move study protocol or
-scenario assumptions into baseline agents. Read `.doc/papers/hri/PLAN.md`,
-`RESULTS.md` and `RUNBOOK.md` for verification, measured capacity and operation.
-Human collection remains closed pending institutional, deployment and pilot gates.
+On `experiment/hri-2027-coordination`, one person uses English text to prepare
+and rehearse a robot-held `CARE_GAME`. L1 uses written clues, L2 adds a hand
+sign and L3 adds visible acknowledgement. `agentdefs/study` extends the shared
+Coordination graph. Keep the game rules there and the invitation, private forms,
+durable receipts and research records in `application/study`. The reduced
+`/hri-study/` cockpit shares Valerian components, Robot and Details. Camera
+estimates can reach inference. Raw images, audio and private answers stay out.
+
+Follow the last explicit acceptance through readiness freeze, post lock and
+optional entry. Distinguish resident scores, delivery and term fidelity. Keep
+the synthetic comparison private. Use `hri-cockpit-v2`, `care-game-cases-v2`
+and restricted `hri-dataset-v3`. No legacy schema upgrades. One process,
+scheduled ticks off, dedicated web boundary, fresh schema. Use only disposable
+loopback MySQL with `tests/gptlive/run_acceptance.py`. Human collection is
+closed. The M7 paid budget is closed. Hosting and archive decisions are open.
+Read `.doc/papers/hri/README.md`, `.agents/EXPERIMENTV2_RESULTS.md` and
+`.agents/handoff_experimentv2.txt` before continuing.
 
 ## GPT-Live Experiment
 

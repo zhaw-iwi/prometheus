@@ -18,6 +18,13 @@ class AcceptanceRunnerTest(unittest.TestCase):
     def test_missing_local_ledger_never_reopens_m7_funds(self):
         self.run_rejected(['--study','--study-camera','--paid-core','coordination-text','--study-level','L1'],
                           {'OPENAI_MODEL':'gpt-5.2','OPENAI_REASONING_EFFORT':'none','OPENAI_API_KEY':'not-a-real-key'},'M7 allocation closed')
+    def test_package_is_isolated_before_provisioning(self):
+        for extra in (['--paid-core','coordination-text'],['--study-camera'],['--study-acceptance'],
+                      ['--browser'],['--study-capacity','60'],['--java-tests','all']):
+            self.run_rejected(['--study-package',*extra],{},'owns its offline selection')
+        self.run_rejected(['--study-package'],{'GPTLIVE_MYSQL_ADMIN_URL':'jdbc:mysql://example.invalid/study'},
+                          'Local MySQL administration URL required')
+
     def test_integrated_study_selection_cannot_hide_cases_or_bill(self):
         for extra in (['--browser-grep','guess'],['--study-level','L1'],['--paid-core','coordination-text'],['--java-tests','none']):
             self.run_rejected(['--study-acceptance',*extra],{},'owns its complete offline selection')

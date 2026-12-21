@@ -75,6 +75,11 @@ and regulation diagnostics remain future work.
 
 ### Current milestone state
 
+- Experiment V2 M8 local checkpoint. Packaged text journey and four-session
+  restart passed. The 30-minute run exceeded the old hourly query reference.
+  Deployment, human collection and fresh paid qualification remain on hold.
+  See `.agents/EXPERIMENTV2_RESULTS.md` and `.doc/papers/hri/RUNBOOK.md`.
+
 - Experiment V2 R7 offline journeys passed on disposable MySQL. Live text qualification remains NOT RUN pending fresh funding. See `.agents/EXPERIMENTV2_RESULTS.md`.
 
 - Experiment V2 R6 provides hri-dataset-v3 and hri-analysis-v3 with
@@ -98,8 +103,8 @@ and regulation diagnostics remain future work.
   See `.agents/PLAN_EXPERIMENTV2.md` and `.agents/EXPERIMENTV2_RESULTS.md`.
   Arena participation stays optional. Both reader reviews remain pending.
 
-- Experiment V2 deployment checkpoint: M7 is pushed as `ab483432`; M8 is
-  paused for the owner's deployment/data decision. The existing branch-push
+- Earlier Experiment V2 deployment checkpoint at M7 (`ab483432`). Hosted
+  M8 work awaits the owner's deployment and data decision. The existing branch-push
   workflow deployed M6B and M7 to the `coordination` Heroku app. GitHub reports
   success, but a subsequent public health request returned HTTP 503; the cause
   and hosted schema/data state are unverified. The workflow is now manual-only

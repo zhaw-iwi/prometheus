@@ -1,3 +1,4 @@
+-- HISTORICAL ONLY. Never run on Experiment V2 or an archived participant schema.
 -- Additive MySQL upgrade for deployments using ddl-auto=validate.
 -- Existing sessions and batch receipts keep NULL cohort_id.
 CREATE TABLE study_cohort (

@@ -63,6 +63,8 @@ td,th{padding:.5rem;text-align:left;border-bottom:1px solid var(--line)}
 @media(max-width:650px){main{padding:1rem .65rem}.site-header{padding:.75rem;font-size:.85rem}.cockpit-grid{display:flex;flex-direction:column}.cockpit-grid>.card{width:100%}.interaction{order:0}.perception{order:1}.behaviour{order:2}.private,.welcome{padding:1rem}.message-list{height:330px}.behaviour-visual-grid{grid-template-columns:1fr 1fr}.embodiment-stage{height:330px!important}h1{font-size:1.5rem}.guide{padding:.8rem}}
 
 /* Shared operator and information-page controls. */
+.privacy-notice{max-width:75ch;margin:auto;overflow-wrap:anywhere}
+.site-header,.site-header .tools{flex-wrap:wrap}
 .site-header-inner{width:100%;display:flex;justify-content:space-between;align-items:center;gap:1rem}
 .brand,.header-actions,.utility{display:inline-flex;align-items:center;gap:.5rem}
 .brand{text-decoration:none;color:var(--ink)}.brand-text{display:grid}.brand-mark{font-weight:bold;border:1px solid var(--line);padding:.5rem}.brand-text small{color:var(--muted)}

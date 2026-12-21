@@ -10,7 +10,7 @@ const preview=document.querySelector('valerian-camera-preview');
 const board=document.querySelector('valerian-behaviour-board');
 const interactive=new Set(['COORDINATION','REVISION','TRIAL']);
 const privateStages=new Set(['PRE','INTENTION','PRIVATE','ASSESSMENT','POST']);
-const state={token:null,page:null,activity:null,pending:null,busy:false,visionBusy:false,displayed:new Set(),rendered:new Set(),stream:null,epoch:0,generation:0,ending:false,outbox:null};
+const state={token:null,page:null,activity:null,pending:null,busy:false,observation:null,displayed:new Set(),rendered:new Set(),stream:null,epoch:0,generation:0,ending:false,outbox:null};
 const labels={READY:'Ready',NOT_READY:'Not ready',UNRESOLVED:'Unresolved',UNSURE:'Unsure',SKIP:'Prefer not to answer',NOT_APPLICABLE:'Not applicable',YES:'Yes',NO:'No',PREFERENCE:'I have a preference',UNDECIDED:'I am still deciding',NO_PREFERENCE:'I have no preference'};
 const storage={get(key){try{return sessionStorage.getItem(key);}catch{return null;}},set(key,value){try{value==null?sessionStorage.removeItem(key):sessionStorage.setItem(key,value);}catch{}}};
 const key=suffix=>`hri-v2:${state.page?.session.id}:${suffix}`;
@@ -27,7 +27,7 @@ async function api(route,body,{method,signal,token=state.token}={}){
 }
 function report(type,code){if(state.token)void api('client-events',{id:crypto.randomUUID(),type,code,clientTime:new Date().toISOString()}).catch(()=>{});}
 function errorNotice(error){notice(error.message);if(error.status===401)leave();}
-function leave(){fenceOutput();arena.close();state.epoch++;state.outbox?.close();state.busy=false;state.visionBusy=false;state.ending=false;state.pending=null;exposure.disconnect();stopStream();camera.stop();state.token=null;storage.set('hri-v2-session',null);$('workspace').hidden=true;$('entry').hidden=false;$('exit').hidden=true;chat.clear();state.rendered.clear();state.displayed.clear();globalThis.ValerianEmbodiment.clear();}
+function leave(){fenceOutput();arena.close();state.epoch++;state.outbox?.close();state.busy=false;state.observation=null;state.ending=false;state.pending=null;exposure.disconnect();stopStream();camera.stop();state.token=null;storage.set('hri-v2-session',null);$('workspace').hidden=true;$('entry').hidden=false;$('exit').hidden=true;chat.clear();state.rendered.clear();state.displayed.clear();globalThis.ValerianEmbodiment.clear();}
 function terms(agreement){
   if(!agreement)return 'None saved.';
   const t=agreement.activity;if(!t)return agreement.goal;
@@ -185,7 +185,7 @@ async function refresh(){
 }
 function setPending(request){state.pending=request;storage.set(key('pending'),request?JSON.stringify(request):null);pendingView();}
 function pendingView(){
-  chat.busy=!active()||state.busy||state.visionBusy||!!state.pending;
+  chat.busy=!active()||state.busy||!!state.pending;
   $('pending-panel').hidden=!state.pending||!active();$('stop-game').disabled=!active();$('agent-help').disabled=chat.button.disabled;
   $('delivery').textContent=state.pending?'Submission pending. Its saved result will be checked.':active()?'Ready for your message.':'Saved conversation - coordination has ended.';
 }
@@ -218,9 +218,19 @@ async function sendRequest(request,scope=fenceOutput()){
 async function sendText(text){
   if(!active()||!text.trim())return;
   const stopping=/^(please )?(stop|stop playing|stop (the )?game)[.!]?$/i.test(text.trim());
-  if((state.busy||state.pending||state.visionBusy)&&!stopping)return;
-  const scope=fenceOutput();state.busy=true;pendingView();
-  try{const session=await api('session');if(!current(scope)||!active())return;
+  if((state.busy||state.pending)&&!stopping)return;
+  let scope={epoch:state.epoch,generation:state.generation};
+  state.busy=true;pendingView();
+  try{
+    // Keep the keyboard available during passive sensing. Serialize one explicit
+    // send behind the current observation, unless Stop or session exit supersedes it.
+    if(state.observation&&!stopping){
+      $('delivery').textContent='Finishing the camera update before sending your message.';
+      await state.observation;
+      if(!current(scope)||!active()||state.pending)return;
+    }
+    scope=fenceOutput();
+    const session=await api('session');if(!current(scope)||!active())return;
     return await sendRequest({requestId:crypto.randomUUID(),expectedTurn:session.turnVersion,text:text.trim(),entryRoute:stopping?'STOP_BUTTON':'TYPED'},scope);
   }finally{if(current(scope)){state.busy=false;pendingView();}}
 }
@@ -232,33 +242,38 @@ async function stream(){
     if(!response.ok||!response.body)throw new Error('Stream unavailable');$('connection').textContent='Connected';
     const reader=response.body.getReader(),decoder=new TextDecoder();let buffer='';
     while(!controller.signal.aborted){const {done,value}=await reader.read();if(done)break;buffer+=decoder.decode(value,{stream:true}).replaceAll('\r\n','\n');
-      let end;while((end=buffer.indexOf('\n\n'))>=0){const block=buffer.slice(0,end);buffer=buffer.slice(end+2);if(block.includes('data:')&&!state.busy&&!state.visionBusy)void refresh().catch(errorNotice);}}
+      let end;while((end=buffer.indexOf('\n\n'))>=0){const block=buffer.slice(0,end);buffer=buffer.slice(end+2);if(block.includes('data:')&&!state.busy&&!state.observation)void refresh().catch(errorNotice);}}
   }catch(error){if(!controller.signal.aborted){$('connection').textContent='Connection interrupted - reconnecting';report('DISCONNECT','stream');}}
   finally{if(state.stream===controller)state.stream=null;if(!controller.signal.aborted&&active())setTimeout(()=>{void refresh().catch(errorNotice);void stream();},2000);}
 }
 let lastVisionAt=0;
 const camera=new StudyCamera({video:preview.video,clock:()=>new Date().toISOString(),scope:()=>{const scope=parse(state.activity?.signScope);return scope?.captureId?scope:null;},
-  canSubmitSign:()=>active()&&!state.busy&&!state.pending&&!state.visionBusy&&!document.querySelector('dialog[open]'),
+  canSubmitSign:()=>active()&&!state.busy&&!state.pending&&!state.observation&&!document.querySelector('dialog[open]'),
   onStatus:(message,running)=>{$('camera-status').textContent=message;$('stop-camera').disabled=!running&&!camera.starting;$('start-camera').disabled=running||camera.starting;
     const code=message.includes('permission was denied')?'CAMERA_PERMISSION_DENIED':message.includes('startup failed')?'CAMERA_START_FAILED':message.includes('detector stopped')?'DETECTOR_INTERRUPTED':message.includes('disconnected')?'CAMERA_DISCONNECTED':null;
     if(code)report('ERROR',code);
   },
-  onFrame:async frame=>{preview.report(frame);if(!active()||state.busy||state.pending||state.visionBusy)return;
+  onFrame:async frame=>{preview.report(frame);if(!active()||state.busy||state.pending||state.observation)return;
     const scope=parse(state.activity?.signScope),release=scope&&!scope.captureId&&frame.neutralFrames>=2;
     if(!frame.sign&&!release&&Date.now()-lastVisionAt<10000)return;
-    const outputScope=fenceOutput();state.visionBusy=true;pendingView();lastVisionAt=Date.now();
-    try{
-      const request=frame.sign?{requestId:crypto.randomUUID(),expectedTurn:state.page.session.turnVersion,observationId:crypto.randomUUID(),
-        sign:frame.sign.sign,mode:frame.sign.mode,revision:frame.sign.revision,round:frame.sign.round,captureId:frame.sign.captureId,
-        observedAt:frame.observedAt,confidence:frame.sign.confidence,stabilityFrames:frame.sign.stabilityFrames}
-        :{requestId:crypto.randomUUID(),expectedScene:state.activity?.sceneVersion??0,humanCount:frame.humanCount,emotion:frame.emotion??null,confidence:frame.confidence??null,
-          observedAt:frame.observedAt,handPresent:frame.handPresent,neutralFrames:frame.neutralFrames,signContext:scope?.context??null};
-      const receipt=await api(frame.sign?'sign':'vision',request);if(!current(outputScope))return;await acceptReceipt(receipt,outputScope);
-      $('camera-delivery').textContent=frame.sign?'Recognised sign delivered. Lower your hand before another sign.':release?'Hand release recorded. You can now show a sign.':'Derived observation saved.';
-    }
-    catch(error){if(!current(outputScope))return;$('camera-delivery').textContent='Observation was not applied or delivery was interrupted. Lower your hand and try again, or continue by typing.';report('ERROR',error.status===409?'CAMERA_STALE_OR_SCOPE':'CAMERA_DELIVERY_INTERRUPTED');}
-    finally{if(outputScope.epoch===state.epoch){await refresh().catch(errorNotice);state.visionBusy=false;pendingView();}}
+    const outputScope=fenceOutput();lastVisionAt=Date.now();
+    state.observation=saveObservation(frame,scope,release,outputScope);
+    try{await state.observation;}
+    finally{if(outputScope.epoch===state.epoch){state.observation=null;pendingView();}}
   }});
+async function saveObservation(frame,scope,release,outputScope){
+  try{
+    const request=frame.sign?{requestId:crypto.randomUUID(),expectedTurn:state.page.session.turnVersion,observationId:crypto.randomUUID(),
+      sign:frame.sign.sign,mode:frame.sign.mode,revision:frame.sign.revision,round:frame.sign.round,captureId:frame.sign.captureId,
+      observedAt:frame.observedAt,confidence:frame.sign.confidence,stabilityFrames:frame.sign.stabilityFrames}
+      :{requestId:crypto.randomUUID(),expectedScene:state.activity?.sceneVersion??0,humanCount:frame.humanCount,emotion:frame.emotion??null,confidence:frame.confidence??null,
+        observedAt:frame.observedAt,handPresent:frame.handPresent,neutralFrames:frame.neutralFrames,signContext:scope?.context??null};
+    const receipt=await api(frame.sign?'sign':'vision',request);if(!current(outputScope))return;await acceptReceipt(receipt,outputScope);
+    $('camera-delivery').textContent=frame.sign?'Recognised sign delivered. Lower your hand before another sign.':release?'Hand release recorded. You can now show a sign.':'Derived observation saved.';
+  }
+  catch(error){if(!current(outputScope))return;$('camera-delivery').textContent='Observation was not applied or delivery was interrupted. Lower your hand and try again, or continue by typing.';report('ERROR',error.status===409?'CAMERA_STALE_OR_SCOPE':'CAMERA_DELIVERY_INTERRUPTED');}
+  finally{if(outputScope.epoch===state.epoch)await refresh().catch(errorNotice);}
+}
 $('entry-form').addEventListener('submit',async event=>{event.preventDefault();state.token=$('credential').value.trim();state.ending=false;state.epoch++;try{await refresh();storage.set('hri-v2-session',state.token);$('credential').value='';if(state.pending)await checkPending();}catch(error){errorNotice(error);}});
 $('step-form').addEventListener('input',()=>storage.set(key('form.'+state.page.session.stage),JSON.stringify(Object.fromEntries(new FormData($('step-form'))))));
 $('step-form').addEventListener('submit',async event=>{event.preventDefault();const stage=state.page.session.stage;$('continue').disabled=true;

@@ -55,6 +55,8 @@ prometheus.cors.allowed-origin-patterns=
 # Human study collection stays closed until readiness and reviewed materials are configured.
 # SYNTHETIC attempts are operator-created software fixtures, never participant invitations.
 prometheus.study.collection-enabled=false
+# Set true only on the dedicated study process (default in study-release).
+prometheus.study.dedicated-web=false
 prometheus.study.information-version=
 prometheus.study.information-text=
 prometheus.study.source-revision=UNKNOWN
@@ -62,5 +64,5 @@ prometheus.study.source-dirty=true
 # Candidate local wave size; qualify against hosting/provider quotas before human release.
 prometheus.study.max-active=4
 prometheus.study.presence-seconds=120
-prometheus.study.max-turns=50
-prometheus.study.interaction-minutes=45
+prometheus.study.max-turns=60
+prometheus.study.interaction-minutes=30

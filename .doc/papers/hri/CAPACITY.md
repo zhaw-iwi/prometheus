@@ -1,128 +1,79 @@
-> **Camera follow-up:** the four-session/two-waves result below qualifies the v2
-> simulated-observation workload only. It does not qualify v3 continuous browser
-> detection or its observation traffic. Keep human collection closed until the
-> camera workload and participant hardware have been assessed.
+# Experiment V2 local capacity checks
 
-# OS-12 capacity protocol
+The intended local candidate is one Java process, ten Hikari connections,
+scheduled ticks disabled, a 120-second presence lease and four active places.
+Synthetic checks cannot determine a safe hosted intake. The former study's
+hosting plan, server limits and wave approvals do not transfer.
 
-Predeclared on 2026-11-15, before the first study capacity probe. Results belong
-in RESULTS.md. A compressed probe can diagnose errors; it cannot qualify capacity.
+## Workload and interpretation
 
-## Candidate and acceptance criteria
+Use [the runner](ACCEPTANCE.md) with isolated MySQL and no other database
+workload. Run `node --test tests/hri/pacing.test.mjs` first. A 60-second
+three-client diagnostic covers L1, L2 and L3. The 1,800-second local candidate
+adds a second L1 session. These are simultaneous browser tabs sharing one
+Chromium process. Each has its own synthetic invitation. L2 and L3 use generated
+video and stable scripted observations. This does not measure detector CPU or
+physical webcam accuracy. Inference is deterministic and unbilled.
 
-- One Java process, scheduled ticks disabled, Hikari maximum 10 connections,
-  candidate admission maximum 8, 120-second presence leases renewed every 30
-  seconds by visible participant pages. No queued admission. A ninth active
-  participant receives HTTP 429 without losing the assignment or private draft.
-- At least 1,800 seconds of measured workload: eight complete A/B/C procedures,
-  staggered across 24 minutes of interaction, then assessments and export. Each
-  has two agreements, the prescribed interruption/revision, private predictions,
-  canonical recorder/display receipts, full-history reads, SSE and reconnection.
-  Setup and final export are measured separately. Synthetic inference waits one
-  second; actual provider results and latency are reported separately in OS-11.
-- Zero unexpected 5xx, request timeouts, cross-session leakage, duplicated
-  committed effects, missing required snapshots, or exhausted pools. At an idle
-  checkpoint all SSE connections remain open while JDBC active/waiting are zero.
-- HTTP p95 at most 2 seconds for reads/forms/presence and 5 seconds for turns;
-  maximum 30 seconds. Report distributions separately for setup/export. Report
-  queue time when instrumented, otherwise explicitly mark it unmeasured rather
-  than using total latency as a queue measurement. Sample pool and JVM resources.
-- Database reference allowance: 36,000 queries/hour from README's hosting
-  capacity documentation. Required headroom: 20%, hence 28,800/hour. Conservatively
-  project two complete 30-minute waves per hour, including both setup and export.
-  Also report active-interval rate. Reduce admission or optimize/retest if this
-  bound fails. Do not change thresholds after observing a failure.
-- MySQL GLOBAL Questions includes transaction and other local client traffic;
-  run without another test workload and report this conservative limitation.
-  Record local account query/connection limits and server connection maximum.
-  An unlimited local account is not evidence of the remote hosting allowance.
-- Eight-session qualification applies to this scripted workload and one process.
-  Human pacing, longer histories and remote hosting remain pilot/deployment checks.
-  Estimate provider demand from OS-11 calls/tokens; actual organization/model
-  quotas must be checked by the operator before opening a human wave.
+Setup is sequential to assign the correct proposal to each level. During
+the timed interval each tab submits an open question every 36 seconds.
+These test repair without consuming game guesses. The participant turn count
+still advances. The controller stops interaction by 28 minutes from the start
+of setup, leaving margin under 60 typed turns and 30 minutes. It stops the
+cameras and finishes forms concurrently. One 1366 × 768 worker runs four
+cases per entry. Each client checks three completed scorecards. Remaining
+time polls results. Report interactive and total elapsed seconds separately.
 
-## Admission and interaction bounds
+Keep the following private artifacts under the printed run directory.
 
-Default interaction bounds are 50 new ingress requests and 45 minutes after agent
-provisioning, including simulated scene/sign requests. Durable receipt retries
-remain readable and do not consume another turn. Reaching a bound blocks new
-work with an explanatory 429; Finish interaction and withdrawal remain available,
-and assessments preserve a timeout or other selected ending without claiming task
-success. The operator can replace a failed attempt with a linked fresh attempt.
+| File | Interpretation |
+| --- | --- |
+| `capacity.json` | Requested duration, prompts, samples, per-session delay from submission until the results API confirms completion and MySQL Questions delta. Polling contributes to delay. |
+| `local-quotas.json` | Local account and server maxima. The historical 36,000 queries/hour reference is illustrative. It is not a verified hosting quota. |
+| `capacity-package.json` and `capacity-recovery.json` | Packaged build and completed attempts reopened with schema validation. The timed load itself uses a test-classpath server. |
+| `capacity-failure.json` and logs | Retain failures with the original duration, counts and stage. Investigate before repeating. Never report a partial wave as completed. |
 
-`max-active=0` disables admission only for synthetic regression fixtures with
-many deliberately unfinished attempts. It prevents human provisioning and is
-never a capacity qualification configuration. Production leases are in-memory:
-restart clears them and returning pages must reacquire; saved study state is
-durable. Hidden/offline pages lose their lease after 120 seconds. No distributed
-admission or multi-process deployment is supported.
+The diagnostic rejects sampled pool waiters, observed participant HTTP errors,
+page failures, missing results and failed recovery. Point samples cannot rule
+out transient contention. The global MySQL Questions counter includes setup,
+camera reports, forms, arena work and metric queries. It excludes the later
+restart and operational backups. Neither a one-minute rate projection nor a
+quiet local server establishes sustainable production concurrency.
 
-## External gates
+## Results
 
-Remote deployment and provider quotas, ethics/institutional arrangements,
-participant information/retention policy, actual 4-6-person pilot, support rota,
-and frozen main-study protocol remain PENDING. Automated capacity and provider
-acceptance do not satisfy these gates.
+See the [evidence record](../../../.agents/EXPERIMENTV2_RESULTS.md) for run
+identifiers and fingerprints. The short run recorded 17,770 statements
+from setup through results. All three entries recovered. Even two such
+short waves would use 35,540 statements before export and backups, above
+the old illustrative 28,800/hour allowance with 20% headroom.
 
-## Reduced candidate after the initial measurements
+### Four simultaneous sessions, 21 December 2026
 
-The first complete eight-session probe projected 56,188 queries/hour. Direct
-shared-storage reads reduced the next probe to 43,518/hour, still above 28,800
-before full-length presence renewals. The next candidate is four sessions with
-all three scenarios, using `--study-capacity 1800 --study-wave 4`. All original
-numeric criteria, durations, complete histories and 20% headroom remain unchanged.
-The production default is reduced to four; qualification is recorded in RESULTS.md.
+The first sustained attempt stopped when a camera save overlapped a typed
+send. The participant page now leaves the keyboard available and serializes
+a submitted message after the observation. A held-save regression failed
+before the fix and passed afterward. The complete rerun used a fresh schema.
 
-Accepted run `b63e461b75` sustained four sessions for 1,800.263 seconds, with
-24,024 projected queries/hour (33.27% headroom), all latency/error criteria met,
-and production-JAR recovery/export passed. This qualifies the local scripted
-operating envelope only: one process, four concurrent sessions, at most two such
-waves/hour. The operator controls intake; admission alone does not cap starts/hour.
-External readiness gates above remain pending. See RESULTS.md for retained failures,
-resource measurements, exact commands and limitations.
+| Measurement | Observed |
+| --- | --- |
+| Timing | 34.49 s setup and 1,800.084 s timed. Active conversation 1,645.516 s, then finish, arena work and results checks. |
+| Input | 46 repair prompts per tab after two setup messages each. Two generated cameras. 231 deterministic inference calls across all phases. |
+| Time from entry submission to resolved results | L1 39.434 s, L2 61.592 s, L3 64.308 s, second L1 32.028 s. |
+| Browser and restart | No reported participant-page errors. Four completed entries reopened on the packaged server. |
+| Server | 1,281 logged HTTP responses, all 200 or 204. Two servlet error entries for a disconnected server-sent events heartbeat. No observed missing result. |
+| Pool and requests | Zero waiters across 57 samples. Logged synchronous HTTP durations had median 36.46 ms, p95 80.35 ms and maximum 1,025.22 ms. Queue time was not measured. |
+| MySQL Questions | Setup 3,631. Interaction 42,637. Finish and arena through results 19,399. Later checks 135. Total 65,802 over 1,834.578 s including setup. |
 
-## Camera pilot candidate, 30 November 2026
+**Hosting remains unqualified.** The test account had no hourly query cap.
+One measured wave already exceeded the historical 36,000 queries per hour
+reference. Do not use four sessions on a plan with that ceiling. Investigate
+interaction reads and arena polling first. The trace does not attribute
+the query count to specific statements. Check disconnect handling on the
+intended host. No data loss was observed in the completed-entry checks.
 
-Measure four local participants (A, B, C, A), the blocked fifth invitation, two
-complete waves per hour, one-second synthetic inference, and the existing OS-12
-latency, recovery and quota criteria. Use current camera materials and camera
-HTTP routes. Each active client submits a derived observation every ten seconds,
-plus B's changing counts and C's scoped signs, through the assessment handoff.
-Record per-participant frame counts and maximum capture gaps. A gap of 15 seconds
-expires the evidence. Require at least one observation per 12 seconds on average.
-This measures server workload. Device CPU and recognition require physical rehearsal.
-
-Run a 90-second diagnostic first. Only a run of at least 1,800 seconds can pass.
-A sustained wave may fail early if the observed MySQL counter already exceeds
-14,400 queries, since two such waves exceed the 28,800/hour limit even if the
-remainder did no work. Preserve that counter and elapsed time as a lower bound.
-
-If four fails, test the minimum admission of one, starting with the contextual
-scenario and the identical cadence and thresholds. Use `--study-wave 1
---study-scenario context` with the sustained camera command. A failure at one
-rules out general single-session qualification for this protocol. A pass for
-one task still requires separate guessing and sign runs before using that cap
-for randomly assigned participants. Each run includes the blocked extra session,
-exports and production restart. Keep participant-device performance separate.
-
-Both camera candidates failed the database allowance. See [the measured pilot
-workloads](RESULTS.md#sustained-server-workload) for counts and timing. No
-camera wave is qualified for the 36,000-query/hour reference deployment.
-
-## Dedicated coordination app
-
-The hosted Whitetip rehearsal uses the same 30-minute camera procedure with
-20 concurrent synthetic participants distributed across A/B/C and one additional
-invitation that must be denied while the wave is full. The client runs outside
-Heroku over the public HTTPS router. Camera observations are generated, and
-scripted model calls take one second. The JVM and database run on Heroku and
-JawsDB respectively. This measures the application and hosting path through
-assessment, export and restart. Participant devices and provider quotas require
-separate evidence.
-
-Use the existing HTTP latency, camera freshness, pool, isolation, completeness
-and recovery criteria. Record the MySQL Questions counter. The shared-plan
-hourly ceiling applies only to the shared reference, since Whitetip has no
-hourly query cap. Inspect sampled pool occupancy and server connection limits.
-See [the operator runbook](RUNBOOK.md#dedicated-heroku-deployment) for the
-deployment, rehearsal entry point and private recovery outputs.
+Before setting intake, obtain the intended host's actual limits, reserve
+headroom for operations, check provider concurrency and latency, verify
+browser hardware and rerun the chosen wave on an approved isolated target.
+If demand exceeds the available allowance, reduce admission or optimise the
+expensive paths and repeat measurement. Keep human collection disabled.

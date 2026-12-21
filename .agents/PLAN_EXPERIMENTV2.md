@@ -383,8 +383,9 @@ Physical webcam accuracy and whether people understand a nod need a laptop pilot
 
 Use one invented participant per level on
 the candidate build. These are target journeys for the revised driver. The
-existing M7 driver supplies a complete proposal and skips prediction. Extend
-it before relying on it for discovery, correction and prediction evidence.
+archived M7 driver supplied a complete proposal and skipped prediction.
+The revised driver now exercises incomplete requests and predictions offline.
+The live text run still requires a new allocation.
 
 | Case | Participant journey | Required evidence |
 |---|---|---|
@@ -457,8 +458,7 @@ owner review. This milestone does not open collection.
 ## Verification commands
 
 Use JDK 21, the repository Node/Playwright dependencies, Python with `pymysql`
-and a disposable **loopback MySQL** administrator configuration. All commands
-below are for future implementation. The [runner](../tests/gptlive/run_acceptance.py) creates and removes its own
+and a disposable **loopback MySQL** administrator configuration. The [results log](EXPERIMENTV2_RESULTS.md) records actual runs. The [runner](../tests/gptlive/run_acceptance.py) creates and removes its own
 schema and account. The application default points to a remote database.
 Never use that default, bare integration tests or the default Playwright
 web server for this study. The runner's `gptlive` directory name is historical.
@@ -491,17 +491,20 @@ python $runner --study --database-properties $db --java-tests none --browser --s
 # Separate detector asset smoke. Requires network access for downloads.
 python $runner --study --database-properties $db --java-tests none --browser --study-camera --study-models
 
-# M8. Short capacity diagnostic. This does not qualify a sustained wave.
+# M8. Fresh package, schedule, short diagnostic and local four-session wave.
+python $runner --study-package --database-properties $db
+node --test tests/hri/pacing.test.mjs
 python $runner --study-camera --study-capacity 60 --study-wave 3 --database-properties $db
+python $runner --study-camera --study-capacity 1800 --study-wave 4 --database-properties $db
 ```
 
 The inherited `--study-acceptance` selects repository-wide Java and JavaScript
 suites. Use the focused study selections above for this text-only plan.
-For M8, add and test a focused packaging selection if needed. The current
-capacity recovery check reopens completed entries. Test pending cases and
-the fresh packaged journey separately. The current workload asks a question
-every 15 seconds. Adjust the pacing and test the schedule within the real
-60-turn and 30-minute limits before attempting a sustained 1,800-second run.
+The capacity restart check reopens completed entries. The focused packaging
+selection runs a fresh journey through the JAR. Pending case recovery has
+separate integration tests. See [capacity](../.doc/papers/hri/CAPACITY.md)
+for the 36-second schedule and the distinction between total duration,
+active interaction and observation of results.
 
 ### Paid OpenAI text verification
 

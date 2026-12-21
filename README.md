@@ -237,7 +237,7 @@ switches show static representative poses; native speech-only updates preserve
 nonverbal state. New plans replace old motion; disconnect/reset clears the view.
 Hidden views stop animation and reduced-motion preference uses static poses.
 If WebGL is unavailable, Details remains available with an explanatory notice.
-The separate HRI study interface and protocol do not acquire this view.
+The HRI study opens in Robot view and offers Details as a fallback.
 
 The pinned Three.js browser modules and MIT license are served locally. After
 `npm ci`, `npm run vendor:embodiment` reproduces them. Focused checks:
@@ -2108,15 +2108,18 @@ typed dialogue. The [pilot contract](.doc/papers/hri/EXPERIMENTV2.md),
 Human collection remains disabled. This is an incremental implementation, not
 an authorization to recruit or a qualified deployed release.
 
-The sole active material is `hri-cockpit-v1`, with L1 (typed clues), L2 (a sign
+The sole active material is `hri-cockpit-v2`, with L1 (typed clues), L2 (a sign
 for a clue), and L3 (an accompanying visible acknowledgement). Cohorts balance
 assigned levels; replacement attempts retain their participant, level and frozen
 materials. SYNTHETIC, PILOT and MAIN remain separate datasets. Historical material
 selectors and MAP/CONTROL allocation are removed. Use a fresh study schema;
 archived cohorts are outside this application.
 
-`/hri-study/` requires an operator-issued invitation. Consent and private
-preparation precede coordination/self-rehearsal. Ending coordination snapshots
+`/hri-study/` requires an operator-issued invitation. Consent, background, the
+assigned brief, an initial intention and private preparation precede chat.
+Each prediction refers to a particular proposal. Each accepted agreement
+can be traced to its proposal and first use. People describe their priorities
+again at readiness, including what changed and why. Ending coordination snapshots
 the latest acceptance, explicitly records its absence when none exists, and
 flags an unaccepted newer draft. The private readiness form creates the immutable
 primary freeze before opening post. Post submission locks answers and completes
@@ -2140,7 +2143,7 @@ Camera-to-clue grounding is implemented: a fresh released/stable sign under the
 accepted round and revision can deliver one clue, with its agreed digital
 acknowledgement. Typed route switching preserves the round. Rendering reports
 separate visible movement from hidden/Details/reduced-motion/graphics fallback.
-The restricted V2 export replays frozen configuration, rehearsal, readiness,
+The restricted `hri-dataset-v3` export replays frozen configuration, rehearsal, readiness,
 private post and delivery evidence. Its participant-level analysis retains
 no-agreement, missing-evidence and replacement paths; see the
 [research coding rules](.doc/papers/hri/CODING_EXPERIMENTV2.md).
@@ -2161,6 +2164,9 @@ exploratory return/re-entry keeps the first configuration and questionnaire
 locked and adds no further private form. See the
 [arena criteria and evidence rules](.doc/papers/hri/ARENA_EXPERIMENTV2.md).
 No questionnaire follows arena feedback.
+The resident scores and per-term execution checks are separate. A good score
+can coexist with a broken rule. Only synthetic attempts can run the restricted
+comparison between first and final acceptances on matched cases.
 
 Private answers and predictions remain separate from agent instructions. A
 prediction or explicit unsure/skip is bound to each reviewed draft before chat
@@ -2177,9 +2183,9 @@ Run focused checks against an owned disposable **local** MySQL schema through
 `tests/gptlive/run_acceptance.py --study --database-properties <local-admin.properties>`.
 Select the current procedure suite with
 `--java-tests StudyMaterialsTest,StudyCohortsIntegrationTest,StudyOperationsIntegrationTest,StudyV2ProcedureIntegrationTest,StudyRestartIntegrationTest`.
-Do not use the ordinary application datasource for acceptance. The V2 paid
-happy-path harness is part of M7 and must enforce the current $100 authorization;
-historical paid commands or ledgers do not grant extra spending.
+Do not use the ordinary application datasource for acceptance. The M7 paid allowance is closed. Revised text journeys need a new allocation.
+Use the [local package and recovery checks](.doc/papers/hri/ACCEPTANCE.md)
+before any release review.
 
 The recorded scissors interaction has a repeatable acceptance script in
 `tests/gptlive/README.md` ("Recorded scissors interaction"). For an unchanged
@@ -3064,18 +3070,14 @@ future opt-in browser-local recording paired with this event trace. It is planne
 not implemented; current telemetry contains no audio recording. The plan retains
 its original Gala trial evidence and references to files on the `agents` branch.
 
-Study assessment and operator workflows are available at `/hri-study/` and
-`/hri-study/operator.html`. Balanced allocation, replacement links, assistance notes,
-locked understanding/post forms, completion on final submission and JSON/CSV exports are described in the
-[study implementation](.doc/papers/hri/IMPLEMENTATION.md) and
-[instrument/coding protocol](.doc/papers/hri/INSTRUMENTS.md). Use PILOT or MAIN for participants
-and SYNTHETIC for software validation. On the operator page, create a named
-cohort and select which tasks to balance across its invitations. You can export
-one cohort, delete a participant session with its replacements, or delete a
-whole cohort. See the [operator runbook](.doc/papers/hri/RUNBOOK.md#human-release-and-pilot-checklist).
+For Experiment V2, see the [study implementation](.doc/papers/hri/IMPLEMENTATION.md),
+[coding protocol](.doc/papers/hri/CODING_EXPERIMENTV2.md) and
+[operator runbook](.doc/papers/hri/RUNBOOK.md). The operator page at
+`/hri-study/operator.html` supports balanced cohorts, linked replacements,
+assistance notes, evidence review, JSON and CSV exports and permanent deletion.
+Use SYNTHETIC only. PILOT and MAIN remain closed. A branch push does not deploy.
 
-Run the complete offline study acceptance with
-`python tests/gptlive/run_acceptance.py --study-acceptance`.
-It includes all ordinary Java/JS regressions, full study browser journeys, dataset
-rehearsal and a configuration-free production JAR smoke. See the
-[reproduction guide](.doc/papers/hri/ACCEPTANCE.md).
+Use [the focused acceptance commands](.doc/papers/hri/ACCEPTANCE.md) with
+a private loopback MySQL administrator file. The `--study-package` selection
+uses a local text stub, the dedicated web boundary, the packaged participant
+and worker pages and a restart against the same disposable database.

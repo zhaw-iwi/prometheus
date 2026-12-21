@@ -82,6 +82,31 @@ test('V2 movement demonstration and accessibility fallback do not start a game',
   await expect(page.locator('#movement-status')).toContainText('Details view');expect((await get(request,i,'activity')).game).toBeNull();
 });
 
+test('V2 typing and Send survive an overlapping camera save exactly once',async({page,request})=>{
+  const i=await invitation(request,'L2');await script(request,'L2');await pipeline(page);await prepare(page,i);
+  const chat=page.getByLabel('Message to the robot',{exact:true});
+  const text='Propose a game without starting.';
+  const saving=Promise.withResolvers(),releaseSave=Promise.withResolvers();
+  await page.route('**/api/study/vision',async route=>{
+    saving.resolve();await releaseSave.promise;await route.continue();
+  },{times:1});
+  const sent=[];
+  page.on('request',r=>{if(r.url().endsWith('/api/study/turns')&&r.method()==='POST')sent.push(r.postDataJSON().text);});
+  try{
+    await page.getByRole('button',{name:'Start camera',exact:true}).click();
+    await saving.promise;
+    await expect(chat).toBeEnabled();
+    await chat.fill(text);
+    await page.getByRole('button',{name:'Send message',exact:true}).click();
+    await expect(chat).toBeDisabled();
+    expect(sent).toEqual([]);
+  }finally{releaseSave.resolve();}
+  await expect(page.locator('#prediction-form')).toBeVisible();
+  await expect(chat).toHaveValue('');
+  expect(sent).toEqual([text]);
+  expect((await get(request,i,'conversation')).draft.activity.limit).toBe(3);
+});
+
 test('V2 camera denial keeps keyboard chat and early exit available',async({page,request},info)=>{
   await page.addInitScript(()=>{navigator.mediaDevices.getUserMedia=async()=>{throw new DOMException('Denied','NotAllowedError');};});
   const i=await invitation(request,'L2');await prepare(page,i);

@@ -97,6 +97,46 @@ Base 3623095d, hri-cockpit-v2, care-game-cases-v2. Ran the three R7 runner selec
 
 Codex engineering review of the synthetic journey reports and screenshot selections under ignored target/gptlive-acceptance-*/browser-false. L1 free clue then correct on turn three. L2 held sign, typed exhaustion, no reveal. L3 3→4 revision, two sign clues and fresh cases scoring 6/4/2. All primary checks succeeded with scripted responses. Inspected desktop and narrow intention, prediction, robot, readiness, post, denial, reduced motion, operator and results views. Narrow pages require vertical scrolling, especially to see the robot. No observed overlap. Physical recognition, human understanding and independent semantic review pending. Live OpenAI qualification NOT RUN, zero paid requests, no voice. The consumed M7 plan is rejected even if its local ledger is missing.
 
+## M8 · Local packaging and pilot handover
+
+Local software and handover only, 21 December 2026. Based on e18594b0
+with the M8 working changes. The source manifests record dirty builds.
+No change to tested files during the passing runs. Artifacts are private
+under target/gptlive-acceptance-<id>. Commands in the [acceptance guide](../.doc/papers/hri/ACCEPTANCE.md)
+use Java 21, Node 22.17, Chromium, Python 3.12 and loopback MySQL 8.4.5.
+
+| Selection | Outcome |
+| --- | --- |
+| Python runner and paid guard | 24/24 runner, 3/3 budget. Unsafe combined selections rejected. Local historical paid ledger absent, previous allocation still closed. |
+| Node coding, intent, camera, delivery and pacing | 31/31. Regenerated R6 summaries from both local inputs with unchanged denominators and outcomes. |
+| --study-package | 99de074950 and final 9662d93f20 passed. Dedicated UI, generic route denial, blocked human invitations, credential isolation, a fresh L1 run and operator review access. Final export replayed SUCCESS, one rehearsal and four cases, 4/2/2 resident points. Fifteen stub calls and zero on recovery. Same freeze ID, questionnaire lock and full results after validation restart. |
+| --study-camera --study-capacity 60 --study-wave 3 | 31fb9f8456 passed. Three completed entries recovered, 60.015 active seconds, zero pool waiters at four samples. |
+| --study-camera --study-capacity 1800 --study-wave 4 | 4f1276d024 failed during typed send after twelve batches. Held camera request reproduced the disabled input in 042de04ca0. Kept chat editable during observation, serialized one explicit send and retained stop and exit handling. The complete rerun 539a298369 passed all four sessions and restart. |
+| StudyTextBoundaryIntegrationTest, StudyCockpitBoundaryTest, StudyHumanInvitationsIntegrationTest and camera Playwright | c71f9bea1a passed 6 Java and 8 browser cases including held save and all revised fixture text journeys. |
+| Focused participant and operator browser rerun | e56385f990 passed 6/6, covering private intention, completion, interrupted and duplicate sends, newer drafts and operator permissions. |
+| Physical webcam, readers, live OpenAI, hosted load, human pilot | NOT RUN. No deployment, archival operation, human invitation or voice run. |
+
+Codex inspected the final desktop privacy and three-scorecard screenshots.
+The release UI matches the working files byte for byte. Reviewed R7 visual
+evidence separately. Final package SHA-256 fingerprints from 9662d93f20 follow.
+
+- JAR · 34053dbdb9daa67f95c8f218ee5fd9271ea8201d19b25e0eae4c5e6faa00065a
+- Public defaults · 9b5cf630e3623581f4e0dba2939d8ec65d26a73f4192f51e9657f5ab5f72c0a6
+- Materials · 42cb8ba60859d82e0cead4de7b36f2aecfbb5d15447b892d455be3c54950486c
+- Analyzed dataset · ee8964c9c01483b2273ab54b2b62024ad2619e82f03825dd05c11a94f8c5b4a7
+
+The [capacity report](../.doc/papers/hri/CAPACITY.md) records 1,800.084 seconds
+including 1,645.516 s active, 32–64 s to results, zero sampled pool waiters
+and 65,802 global MySQL Questions including setup. Two error entries trace
+to a disconnected SSE heartbeat. The browser reported no errors and all four
+completed entries recovered. The old hourly query reference would be exceeded
+in one wave. No hosting or paid concurrency qualification.
+
+[Runbook](../.doc/papers/hri/RUNBOOK.md), [draft participant information](../.doc/papers/hri/PARTICIPANT_V2.md)
+and [rehearsal sheet](../.doc/papers/hri/REHEARSAL.md) are ready for owner review.
+Destination, prior data preservation, cost authorisation, independent reviews,
+real devices, approved information, collection and analysis gates remain open.
+
 ## M0 — source reconciliation and pilot contract
 
 Read the shared graph, study admission/receipts/recorder, typed game contract,

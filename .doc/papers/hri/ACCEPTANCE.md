@@ -4,14 +4,42 @@ Use JDK 21, Node/Playwright, Python with pymysql and **local** MySQL administrat
 The runner provisions and removes a random schema/account, isolates compiled
 classes and binds to loopback. Never use the application or a remote study DB.
 All invitations, dialogue, camera frames and private answers below are invented.
+Set `$db` to the private absolute path or project-relative path of the loopback
+administrator file. Check the effective `GPTLIVE_MYSQL_ADMIN_*` overrides first.
+The file uses `spring.datasource.url`, `spring.datasource.username` and
+`spring.datasource.password`. Do not put credentials on the command line.
 
 ```powershell
 python -m unittest discover -s tests/gptlive -p test_acceptance_runner.py
 python -m unittest discover -s tests/gptlive -p test_paid_budget.py
-python tests/gptlive/run_acceptance.py --study --browser --java-tests StudyTextBoundaryIntegrationTest,StudyCockpitBoundaryTest --database-properties <local-admin.properties>
-python tests/gptlive/run_acceptance.py --study --study-camera --browser --java-tests none --database-properties <local-admin.properties>
-python tests/gptlive/run_acceptance.py --study --study-camera --study-models --browser --java-tests none --database-properties <local-admin.properties>
+python tests/gptlive/run_acceptance.py --study --browser --java-tests StudyTextBoundaryIntegrationTest,StudyCockpitBoundaryTest --database-properties $db
+python tests/gptlive/run_acceptance.py --study --study-camera --browser --java-tests none --database-properties $db
+python tests/gptlive/run_acceptance.py --study --study-camera --study-models --browser --java-tests none --database-properties $db
 ```
+
+## Local release and recovery
+
+```powershell
+python tests/gptlive/run_acceptance.py --study-package --database-properties $db
+node --test tests/hri/pacing.test.mjs
+python tests/gptlive/run_acceptance.py --study-camera --study-capacity 60 --study-wave 3 --database-properties $db
+python tests/gptlive/run_acceptance.py --study-camera --study-capacity 1800 --study-wave 4 --database-properties $db
+```
+
+Run the two capacity checks separately on a quiet server. MySQL Questions
+is a global counter. See [interpretation and limits](CAPACITY.md).
+For the package selection the runner starts the actual release JAR and
+the browser driver serves scripted replies on another loopback port.
+The driver checks route denial and approved shared assets, closed human
+invitations, operator scope, L1 prediction, acceptance, a free clue, three
+turns, post lock, four cases, three scorecards and operator review access.
+The second startup uses schema validation. The driver compares persisted
+scores and lock identifiers, requires zero new inference calls and analyzes
+the recovered export. Review the run's `package.json`, `manifest.json`,
+`package-journey.json`, `package-recover.json`, screenshots and `analysis.json`.
+Keep the entire directory private. It contains a resume credential.
+
+## Interpreting the results
 
 The study-only commands exclude unrelated live and voice suites. Camera tests
 include the three provider journeys with offline replies. Inspect the saved
@@ -31,7 +59,7 @@ The following historical invocation is disabled for R7 until a new budget is
 approved and priced for the revised materials. No real API calls were run for R7.
 
 ```powershell
-python tests/gptlive/run_acceptance.py --study --study-camera --study-level L1 --paid-core coordination-text --java-tests none --database-properties <local-admin.properties>
+python tests/gptlive/run_acceptance.py --study --study-camera --study-level L1 --paid-core coordination-text --java-tests none --database-properties $db
 ```
 
 See [the paid matrix](PROVIDER_MATRIX.md) and `tests/hri/paid-plan.json` before

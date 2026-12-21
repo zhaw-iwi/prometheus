@@ -1,273 +1,130 @@
-# Study operator and pilot handoff
+# Experiment V2 operator runbook
 
-**V2 checkpoint:** the instructions below describe the historical deployment
-and need the M8 rewrite before use. Branch pushes no longer deploy automatically.
-The previous push workflow deployed M7, but the hosted health endpoint returned
-HTTP 503. Deployment target, fresh-schema handling and preservation of existing
-study data await the owner decision in
-[the continuation handoff](../../../.agents/handoff_experimentv2.txt).
-Do not reuse the old collection approval, capacity limits or upgrade procedure
-for V2. Manual workflow dispatch remains available only for a reviewed release.
+**Review build only. Use SYNTHETIC with invented information.** No release,
+human data collection or additional paid text calls have been approved.
+The old host returned HTTP 503 at the M7 checkpoint. Current health,
+configuration and data are unknown. The manual workflow still targets
+that host. Do not dispatch it while these [decisions](../../../.agents/handoff_experimentv2.txt)
+are open.
 
-Read PAPER_BRIEF.md and STUDY.md for the research purpose; INSTRUMENTS.md defines
-assessment/coding. The dedicated coordination deployment supports PILOT and MAIN
-invitations. Software tests use invented SYNTHETIC records only.
+## Reproduce the candidate locally
 
-## Build and configuration
+Use JDK 21, Python with pymysql, the locked Node dependencies and Chromium.
+Follow [acceptance](ACCEPTANCE.md) with an owned loopback MySQL administrator
+file. The normal application datasource points off-machine. Do not run the
+ordinary server or database tests against it.
 
-Use the branch and exact commit reported in RESULTS.md. Run the integrated
-acceptance command in ACCEPTANCE.md. Its `release/` JAR excludes local configuration
-and test fixtures; retain its SHA-256 and manifest with the protocol version.
-Do not distribute the ordinary development JAR, which may contain local properties.
-After acceptance, an isolated release can also be built and launched as follows
-(the private configuration path is an example to replace, not a supplied file):
+The `--study-package` selection builds the `study-release` Maven profile
+in an isolated output directory. It checks the packaged configuration,
+boots a new database, runs a synthetic participant and arena worker, then
+restarts against that schema in validation mode. Use the JAR and fingerprints
+in the same run directory together. The local stub is outside the JAR.
+Starting the JAR separately requires explicit configuration and could incur
+provider charges. Do not distribute the run directory. It includes credentials
+for the disposable session, screenshots and restricted evidence.
 
-```powershell
-.\mvnw.cmd -Pstudy-release "-Dprometheus.build.directory=target/hri-release" -DskipTests clean package
-java -jar target/hri-release/prometheus-0.0.1-SNAPSHOT.jar --spring.config.additional-location=file:C:/private/prometheus-study/application.properties
-```
+## Deployment and data decision
 
-The explicit build directory keeps this package separate from the editor's
-`target/classes`. The private file must contain the settings below, including
-credentials and endpoint configuration. The release includes public defaults
-in `config/application.properties` for `gpt-6-luna` with effort `none`,
-closed persistence contexts after transactions and batched Hibernate reads.
-External Spring settings can override these. Remove stale per-purpose model/effort
-overrides to use the study default. For a dedicated study process launched from
-source, add `src/study-release/resources/config/application.properties` as a
-Spring additional configuration location.
+1. Confirm the V2 destination and ownership. Prefer a separate destination
+   with a fresh database. Decide independently whether to investigate or
+   restore the old host. Preserve the previous application revision, database,
+   restricted exports, keys and access controls under the approved data plan.
+   Verify that the backup can actually be restored in isolation.
+2. Never point V2 at a populated predecessor. The historical guide, cohort and
+   workflow SQL files apply only to retired versions. There is no V2 conversion.
+   A new cohort on the old schema is insufficient.
+3. For an approved destination, record the reviewed commit and JAR hash,
+   public defaults hash, provider settings, database identity, rollout window
+   and rollback owner. Establish an empty, dedicated MySQL schema. The runner
+   uses Hibernate update only on its own disposable database. Review the
+   generated DDL against a fresh database before provisioning a release.
+   Start the operational account with schema validation and only required
+   application privileges. Never use create-drop on a retained database.
+4. Keep the old host and archive isolated. Roll back to a matched application
+   and database snapshot. Stop the worker and admissions first and reconcile
+   submissions made after the backup. Never roll an old binary over a V2 schema.
 
-Run one Java process against a dedicated MySQL schema. Supply settings through
-environment variables or a private external properties file; do not copy secrets
-into this document, Git, invitation URLs, or screenshots. Required configuration:
+## Effective settings to verify
 
-| Setting | Study operating value |
+| Setting | Candidate |
 | --- | --- |
-| `spring.datasource.url/username/password` | Dedicated deployment schema/account; separately backed up |
-| `spring.datasource.hikari.maximum-pool-size` | 40 on the dedicated Whitetip host, minimum idle 4; 10 for the local reference |
-| `prometheus.runtime.tick.enabled` | false |
-| `prometheus.live.enabled` | false |
-| `prometheus.study.max-active` | 20 for the hosted synthetic camera workload; set to the approved intake for human sessions |
-| `prometheus.study.presence-seconds` | 120 |
-| `prometheus.study.max-turns` | 50 new ingress requests per attempt |
-| `prometheus.study.interaction-minutes` | 45 after agent provisioning |
-| `prometheus.admin.token` | Dedicated secret; enter only into operator UI |
-| `prometheus.study.source-revision/source-dirty` | Actual deployed commit / false for frozen build |
-| `prometheus.study.collection-enabled` | true on the dedicated coordination host, false by default elsewhere |
-| `prometheus.study.information-version/information-text` | Participant sheet as plain text and its internal consent identifier, frozen for each invitation |
-| `openai.*` and optional purpose routes | Exact reviewed model/effort from PROVIDER_MATRIX/RESULTS; 30-second timeout, 2,048 completion-token cap |
+| `spring.datasource.url`, `username`, `password` | Explicit dedicated schema and account. Inject secrets outside the build. |
+| `spring.jpa.hibernate.ddl-auto` | `validate` after provisioning. Database backups are the recovery source. |
+| `prometheus.study.dedicated-web` | `true`. Check root redirect, UI, shared renderer, health, generic route denial and operator authorization. |
+| `prometheus.study.collection-enabled` | `false`. Leave information version and text unset during software checks. Verify PILOT and MAIN reject invitations. |
+| `prometheus.runtime.tick.enabled`, `prometheus.live.enabled` | Both false. Run one application process. |
+| `prometheus.study.max-turns`, `interaction-minutes` | 60 and 30. The camera has a separate 400-receipt limit. |
+| `prometheus.study.max-active`, `presence-seconds` | Local candidate 4 and 120. Pool maximum 10 in local tests. Review [capacity](CAPACITY.md) before choosing any hosted values. |
+| `prometheus.study.source-revision`, `source-dirty` | Exact build commit and actual dirty state. A release must be reproducible from a clean revision. |
+| `prometheus.admin.token` | Private operator secret, separate from invitation codes. Use HTTPS on any approved host. |
+| `openai.openaivsazureopenai`, `url`, `key`, `model`, `reasoning-effort` | The test connects to a loopback stub with an invented key. Model defaults are `gpt-5.2` and `none`. Verify every effective route. Real text qualification needs a new allocation. |
 
-The observed bounded A/B/C live scripts used 5-8 calls and about 29,500-31,900
-tokens each. Four such sessions suggest roughly 20-32 calls and 118,000-128,000
-tokens per wave; two waves/hour suggest 40-64 calls and 236,000-256,000 tokens/hour.
-These are planning estimates from short synthetic scripts, not maximum costs.
-Bursts and longer human histories require additional provider allowance.
+## Operator session
 
-Keep provider/account RPM, TPM, spending limits and hosting DB allowance in a
-restricted deployment record. OS-11 gives bounded call/token evidence, not an
-account quota or a maximum human-session cost. Configure alerts/spend limits before
-opening a wave. Changing models or prompt routes requires affected semantic trials. Longer human
-histories or faster intake can exceed the scripted query estimate; inspect pilot
-query/turn volume and lower intake further before main collection when needed.
+1. Open `/hri-study/operator.html` on the intended host. Authenticate in the
+   page, choose SYNTHETIC and create a named cohort balancing L1, L2 and L3.
+   Check the selected mode and cohort before every action. Store issued codes
+   privately at creation. A repeated batch request cannot retrieve lost codes.
+2. Use separate browser sessions for each invitation at `/hri-study/`.
+   Confirm the assigned brief and information before consent. Check the recorded
+   material, provider, admission and source metadata on an invented export.
+   Use Record help for assistance. Keep notes free of identifying details.
+3. After readiness freeze and post lock, submit an eligible accepted game.
+   Entry is optional. Only a controlled renderer can process queued cases.
+   Run `node tests/hri/arena-worker.mjs` with the intended
+   `PROMETHEUS_BASE_URL` and private `PROMETHEUS_ADMIN_TOKEN` in its environment
+   on an authorised test route. Verify 1366 × 768, graphics and normal motion.
+   Never paste the credential into a participant page. A worker can trigger
+   billable inference if a live provider is configured.
+4. Use **Review arena** on the corresponding attempt. Inspect each criterion
+   and its cited exchanges. Record a PASS or FAIL only for a reviewable
+   ambiguity supported by captured evidence. Include the rationale. The service
+   checks the basis hash and evidence IDs and retains the provisional result.
+   Missing observations remain unresolved. Do not award points on intentions.
+5. Export restricted JSON for a single mode and cohort. Verify participant
+   counts, locks, evidence joins and software versions with the
+   [analyzer](CODING_EXPERIMENTV2.md). Preserve the original and its hash.
+   Keep CSV, exports, logs and screenshots in approved restricted storage.
 
-Expose the participant and operator pages over HTTPS on the same origin. Preserve
-custom credential headers and SSE streaming through the proxy; disable buffering
-and test reconnect. Restrict operator access, configuration and backups. Do not run
-another application process or edit study ownership directly in the DB: admission
-leases and the ownership index assume one process. Keep invitations private;
-participant credentials are removed from the URL and held in tab session storage.
+## Interruptions and recovery
 
-## Dedicated Heroku deployment
-
-The GitHub branch workflow is now manual-only. Its existing target is
-`coordination`; review that target and the database before any dispatch.
-The workflow uses the repository's Heroku deploy secret.
-For the equivalent CLI deployment, `heroku git:remote -a coordination -r coordination`
-adds the remote, then `git push coordination experiment/hri-2027-coordination:main`
-deploys the experiment branch. The [study entry](https://coordination-04ee437b1a57.herokuapp.com/)
-and [operator page](https://coordination-04ee437b1a57.herokuapp.com/hri-study/operator.html)
-use the same origin. The operator credential is the app's `PROMETHEUS_ADMIN_TOKEN`.
-Both pages offer the [study privacy statement](https://coordination-04ee437b1a57.herokuapp.com/hri-study/privacy.html)
-in the header, including the study contact. Configure the [participant sheet](review/v0.1/PARTICIPANT.md) as the information text for new invitations.
-For the numbered guides, first apply the [additive guide schema](schema-guide.sql) during an approved release using schema validation. Create a **new cohort**, select **Numbered task guides (v8 camera)** and issue invitations from that cohort. Verify the cohort ID and frozen version in a synthetic export before issuing human invitations. Additional invitations in the classroom cohort use its earlier condition. A replacement inherits the predecessor’s snapshot.
-
-The December classroom protocol used fresh camera invitations with material version `hri-text-v7` for both
-waves to show the workflow orientation. Previously issued invitations retain
-their original materials. Before consent, check the short summary and expand
-“Study information and privacy” to see the full information for that invitation.
-For simultaneous agent creation, configure this app's Hikari pool with
-`SPRING_DATASOURCE_HIKARI_TRANSACTION_ISOLATION=TRANSACTION_READ_COMMITTED`.
-
-Use one Java 21 web dyno, the `heroku/java` buildpack and Maven options
-`-DskipTests -Pstudy-release`. Enable Heroku runtime dyno and build metadata.
-The launcher reads the attached Whitetip credentials at startup and verifies the
-database hostname using the [AWS Ireland RDS trust bundle](https://truststore.pki.rds.amazonaws.com/eu-west-1/eu-west-1-bundle.pem).
-Keep `PROMETHEUS_STUDY_DEDICATEDWEB=true`. For real inference, supply the approved
-OpenAI project key as `OPENAI_KEY` in Heroku config and verify account RPM/TPM.
-
-For an operator-run **synthetic** capacity rehearsal, additionally build with
-`study-rehearsal` and temporarily set `STUDY_REHEARSAL=true`. This launches the same
-study code with scripted one-second inference. Only the authenticated rehearsal
-endpoints are available alongside the study. Set the test admission cap to the
-wave size. Run `node tests/hri/capacity.mjs <private-output-directory> 1800` with
-`PROMETHEUS_BASE_URL` set to the exact coordination HTTPS origin (no trailing slash),
-`PROMETHEUS_HOSTED_REHEARSAL=whitetip`, `PROMETHEUS_STUDY_SENSING=camera`,
-`PROMETHEUS_STUDY_WAVE=20` and the admin token in the environment. The output
-contains private synthetic recovery credentials and belongs outside version control.
-Restart into the release entry point, use the same command with `--recover` in
-place of the duration, and return the admission cap to its approved operating value.
-
-## Schema and upgrade
-
-For an existing pre-cohort deployment using schema validation, apply the
-[additive cohort schema](schema-cohorts.sql) before starting the new build.
-The three statements create the cohort table and add nullable membership columns
-and lookup indexes. Existing sessions remain accessible in **All sessions in this dataset**.
-
-The repository uses Hibernate schema generation, with no migration framework.
-For a new empty dedicated schema, initialize with `spring.jpa.hibernate.ddl-auto=update`,
-inspect startup/health, then use `validate` for the frozen deployment. Back up and
-rehearse any upgrade on a restored copy before changing a populated study schema.
-No destructive migration or historical-data conversion has been authorized.
-
-Study tables are `study_attempt`, `study_form`, `study_turn`, `study_record`,
-`study_allocation`, `study_batch`, and `study_cohort`, alongside the existing agent runtime tables.
-Attempt ownership is unique; token hashes are unique; form kinds, turn request IDs
-and recorder keys are unique within attempts. OS-12 adds nullable
-`study_attempt.interaction_started_at` (microsecond timestamp), populated when a
-fresh agent is provisioned. Old synthetic fixtures can have null start times;
-the ingress-count bound still applies. Create fresh invitations for the pilot.
-
-Do not manually modify frozen metadata, snapshots, forms, receipts or material
-versions. Each invitation freezes its information/materials. A changed protocol
-requires a new material version and new invitations, with affected verification.
-Database backups are the recovery source; JSON exports support analysis/audit and
-are not a complete runtime restore format.
-
-## Before each wave
-
-1. Check DB health, provider availability, quota/headroom, disk space, HTTPS/SSE
-   and the deployed revision/configuration. Use synthetic mode for the smoke.
-2. In `/hri-study/operator.html`, provision a small synthetic batch. Complete one
-   assigned scenario, including prediction, acceptance, revision, probe and forms.
-   Reload/reconnect; ensure the draft and receipt survive. Check JSON completeness
-   and answer CSV. Do not call synthetic records participant results.
-3. Choose the dataset and cohort for the wave. Each cohort balances its own
-   selected tasks. Ungrouped invitations use balanced blocks of all three tasks.
-   Keep the assigned task when issuing a replacement. Invitation
-   credentials are returned once. Save/distribute them securely. Batch retries
-   return identities, not secrets; a lost invitation needs a linked replacement.
-4. Admit no more than the approved wave cap. The shared reference supports
-   two four-person waves/hour for simulation only. For the dedicated camera
-   host, use the [Whitetip measurements](RESULTS.md#hosted-whitetip-camera-rehearsal)
-   and the study's actual provider limits to choose the intake schedule. For
-   asynchronous participation, the operator must enforce this intake schedule;
-   the automatic cap limits simultaneous presence, not starts per hour. Leave
-   time between waves for export and recovery, and name the available operator/support contact. An issued
-   invitation is not an admitted interaction; private preparation saves only once
-   a slot is available. Keep the page open while retrying a full wave.
-
-## During and after interaction
-
-- Participants use typed dialogue and real camera-derived observations. No microphone,
-  raw-image upload, real patient data or actual medication recommendation is involved.
-  Scenario B requires a participant-arranged consenting adult helper; see CAMERA.md.
-- Visible pages renew presence every 30 seconds. After 120 seconds hidden/offline,
-  a slot may be reassigned. Returning pages reacquire; assignment/history stay saved.
-  The UI explains a full wave and retains Finish/withdrawal. There is no queued
-  background inference waiting for capacity.
-- Pending/uncertain turns retain their request identity. Check the saved receipt;
-  do not recreate or automatically resend an uncertain request under a new ID.
-  Cancel/reconcile explicitly. Technical failure or no agreement still proceeds
-  to understanding and post-interaction questions; preserve the ending reason.
-- At 50 ingress requests or 45 minutes, further interaction is bounded. Use Finish
-  and the timeout ending, then complete assessments. This does not claim success.
-- Log assistance as TECHNICAL, PROCEDURAL or CONTENT. Content help can affect the
-  research outcome and must remain visible in analysis. Keep unsuccessful attempts.
-- Revoke lost/compromised invitations; replacement retains participant/task linkage.
-  Do not overwrite an existing attempt or count replacements as independent people.
-- Export JSON/CSV outside active waves. Check recording, procedure, configuration,
-  display and unresolved-request indicators separately. Save the exact build,
-  materials, operator assistance and failure records with the dataset.
-
-Dataset `participants` counts issued pseudonymous identities, including invitations
-that never consented. Research denominators must filter by mode/consent and declared
-inclusion rules; report invited, consented, started, completed, withdrawn and failed
-separately. Do not treat all provisioned identities as N or discard failed sessions.
-
-## Recovery
-
-Stop admission during maintenance. Restart the same build/schema/configuration;
-ownership reloads from persisted attempts and leases begin empty. Returning active
-pages reacquire up to the cap. Verify assignment, forms, accepted terms, pending
-question, request replay and export before reopening a wave. A provider call cut
-off by restart is uncertain; absence of a saved commit is not permission to rerun it.
-
-If the canonical agent is missing, export retained evidence and preserve
-`canonical_agent_missing`; do not fabricate continuity. Replace explicitly when
-appropriate and record assistance. Restore from a verified backup only with an
-operator-controlled recovery plan. Session and cohort erasure are available on the operator page.
-Direct participant questions to Alexandre de Spindler using the privacy notice.
+- **Lost participant response.** Reload the same tab. Check the saved
+  result for the original request ID. Resend only the original submission
+  when offered. If still uncertain, record the issue and allow a technical
+  finish. A full admission pool can return 429. Keep the original assignment.
+- **Restart.** Stop processing and preserve the database, logs and pending
+  IDs. Restore the same build, settings and valid schema. Check health and
+  resume using existing credentials. Presence renews from connected clients.
+  Confirm the same freeze, post lock, entry, cases and scores. An analysis
+  export alone cannot restore the application.
+- **Pending case.** Resume work with the same case and step number. Restore
+  the frozen routes before continuing. The 120-second inference deadline
+  yields an uncertain step and interrupted case on recheck. Keep the original
+  evidence. For an authorised technical rerun use the operator API
+  `POST /admin/study/arena/cases/{caseId}/rerun` with a stable UUID in
+  `requestId`. Only the latest interrupted run qualifies, up to two linked
+  retries. Retain failures, seeds and reasons. Never retry to improve a score.
+- **Lost render receipt.** Resume the same worker tab and flush its pending
+  report. A lost capture stays lost. Do not replay a gesture to create evidence.
+- **Lost invitation or withdrawal.** Use Replace attempt only for a justified
+  replacement. It keeps identity and assignment. Revocation or withdrawal
+  closes access while retaining records. Deletion is a separate irreversible
+  action. Verify the authorised scope, replacements, arena records, external
+  copies and backup policy first. Do not use cohort deletion for a single request.
 
 ## Human release and pilot checklist
 
-On 1 December 2026 the study owner requested opening both PILOT and MAIN to participants.
-In the fictional check-in, the participant arranges the adult helper, shares the
-helper sheet and obtains agreement before the helper enters view.
-See the [participant and helper information](review/v0.1/REVIEW.md).
+Resolve hosting, privacy, provider qualification and workload risks first.
+Review the [participant information draft](PARTICIPANT_V2.md) and published
+privacy page with healthcare-informed and general readers. Confirm review
+status, voluntariness, risks, consent, publication, data flow and storage,
+retention, withdrawal and erasure arrangements. Record required changes
+and approval. Only the approved version and exact information text may be
+configured for a future pilot. The application has one shared human gate
+for PILOT and MAIN. Enforce separation operationally and check issued modes.
 
-Open the [operator page](https://coordination-04ee437b1a57.herokuapp.com/hri-study/operator.html)
-and enter the operator credential. Choose PILOT or MAIN and expand **Create a cohort**.
-Name the cohort and select its tasks. For participants without a helper, select
-**Guessing game** and **Hand-sign questionnaire**. For a helper cohort, select only
-**Fictional check-in**. Choose **Create cohort**, enter 1–50, choose **Create invitations**,
-then copy the codes or choose **Download access codes** for a plain-text file with
-one code per line. Share the study URL separately and give each participant one code to enter.
-
-After copying any newly issued codes, use **Log out** in the operator navbar to return to
-the credential field. Participants can use **Exit session** in their navbar at any stage.
-The landing page accepts the same code to resume saved progress or a different code to
-open its session. Unsent drafts stay with the original session in the same browser tab.
-
-Select the same cohort to add another batch, see its sessions or export its JSON or CSV.
-Each invitation goes to a randomly chosen least-assigned task in that cohort. Replacements
-keep their assignment. Deleted sessions stop counting toward future allocations.
-The dataset-wide selection also supports the original three-task invitation workflow.
-
-**Delete session** permanently removes the selected participant's attempt and all linked
-replacement attempts from the running study database. **Delete cohort** removes the
-cohort, its batches and all member sessions. Both actions require confirmation.
-Codes stop working and subsequent exports omit the erased records. **Revoke** remains
-available when the record should be kept. Previously downloaded files and independent
-backups have their own lifetimes.
-
-- [x] Rehearse the deployed Whitetip host with 20 synthetic camera sessions;
-  verify HTTPS, admission, exports and recovery into the production entry point.
-- [x] Install the study's provider credential in the dedicated Heroku app.
-- [ ] Verify the provider budget and model RPM/TPM, and smoke-test the three tasks
-  on the hosted app with real text inference.
-- [ ] Between waves, review unsuccessful and uncertain cases alongside recorded help.
-  Version any changes to code or materials and repeat the affected checks.
-- [ ] Freeze analysis/inclusion/missingness and coding rules; train human coders.
-- [ ] Set intake times for the main cohort using the provider capacity and available classroom observations.
-
-## Camera condition
-
-New camera invitations use v6 materials. Their hand-sign task card explains the roles and the pause and sign swap at question two. Existing v3, v4 and v5 camera invitations keep their original wording.
-`simulation` is for legacy synthetic regression only; it creates v2 attempts.
-Use HTTPS for participant camera access (localhost is sufficient in local tests).
-Camera permission and model availability are visible requirements. Permit the
-Valerian detector asset hosts documented in CAMERA.md. Do not expose raw recordings.
-The shared reference exceeded its database budget. The [dedicated Whitetip
-rehearsal](RESULTS.md#hosted-whitetip-camera-rehearsal) covers 20 simultaneous
-synthetic camera sessions. Physical-device verification with participants remains to be done.
-
-### Workflow comparison cohorts
-
-For a new comparison cohort, apply [the workflow schema](schema-workflow.sql) after the v8 schema during its release. Select **Workflow map comparison (v9 camera)**. The system assigns MAP and CONTROL in randomized pairs within each task in that cohort. Both arms receive the same frozen v9 instructions and questionnaire. Replacements retain their participant’s arm. The participant session, operator export manifest and creation record carry the assigned condition. For deterministic synthetic testing, issue two invitations for one task and select by the returned condition.
-
-### Future student wave
-
-The study owner closed A6 on 2 December 2026 and chose to skip the separate classroom rehearsal. If another student wave is arranged for v9, use the ordinary full experiment in a fresh cohort. Give both arms the same participant directions. Record help through the existing operator controls.
-
-After the wave, export both conditions together. Compare outcomes by assigned arm, including participants who never opened the map. Use the navigation reports, agreement history and questionnaire to examine whether participants reached the assigned change and how they rated coordination and compliance. Review technical endings and help records for camera or task difficulties. The **Export condition** selector also provides JSON and CSV for either arm. [Analysis protocol](INSTRUMENTS.md#workflow-comparison-protocol-hri-text-v9)
+Use the [one-person sheet](REHEARSAL.md) to assess laptop use. Verify
+independent completion, burden, comprehension, recognition, missing data,
+entry selection, score ceilings and coding agreement. Decide the sampling
+and precision plan. Freeze the final materials and analysis separately
+before MAIN. Neither a local package pass nor this checklist opens collection.
