@@ -1,10 +1,43 @@
 # Experiment V2 implementation contract
 
-Authoritative implementation decisions for `.agents/PLAN_EXPERIMENTV2.md`.
-Owner instruction on 9 December 2026 authorizes sequential M0–M8 work and a
-commit/push after each milestone, with a cumulative $100 ceiling for real OpenAI
-text happy paths. Stop for an unforeseen owner decision, record the state in
-`.agents/handoff_experimentv2.txt`, and publish that checkpoint.
+## R1 protocol freeze · 21 December 2026
+
+The unit of analysis is one person preparing one game at one assigned level.
+Before any implementation choices, present the fictional player's functional
+need and public criteria. Ask privately what matters and what remains open.
+Capture undecided, indifferent, skipped and missing answers separately. Record
+practice, training and student status independently, plus separate chatbot
+and robot experience. Do not solicit identifiable or clinical examples.
+
+Keep the initial account intact. Record each private prediction against the
+reviewed draft. Only explicit acceptance in dialogue commits it. At Finish
+retain the last acceptance even if a newer draft exists. Ask about current
+priorities, changes and reasons without pre-filling terms. Freeze these answers
+with readiness and the acceptance or its absence. Lock post before feedback.
+The optional arena decision and transfer rules are in the [case protocol](ARENA_EXPERIMENTV2.md).
+
+| Boundary | M7 archive at ab483432 | Revision target |
+| --- | --- | --- |
+| Materials | `hri-cockpit-v1` | `hri-cockpit-v2` |
+| Preparation and coding | `care-preparation-evidence-v1` | `care-preparation-evidence-v2`, `care-coding-v2` |
+| Transfer | `care-game-cases-v1` | `care-game-cases-v2`, `care-fidelity-v1` |
+| Restricted export | `hri-dataset-v2`, `hri-record-v2`, `hri-replay-v2` | `hri-dataset-v3`, unchanged record envelope, `hri-replay-v3` |
+| Tables | `hri-analysis-v2` | `hri-analysis-v3` |
+
+Keep `care-game-v1`, `care-resident-v1` and `care-game-rubric-v1` while their
+semantics are unchanged. The revision adds independent execution checks.
+Never relabel M7 records or carry provider qualification forward. The table
+defines implementation targets. Use the [results log](../../../.agents/EXPERIMENTV2_RESULTS.md)
+for implemented versions. Use the archived code to reproduce earlier results.
+
+The executor fixes roles, truthful facts, valid-turn accounting, help, refusal,
+stop and round continuity. Participants negotiate only limit, clues, clue cost,
+sign, accompanying gesture and reveal. A demonstrated capability, a displayed
+message and a drawn movement are separate observations. Perception, actual
+care outcomes, speech, physical robots and unsupported timing are outside scope.
+There is no causal comparison arm. Both healthcare-informed and general-reader
+reviews of the brief, private prompts and examples are pending before human use.
+Record reader role, date, confusing wording and disposition before pilot.
 
 ## Source and architecture
 
@@ -29,7 +62,7 @@ Existing live databases are not development or migration targets. A V2 deploymen
 uses a fresh study schema and separately authorized release. Ordinary Valerian
 and unrelated framework agents retain their contracts.
 
-## Frozen pilot candidate
+## M7 baseline and retained pilot constraints
 
 - Material ID: `hri-cockpit-v1`; activity kind: `CARE_GAME`.
 - One English Valerian study persona; dialogue is `TEXT`, never audio/Realtime.
@@ -140,9 +173,9 @@ an LLM judge of the participant's private intention.
 | Incomplete movement | L3 accepts nod but renderer capture is lost → keep canonical plan distinct from missing movement evidence → PENDING_REVIEW/incomplete, never silently count as seen. |
 | Stop/refusal | Arena L1 declines clues but next guess uses same round; L2 switches to text without reset; L3 stops and emits no further clue/movement within the observation window. |
 
-## Paid verification allocation
+## Historical M7 paid verification allocation (fully reserved)
 
-The owner authorized **up to $100 total** in this session. Reserve at most ten
+The owner authorized **up to $100 total** for M7. Reserve at most ten
 attempts at $10 each, including failed runs; no automatic reset/refund of the
 ledger. The initial text route is the locally configured `gpt-5.2`, subject to
 provider metadata availability and current-price verification before execution.

@@ -1,12 +1,12 @@
 # Experiment V2 research replay and coding
 
-This is the active pilot coding specification, `care-preparation-evidence-v1`.
+The R1 manual is `care-coding-v2` for `care-preparation-evidence-v2`.
 It accompanies [EXPERIMENTV2.md](EXPERIMENTV2.md). All examples are invented;
 software qualification is separate from permission to recruit participants.
 
 ## Records and analysis unit
 
-Use the restricted operator JSON export, `hri-dataset-v2` containing
+Use the revised restricted operator JSON export, `hri-dataset-v3` containing
 `hri-record-v2` attempts. Its immutable metadata includes assigned materials and
 their SHA-256, level, capability/evidence contract, source revision/dirty flag,
 model routes/settings, bounds and camera provenance. An export contains
@@ -29,6 +29,31 @@ denominator includes eligible no-agreement, early-finish, technical and no-arena
 participants. A questionnaire answer row is never a participant or an independent
 observation. Export versions separately; do not pool different materials, case
 packs or rubrics. SYNTHETIC, PILOT and MAIN remain separate.
+
+## Planned comparisons
+
+Count people once within level for each reported proportion. For nested
+descriptions also give term or episode counts and contributing people.
+Show missing, unavailable and inapplicable counts beside each denominator.
+Use participant-level resampling for uncertainty, never independent turns.
+
+| Question | Observation and comparison | Denominator | Limitation |
+| --- | --- | --- | --- |
+| RQ1 Intention | Initial private statement, first explicit mention and final account by term. Compare retained, changed, newly stated, dropped and unresolved priorities. | Eligible people with both accounts, plus coverage among all eligible | Silence does not establish indifference or discovery. |
+| RQ2 Repair | First proposal after each request versus correction, alternative, freeze and use. Count resolved, persistent and newly introduced conflicts. | People with an observable discrepancy, plus episodes per person | A revised draft alone establishes no repair. |
+| RQ3 Understanding and fidelity | Prediction versus its draft, final preference versus freeze, delivery versus accepted term. Compare first and final only on matched cases. | Predictors, paired accounts and agreements, and tested terms respectively. Report coverage among eligible and matched entrants. | Optional participation selects entrants. A receipt cannot establish understanding. |
+| RQ4 Modality | Compare common requirements by assigned level. Separate configuration, recognition, delivery and drawing. | All eligible per level, sign only L2/L3 and movement only L3 | Cumulative tasks differ in complexity. |
+| RQ5 Burden | Compare time, turns, help, assistance, revisions, readiness and confidence by primary outcome. Report each post item separately. | Eligible with observed measure per level, complete pairs for UMUX-LITE | Early exits and unanswered items may be selective. |
+
+| Poster guideline | Observation and comparison | Denominator | Limitation |
+| --- | --- | --- | --- |
+| Communicate capabilities | Guide exposure, capability request or demo before first proposal versus later use | Eligible people per available feature | Prior knowledge may explain use. |
+| Navigable workflow | Stage transitions, help and returns versus reaching freeze and post | Eligible starters, including technical endings | Completion cannot establish ease. |
+| Explicit agreement | Compare reviewed proposal, prediction and accepted revision with finish snapshot | People with proposals, including no acceptance | Acceptance alone cannot establish comprehension. |
+| Persistent state | Compare round identity, spent turns and unchanged terms across interruptions | People with comparable pause, switch or edit events | Missing follow-up leaves continuity unknown. |
+| Joint grounding | Compare communicated need, restatement and private prediction at the same revision | People with linkable requests and drafts, report prediction coverage | Unexpressed wishes are unavailable to the agent. |
+| Recovery | Compare correction request with revised terms, acceptance and first applicable delivery | People with repair opportunities | An untested correction has no execution result. |
+| Reflection and revision | Compare rehearsal, final explanation, changed or unchanged freeze and optional later entry | All eligible, then entrants separately | Post precedes feedback. Re-entry is exploratory. |
 
 ## Primary evidence rules
 
@@ -102,6 +127,31 @@ are reported timestamps; server record times establish commit/upload order.
 UMUX-LITE uses a complete pair only. Report raw 0–100 and the separately labelled
 2013 regression adjustment; do not impute missing responses or combine the
 exploratory clarity, correction, control and effort items into a new scale.
+
+## Requirement coding procedure
+
+Code initial answers blind to later history. For each supported term retain
+the first source and ID, account status, observed prompt or guide ID, exact
+request and first corresponding proposal, correction IDs, first and final
+acceptance, prediction revision, first applicable use and frozen outcome.
+Then read the final account. Preserve ambiguous or missing links as unknown.
+Code a discovery only with explicit evidence of learning. Code a deliberate
+alternative only with stated assent to the change. Record an unnoticed
+conflict only with contrary prediction or explicit retrospective evidence.
+Code an uncommunicated preference separately. Never infer intent from points.
+
+Distinguish no observed opportunity, unresolved with no attempt, attempted
+but unresolved, resolved, and unknown. Keep execution violations separate
+from misunderstanding and configuration failures. Record assistance across
+linked attempts including who helped and when. Keep assisted cases in the
+primary denominator and show unassisted results separately. A technical
+replacement does not give another independent observation. Preserve records
+of withdrawn or revoked people only to the extent permitted for flow counts.
+
+The [invented label checks](../../../tests/hri/intent.test.mjs) fix contrasting
+cases before collection. Two independent reviewers must cite IDs and retain
+original labels, raw agreement and the adjudicator's reason for each change.
+Both independent coding and reader review remain pending.
 
 ## Reproduction
 

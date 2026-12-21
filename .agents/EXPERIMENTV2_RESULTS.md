@@ -5,7 +5,20 @@ Owner-authorized sequential milestones and per-milestone commit/push begin from
 `.doc/papers/hri/EXPERIMENTV2.md`; the roadmap is PLAN_EXPERIMENTV2.md.
 Clean-slate study replacement is authorized; legacy study compatibility is not
 required. Archived participant evidence and unrelated framework functionality
-remain outside the replacement scope. Paid text tests have a fresh $100 cap.
+remain outside the replacement scope. The M7 $100 cap was fully reserved.
+
+## R1 · Protocol and evidence freeze, 21 December 2026
+
+Base fd89a87a. The revised implementation contract, coding manual and arena
+rubric define version boundaries, five questions, seven guidelines, evidence
+joins and optional entry. Current M7 software and evidence are unchanged.
+No human comparison runs, provider calls or hosting actions. Healthcare-informed
+and general-reader reviews, independent coding and human approval remain pending.
+The invented cases check label consistency only. No transcript interpretation
+or executor qualification is claimed.
+
+`node --test tests/hri/intent.test.mjs` passed 10/10 on Node 22.17.
+`git diff --check` passed. No generated data required.
 
 ## M0 — source reconciliation and pilot contract
 

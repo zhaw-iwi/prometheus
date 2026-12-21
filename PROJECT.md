@@ -75,6 +75,11 @@ and regulation diagnostics remain future work.
 
 ### Current milestone state
 
+- Experiment V2 R1, 21 December 2026. The revised protocol and ten synthetic
+  coding exercises separate intent, agreement, execution and assigned success.
+  See `.agents/PLAN_EXPERIMENTV2.md` and `.agents/EXPERIMENTV2_RESULTS.md`.
+  Arena participation stays optional. Both reader reviews remain pending.
+
 - Experiment V2 deployment checkpoint: M7 is pushed as `ab483432`; M8 is
   paused for the owner's deployment/data decision. The existing branch-push
   workflow deployed M6B and M7 to the `coordination` Heroku app. GitHub reports

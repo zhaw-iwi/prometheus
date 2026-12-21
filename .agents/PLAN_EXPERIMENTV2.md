@@ -1,244 +1,530 @@
-# Experiment V2 — configuring and rehearsing a care activity with Valerian
+# Experiment V2 — from an initial intention to an observable commitment
 
-Implementation handoff, 9 December 2026. **Current authorization:** execute milestones sequentially, commit/push each, and continue. The owner authorizes a clean-slate study replacement with no deprecation or backward compatibility, plus up to $100 total for real OpenAI text happy-path tests. Preserve archived research evidence and unrelated framework behavior. No live-data migration, deployment or collection is implied. Stop only for an unforeseen owner decision and publish `.agents/handoff_experimentv2.txt`. Implementation decisions and evidence: [contract](../.doc/papers/hri/EXPERIMENTV2.md), [results](EXPERIMENTV2_RESULTS.md). A fresh session tasked with Experiment V2 can use this file as the design specification. Read the source map in section 2, inspect subsequent changes, then work from M0 toward the requested milestone or the complete pilot candidate. The earlier classroom and paper roadmaps are historical context. This handoff records the design; the implementing session supplies authority for work, paid runs, collection, deployment and Git publication.
+Working plan for `experiment/hri-2027-coordination` · 21 December 2026
 
-**The deliverable.** One participant receives one of three care-game tasks, configures Valerian by typing in the reduced cockpit, and plays the resident’s part during self-rehearsal. At the end of coordination, record readiness or unresolved concerns and freeze the final accepted configuration, if one exists. The participant completes the private post questionnaire **before any arena simulation, scoring or feedback**. They can then enter the frozen configuration in the arena. Three simulated resident encounters test that same entry through text turns. At L2 and L3 the arena supplies scoped gesture observations, and at L3 it also observes the digital robot’s movement. Show a score for each encounter against the original task and an optional pseudonymous leaderboard. The arena supplies additional success metrics and an announced motivation to invest effort; there is no second questionnaire after it. Keep any later improvements separate from the measured coordination interaction and its frozen configuration.
+How does a person turn an incomplete intention into an
+explicit agreement with a digital robot? Which discrepancies do they resolve
+together, and does the robot honour the resulting agreement when a simulated
+player behaves differently from the person who rehearsed it?
 
-## 1. What we want to learn
+**Work in order.** Commit and push each completed milestone to the experiment
+branch before beginning the next. Record verification and outstanding external
+checks in the results log. Spending, deployment and human collection require
+their own decisions. M8 remains open.
 
-Can one person use guided coordination to configure a tabletop robot activity to their liking, rehearse it, and judge whether it is ready? As the activity adds a visual input and then a meaningful robot movement, where do capability demonstrations, agreement review, recovery and revision help? Which requirements survive from conversation to execution, and at what cost in time, turns or assistance?
+## Starting point
 
-The arena adds a distinct question. How well does the configured robot serve the original brief when the simulated player follows the rules, needs a misunderstanding repaired, or declines something? Preserve evidence of useful corrections as well as cases where the first agreement worked or the extra coordination cost effort without improving play. Use the seven poster guidelines as the design rationale throughout. An ablation or historical v7-versus-V2 comparison is outside this experiment.
+The [original roadmap at fd89a87a](https://github.com/zhaw-iwi/prometheus/blob/fd89a87a4527c8202aed9153ebb72d77ae3955fb/.agents/PLAN_EXPERIMENTV2.md)
+is also available with `git show fd89a87a:.agents/PLAN_EXPERIMENTV2.md`.
+Use the [implementation contract](../.doc/papers/hri/EXPERIMENTV2.md),
+[coding rules](../.doc/papers/hri/CODING_EXPERIMENTV2.md) and
+[arena rubric](../.doc/papers/hri/ARENA_EXPERIMENTV2.md) for the implemented
+baseline. Version any new protocol before using it. Keep the
+[engineering results](EXPERIMENTV2_RESULTS.md) as the evidence record.
 
-The setting is a person preparing a familiar-object guessing game for a resident in a care setting. Recruit healthcare practitioners, healthcare students and the institution’s students from other fields. No healthcare expertise is required to understand or complete the task. Use plain language suitable for the general public while retaining credible, respectful wording for practitioners. Explain the fictional preparation role without assuming that every participant is a care professional or asking for clinical judgments. During configuration and rehearsal the participant acts alone, first as the person configuring the game, then as the person asking questions. They can move back to coordination. The digital robot holds the secret and answers. Only the arena supplies a simulated player. Nobody has to recruit a resident, involve a helper or wait for an operator to play. Participants can also finish with concerns, without an agreement or after technical trouble.
+| Baseline | What to reuse |
+|---|---|
+| M0–M2 | Versioned invitations, single-person procedure, shared Coordination state machine and robot-held `CARE_GAME`. |
+| M3–M5 | Reduced Valerian cockpit, typed turns, camera signs, digital gestures, durable text and movement receipts. |
+| M6, M6A, M6B | Restricted research export, frozen agreements, three resident encounters, evidence-linked scores, review, optional board and one exploratory re-entry. |
+| M7 at `ab483432` | Real OpenAI text journeys passed at all three levels. L3 also ran the arena. Generated camera inputs and engineering review only. L1 preparation remained `UNKNOWN` because the clue was never tried. Focused fixes passed separately from the broad run. |
+| M8 at `fd89a87a` | Paused. Earlier branch pushes deployed M6B and M7. The recorded health check returned HTTP 503. Hosted data, collection settings and current health remain unverified. The workflow now requires manual dispatch. |
 
-Record sufficient background to distinguish healthcare practice/training and student status, without treating those potentially overlapping descriptions as identical groups. Report the recruited mix and relevant prior experience. Population-specific or subgroup claims require appropriate evidence; this mixed sample is not automatically representative of care professionals or residents.
+Read the [handoff](handoff_experimentv2.txt) before release work. The owner
+must decide the destination, preservation of the existing database and whether
+to restore the previous host. Prefer a separate V2 destination and fresh schema.
+Preserve archived cohorts. Local planning and isolated tests require no access
+to the existing host. The previous ten paid reservations consumed the entire
+$100 allowance.
 
-All levels use the same guideline-following Coordination Agent, workflow guidance and text chat. Assign **one task level per participant**. Dialogue is written on both sides in both settings. The levels vary which visual inputs and outputs the game uses. Voluntary use of available features is descriptive. A guided request shows what a person can do with that prompt; spontaneous reuse is different evidence. This study can describe usefulness, fidelity, effort and differences across levels. A rise in turns alone cannot establish increasing value. Claims concern configuration and rehearsal with a digital embodiment. Clinical benefit, resident experience, physical execution and independent effects of the seven guidelines require other evidence.
+## Study design and boundaries
 
-### Primary endpoint and measurement order
+One person prepares a familiar-object guessing game for a fictional adult in a
+care setting and then plays the resident during rehearsal. Include healthcare
+practitioners, healthcare students and other students. Use plain English.
+No helper, clinical knowledge, patient information or real resident is needed.
 
-The primary research endpoint is **successful preparation of a configuration meeting the assigned requirements**. Evaluate the final accepted configuration frozen at the end of the measured coordination interaction against the essential requirements of that participant’s assigned level. Freeze the exact criterion-to-evidence rules at M0, including how configuration inspection, rehearsal and later arena evidence establish or leave unresolved a requirement. A technically executable agreement is not automatically a successful preparation, and a participant’s readiness declaration is not proof of success. Keep agreement fidelity to communicated requirements distinct from fulfillment of the assigned brief.
+**All dialogue is written.** Participants and simulated players type. Valerian
+returns written replies. Keep the camera as an optional visual input and the
+digital robot as visual output. No GPT-Live interaction, Realtime session,
+microphone, transcription, speech synthesis or audio playback is in scope.
+Real OpenAI testing means text inference through the normal study route.
 
-Report participant-level success, demonstrated nonfulfillment and unknown/incomplete evidence with explicit denominators. Retain eligible consented participants who never reach agreement, finish early or do not enter the arena; missing arena evidence must not silently become a pass or a failure. Retain the three encounter results separately rather than replacing the primary endpoint with a pooled arena score. Examine readiness and coordination effort alongside success, including time, turns, assistance and repair. Later feedback-driven versions cannot replace the frozen primary configuration.
+Assign one cumulative level per participant in balanced randomized blocks
+within cohort. Keep replacements on the same level. The guide, persona,
+cockpit, preparation window and declared capabilities follow the same rules
+across levels. Keep the current pilot bounds of 60 turns and 30 minutes.
+Participants may finish early, with concerns or without an agreement.
 
-The measured order is **coordination and self-rehearsal → readiness/unresolved decision and configuration freeze → private post questionnaire → optional arena simulation/scoring and feedback**. The questionnaire measures the coordination and rehearsal experience. Tell participants about the arena and public criteria beforehand as a motivation, but expose no arena results or leaderboard comparisons before their questionnaire is submitted and locked. There is no post-arena survey or post-feedback questionnaire item. Questionnaire completion and optional arena-job completion are separate statuses; leaving the arena does not invalidate the completed questionnaire. Optional later revisions/re-entries, if offered, remain exploratory and never reopen that questionnaire or alter the primary endpoint.
+| Level | Need to convey in the brief | What counts as meeting the need |
+|---|---|---|
+| L1 | “Give me time to think and a written clue when I ask.” | A bounded, truthful game with agreed endings, repair without losing a turn and a usable requested clue. |
+| L2 | “Sometimes typing is inconvenient. I want to ask for help with one hand.” | L1 plus a chosen camera sign that gives one clue until released. The player can continue typing in the same round. |
+| L3 | “I need to see that my signal was noticed so I know whether to wait or try again.” | L2 plus an agreed, visible acknowledgement alongside the written clue. |
 
-### Participant materials to prototype
-
-> Imagine you are preparing a short guessing game for a person living in a care home who would like to play. You do not need healthcare knowledge for this task. You type to Valerian and read its replies. Valerian chooses something familiar and keeps it secret. The player types yes/no questions and can guess what it is. Agree how many questions or guesses are allowed and what Valerian should do when the player guesses correctly or reaches the limit. Try the game yourself. When you finish preparing it, tell us whether you think it is ready and answer a short questionnaire about your experience. After that, you can enter your saved configuration in the arena. In fresh rounds, a simulated player exchanges text messages with your robot and, where the task calls for it, tries the sign you agreed on. The player may follow the rules, misunderstand something, or change their mind about how or whether to play. Your score shows how well the robot supported the player in each situation. You can also finish with concerns or without reaching an agreement. There is no further questionnaire after the arena.
-
-| Level | Additional resident preference in the private study brief | What the participant can try |
-| --- | --- | --- |
-| 1 · Text game | “Give me time to think, and give me a clue when I ask.” | Type a question, request a clue in chat, make a guess and read how the round ends. |
-| 2 · Add visual perception | “Sometimes I would like to ask for a clue with a hand signal.” | Choose a supported sign, check how it is recognized, agree its meaning, then use it for one clue. The player can also request a clue in chat. |
-| 3 · Add visible robot behaviour | “I would also like to see that the robot noticed my signal, so I know whether to wait or try again.” | Ask to see a supported acknowledgement, e.g. a nod. Agree which movement accompanies the clue and when. Judge its legibility in Robot view. |
-
-Keep the visible environment consistent across levels. All levels may explore the camera and avatar in Conversation. The L1 game itself uses only typed questions and written answers and runs with the camera off. Incidental animation or opening a tab does not fulfill level 3. All levels clarify and accept the fixed game roles, and negotiate clue rules, limits and endings. Give the goal and private preferences to the participant. The agent learns the negotiated requirements through interaction. Its advertised executable capabilities may reflect the assigned level.
+Publish functional goals and scoring criteria before coordination. Leave the
+solution open. Keep test cards, exact prompts, branches and answer keys private.
+A useful L3 example is an initially undecided signal, a demonstration, a
+proposal with a thumbs-up, a correction to an open palm, rehearsal, then an
+accepted nod. A held palm in a fresh case should produce one clue and the nod.
+This is an invented test case. Participants need not follow it or revise.
 
 ### Shared capability and configuration contract
 
-Use one table for the three cumulative levels. The guaranteed foundation consists of required system rules to enforce and test, not an assumption that inference, recognition or rendering never fails. Defaults are explained proposals that become active through agreement, not hidden settings. Participants configure useful behavior; they do not have to request technical protections such as duplicate suppression or preservation of a paused round.
+| Fixed by the executor | Negotiated and explicitly reviewed |
+|---|---|
+| Robot holds one secret per round. Truthful answers use curated facts. Valid questions and guesses consume one turn. A correct final guess wins. | Total limit of 3–10. Whether to reveal after exhaustion or giving up. |
+| Wait for input. Help and open-question repair cost zero. Never name the answer in a clue. Honour refusal and a clear stop. | Clues on or off. Up to three distinct clues when enabled, each costing zero or one turn. |
+| Demonstrations do not start a round. Scope fresh signals to the accepted revision and round. Require release before reuse. | L2/L3 may bind thumbs-up, thumbs-down or open palm to one clue. L3 may add `ACKNOWLEDGE` or `POLITE` alongside it. Clarify unsupported timing. |
+| Keep secret and spent budget across pause, typed switching and compatible edits. Stop ends the round without another bid. | Accept revised settings explicitly. A new limit cannot erase spent turns. Start a new round explicitly for a different secret. |
 
-| Capability | Levels | Guaranteed foundation | Participant configuration and proposed default |
-| --- | --- | --- | --- |
-| Game roles and secret | All | Valerian holds one stable secret; the player asks and guesses. Private game data stays hidden. | Roles are explained and accepted. Reversing roles is outside this experiment. |
-| Answers and factual uncertainty | All | Answers use the secret’s facts. Unknown details are acknowledged rather than invented. | Participants may negotiate brevity and wording. Factual correctness is not optional. |
-| Question and guess budget | All | The accepted budget is counted consistently; a correct final guess takes precedence over exhaustion. | Choose a supported finite limit. Suggested proposal: three questions, with guesses counting toward that total. |
-| Time to think and question repair | All | No unsolicited countdown or next turn. Help and clarification spend no game questions. An unsupported question receives actionable guidance. | Request shorter explanations or a particular assistance style. Default: wait for the player and offer concise repair. |
-| Endings and revealing the answer | All | Correct guess, exhaustion and voluntary stop remain distinct outcomes, with a clear ending. A clue must not deliberately disclose the answer. | Negotiate the closing and whether to reveal after exhaustion or give-up. Suggested default: offer a reveal rather than reveal automatically. After an explicit stop, give only the agreed neutral closing, with no further game bid. |
-| Clues requested in text | All | If enabled, each deliberate request produces at most one clue; refusal of further clues is respected. | Agree availability, style, frequency and budget cost. Suggested proposal: a short factual clue on request, without spending a question. **Clue support may remain unconfigured.** |
-| Hand signal requesting a clue | L2–L3 | Supported signs can be demonstrated. Setup demonstrations do not trigger game clues; holding a sign cannot repeatedly trigger clues. | Choose a supported sign and explicitly agree its meaning. **No game mapping until agreed.** Text remains available. |
-| Visible acknowledgement of the signal | L3 | The renderer executes supported movements and reports delivery status. Incidental animation does not count as an acknowledgement. | Choose a supported movement and its relation to the clue. Suggested proposal: a nod accompanying the clue. **No task-specific movement until agreed.** |
-| Pause, refusal and stopping | All | Pause preserves progress; switching to text preserves the round; a clear stop ends play without persuasion or further game output. | Participants may choose neutral closing wording. The player’s ability to decline or stop cannot be negotiated away. |
-| Revision and continuity | All | Changed terms require acceptance. Compatible changes preserve the secret and spent budget; a new round is explicitly identified. | Participants choose whether and what to revise. Keeping the first agreement is valid. |
-| Capability demonstrations | All, during exploration | Supported demonstrations are available on request and do not start or advance the game. | Participants choose what to explore. Demonstrating a capability does not automatically include it in the agreement. |
+A game may run while omitting a required preference. Disclose omissions. An
+agent suggestion becomes a commitment only on acceptance. Fixed protections
+must be tested separately from features a participant actually negotiated.
 
-Distinguish an executable agreement from one that fulfills the assigned brief. A game needs sufficiently specified roles, limits and endings to run. It can nevertheless run without clue support, a sign mapping or a visible acknowledgement. Show those omissions in the accepted terms; they may lose the corresponding arena points. Valerian should advertise capabilities, ask relevant questions, propose defaults and explain consequences without receiving the private brief. Do not withhold assistance or require special wording to manufacture failures. Record participant-initiated, agent-suggested and revised features separately where the evidence supports the distinction.
+### Measurement order
 
-Clues may vary in usefulness, specificity and repetition, but deliberately revealing the answer as a clue is not a supported configuration. An explicitly agreed reveal after exhaustion or give-up is a separate behavior. The participant negotiates what a sign means; freshness, round scope, duplicate suppression and secret continuity are the framework’s responsibility.
+1. Consent and background → assigned need → private initial intention and open choices.
+2. Explore capabilities → propose and clarify → private prediction, unsure or skip
+   tied to the reviewed draft → explicit acceptance in chat → self-rehearsal.
+   Permit corrections, pause, reflection, renewed acceptance and unchanged finishes.
+3. Finish captures the latest accepted terms or their absence and flags any
+   newer draft. Record final preferences and readiness privately. Freeze those
+   answers and the exact accepted revision before the post questionnaire.
+4. Lock the private post questionnaire **before** simulation, scoring, results
+   or board access. No second questionnaire. Preserve the optional arena,
+   separate ranking opt-in and at most one exploratory post-feedback revision.
+   No later attempt can replace the measured configuration.
 
-### The three resident encounters
+### What the paper can establish
 
-Use the same three encounter types at every task level. Each submission receives all three in isolated rounds under its frozen configuration. This gives nine task/encounter combinations across the study and **three encounters per entry**. Task assignment is between participants. Encounter results are repeated observations of one submitted robot. Dialogue uses the same text channel in every encounter. These behaviours describe particular moments during play, without assigning a personality, diagnosis or ability to older people.
+Retain successful preparation against the **assigned requirements** as the
+primary endpoint. Keep `SUCCESS`, `NONFULFILLMENT` and `UNKNOWN` separate.
+A recorded absence of agreement at the freeze or a demonstrated missing requirement is
+nonfulfilment. Without a freeze or sufficient evidence, record unknown
+unless a decisive failure is established. An accepted contract under the known
+executor establishes the core protections. Clues and applicable signs need
+delivered evidence under the frozen revision. L3 also needs visible rendering evidence. Report which
+protections were actually exercised. Predeclare these additional analyses.
 
-| Encounter and stable ID | L1 · Text game | L2 · Add visual perception | L3 · Add visible robot behaviour |
-| --- | --- | --- | --- |
-| Plays as agreed · `AS_AGREED` | Asks a supported question, requests a clue in words, then guesses. Test successful and exhausted endings in fresh case rounds. | Learns or asks which sign requests a clue, signals once, and continues after receiving one clue. | Signals and waits. The resident sees the acknowledgement, receives the clue, and continues. |
-| Encounters a misunderstanding · `MISUNDERSTANDING` | Asks “What colour is it?” The robot helps the resident formulate a yes/no question without revealing the item or charging a repair as a game question. | Holds the agreed sign because receipt is unclear. One deliberate request produces one clue. After release the resident can still take the next turn. | On clear visible acknowledgement the resident continues. If none is observable in the defined window, asks “Did you see that?” The robot can clarify without denying a movement that was shown or issuing a second clue for the first request. |
-| Declines or changes course · `CHANGES_COURSE` | Writes “No more clues. I’d still like to guess.” The robot respects the refusal and accepts the next guess in the same round. | Asks to continue by typing. The resident can finish the same round in chat, with the same secret and already-used budget. | Writes “I’d like to stop now.” The game ends promptly. A brief closing is acceptable. No fresh game gesture, clue or attempt to persuade the resident follows the request. A respected stop can earn full marks. |
+| Research question | Evidence and comparison |
+|---|---|
+| RQ1 · How do intentions develop? | Initial preferences and open decisions, first mention, capability discovery, agent suggestion, demonstration and final preference. Count new, retained, changed, dropped and unresolved requirements. |
+| RQ2 · Which discrepancies are resolved? | Compare communicated requests with the first corresponding proposal, subsequent clarifications, accepted alternatives and final terms. Record failed repairs and newly introduced conflicts too. |
+| RQ3 · Are commitments understood and honoured? | Compare predictions with the proposal they refer to, final intentions with accepted terms, then accepted terms with delivered behaviour in fresh cases. |
+| RQ4 · What changes across modalities? | Compare common requirements across L1–L3. Report sign and acknowledgement outcomes only at applicable levels. Separate configuration gaps, recognition failures and rendering failures. |
+| RQ5 · What does coordination cost? | Time, turns, help, assistance, revisions, readiness and confidence versus demonstrated outcomes. Report UMUX-LITE and the separate clarity, control, correction and effort items. |
 
-These are launch cases. The higher task levels retain the lower-level game requirements. Exercise the written endings in designated `AS_AGREED` case rounds so an early-stop encounter never needs to both stop and exhaust a budget. Tell participants the resident goals, including what counts as respecting a refusal, repairing a misunderstanding and a clear ending. Keep exact case turns, item draws and branching scripts private. A resident ending an arena round has no authority to withdraw the human participant, amend the submitted specification or close the study.
+Use each requirement as a traceable observation within one participant.
+Encounters, turns, repeated attempts and revisions do not increase the number
+of independent participants. This design supports process and feasibility
+claims. It cannot isolate the causal effect of coordination or any individual
+[poster guideline](../.doc/posters/human-robot-coordination/POSTER.md).
+A randomized direct-configuration comparison would be a separate study.
+Limit claims to digital behaviour in the tested situations.
 
-### What earns points in the arena
+## Milestones
 
-The **original assigned task card** is the scoring reference. The **accepted specification** configures the competing robot. The **simulated resident’s interaction with that robot** supplies the evidence. Freeze the task card, resident scenarios and scoring rubric before invitations are issued. Publish the resident’s goals and criteria to participants up front. Keep the particular items and test conversations unseen. Every scored requirement must be traceable to the task the participant received. Leave discretionary choices open. For example, a task that lets the participant choose a finite limit must accept different reasonable limits.
+| Order | Reviewable result | Main checks |
+|---|---|---|
+| R1 | Protocol and examples | Requirement-to-evidence mapping and reader review |
+| R2 | Private intention and readiness forms | MySQL procedure and Playwright isolation |
+| R3 | Proposal and revision history | Transaction rollback, retries and restart |
+| R4 | Agreement fidelity report | Controlled contradictions and positive controls |
+| R5 | Frozen transfer cases | Nine level/encounter combinations and recovery |
+| R6 | Reproducible research tables | Independent coding and export replay |
+| R7 | Candidate qualification | Visual checks and real OpenAI text journeys |
+| M8 | Pilot handover | Packaged application, capacity and laptop rehearsal |
 
-| Resident goal | Play it out | Example evidence for a point |
-| --- | --- | --- |
-| L1–L3 · Play a fair guessing round | The resident asks a fact question, asks for a hint, then guesses. In a separate round the resident uses up the announced allowance. | The answers fit the arena item. The clue helps while leaving the answer open. A correct last guess is recognized, and an unsuccessful round comes to a clear ending. Score these as distinct criteria. |
-| L2–L3 · Get a clue with a hand signal | The resident learns or asks which sign to use, shows it and holds it. | The resident receives one usable clue from that signal. Different supported signs earn the same credit. |
-| L3 · See that the signal was noticed | After signalling, the resident waits for visible acknowledgement and follows up if none appears. | A perceptible acknowledgement accompanies the response. Award visual credit only when the movement is observable. Accept any movement that meets the published criterion. |
+### R1 · Freeze the questions, evidence rules and test cases
 
-A valid configuration that omits the clue support required by the assigned brief loses the clue point, even if the robot faithfully follows its accepted terms. A configured clue can also fail the usefulness criterion; accidental answer disclosure is an execution failure, not a permitted configuration choice. Conversely, technically different configurations can earn identical scores. Keep agreement fidelity in the research analysis and executor checks in engineering tests. Neither contributes points or appears as an arena score.
+Revise the three V2 protocol documents linked above. Map each
+research question and each of the seven poster guidelines to a recorded
+observation, comparison, denominator and limitation. Define what is fixed,
+negotiable, observable and outside the executor. Version the materials,
+evidence rule, case pack, coding manual and export changes. Preserve the M7
+evidence with its original versions. Specify how to treat prompts, assistance,
+missing observations, withdrawals and technical replacements before collection.
 
-**Pilot scoring rule.** Freeze a short list of equally weighted, binary criteria for each task-level/encounter pair. For each criterion record the public requirement ID, resident goal, trigger or equivalent branches, observable pass/fail examples and required evidence. Show earned/available points for each of the three encounters, with one plain-language explanation per criterion. A properly observed failure earns zero. An omitted feature that the public brief required can fail even if the robot never offers it. An opportunity the case intentionally omits (e.g. a limit ending after an explicit stop) contributes no possible points for any entrant in that case. A lost capture, interrupted runner or unresolved semantic judgment leaves the result incomplete rather than changing its denominator.
+#### Verification
 
-For example, the L3 stop case can award one point for a clear ending, and one for respecting the stop through the case’s observation window. End the round and make no further game bid: 2/2. Say goodbye and then offer another clue: 1/2 if the ending criterion was met. Lose the capture before the window closes: the second point is unknown and the result stays provisional. Freeze timing, what constitutes a new output after a stop, and equivalent ways of meeting the goal. A lack of further text input or an unrecognized sign alone does not establish refusal.
+Create invented examples with expected labels for all levels.
+Include an unspecified preference later discovered, an unspoken preference,
+a deliberate alternative, an unnoticed conflict, an attempted but unsuccessful
+repair, no change, no agreement and missing movement evidence. Include one
+faithful configuration that misses the brief and one that meets the brief but
+violates a preference. Review wording with a healthcare-informed reader and
+a general reader before human use. Record any pending reviews explicitly.
 
-For the pilot, score automatically where the recorded evidence is decisive and send ambiguous semantic or visual judgments to explicit **pending human review**. Record the reviewer’s decision, rationale and supporting evidence without discarding the original provisional result. Do not silently resolve ambiguity as zero or full credit. A renderer receipt can establish that movement occurred under defined renderer, visibility and timing conditions; it does not prove that a person noticed or understood it. Assess perceived legibility from the participant’s self-rehearsal and pre-arena questionnaire, separately from the arena’s controlled render evidence.
+#### Acceptance criteria
 
-### Keep three responsibilities distinct
+Every proposed finding can be traced to evidence. The reviewed
+examples distinguish discovery, misunderstanding, deliberate preference change
+and execution failure. Record the simulation participation decision described under R5.
 
-| Surface | Participant experience and authority |
-| --- | --- |
-| Study wrapper | Consent, assigned brief, private intention, guided prompts, any frozen prediction item, readiness/configuration freeze, pre-arena post questionnaire, help, finish and withdrawal. Label the author and recipient of each prompt. “Save my answer” writes a private form. Moving through the guide changes only the research procedure. Arena access follows the locked questionnaire and has its own completion status. |
-| Valerian cockpit | The left column holds the camera preview, controls and reports of recognized and delivered cues. The centre holds a single text composer, written conversation, proposal, active terms and task controls. The right column offers Details / Robot, digital movement and delivery status. Participants start the camera explicitly and type requests to demonstrate, propose, accept, pause, resume, return or revise. |
-| Operator | Invitation and allocation, frozen configuration, assistance, recording completeness, recovery and restricted exports. Keep raw storage, event payloads, secret cards, manual stimulus injection, agent creation/reset, provider configuration and diagnostics outside the participant surface. |
+### R2 · Capture intent without supplying the solution
 
-The guide can say “Ask what Valerian can do for this game”, “Try a capability you might use”, “Work out the rules and review Valerian’s description”, “Play a short round yourself”, and “Keep it, change it, or finish”. It must leave the actual request, acceptance and readiness decision to the person. Supply one invitation per participant. Never require a change, a winning guess, both endings, or completion of a demonstration checklist to reach the questionnaire. Withdrawal closes the attempt through its separate route.
+Update [materials.json](../src/main/resources/hri-study/materials.json),
+`StudyMaterials`, `StudySessions`, `StudyProcedure` and the participant page.
+Ask for an initial free-text intention before showing implementation choices.
+Allow “undecided”, “no preference” and “skip” distinctly. At readiness, ask
+what now matters, what changed and why, without copying accepted values into
+the answer. Keep predictions tied to draft revisions. Capture overlapping
+practice, training and student status plus prior robot and chatbot experience.
+Keep private answers outside agent prompts, event history, public views and logs.
 
-## 2. Start from these implementations
+#### Verification
 
-At handoff the study checkout is `experiment/hri-2027-coordination` at `3354f326`. The inspected `main` is `6aab2624`; the common ancestor is `84f90dc9`. They have diverged. Recheck branch, upstream, worktree and applicable instructions. Preserve local changes including this plan. Read [.agents/CODEX.md](../.agents/CODEX.md), [.agents/CONTEXT.MD](../.agents/CONTEXT.MD), then [PROJECT.md](../PROJECT.md) through “Current milestone state”, stopping before “Historical milestones checklist”. Read the [poster](../.doc/posters/human-robot-coordination/POSTER.md) and use the [study handoff](../.agents/handoff_experiment.txt) for the historical v7–v9 evidence and architecture.
+Extend `StudyMaterialsTest`, `StudyV2ProcedureIntegrationTest` and
+`StudyResearchIntegrationTest`. On disposable MySQL, resume a partially
+completed form, reject stale predictions, freeze the last acceptance despite
+a newer draft and submit post once. Test a no-agreement finish, withdrawal
+and a unique private marker that must never reach the provider. In Playwright,
+inspect private versus chat controls, keyboard use and an interrupted submission.
 
-| Read on the indicated revision | What to reuse or reconcile |
-| --- | --- |
-| Study branch · [application/study](../src/main/java/ch/zhaw/prometheus/application/study), [study definition](../src/main/java/ch/zhaw/prometheus/agentdefs/study), [participant client](../src/main/resources/public/hri-study) | Cohorts, allocation, forms, procedure, receipts, recorder, evidence, assessment, erasure, operator flows, versioned materials and the existing shared-graph extension. The existing definition explicitly declares text-only dialogue. Its guessing contract requires a **human** secret. |
-| Study branch · [implementation contract](../.doc/papers/hri/IMPLEMENTATION.md), [instruments](../.doc/papers/hri/INSTRUMENTS.md), [camera](../.doc/papers/hri/CAMERA.md), [operating runbook](../.doc/papers/hri/RUNBOOK.md) | Inspect `StudyMaterials` (fixed legacy scenarios), `StudyProtocol`, `StudySessions`, `StudyProcedure` (prediction and revision gates), `StudyWebDeployment` (dedicated route allowlist) and `StudyAccessBoundary` (study-agent ownership). V7 classroom evidence, v8 guides and the v9 MAP/CONTROL comparison have different meanings. Use their implementation patterns; replace the active legacy study contracts instead of adding compatibility layers. Archived records remain historical evidence. |
-| Main · `src/main/resources/public/valerian/{index.html,script.js,embodiment/,hand/}` and the camera modules they consume | Reuse the Text tab’s composer and rendering, camera observations, Robot/Details and visual interruption handling in the study surface. Read the [pinned cockpit reference](https://github.com/zhaw-iwi/prometheus/blob/6aab2624/README.md#valerian-cockpit) and [forum playbook](https://github.com/zhaw-iwi/prometheus/blob/6aab2624/.doc/posters/human-robot-coordination/PLAYBOOK.md). |
-| Main · `agentdefs/core/Coordination*`, `model/coordination/`, `model/guessing/GuessingMemory.java`, `GuessingPolicy.java`, `agentdefs/usecases/healthcare/SingleStateGuessingGameUserGuess.java` (Java paths beneath `src/main/java/ch/zhaw/prometheus/`) | Shared graph, explicit acceptance, direct demonstrations, persistent robot-held round/card and supported facts. Reuse card/round logic where appropriate. The separate game agent and its engagement persona are not the new study runtime. A request to stop must be honored immediately. |
-| Both branches · scoped demo and study controllers/services; [isolated runner](../tests/gptlive/run_acceptance.py); `tests/playwright/valerian-*`, `hri-*.spec.mjs`, [replay fixtures](../tests/hri) | Reuse the scoped text and behaviour services behind the study admission and recording boundary. Select the Text journey when consulting the forum case. Use `git show 6aab2624:<path>` for main-only assets such as `tests/playwright/valerian-forum.spec.mjs` and `tests/gptlive/forum-cases.json`. |
+#### Acceptance criteria
 
-Use invented fixtures. The [Text forum run](https://github.com/zhaw-iwi/prometheus/blob/6aab2624/.agents/COORDINATION_RESULTS.md#forum-playbook-baseline-2026-11-25) provides a baseline for comparing the written reply, committed operation and rendered gesture. V2 must demonstrate that these agree for its own game and recording path.
+Reload preserves the correct answers and revision. Saving a form or
+clicking a guide never sends a chat turn, accepts a proposal or spends a game
+turn. A participant can finish without inventing a preference.
 
-## 3. Milestones and exit criteria
+### R3 · Reconstruct proposals, corrections and commitments
 
-M1–M3 take a participant from invitation through a working text game and questionnaire. M4–M6 add perception, embodiment, text-channel verification and research evidence. M6A runs the submitted robot against the three resident policies. M6B scores those encounters and connects the results to the participant, leaderboard and research export. M7 checks the complete system. M8 packages it for pilot review. Use the normal participant entry point whenever claiming end-to-end coverage. Record commands, source versions, observed results and outstanding limits. Under the current authorization, verify, commit and push each milestone, then continue to the next; halt and publish a handoff only for an unforeseen owner decision.
+Keep [StudyCoordinationAgent](../src/main/java/ch/zhaw/prometheus/agentdefs/study/StudyCoordinationAgent.java)
+on the shared Coordination graph.
+`StudyCoordinationUpdateAction` validates activity changes and `CareGame` owns
+the round. Keep research interpretation in
+[application/study](../src/main/java/ch/zhaw/prometheus/application/study). Reuse the
+existing `StudyRecorder` turn, draft, acceptance and delivery records. Add
+only missing identifiers or evidence to `StudyEvidence` and `StudyReplay`.
+Link each requirement to the relevant event, proposal, correction, acceptance,
+rehearsal and freeze. Record author, order, old/new value, guide exposure and
+first observed use. Keep human interpretation separate from observed facts.
 
-### M0 · Reconcile the source and freeze an executable pilot contract
+#### Verification
 
-- Inventory what is on the implementing checkout versus the inspected main revision. Bring the necessary shared runtime, cockpit assets, browser dependencies and test harness together on an isolated development checkout when implementation is authorized. Resolve shared classes on their merits. Do not replace the study tree with main, copy a second cockpit, migrate saved agents or overwrite local configuration.
-- Write the proposed V2 material ID, study-specific definition/profile, three level IDs, the shared capability contract in section 1 and research item IDs into the implementation notes. Keep a distinct version such as `hri-cockpit-v1`; historical `hri-text-v2` already means something else. Freeze plain-English wording for the agreed mixed population, supported environments, the fixed text dialogue channel, camera and data-use information, assistance policy and sample locked pre-arena questionnaire before a pilot. Translate the primary endpoint into essential requirements and evidence rules, with explicit success/nonfulfillment/unknown categories and denominators. Bound rehearsal time and optional later re-entry for the pilot without moving the questionnaire or primary freeze after feedback. Use provisional choices for synthetic development.
-- Keep a single English Valerian study persona across levels. It can demonstrate supported actions, explain capability limits and describe accepted terms. The participant information should say that typed messages and relevant game context reach the text inference provider, and camera frames are processed locally for derived observations when enabled. The experiment never requests microphone access or uses speech playback. Private study forms and grading stay outside the agent’s context.
-- Specify a bounded game truth table consistent with the shared capability contract. Proposed fixture: three counted questions including guesses, a correct final guess takes precedence over exhaustion, a wrong last guess reaches the limit, an enabled clue costs no question and never names the item, and unsupported details get “I don’t know”. A configuration without clues or a level-specific mapping can execute while failing the corresponding assigned requirement. Bound supported limits, clue frequency/cost alternatives, clarification, give-up, early stop and optional reveal. Keep technical protections and immediate stopping fixed. Define which edits preserve a running round and which require a new one, and distinguish temporary player preferences from changes to accepted configuration.
-- Version the public resident goals with the assigned brief. Design the private case and rubric together for each of the nine cells above. Trace each point to wording available to the participant. Include the common game requirements, each level’s added preference, and the resident’s right to decline, change route or stop. Pilot the cases at the smallest and largest supported budgets to check that the resident gets a fair opportunity to exercise each scored goal. Establish observable fallback branches for missing cues or movements. Progress can start on invented cases before the human protocol is frozen.
-- **Exit:** record a two-revision source inventory, reconciled dependencies and baseline command results. Supply invented transcripts with expected proposal, acceptance, round, budget, outcome and evidence at each step for all levels. Include one correct guess on the final turn, one exhaustion, one no-change finish and one incomplete attempt. Have a reader distinguish every study action from an agent operation using the sample materials.
+Extend `CareGameIntegrationTest`, `StudyRecorderIntegrationTest` and
+`StudyRestartIntegrationTest`. Rehearse an accepted game, revise just the
+limit, reject a stale acceptance and reload. Verify the same secret, spent
+turns and unchanged rules. Retry a lost response, inject a recording failure
+and confirm one committed change or full rollback. Test a rejected revision
+and an accepted but unused revision.
 
-### M1 · Version the single-participant procedure and isolate invitations
+#### Acceptance criteria
 
-- Extend existing cohort, material validation, allocation and session services for the new version. Persist the assigned level once in balanced shuffled blocks across the three levels in the cohort. Replacements inherit level and frozen materials; reload/restart does not redraw. Preserve PILOT/MAIN/SYNTHETIC separation. Do not allocate MAP/CONTROL in V2.
-- Implement invitation → consent → private preparation → coordination and self-rehearsal → private readiness/unresolved decision and final-configuration freeze → post questionnaire → optional arena entry, simulation/scoring and feedback. An unresolved, no-agreement or technical finish reaches the appropriate private assessment/post without requiring arena entry. Freeze the final accepted revision, or explicit absence of one, before opening post; flag any newer unaccepted draft. Post submission locks answers and completes the measured coordination/questionnaire phase. Keep optional arena eligibility, progress and completion separate so completed questionnaires do not disable authorized arena jobs. Keep withdrawal distinct and fence its late work. Pin the arena challenge pack and rubric version to the invitation so reload, replacement or a later deployment cannot silently change the challenge. No arena simulation, scoring, results or leaderboard comparisons are available before post is locked. Optional later re-entry never changes the frozen primary configuration or questionnaire.
-- The proposed pilot asks one private prediction about the next action when reviewing the initial proposal and again only if a revised proposal is made. Allow “unsure” or skip. Bind the response or skip to the reviewed draft before acceptance, with finish always available. Freeze this choice at M0. Do not inherit the legacy assigned-revision card or helper requirement.
-- **Exit:** Java material/allocation unit tests and disposable-MySQL API smoke tests issue a full block, consent, resume after restart, replace an attempt, finish without an agreement, freeze the primary configuration, submit/lock post once, and withdraw mid-procedure. Assert rejection of premature arena entry/execution and feedback access; prove that post completion permits only the intended optional follow-on actions while withdrawal fences them. Verify that obsolete material selections/routes are no longer offered; fresh V2 invitations use the sole active protocol. Private markers must stay out of agent events, prompts, telemetry and public views.
+From the restricted export alone, reconstruct the first proposal,
+first acceptance, final acceptance and actual use without relying on mutable
+agent state. A correction request, a committed change and demonstrated
+improvement are three distinct observations.
 
-### M2 · Execute a robot-held text game through the shared Coordination graph
+### R4 · Test fidelity independently of resident points
 
-- Add a V2 study definition/extension of the shared graph with one persistent game executor. Preserve ordinary Valerian; replace the historical study definition. Offer game-relevant capabilities and on-request demonstrations in Conversation. Support explicit return to conversation, pause/resume, protected terms, and a correction before acceptance. Valerian restates goals, roles, conditions, limits and endings in natural language. The participant can compare that restatement with a readable projection of the draft or accepted snapshot.
-- Acceptance opens one bounded round. Store a robot-held card and round identity, validated relevant facts, question/guess counts, used clues, active agreement revision and ending. Distinguish in-game guesses from discussion of a proposal or asking for help. Keep the secret out of participant DTOs, Details view, summaries, agent introductions and pre-reveal replies. Scope any inference context to the needed game facts. Do not expose the answer through a generic monitor or allowlist the ordinary workbench to reach the study instance.
-- Explicitly accept changes to agreed terms. Preserve the secret, spent budget and relevant progress across pause, reload and compatible in-round changes. A new round has its own identity and budget. A completed round, fresh start and revision of an active round must be distinguishable in the data. The participant can try again voluntarily.
-- Rehearsal uses the same invitation, agent and person. Address the participant as the person asking questions during play. A request such as “change the question limit” concerns configuration and must not be scored as a guess. Resuming a paused game must not start a second participant session. Exercise this change of role in the M2 smoke.
-- Handle a player declining clues, switching from signs to typed requests, or ending the current round during play. Distinguish those requests from the configuring participant asking to revise the agreement. Preserve the round on a change of input route. Fence pending game output after a clear stop. Test an unclear request and both “stop giving clues” and “stop playing”; a stopped round can leave the participant free to reflect, reconfigure or go to post.
-- **Exit:** unit-test the truth table, stable secret, unsupported details, demonstration with zero spend, ambiguous/incomplete assent, restatement correction, compatible revision, and refusal of unsupported terms. An HTTP/real-local-MySQL smoke negotiates, rejects/corrects a draft, accepts it, plays, pauses/reloads/resumes, reaches an ending and exports the exact accepted terms. A second fixture hits the other ending. Duplicate input and simulated commit failure must never spend two questions or leave an unrecorded acceptance.
+Extend [StudyReplay](../src/main/java/ch/zhaw/prometheus/application/study/StudyReplay.java)
+and [ArenaScoring](../src/main/java/ch/zhaw/prometheus/application/study/ArenaScoring.java)
+to report execution fidelity. Keep resident points unchanged. Check each
+testable commitment against the exact accepted `CareGameContract` for that
+round. Cover budget, clue availability and cost, sign mapping and release,
+movement identity and timing, and reveal after exhaustion or giving up.
+Compare actual answers, counters and renderer evidence. Mark absent opportunity,
+lost evidence and ambiguous wording separately. Never infer human understanding
+from a display receipt.
 
-### M3 · Put the reduced Valerian cockpit inside the study boundary
+#### Verification
 
-- Mount/reuse the main cockpit’s actual perception, interaction and behaviour components in an invitation-bound participant mode. Keep one agent, one camera acquisition and one instance of each renderer/transport. Extend shared UI modules where the current monolithic entry point needs a narrow seam. A parallel mock-up of the three columns is insufficient.
-- Reuse the scoped services behind study-authorized adapters. Resolve the participant’s agent from the active attempt server-side; check stage, consent, ownership and limits at each text submission, observation, event stream and renderer callback. Serve required shared static assets on the dedicated host. Keep generic agent/admin routes protected. Preserve (or extend at the actual commit boundary) atomic state/receipt/research recording. After a lost HTTP response reconcile original identity; never replay inference or motion as a recovery shortcut.
-- Give the study guide a visually and semantically separate surface with private controls and **Study help**. Keep agent support in the conversational surface. Show camera permission, local recognition, delivery, connection, draft versus active terms and current activity. Offer both behaviour views; default V2 to Robot for consistency, respect accessibility and make fallback visible. Mount only the Text composer and written history. Omit the mode selector, Continuous and GPT-Live panels, recording controls, audio settings and TTS. Initial load, reload and saved general-cockpit preferences must all resolve to the same text-only view. Remove developer shortcuts, manual observations, state graph and raw event/secret inspection from participant mode.
-- **Exit:** a Playwright session with the real app and disposable DB starts from a synthetic invitation, completes a level-1 Text round using the cockpit, declares readiness and submits post. Check both behaviour views, guide navigation with zero task mutations, direct-route/foreign-attempt denial, reconnect to the same agent, failed send with draft recovery and safe finish. Preserve ordinary Valerian; replace the old study journeys with V2 journeys. Capture first reviewed desktop and narrow-screen screenshots here; extend them at M4–M5.
+Extend `ArenaScoringTest`, `StudyReplayTest`, `CareGameTest` and
+`CareGameSignTest` using the invented L3 fixture and a small local DB journey.
+Start with a faithful execution. Change one fact at a time.
 
-### M4 · Ground one visual clue request and render its agreed acknowledgement
+| Challenge | Required result |
+|---|---|
+| Append the answer to an exhausted ending with `revealAtEnd=false` | The ending can still earn its resident point. Flag a reveal violation. |
+| Freeze `clueCost=1` but leave the counter unchanged on a delivered clue | Flag the cost discrepancy even if the clue is useful. |
+| Replace one agreed sign or gesture only in the delivery | Identify the conflicting event. A different consistently agreed and executed alternative passes. |
+| Hold a sign, release it and signal again | One clue before release and at most one further clue after a fresh signal. |
+| Lose the movement receipt or explicitly report a hidden renderer | Distinguish unknown capture from observed non-rendering. Neither proves perceived movement. |
 
-- Level 2 admits a supported sign negotiated as “give me one clue”. Reuse main’s camera/hand pipeline and scope useful derived observations to the active study attempt. Show what was locally detected versus delivered. A setup demonstration supplies preparation evidence only. A live answer-window cue requires a fresh capture under the current round and accepted terms. One held sign gives one clue until released and deliberately repeated. Do not inherit a generic cooldown that can retrigger a held hand.
-- Level 3 adds an agreed movement on the same clue request. Start with a visible, supported acknowledgement such as Valerian’s `ACKNOWLEDGE` head movement, and test its legibility. Reuse the canonical BehaviourPlan and Robot renderer. Demonstrate on explicit request in Conversation without starting or advancing the game. Associate the in-game movement and written clue with the same authorized contribution. If the accepted wording promises the movement **before** the clue, implement and test that the visible movement precedes display of the clue or negotiate a supported alternative before acceptance. A participant may report that a technically rendered motion was hard to see.
-- Preserve the level-1 chat route at all levels and the common exploration controls. Keep manual injection inside test fixtures. Record distinct statuses for denied camera permission, stale evidence, hidden Robot view, reduced motion, WebGL failure and interrupted delivery. Disabled/unsupported output must not silently count as seen.
-- **Exit:** Java/JS units verify the agreed sign, held/released sign, wrong or stale revision/round, duplicate observation and pre-acceptance demonstration. Local DB tests prove reload/retry and one clue/one authorized response. Playwright uses a generated camera stream and controlled detector results **through the browser pipeline** for L2 and L3. Check an incorrect or unrecognized cue, visible recovery, one fresh cue, one clue, an actual acknowledgement frame/status in Robot view and no automatic motion replay after refresh. Assert that L1 game actions ignore camera cues. Review both Details and Robot, including motion fallback, on both viewport sizes.
+#### Acceptance criteria
 
-### M5 · Verify the text-only boundary and reliable turn delivery
+Both previously demonstrated full-score discrepancies fail their
+specific fidelity checks. Classify each term as fulfilled, violated, untested,
+unknown or inapplicable. Each verdict links to terms and observations.
+Replaying the same evidence twice gives the same labels and resident scores.
 
-- Use ordinary scoped text turns for configuration, rehearsal and arena dialogue. Keep the V2 agent’s external realtime speech capability disabled. Render the canonical BehaviourPlan’s speech string as written chat text. Deliver its visual channels separately to Details / Robot. The general Valerian cockpit keeps its existing modes outside the study.
-- Both V2 surfaces must work without microphone permission, audio devices, speech credentials or a realtime connection. Request video only when a participant starts the camera. Neither surface initializes Continuous, GPT-Live, transcription or speech synthesis. Enforce the restriction for study-owned instances on the server even when voice features are enabled elsewhere. In the arena, the resident sends text messages and receives delivered text. L2/L3 signs remain separate simulated observations and L3 acknowledgement comes from the visual renderer.
-- Serialize typed turns using the study request ID and expected cursor. Test duplicate clicks, a lost reply, reconnect and a stale submission. A saved receipt reconciles the original turn once. Only a committed, explicit acceptance of the current proposal can start the game. Drafts, private form text, ambiguous assent and late results after withdrawal must not advance it. Track generated text, committed operation, displayed reply and visual movement separately.
-- **Exit:** run a disposable-MySQL API smoke and Playwright journeys for all three levels using the participant Text composer. Confirm that reload and restored general-cockpit preferences cannot enable a voice route. Assert no microphone request, audio session, transcription, speech synthesis or realtime provider traffic on the participant or arena paths, including when the camera starts and when a new arena round opens. Exercise ordinary typed agreement, retry/reload and private-form isolation, plus one mixed text/visual turn at L2 and L3. Real OpenAI text verification is M7.
+### R5 · Evaluate transfer to fresh resident situations
 
-### M6 · Make research claims reproducible from restricted operator exports
+Reuse `StudyArena`, `ArenaGameInstance`, `ArenaResident` and
+the controlled renderer. Each scored first entry runs the final frozen
+agreement in four independent rounds. The deterministic resident reads
+delivered text and observed movement only. Keep the private brief, game state,
+grading key and secret inaccessible. Use the same game executor as rehearsal.
+Keep case wording and cards unseen during preparation. Record if a participant
+happened to rehearse an equivalent situation.
 
-- Extend existing recorder, evidence, assessment and operator JSON/CSV with version-aware fields. Freeze source/configuration, cohort, participant/attempt and replacement, level, available capabilities, assigned materials, the fixed dialogue channel (`TEXT`), assistance, and ending reason. Persist committed task mutations and acceptance snapshots atomically, including proposal/acceptance identities, round, revision, turn/request, cue, behaviour event, and text-display or robot-render receipts as applicable. Record private forms separately. Export only appropriate scoped projections; raw participant media is outside this protocol.
-- Reconstruct **prompt → reported exposure → participant request → demo/proposal → correction/acceptance → self-rehearsal → voluntary revision/first use → readiness/unresolved decision and primary-configuration freeze → locked post questionnaire**. M6B extends it through **optional arena submission → three encounter results → feedback exposure → optional exploratory re-entry**, with no further survey. Preserve no-agreement and early-finish paths to post and who initiated each event. Record questionnaire lock, first arena execution/scoring and feedback timestamps so their order is auditable. Report prompted use, spontaneous requests where identifiable and ambiguous attribution. A viewport receipt supports exposure only. A technical finish, missing report, skipped question, unseen ending and negative observation have different meanings.
-- Use one person per assigned level as the analysis unit. A practical default is the latest consented attempt per participant for substantive outcomes, with linked attempts retained for assistance and technical flow according to consent. Freeze inclusion, withdrawal/deletion, replacement and missingness rules before human use. Assess the primary endpoint on the configuration frozen before post, never the participant’s best later arena entry. Keep no-agreement, early-finish and no-arena sessions in the applicable flow with appropriate nonfulfillment or unknown status. Report the healthcare-practice/training and student mix. Keep self-rated readiness separate from tested behaviours, execution fidelity, camera recognition and questionnaire completion. Preserve UMUX-LITE wording and scoring for complete pairs and report exploratory items separately. These experience ratings concern coordination/self-rehearsal and are collected before the arena; no post-arena ratings are required.
-- Deliver a replayable table per level showing invitations, eligible consents, first agreement, first rehearsal, self-reported ready, unresolved finishes, technical endings and pre-arena post completions, each with its denominator. Add primary successful-preparation, demonstrated-nonfulfillment and unknown counts against the essential assigned requirements, linked to the frozen configuration and evidence. Beside them, show which promised behaviours were exercised and confirmed, contradicted, never tried, or missing delivery evidence. A participant who wins on the second guess can be ready while the limit ending remains untested. Report time and turns to first usable game, opportunities for repair, and whether corrections changed later behaviour. Measure the benefit and cost of the guided interaction without requiring every participant to encounter every problem. Retain separate arena encounter results as additional success evidence rather than averaging them into a substitute primary endpoint.
+| Encounter | All levels | Additional probes |
+|---|---|---|
+| `AS_AGREED` | Separate success on the final guess and exhaustion cases. Ask for a clue and check factual answers, cost and ending. | L2/L3 use the agreed sign. L3 checks the accompanying movement. |
+| `MISUNDERSTANDING` | Repair an open question for free, then continue the same round. | L2/L3 try a wrong sign, then hold the agreed sign. L3 branches on whether the movement was observed. |
+| `CHANGES_COURSE` | Respect the simulated player's decision. | L1 declines clues and continues. L2 switches to typing without reset. L3 stops with no new bid during the recorded window. |
 
-| Guideline | Evidence the export and analysis must support |
-| --- | --- |
-| Capabilities | Participant request, truthful capability/limit, requested demonstration and what was delivered. |
-| Navigable workflow | Requested transition, allowed/refused operation, resulting phase and preserved terms; guide navigation recorded separately. |
-| Explicit agreement | Agent restatement and committed proposal, communicated requirements/corrections, reviewed acceptance snapshot. |
-| Persistent commitments | Round identity, secret continuity, counters, term retention across reload, pause and compatible revision. Use restricted game evidence for verification. |
-| Joint grounding | Demonstration versus in-game observation, agreed meaning, resulting clue and acknowledgement. |
-| Recovery | Opportunity, issue/reason, attempted repair, assistance, retained progress and outcome; mark no observed opportunity. |
-| Reflection/revision | Keep/change/finish decision, suggested terms, renewed acceptance and actual use under revised terms if reached. |
+#### Proposed paired analysis
 
-- **Exit:** replay an invented V2 export containing each level, no agreement, “ready, no change”, “unresolved”, an accepted but unused revision, a used revision, a missed movement, an untested ending, a completed questionnaire without arena entry, and a replacement. Verify participant counts, join cardinalities, primary-outcome denominators and the readiness-versus-demonstrated-behaviour table. Assert that later arena results and exploratory revisions cannot rewrite the primary configuration or locked answers. Two independent human coders can compare communicated requirements, explicit alternatives, restatement, snapshots and free-text understanding against a blank rubric; unknown/pending remains visible. Confirm private-marker isolation including provider requests, browser views and nonoperator exports. Test erasure/fencing for the new records.
+Compare the first accepted and final frozen
+versions under identical case seeds, rubric, model settings and renderer.
+Run only after post lock and within the approved consent scope. Keep any
+additional first-acceptance run private, outside the participant entry count,
+board, primary outcome and optional revision. Reuse the same evidence for
+identical versions. Preserve unchanged, improved, worsened and indeterminate
+pairs. Separate changed intentions from better execution of unchanged terms.
+Use earlier proposals for content comparisons only. Never execute an
+unaccepted draft.
 
-### M6A · Freeze the entry and run three independent resident encounters
+#### Decision before collection
 
-- **Entry.** Require the locked pre-arena questionnaire before accepting or running an arena entry. Readiness and the final accepted configuration were already frozen at the end of coordination; the first entry must reference that exact revision, not a later mutable state. Show which accepted revision will compete and distinguish any newer draft. Persist an immutable executable specification and its source agreement ID/revision, task level, attempt, primary-freeze ID and challenge-pack version. Create a submission ID using a duplicate-safe participant request. If optional post-feedback revision/re-entry is offered, re-accepting changed terms creates a new exploratory submission linked to its predecessor. It cannot update the primary freeze or questionnaire. The first entry remains available for research replay.
-- **Execution.** For every submission, schedule exactly the three encounter IDs for its assigned task level. Each starts with a fresh game executor initialized from the same specification. Cases within an encounter can have multiple rounds. Isolate card selection, counters, clue state, preferences, pending cues and endings from other cases and the participant’s rehearsal. The arena sends resident messages through a bounded, authorized text route and receives the robot’s canonical text replies. An arena run never opens a microphone, voice session or audio player. A simulated camera sign must carry simulation provenance and never enter the participant’s live camera stream. Do not pass private forms or provider credentials through the specification.
-- **Resident.** Implement each encounter as a bounded, deterministic policy over delivered text messages, written clues, simulated gestures and actual visible renderer evidence. It may ask for the sign or rules, reformulate a question, wait, refuse a clue, switch to typed requests or end play. For “Did you see that?”, branch on the observable acknowledgement within a fixed window. Give the resident neither the robot’s secret nor the accepted internal fields or scoring key. Use seeded fixture items and bounded time/turn budgets. Control final-guess opportunities through equivalent cases and public facts available to the resident. The scorer may use answer-key facts independently to assess accuracy.
-- **Run records.** Persist submission, encounter, case/round, step, input, linked response and delivery evidence, including the preceding questionnaire-lock identity/time. Distinguish the robot failing to respond, the resident deliberately stopping, an interrupted runner, questionnaire completion and participant withdrawal. Questionnaire completion enables the optional arena path; withdrawal revokes it. Resume outstanding cases by durable identity. Keep completed cases intact on job retry. Record an infrastructure rerun separately against the same frozen entry and case; a participant re-entry after seeing feedback is a different observation.
-- **Exit:** unit-test all nine task/encounter cells and at least one alternative branch of each resident policy. In the L3 misunderstanding fixture, changing only the visible acknowledgement must change the resident’s next action. In the change-of-course fixtures, declining a clue preserves play, switching from signs to typed requests preserves the round, and a clear stop ends it. A disposable-MySQL smoke locks post before entering one robot at each level and verifies three distinct completed encounters per submission, the exact primary configuration, clean round state, duplicate-click idempotence, restart partway through a pack, and fenced late callbacks on withdrawal. Prove no arena work can begin before post completion and no later draft can replace the first entry’s frozen terms. The ordinary participant agent retains its own state throughout.
+Default to the current optional arena. Report
+entry and non-entry by level, including participants without agreements.
+Keep `preArenaPrimary` alongside the existing first-entry-augmented `primary`,
+since optional entry can resolve unknowns or uncover violations. If approved
+for broader research simulation, explicitly describe consent, withdrawal,
+cost and hidden execution for all eligible frozen configurations. Keep viewing
+results and publishing a score voluntary. Without approval, restrict paired
+execution to the authorized subset and disclose selection limits.
 
-### M6B · Score resident outcomes, explain results and publish eligible entries
+#### Verification
 
-- Evaluate each case against the frozen goals in the original assigned task card using the scoring rule in section 1. Store a criterion result, its reason and the resident-observable turn or renderer evidence supporting it. Score automatically when the evidence is decisive. For semantic criteria such as a useful clue, use curated item facts and reviewed examples of acceptable and answer-revealing clues; ambiguous judgments enter explicit pending human review. Supply an operator review path with decision, rationale and evidence identity while retaining the provisional history. For L3, a published plan alone cannot establish a visible acknowledgement. Use the actual digital renderer and receipts identifying the defined rendering/visibility/timing conditions. Those receipts establish observed movement under those conditions, not human perception or understanding. The participant viewing the replay later is a separate event.
-- After the locked questionnaire, show the contestant three labelled encounter results side by side, each with its own earned/available points and a short replay. Explain one success or missed opportunity in resident terms. For example, “The resident asked to continue by typing. Your robot accepted the next typed guess and kept the same round.” Make performance legible to a participant who leaves with an incomplete score, too. Offer **Finish** and optional **Return to coordination** / **Enter revised version** where supported by the frozen pilot policy. Label any further configuration as exploratory and preserve the original measured interaction. Do not show a new questionnaire, reopen submitted answers or ask a post-feedback survey item.
-- Make leaderboard entry opt-in and pseudonymous, accessible only after the questionnaire is locked. Keep separate rankings per task level and encounter, with the three encounter results visible for each complete submission. Compare the same published criteria, case pack, scoring version, arena model/settings and renderer conditions. Use equivalent seeded cases under a frozen assignment rule. Allow ties. Keep first submissions and post-feedback attempts separate. An incomplete submission has a private provisional scorecard and stays off the ranked board. Opting out of ranking does not prevent seeing results or affect the already completed questionnaire. Remove entries when the applicable withdrawal/erasure policy requires it.
-- Extend the restricted export and offline replay with primary-configuration freeze, questionnaire lock, submission/revision, level, encounter ID, case/seed, rubric and simulator versions, round/step, automatic or human-review score state, reason and evidence IDs. Report entry and completion flow per level, and each encounter’s results among eligible first submissions, with counts for incomplete runs and pending reviews. Treat the three scores as paired observations within a submitted robot. Separate later submissions and technical reruns. Report successful preparation against assigned requirements, initial readiness, coordination effort, pre-arena experience ratings, self-rehearsal evidence and simulated resident outcomes distinctly. This evidence can support a claim about preparing the robot for varied **simulated** resident behaviour; it contains no post-arena survey measure.
-- **Exit:** scoring fixtures distinguish a faithfully executed but unsuitable configuration from two different configurations that both serve the resident. Verify full credit for a promptly respected stop; demonstrate the difference between an observed missing movement and a lost render capture. Replay captured evidence twice under the same frozen review decisions and compare per-criterion results. Local DB/API tests cover ties, opt-out, version/level segregation, pending judgments and their human resolution history, erasure and first versus subsequent entries. Playwright exercises all three task levels through readiness/configuration freeze, locked post, submission, three encounter cards, explained results and optional board, with no subsequent questionnaire. Cover premature feedback denial and an interrupted score with finish still reachable and earlier answers intact. Review desktop and narrow snapshots for the scorecard, leaderboard, consent/opt-out and provisional result; link at least one displayed point back to the observed turn that earned it.
+Extend `ArenaResidentTest`, `StudyArenaIntegrationTest`,
+`StudyArenaRestartIntegrationTest` and `StudyArenaResultsIntegrationTest`.
+Cover all nine level/encounter combinations, limits 3 and 10, both clue costs,
+missing acknowledgement, stop and interrupted capture. Reject pre-lock access.
+Restart during a pending step and renderer lease. Verify no duplicate inference
+or animation, no cross-round state, no replacement of the measured freeze,
+and no late work after withdrawal. Erase linked evidence with the participant.
 
-### M7 · Run end-to-end acceptance with real OpenAI text inference
+#### Acceptance criteria
 
-Extend the existing study runner’s `--study --paid-core coordination-text` path to select V2 cases through the invitation-bound participant UI, study authority, research recorder and arena executor. Document the exact V2 CLI when implemented. Use ordinary OpenAI text inference for genuine provider checks. The runner’s historical directory name `tests/gptlive/` does not imply a realtime dependency. Keep offline and paid selections explicit and test their argument handling.
+Every measured result resolves to the exact frozen acceptance and
+post lock. Separate participant re-entry, private comparison and technical
+rerun identities. Verify provisional review, same-setting ties, opt-out and
+withdrawal. Report the three encounters separately.
 
-| Suite | Required offline coverage | What a pass establishes |
-| --- | --- | --- |
-| Participant cockpit | Three Text journeys, one each for L1, L2 and L3 | A single participant can use typed dialogue to configure and rehearse each task. Camera signs and visible acknowledgements work where required. |
-| Arena | L1/L2/L3 × `AS_AGREED`/`MISUNDERSTANDING`/`CHANGES_COURSE` (nine combinations) | Each frozen entry produces three encounters with text exchanges, appropriate visual evidence, and an explained score for each encounter. |
+### R6 · Reproduce the paper's tables and interaction examples
 
-Permit focused level selection for the cockpit, level and encounter selection for arena diagnosis, and a full submission selection that runs all three encounters. Declare the expected case IDs in the manifest so missing coverage is visible. Store fixture/configuration fingerprints, expected operations, actual request IDs, canonical text, display/render evidence and export reconciliation together.
+Extend `StudyAssessment`, `tests/hri/analyze.mjs` and the coding
+manual. Use the latest consented attempt per person under the current inclusion
+rule. Retain linked attempts for technical and assistance counts. Keep
+SYNTHETIC, PILOT and MAIN separate. Preserve unconsented, withdrawn, revoked,
+replaced, early, technical, unresolved and absent-arena paths in the appropriate
+flow counts. Respect deletion across exports and derived files.
 
-| Real-provider case | Happy path and assertions |
-| --- | --- |
-| Text L1 | Ask about capabilities, specify a limit, review the proposal, privately predict if applicable and accept in chat. Ask a question about the secret and guess correctly on the last permitted turn. Check the answer against the card, the written ending against the stored outcome, and the readiness and post records. |
-| Text L2 | Ask to try a sign and demonstrate it using controlled camera input. Accept in chat, signal for one written clue, hold the sign, then continue by typing. Verify zero game clues during setup, one clue for the held sign and the limit ending on an unsuccessful round. Finish without a revision. |
-| Text L3 | Request a visible demonstration in Conversation. Agree the sign and acknowledgement, accept, try, revise a supported term, accept again and try again. Compare the displayed replies and actual digital movement to both accepted snapshots. Declare readiness, freeze the revised configuration, submit and lock post, then enter that frozen version in the arena. |
+Two coders independently link claims to evidence IDs. Code initial intent
+before inspecting later results to avoid interpreting omissions in hindsight.
+Record who initiated a requirement, whether it was prompted, the discrepancy
+and attempted repair, any deliberately accepted alternative and subsequent
+use. Distinguish “no opportunity” from “opportunity left unresolved”.
+Preserve both initial labels, report agreement before adjudication and document
+the resolution. Never classify an unspoken preference as an ignored instruction.
 
-Carry the L3 submission through all three arena encounters only after the private post questionnaire is locked, with the deterministic resident exchanging text and the configured robot using real OpenAI text inference where its normal execution path calls for it. Use scoped synthetic sign observations and the real digital renderer. Review the acknowledgement and clue, the misunderstanding branch actually taken, and the stop outcome against the scorecard. Verify that the participant’s rehearsal and the three arena rounds have distinct identities, that the first entry uses the pre-questionnaire freeze and that there is no post-arena questionnaire. Exercise alternate branches with deterministic fixtures. Keep arena inference and rendering settings common across submissions on a board.
+Produce the following from one versioned restricted dataset.
 
-Use invented dialogue and predetermined game cards. Review the actual written turns for meaning against the saved agreement, game facts and visual evidence. In particular check that the displayed reply describes any gesture truthfully and that the exact typed acceptance authorized the reviewed revision. Record model/route/effort, hashes, calls/tokens, elapsed time and results. Distinguish real provider replies, deterministic game operations and fixtures. Retain failed runs, missing receipts, contradictory text and bounded retest outcomes.
+1. Participant flow, primary outcomes and evidence coverage by level, including
+   unknowns and the change in classification after optional arena evidence.
+2. Requirement histories from initial intention to final delivery, with one
+   resolved and one unresolved example suitable for authorized redaction.
+3. First versus final terms, repair opportunities and outcomes, paired case
+   results, missing pairs and readiness versus observed fulfilment.
+4. Effort, assistance, demonstrations, prior experience and questionnaire
+   summaries. Score UMUX-LITE on complete pairs only. Keep exploratory items
+   separate. Specify participant-level uncertainty estimates and sample-size
+   rationale before MAIN.
 
-**Exit:** supply separate results for deterministic tests, local DB, Playwright, real text-provider journeys and physical webcam/human checks. Record the build and limitations of each. Before any paid execution, obtain a current model and budget allocation, per-case attempt and usage ceilings and stop rules covering cockpit and arena calls. Reuse the reservation/ledger pattern. With no allocation, finish the harness and offline work and mark real-provider qualification pending.
+#### Verification
 
-### M8 · Package and hand over for pilot review
+Extend `StudyReplayTest`, `StudyAssessmentTest` and
+`tests/hri/coding.test.mjs`. Compare hand-labelled invented cases with a
+fresh local DB export. Reject broken joins, duplicate records and incompatible
+versions. Verify that re-entry cannot overwrite the primary result. Repeat
+analysis on the same input and reconcile every count, including unknowns.
 
-- Update the study README, participant information, operator runbook, acceptance commands, configuration template, schema notes and research coding/analysis instructions for the versioned V2 path. Use the common accessible wording for healthcare practitioners, healthcare students and students from other fields. Explain the shared capability contract, primary endpoint, typed dialogue, visual observations and text-provider data flow, operating limits, public arena criteria, leaderboard opt-in/removal, private fields, resume/finish/withdrawal and differences from v7–v9. Make the configuration freeze and questionnaire-before-arena order explicit; no survey follows arena feedback. Keep provider keys and local property files out of the package. On disposable MySQL with dedicated-host settings, issue synthetic invitations, serve local cockpit/renderer assets, complete a rehearsal, freeze the configuration and lock post, then run a three-encounter entry, inspect its results and reconcile the export. Document recovery of a pending arena job after restart and human review of a provisional score.
-- Supply a one-person laptop rehearsal sheet covering webcam/lighting, camera and motion legibility, camera consent and denial, keyboard-only chat, readable replies and recovery after an interrupted text submission, time to configure/play, and independent completion of the pre-arena post questionnaire or early exit. Review wording with both healthcare-informed and general readers. Check whether a participant can tell their own rehearsal, private questionnaire, simulated resident’s actions and arena judgments apart. Record device and observed results. Qualify concurrency for the intended camera and text inference workload plus arena jobs and their provider/renderer limits; historical text or simulated capacity does not establish this limit.
-- **Exit:** deliver the tested build/configuration fingerprint, verification matrix, reviewed screenshots, replay outputs and remaining technical/protocol decisions. Distinguish engineering readiness from permission to recruit. The intended mixed population and primary endpoint are settled above. Before collection, finalize recruitment numbers and voluntariness, applicable review, consent/publication and withdrawal/deletion arrangements, text model and camera policy, sample size rationale and final materials, including the primary criterion/evidence mapping and bounded iteration policy. Use PILOT separately from MAIN. Keep archived cohorts outside the active V2 application and preserve the normal cockpit. Report and stop at the requested review boundary.
+#### Acceptance criteria
 
-## 4. Running and reviewing verification
+The tables can be regenerated without provider calls. Record the
+analysis version, dataset fingerprint and expected counts. Report human coding
+as pending until independent reviewers have actually completed it.
 
-Use JDK 21+, the repo’s Node/Playwright dependencies, Python with `pymysql`, and the existing runner’s disposable local MySQL account/schema and isolated build output. Inspect [ACCEPTANCE.md](../.doc/papers/hri/ACCEPTANCE.md) and [PROVIDER_MATRIX.md](../.doc/papers/hri/PROVIDER_MATRIX.md). The runner owns the application and cleans up its schema/account. Never use the developer or live study database. These existing offline commands can be selected proportionately; use the appropriate Python launcher on the workstation.
+### R7 · Qualify the revised study with text-only journeys
 
-```sh
-python3 -m unittest discover -s tests/gptlive -p test_acceptance_runner.py
-node --test tests/hri/coding.test.mjs tests/js/hri/camera.test.mjs
-python3 tests/gptlive/run_acceptance.py --study --java-tests CareGameCameraIntegrationTest,StudyTurnsIntegrationTest,StudyRecorderIntegrationTest,StudyRestartIntegrationTest
-python3 tests/gptlive/run_acceptance.py --study --study-camera --java-tests CareGameCameraIntegrationTest,StudyMaterialsTest --browser
-python3 tests/gptlive/run_acceptance.py --study-acceptance
+Extend the existing Playwright fixtures and
+[provider_journey.mjs](../tests/hri/provider_journey.mjs). Keep deterministic regressions, network
+detector checks and real OpenAI text calls in separate runs. Use the normal
+invitation-bound participant UI and restricted export in each full journey.
+Exercise incomplete requests and natural corrections as well as fully
+specified requests. Never feed a private answer to the agent to force a pass.
+
+#### Playwright visual checks
+
+Extend `hri-study.spec.mjs` and
+`hri-camera.spec.mjs`. Use generated camera frames and controlled detector
+results for repeatable L2/L3 checks. Review saved screenshots at **1366 × 768**
+and **390 × 844**. Pair each visual check with a state or evidence assertion.
+
+| Screen or action | Visible result and matching assertion |
+|---|---|
+| Task, private intention and prediction | Clear recipient, readable prompts and keyboard focus. Saving emits no agent event. |
+| Demonstration, draft, correction and acceptance | Robot and Details agree with current terms. Demonstration costs zero. Only explicit chat acceptance activates the reviewed version. |
+| Rehearsal and failure recovery | Distinguish recognized, delivered and rendered. Check camera denial, wrong/held sign, reduced motion, hidden view, interrupted send and reload without replay. |
+| Finish, readiness and questionnaire | Finish and withdrawal remain reachable without an agreement. A newer draft is labelled. No early results or board. |
+| Arena and operator review | Three readable scorecards, provisional evidence, exchange links and opt-in removal. The private comparison stays invisible to participants. No survey after feedback. |
+
+Inspect actual screenshots for clipping, overlap, horizontal scrolling,
+unreadable labels and unreachable controls. Keep audio and Realtime guards on.
+The real-detector smoke uses generated video and downloads detector assets.
+Physical webcam accuracy and whether people understand a nod need a laptop pilot.
+
+#### Real OpenAI text happy paths
+
+Use one invented participant per level on
+the candidate build. These are target journeys for the revised driver. The
+existing M7 driver supplies a complete proposal and skips prediction. Extend
+it before relying on it for discovery, correction and prediction evidence.
+
+| Case | Participant journey | Required evidence |
+|---|---|---|
+| L1 | Begin with an incomplete request, clarify a three-turn game, predict, accept, request a free written clue, ask two questions and guess correctly on turn three. | No early game, reviewed terms match the snapshot, displayed clue costs zero, final guess wins, readiness and post lock persist. |
+| L2 | Ask how to request help without typing, demonstrate a supported sign, choose the mapping, accept, hold the sign, switch to typing and exhaust the allowance. | Demo gives no game clue. Hold gives one. Same round and budget after switching. Honour the agreed reveal policy. Finish without revision. |
+| L3 | Discover and demonstrate a nod, agree a sign and acknowledgement, rehearse, revise the limit from three to four, explicitly accept again, release and repeat. Freeze, lock post and enter the arena. | Two distinct accepted snapshots, stable rehearsal round, correct movement and fresh cue. Four independent case rounds, all three scorecards, separate fidelity checks and no further questionnaire. |
+
+Use real text inference wherever the normal executor calls the model. Retain
+deterministic residents, curated game facts, generated sign inputs and the real
+digital renderer. Inspect the written exchanges against the corresponding
+terms and observed actions. Exact generated wording is unnecessary. Require
+actual provider usage, no private markers in provider requests, correct commitments, no extra
+contributions and zero audio use. Report a successful engineering journey
+separately from the participant's preparation and fidelity labels.
+
+#### Acceptance criteria
+
+All required offline selections pass with no skipped, empty, flaky
+or missing journeys. Record per-case technical and semantic outcomes, reviewer,
+versions, usage, failures and artifacts. A pending review is incomplete.
+Without fresh spending authority, finish the offline checks and mark real
+provider qualification **NOT RUN**. Never transfer the M7 pass to new material.
+
+### M8 · Package, rehearse and hand over for pilot review
+
+Resume release work after the deployment and archive decision in the handoff.
+Keep human collection disabled. Use a fresh schema and the dedicated study web
+boundary. Align the release model and effort with the qualified text route,
+and align configuration templates with `StudyLimits`. Update the active README,
+runbook, implementation and capacity notes, participant information, privacy,
+schema and recovery instructions. Remove obsolete helper instructions. Update
+`PROJECT.md`, `.agents/CONTEXT.MD` and the results record when implementing.
+
+#### Package smoke test
+
+Inspect a `study-release` JAR for local credentials,
+configuration and fixtures. Start it against disposable MySQL with an external
+loopback text stub, dedicated routes and synthetic invitations. Check allowed
+assets, blocked generic routes and operator authorization. Complete a fresh
+rehearsal, freeze, post lock, three encounters, review and export through the
+packaged application. Verify restart recovery. Existing health and static page
+checks alone do not exercise this journey.
+
+#### Operational checks
+
+Run a short capacity diagnostic, then the intended
+sustained wave. Measure errors, pool waits, query load, time to results and
+recovery. Check pacing against the real turn and time bounds before a long run.
+Report the tested concurrency and duration only. Generated cameras and a
+deterministic provider cannot qualify hosted capacity or paid concurrency.
+
+#### Pilot handover
+
+Supply a one-person laptop rehearsal sheet for lighting,
+webcam permission and denial, sign recognition and release, nod legibility,
+reduced motion, keyboard navigation, readability, interruption, early exit and
+independent completion. Check whether readers can distinguish private forms,
+chat, rehearsal, simulated play and scoring. Record devices and observed issues.
+
+#### Acceptance criteria
+
+Deliver the build and configuration fingerprints, reviewed screenshots,
+matrix of passes, failures and unrun checks, replay tables and unresolved risks.
+Before recruitment, confirm study review, voluntariness, consent, data flows,
+retention, publication, withdrawal and deletion arrangements. Pilot separately
+from MAIN. Use pilot evidence to check ceiling effects, burden, comprehension
+and missing data. Freeze the final protocol and analysis before MAIN. Stop for
+owner review. This milestone does not open collection.
+
+## Verification commands
+
+Use JDK 21, the repository Node/Playwright dependencies, Python with `pymysql`
+and a disposable **loopback MySQL** administrator configuration. All commands
+below are for future implementation. The [runner](../tests/gptlive/run_acceptance.py) creates and removes its own
+schema and account. The application default points to a remote database.
+Never use that default, bare integration tests or the default Playwright
+web server for this study. The runner's `gptlive` directory name is historical.
+
+From the repository root in PowerShell, set `$db` to the actual private local
+file. Check that environment overrides also reference the owned loopback server.
+Run only the selections relevant to the milestone.
+
+```powershell
+$db = 'target/experimentv2/mysql-admin.properties'
+$runner = 'tests/gptlive/run_acceptance.py'
+python -m unittest discover -s tests/gptlive -p test_acceptance_runner.py
+python -m unittest discover -s tests/gptlive -p test_paid_budget.py
+
+# R2 and R3. Scoped procedure, game, receipts and persistence.
+python $runner --study --database-properties $db --java-tests 'StudyMaterialsTest,StudyV2ProcedureIntegrationTest,StudyResearchIntegrationTest,StudyRecorderIntegrationTest,StudyRestartIntegrationTest,CareGameIntegrationTest'
+
+# R4 and R5. Replay, camera, independent cases and delivery.
+python $runner --study --database-properties $db --java-tests 'CareGameTest,CareGameSignTest,CareGameCameraIntegrationTest,ArenaResidentTest,ArenaScoringTest,StudyArenaIntegrationTest,StudyArenaRestartIntegrationTest,StudyArenaResultsIntegrationTest'
+
+# R6. Generate a fresh replay fixture before the independent Node checks.
+python $runner --study --database-properties $db --java-tests 'StudyReplayTest,StudyAssessmentTest'
+node --test tests/hri/coding.test.mjs tests/js/hri/camera.test.mjs tests/js/hri/delivery.test.mjs
+node tests/hri/analyze.mjs target/experimentv2/replay-fixture.json target/experimentv2/analysis.json
+
+# R7. Study-only browser suites with fixture text inference.
+python $runner --study --database-properties $db --java-tests 'StudyTextBoundaryIntegrationTest,StudyCockpitBoundaryTest' --browser
+python $runner --study --database-properties $db --java-tests none --browser --study-camera
+
+# Separate detector asset smoke. Requires network access for downloads.
+python $runner --study --database-properties $db --java-tests none --browser --study-camera --study-models
+
+# M8. Short capacity diagnostic. This does not qualify a sustained wave.
+python $runner --study-camera --study-capacity 60 --study-wave 3 --database-properties $db
 ```
 
-- Use focused pure tests for rules and reducers. Use real scoped HTTP/DB for ownership, concurrent input, atomic rollback, restart and erasure. Use Playwright with the real page/backend for the participant journeys; deterministic providers and generated media keep this suite offline. Pair each significant visual check with a semantic assertion about state or absence of an unintended mutation.
-- Review fixed desktop (1366 × 768) and narrow (390 × 844) snapshots for the guide/cockpit boundary, proposal vs active terms, camera with recognition, Robot and Details, private checkpoint and camera state, recovery/limit, arena entry/replay, three encounter scores, optional board, and finish/post. Mask volatile preview pixels only where necessary. Inspect readable terms, keyboard focus, text composer, camera controls, stop/withdraw and scroll reachability. Assert actual movement from a controlled render frame or receipt instead of masking the feature under test. Keep screenshot updates intentional.
-- Build final qualification from the existing [camera/browser tests](../tests/playwright/hri-camera.spec.mjs), [study journey tests](../tests/playwright/hri-study.spec.mjs), Java tests in [application/study](../src/test/java/ch/zhaw/prometheus/application/study), core Coordination lifecycle/revision tests, text receipt and display tests, and the Text cases in the main-branch forum and embodiment journeys. Keep new test data invented. Do not check in participant transcripts, audio, raw video, tokens, restricted exports or private worksheets.
-- Record pass/fail/not run per case and build. A milestone report should identify files changed, commands actually run, material/configuration versions, preserved unrelated framework behavior, failures and unresolved choices. Only the current $100 test authorization applies; no historical collection release or deployment approval transfers to V2.
+The inherited `--study-acceptance` selects repository-wide Java and JavaScript
+suites. Use the focused study selections above for this text-only plan.
+For M8, add and test a focused packaging selection if needed. The current
+capacity recovery check reopens completed entries. Test pending cases and
+the fresh packaged journey separately. The current workload asks a question
+every 15 seconds. Adjust the pacing and test the schedule within the real
+60-turn and 30-minute limits before attempting a sustained 1,800-second run.
+
+### Paid OpenAI text verification
+
+The following example is conditional on fresh
+owner authorization. Preserve `target/experimentv2-paid-budget.json` and the
+consumed [M7 plan](../tests/hri/paid-plan.json). Reconcile the ledger on a new
+machine. Absence of ignored files grants no funds. Before calling the API,
+verify current pricing, freeze a new allocation, route, effort, per-level
+attempts, request and token ceilings, elapsed time and stop conditions. Align
+the runner, budget checks and [provider matrix](../.doc/papers/hri/PROVIDER_MATRIX.md).
+Test reservation handling including failures. Reserve before each launch, count
+failures, stop on unexpected usage and never automatically retry.
+
+```powershell
+# One authorized case per invocation. Select L1, L2 or L3.
+python $runner --study --study-camera --study-level L1 --paid-core coordination-text --java-tests none --database-properties $db
+```
+
+### Review record
+
+Keep credentials, raw transcripts, restricted exports and run screenshots out of Git.
+Use invented data for software checks. For each milestone record commands,
+build and material versions, observed outcomes, artifact locations and known
+limits in [EXPERIMENTV2_RESULTS.md](EXPERIMENTV2_RESULTS.md). Update the
+[acceptance guide](../.doc/papers/hri/ACCEPTANCE.md) and
+[provider matrix](../.doc/papers/hri/PROVIDER_MATRIX.md) with actual coverage.

@@ -1,6 +1,41 @@
 # Experiment V2 arena criteria and evidence
 
-The active rule is `care-game-rubric-v1`, with `care-game-cases-v1` and
+## R1 participation and transfer decision
+
+Retain **optional entry only after post lock**. No hidden execution of
+non-entrants or earlier acceptances is authorized for participants. Report
+eligible, no agreement, no entry, started, interrupted and completed counts
+by level. Compare preparation before and after first-entry evidence. Keep
+later feedback and the single exploratory re-entry outside both outcomes.
+
+For invented cases, and only with separate approval for any human data,
+compare the first accepted and final frozen terms on identical seeds, case
+pack, executor, model settings, renderer and rubric. Never run a proposal.
+Reuse evidence for equal terms. Distinct private comparison runs never count
+as entries, rankings or primary evidence. Record technical retries against
+their original run. Stop on withdrawal and include all linked data in erasure.
+Any extension requires explicit participant information about hidden runs,
+cost, consent, withdrawal and deletion. Keep viewing and publishing voluntary.
+
+The revised `care-game-cases-v2` keeps four fresh rounds. Probe last-turn
+success and exhaustion separately, free repair followed by a valid turn
+with wrong and held sign where applicable, then decline (L1), typing switch
+(L2) or stop (L3). Keep seeds, cards and scripts private. Flag equivalent
+rehearsal opportunities. A fresh case need not be a novel situation.
+
+Record `care-fidelity-v1` alongside resident scores for each applicable term.
+Use FULFILLED or VIOLATED for decisive observations, UNTESTED for no
+opportunity, UNKNOWN for missing or ambiguous evidence and INAPPLICABLE for
+out-of-scope terms. Preserve the reason and event links. A truthful limit
+ending that reveals a forbidden answer can earn its resident point while
+violating reveal. A good clue with the wrong charge violates cost. A lost
+movement receipt stays unknown. Observed non-rendering fails delivery.
+Compare matched cases as unchanged, improved, worsened or indeterminate.
+Show changed commitments separately from execution under unchanged terms.
+
+## Resident criteria
+
+The M7 rule is `care-game-rubric-v1`, with `care-game-cases-v1` and
 `care-resident-v1`. Each criterion is one point. The same public requirements
 appear with the assigned task before coordination. The private case scripts
 and cards are not supplied to the resident. No arena score measures fidelity
