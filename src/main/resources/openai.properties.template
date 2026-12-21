@@ -1,14 +1,14 @@
-# connection data
-openai.openaivsazureopenai = openai | azureopenai
-openai.url = https://api.openai.com/v1/chat/completions | [AZURE AI SERVICE API ENDPOINT]/openai/deployments/[MODEL DEPLOYMENT NAME]/chat/completions?api-version=2023-07-01-preview
-openai.model = gpt-5.2
-# For Azure, set model to the underlying model name for capability validation;
-# the deployment is selected by the URL, and no model field is sent.
-openai.key = openai api key here | azure ai service api key (key 1)
+# Default OpenAI text connection. OPENAI_KEY can override the local API key.
+openai.openaivsazureopenai = openai
+openai.url = https://api.openai.com/v1/chat/completions
+openai.model = gpt-6-luna
+openai.key = ${OPENAI_API_KEY:}
+# For Azure, use azureopenai, the matching deployment URL, its underlying
+# model name and a separate Azure key. Select the speech endpoint separately.
 
 # shared output-only speech synthesis for persisted behaviour plans and Talk to Me
 prometheus.speech.model = gpt-4o-mini-tts
-prometheus.speech.url = https://api.openai.com/v1/audio/speech | [AZURE AI SERVICE SPEECH DEPLOYMENT ENDPOINT]
+prometheus.speech.url = https://api.openai.com/v1/audio/speech
 
 # scoped gpt-live-transcribe WebRTC session issuance
 # Optional stable, privacy-preserving user/application identifier
@@ -16,28 +16,17 @@ openai.liveTranscriptionSafetyIdentifier =
 openai.liveTranscriptionClientSecretUrl = https://api.openai.com/v1/realtime/client_secrets
 openai.liveTranscriptionWebRtcUrl = https://api.openai.com/v1/realtime/calls
 
-# Text inference: optional explicit effort; leave blank to use provider default.
-# GPT-5.2 default effort is none. GPT-5.6 Sol/Luna default effort is medium.
-openai.reasoning-effort =
+# Use none for the study. A blank effort uses the provider default.
+openai.reasoning-effort = none
 openai.request-timeout-ms = 30000
 # Optional global output-token cap (including reasoning tokens).
 # openai.max-completion-tokens = 2048
 
-# Opt-in candidate routes; validate account access and task quality before enabling.
-# Unspecified purposes keep openai.model and the global effort/limits.
-# openai.routes.behaviour.model = gpt-5.6-sol
-# openai.routes.behaviour.reasoning-effort = none
-# openai.routes.behaviour.max-completion-tokens = 1024
-# openai.routes.nonverbal.model = gpt-5.6-sol
-# openai.routes.nonverbal.reasoning-effort = none
-# openai.routes.decision.model = gpt-5.6-luna
+# All five purposes inherit the global model and effort unless overridden.
+# Example of a single purpose override
+# openai.routes.decision.model = gpt-6-luna
 # openai.routes.decision.reasoning-effort = none
 # openai.routes.decision.max-completion-tokens = 256
-# openai.routes.extraction.model = gpt-5.6-luna
-# openai.routes.extraction.reasoning-effort = none
-# openai.routes.extraction.max-completion-tokens = 2048
-# openai.routes.summary.model = gpt-5.6-luna
-# openai.routes.summary.reasoning-effort = none
 # Each route can also set timeout-ms and url. Azure model overrides must include
 # the matching deployment URL. Azure availability must be checked separately.
 

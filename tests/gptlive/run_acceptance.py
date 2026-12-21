@@ -151,13 +151,15 @@ def main():
             study_defaults = dict(line.split('=', 1) for line in study_defaults_file.read_text().splitlines()
                                   if line.strip() and not line.lstrip().startswith('#'))
             study_plan=json.loads((root/'tests/hri/paid-plan.json').read_text(encoding='utf-8'))
-            model = os.environ.get('OPENAI_MODEL') or study_plan['model']
-            effort = os.environ.get('OPENAI_REASONING_EFFORT') or study_plan['reasoningEffort']
-            if model != study_plan['model'] or effort != study_plan['reasoningEffort']:
-                raise SystemExit('Study model/effort differs from the priced paid plan; no billing permitted.')
+            model = os.environ.get('OPENAI_MODEL') or study_defaults['openai.model']
+            effort = os.environ.get('OPENAI_REASONING_EFFORT') or study_defaults['openai.reasoning-effort']
+            if (model, effort) != (study_defaults['openai.model'], study_defaults['openai.reasoning-effort']):
+                raise SystemExit('Study model/effort differs from the study release; no billing permitted.')
             if not args.study_level: parser.error('Paid V2 requires --study-level L1, L2 or L3')
             if study_plan.get('materialsVersion') != 'hri-cockpit-v2':
                 raise SystemExit('M7 allocation closed. A fresh priced allocation for hri-cockpit-v2 is required.')
+            if (model, effort) != (study_plan['model'], study_plan['reasoningEffort']):
+                raise SystemExit('Study model/effort differs from the priced paid plan; no billing permitted.')
         else:
             model = os.environ.get('OPENAI_MODEL') or provider_props.get('openai.model', '')
         if not key or key.startswith('${') or not re.fullmatch(r'[a-zA-Z0-9._:-]{1,128}', model):

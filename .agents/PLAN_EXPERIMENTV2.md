@@ -28,7 +28,7 @@ baseline. Version any new protocol before using it. Keep the
 | M3–M5 | Reduced Valerian cockpit, typed turns, camera signs, digital gestures, durable text and movement receipts. |
 | M6, M6A, M6B | Restricted research export, frozen agreements, three resident encounters, evidence-linked scores, review, optional board and one exploratory re-entry. |
 | M7 at `ab483432` | Real OpenAI text journeys passed at all three levels. L3 also ran the arena. Generated camera inputs and engineering review only. L1 preparation remained `UNKNOWN` because the clue was never tried. Focused fixes passed separately from the broad run. |
-| M8 at `fd89a87a` | Paused. Earlier branch pushes deployed M6B and M7. The recorded health check returned HTTP 503. Hosted data, collection settings and current health remain unverified. The workflow now requires manual dispatch. |
+| M8 at `fd89a87a` | Paused. Earlier branch pushes deployed M6B and M7. The recorded health check returned HTTP 503. See the [handoff](handoff_experimentv2.txt) for subsequent hosted diagnostics. The workflow now requires manual dispatch. |
 
 Read the [handoff](handoff_experimentv2.txt) before release work. The owner
 must decide the destination, preservation of the existing database and whether

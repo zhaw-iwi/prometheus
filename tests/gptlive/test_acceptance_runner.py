@@ -12,12 +12,17 @@ RUNNER = Path(__file__).with_name('run_acceptance.py')
 class AcceptanceRunnerTest(unittest.TestCase):
     def test_study_rejects_unpriced_model_and_missing_level_before_billing(self):
         self.run_rejected(['--study','--paid-core','coordination-text','--study-level','L1'],
-                          {'OPENAI_MODEL':'another-model','OPENAI_API_KEY':'not-a-real-key'},'differs from the priced paid plan')
+                          {'OPENAI_MODEL':'another-model','OPENAI_API_KEY':'not-a-real-key'},'differs from the study release')
         self.run_rejected(['--study','--paid-core','coordination-text'],
-                          {'OPENAI_MODEL':'gpt-5.2','OPENAI_REASONING_EFFORT':'none','OPENAI_API_KEY':'not-a-real-key'},'requires --study-level')
+                          {'OPENAI_MODEL':'gpt-6-luna','OPENAI_REASONING_EFFORT':'none','OPENAI_API_KEY':'not-a-real-key'},'requires --study-level')
     def test_missing_local_ledger_never_reopens_m7_funds(self):
         self.run_rejected(['--study','--study-camera','--paid-core','coordination-text','--study-level','L1'],
-                          {'OPENAI_MODEL':'gpt-5.2','OPENAI_REASONING_EFFORT':'none','OPENAI_API_KEY':'not-a-real-key'},'M7 allocation closed')
+                          {'OPENAI_MODEL':'gpt-6-luna','OPENAI_REASONING_EFFORT':'none','OPENAI_API_KEY':'not-a-real-key'},'M7 allocation closed')
+    def test_historical_study_route_cannot_override_luna(self):
+        self.run_rejected(['--study','--paid-core','coordination-text','--study-level','L1'],
+                          {'OPENAI_MODEL':'gpt-5.2','OPENAI_REASONING_EFFORT':'none','OPENAI_API_KEY':'not-a-real-key'},
+                          'differs from the study release')
+
     def test_package_is_isolated_before_provisioning(self):
         for extra in (['--paid-core','coordination-text'],['--study-camera'],['--study-acceptance'],
                       ['--browser'],['--study-capacity','60'],['--java-tests','all']):

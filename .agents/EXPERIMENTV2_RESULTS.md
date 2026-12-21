@@ -137,6 +137,32 @@ and [rehearsal sheet](../.doc/papers/hri/REHEARSAL.md) are ready for owner revie
 Destination, prior data preservation, cost authorisation, independent reviews,
 real devices, approved information, collection and analysis gates remain open.
 
+## GPT-6 Luna defaults · 21 December 2026
+
+Based on ebca2b9b. The local template, production profile and study release
+use `gpt-6-luna` with `none` effort. The private local copy references
+`OPENAI_API_KEY`. A configuration-only Spring check matched the Windows
+user variable and resolved all five purpose routes. The existing hosted
+key stayed separate. Both credentials returned the expected ID from
+the OpenAI model metadata endpoint. No prompts were sent to OpenAI.
+
+- `run_acceptance.py --study --java-tests InferenceRoutingUnitTest,OpenAILanguageModelGatewayHttpUnitTest,SpeechArchitectureSourceContractTest,StudyTextBoundaryIntegrationTest,StudyCockpitBoundaryTest`
+  passed 18/18 in 97178cc6c5. Python runner tests 25/25, budget tests 3/3.
+- `--study-package` d2d77389a2 checked all 15 loopback requests for the
+  model and effort, replayed one successful L1 session and recovered the
+  frozen results with zero extra calls. Both runs used disposable loopback
+  MySQL. The JAR SHA-256 was
+  `4be9f05f77d00912c2b2d01e7463ed192c961bad2b641345021223065b020b2a`.
+- Heroku CLI confirmed the old M7 study release already bundled Luna.
+  The explicit model and effort override created v45 on the same commit.
+  The web dyno failed startup on both v44 and v45. Logs report missing
+  `study_arena_case` during schema validation. Health remained HTTP 503.
+  No database or human collection change. The pre-existing collection flag
+  remains true. Resolve the [hosting decision](handoff_experimentv2.txt)
+  and verify collection is disabled before recovery.
+- Prior GPT-5.2 evidence remains historical. Live Luna qualification is
+  NOT RUN. A new, matching priced allocation is required.
+
 ## M0 — source reconciliation and pilot contract
 
 Read the shared graph, study admission/receipts/recorder, typed game contract,

@@ -3,28 +3,44 @@ package ch.zhaw.prometheus.spi;
 import static org.junit.jupiter.api.Assertions.*;
 import java.util.Map;
 import org.junit.jupiter.api.Test;
+import org.springframework.boot.autoconfigure.AutoConfigurations;
+import org.springframework.boot.autoconfigure.context.ConfigurationPropertiesAutoConfiguration;
 import org.springframework.boot.context.properties.bind.Binder;
+import org.springframework.boot.test.context.runner.ApplicationContextRunner;
+import org.springframework.core.io.support.ResourcePropertySource;
 import org.springframework.boot.context.properties.source.MapConfigurationPropertySource;
 
 class InferenceRoutingUnitTest {
-    @Test void productionProfileLoadsHerokuPurposeRoutesWithoutStartingDatabaseOrProvider() {
-        new org.springframework.boot.test.context.runner.ApplicationContextRunner()
-                .withConfiguration(org.springframework.boot.autoconfigure.AutoConfigurations.of(
-                        org.springframework.boot.autoconfigure.context.ConfigurationPropertiesAutoConfiguration.class))
-                .withUserConfiguration(OpenAIProperties.class)
-                .withPropertyValues("spring.profiles.active=prod", "openai.key=offline-test")
+    private final ApplicationContextRunner configuration = new ApplicationContextRunner()
+            .withConfiguration(AutoConfigurations.of(ConfigurationPropertiesAutoConfiguration.class))
+            .withUserConfiguration(OpenAIProperties.class);
+
+    @Test void productionProfileUsesLunaForEveryPurpose() {
+        configuration.withPropertyValues("spring.profiles.active=prod", "openai.key=offline-test")
+                .run(context -> assertLunaDefaults(context.getBean(OpenAIProperties.class)));
+    }
+
+    @Test void localTemplateResolvesStandardApiKeyAndLunaWithoutPrivateFiles() throws Exception {
+        var template = new ResourcePropertySource("classpath:openai.properties.template");
+        configuration.withInitializer(context -> context.getEnvironment().getPropertySources().addFirst(template))
+                .withPropertyValues("OPENAI_API_KEY=synthetic-local-test")
                 .run(context -> {
-                    assertNull(context.getStartupFailure());
                     var properties = context.getBean(OpenAIProperties.class);
-                    assertEquals("gpt-5.2", properties.getModel());
-                    for (InferencePurpose purpose : InferencePurpose.values()) {
-                        var route = InferenceRouting.resolve(properties, purpose);
-                        assertEquals("gpt-5.6-luna", route.model(), purpose.name());
-                        assertEquals("none", route.effort(), purpose.name());
-                        // Environment endpoint overrides remain authoritative for isolated test runs.
-                        assertEquals(properties.getUrl(), route.url());
-                    }
+                    assertEquals("Bearer synthetic-local-test", properties.getKey());
+                    assertEquals("https://api.openai.com/v1/chat/completions", properties.getUrl());
+                    assertLunaDefaults(properties);
                 });
+    }
+
+    private static void assertLunaDefaults(OpenAIProperties properties) {
+        assertEquals("gpt-6-luna", properties.getModel());
+        for (var purpose : InferencePurpose.values()) {
+            var route = InferenceRouting.resolve(properties, purpose);
+            assertEquals("gpt-6-luna", route.model(), purpose.name());
+            assertEquals("none", route.effort(), purpose.name());
+            assertFalse(route.samplingParameters());
+            assertEquals(properties.getUrl(), route.url());
+        }
     }
 
     @Test void springConfigurationBindsPurposeOverridesAndPreservesGlobalFallback() {
@@ -66,19 +82,6 @@ class InferenceRoutingUnitTest {
         assertEquals(route.getUrl(), InferenceRouting.resolve(properties, InferencePurpose.BEHAVIOUR).url());
         properties.getRoutes().clear(); properties.setModel(null); properties.setReasoningEffort(null);
         assertEquals("azure-deployment", InferenceRouting.resolve(properties, InferencePurpose.DECISION).model());
-    }
-
-    @Test void lunaAcceptsTheStudyEffortOnEveryPurpose() {
-        var properties = new OpenAIProperties();
-        properties.setUrl("http://localhost/chat");
-        properties.setModel("gpt-6-luna");
-        properties.setReasoningEffort("none");
-        for (var purpose : InferencePurpose.values()) {
-            var route = InferenceRouting.resolve(properties, purpose);
-            assertEquals("gpt-6-luna", route.model());
-            assertEquals("none", route.effort());
-            assertFalse(route.samplingParameters());
-        }
     }
 
     @Test void structuredValuesCannotMasqueradeAsSuccess() {

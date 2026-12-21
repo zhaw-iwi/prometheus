@@ -177,9 +177,8 @@ an LLM judge of the participant's private intention.
 
 The owner authorized **up to $100 total** for M7. Reserve at most ten
 attempts at $10 each, including failed runs; no automatic reset/refund of the
-ledger. The initial text route is the locally configured `gpt-5.2`, subject to
-provider metadata availability and current-price verification before execution.
-Do not use the stale study-release `gpt-6-luna` name silently. Each attempt is
+ledger. M7 used `gpt-5.2`. The [current model](PROVIDER_MATRIX.md) has a
+separate qualification requirement. Each historical attempt was
 bounded to 32 calls, 120,000 aggregate tokens and ten minutes, and must have a
 conservative cost bound within its reservation. M7 supplies provider interception,
 usage accounting, source fingerprints and semantic review. All traffic is text

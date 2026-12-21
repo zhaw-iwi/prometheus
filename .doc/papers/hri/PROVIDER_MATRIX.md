@@ -1,5 +1,14 @@
 # Experiment V2 bounded text-provider matrix
 
+## Current text route · 21 December 2026
+
+Use `gpt-6-luna` and `none` effort for all text inference. The local and
+hosted credentials passed the model metadata check. No paid generation
+was performed. The [model reference](https://developers.openai.com/api/docs/models/gpt-6-luna)
+lists standard rates of $0.10 input and $0.50 output per million tokens.
+Recheck prices before authorizing any run. The study runner uses the release
+defaults and requires a matching, newly funded plan. The M7 plan stays closed.
+
 ## Revised text journeys · R7
 
 The revised driver runs in Chromium using the participant invitation,

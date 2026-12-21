@@ -431,7 +431,9 @@ main baseline catalog.
 
 ## Local Setup
 
-Copy the template files and adjust them for your machine:
+For a new local installation, set `OPENAI_API_KEY` in the launching
+environment. Restart existing terminals or IDEs after adding a Windows
+user variable. Copy the templates only if the local files are absent.
 
 ```powershell
 Copy-Item src/main/resources/application.properties.template src/main/resources/application.properties
@@ -443,9 +445,10 @@ Minimum configuration:
 - `spring.datasource.url`
 - `spring.datasource.username`
 - `spring.datasource.password`
-- `openai.openaivsazureopenai`
-- `openai.url`
-- `openai.key`
+- The OpenAI template uses `OPENAI_API_KEY` without storing a key in Git.
+  An explicit `OPENAI_KEY` overrides the template binding. For Azure set
+  `openai.openaivsazureopenai`, `openai.url`, `openai.model` and a separate
+  `openai.key` for that deployment.
 - `openai.liveTranscriptionClientSecretUrl` and
   `openai.liveTranscriptionWebRtcUrl` only when overriding the standard OpenAI
   live-transcription endpoints
@@ -791,40 +794,26 @@ semantic gateway methods remain available for custom/test gateways. Purposes
 are `behaviour`, `nonverbal`, `decision`, `extraction`, and `summary`; they are
 explicit in code rather than guessed from prompt wording.
 
-`openai.model` remains the fallback. Configure `openai.reasoning-effort` and
-`openai.routes.<purpose>.model`, `.reasoning-effort`, `.max-completion-tokens`,
-`.timeout-ms` or `.url` to override a purpose. Blank effort uses the provider
-default. The template contains an opt-in Sol/Luna configuration with `none`
-effort; no existing installation switches models automatically. The output cap
-includes reasoning tokens. Text HTTP requests have a 30-second default deadline
-and a 10-second connection deadline; failures do not retry or escalate models.
+Text inference defaults to [GPT-6 Luna](https://developers.openai.com/api/docs/models/gpt-6-luna)
+(`gpt-6-luna`) with `openai.reasoning-effort=none` in the local template,
+production profile and dedicated study release. All five purposes inherit
+`openai.model`. Existing private configurations can override these defaults.
+Check `openai.properties` and environment variables when upgrading.
 
-The checked-in `openai-prod.properties` enables the requested Heroku testing
-configuration: Luna for behaviour, nonverbal, decision, extraction and summary,
-all with explicit `none` reasoning effort. Each purpose retains its independent
-route, so behaviour and decisions can still use different models. GPT-5.2 remains
-the global fallback.
-The ordinary local template stays opt-in. Heroku environment variables can
-override file values; effective model/effort appear in the inference timing logs.
+Set `OPENAI_MODEL` and `OPENAI_REASONINGEFFORT` for process-wide overrides.
+Use `openai.routes.<purpose>.model`, `.reasoning-effort`, `.max-completion-tokens`,
+`.timeout-ms` or `.url` for a single purpose. Blank effort requests the
+provider default. A model override for Azure must include its deployment
+URL. The underlying model name validates capabilities and is omitted from
+Azure payloads. Logs include effective model and effort. Speech synthesis,
+transcription and GPT-Live keep their dedicated models.
 
-For Azure, the URL identifies the deployment. A model override must include its
-matching deployment URL; `model` identifies the underlying model for capability
-validation and is not sent in Azure payloads. Offline routing tests use loopback
-HTTP providers. Heroku recordings cover Sol behaviour and Luna decisions;
-Luna behaviour quality/latency and Azure deployment access remain unverified.
-
-Optional sampling parameters are omitted on reasoning model families to avoid
-model/effort incompatibilities. This changes the former temperature-zero decision
-payload on GPT-5.2; compare decision quality before promoting candidate routes.
-Non-reasoning models retain temperature 1 for behaviour and 0 for structured
-work. Invalid booleans/JSON, missing content, refusal, filtering and truncated
-completions fail explicitly. Provider error bodies are not included in errors.
-
-Provider references: [GPT-5.6 Sol](https://developers.openai.com/api/docs/models/gpt-5.6-sol),
-[GPT-5.6 Luna](https://developers.openai.com/api/docs/models/gpt-5.6-luna) and
-[GPT-5.2](https://developers.openai.com/api/docs/models/gpt-5.2). Sol/Luna support
-Chat Completions and `none` effort; account access and task quality remain to be
-established for each deployment.
+The output cap includes reasoning tokens. Text requests have a 30-second
+default deadline and a 10-second connection deadline. Failures do not retry
+or escalate models. The gateway omits optional sampling parameters for
+reasoning models. Other models use temperature 1 for behaviour and 0 for
+structured work. Invalid booleans or JSON, missing content, refusals,
+filtering and truncation fail explicitly. Provider error bodies stay private.
 
 ### Response latency diagnostics
 
@@ -2834,8 +2823,8 @@ through environment variables or platform config vars.
 
 Both production property files list every active setting from their respective
 templates. Production retains environment-backed database credentials, port,
-admin token and OpenAI key, the existing CORS origins, and the explicit Luna task
-routes. Background-action, speculation, GPT-Live, inference-timeout and guard
+admin token and OpenAI key, the existing CORS origins and the shared Luna
+text default. Background-action, speculation, GPT-Live, inference-timeout and guard
 limits are explicit; environment overrides still take precedence. Logging uses
 the current template levels and Hibernate uses `MySQLDialect`.
 
@@ -2880,7 +2869,7 @@ rules (environment overrides take precedence over property files):
 | Combined speech/nonverbal generation | Automatic for compatible prompt policies requesting both channels. |
 | Compact model response | Automatic for combined generation; expanded to canonical plans before publication. Timing exports identify compact versus canonical responses. |
 | Combined transition decisions | Default `openai.guard-strategy=combined`; only eligible pure checks can share a request. |
-| Purpose/model/effort routing | `openai-prod.properties` selects Luna for all five purposes at `none`; each purpose remains independently configurable and GPT-5.2 remains the fallback. |
+| Purpose/model/effort routing | All five purposes default to `gpt-6-luna` with `none` effort. Each purpose remains independently configurable. |
 | Progressive synthesized audio | Automatic when the browser supports MP3 MediaSource; otherwise buffered playback. No cockpit switch. |
 | Shorter turn completion | Select local silence duration and provider transcription delay in the cockpit while stopped. Defaults remain 1.5 seconds and medium; saved choices apply on the next start. |
 | Parallel guard evaluation | Server-side opt-in with `parallel` or `combined_parallel`; leave `combined` for the initial comparison, since speculative requests can increase work. |

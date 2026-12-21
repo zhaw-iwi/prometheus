@@ -1,6 +1,6 @@
 Continue PROMETHEUS Experiment V2 on experiment/hri-2027-coordination.
 
-21 DECEMBER 2026 — LOCAL CHECKPOINT
+21 DECEMBER 2026 — GPT-6 LUNA CONFIGURATION CHECKPOINT
 
 Read .agents/CODEX.md, .agents/CONTEXT.MD and PROJECT.md through Current
 milestone state. Check branch and worktree. See .agents/PLAN_EXPERIMENTV2.md,
@@ -29,10 +29,14 @@ runbook after pushing M7. Public GitHub Actions metadata confirms success for:
   https://github.com/zhaw-iwi/prometheus/actions/runs/48612175958
 The public endpoint
 https://coordination-04ee437b1a57.herokuapp.com/actuator/health
-returned HTTP 503 after M7. Cause, hosted schema contents, collection settings
-and data impact are UNVERIFIED. Do not claim that deployment is healthy or that
-existing data is unchanged. No remote rollback, reset or collection change was
-attempted. No authenticated hosted logs/config/database were inspected.
+returned HTTP 503 both before and after the authorised model update.
+Heroku CLI confirmed that coordination v45 runs the same M7 code ab483432
+as v44 with OPENAI_MODEL=gpt-6-luna and OPENAI_REASONINGEFFORT=none pinned.
+Both local and hosted keys could read the model metadata. No paid generation.
+The web dyno crashes on validation of missing table study_arena_case.
+The hosted collection flag is true. Do not restore service for human use.
+Verify a closed collection setting before any recovery. No hosted key,
+attachment or collection setting was changed. Hosted data remains uninspected.
 
 Commit fd89a87a removed the automatic push trigger. Manual dispatch remains.
 This did not undo earlier deployments. Choose the V2 destination and archive
@@ -50,8 +54,8 @@ NEXT DECISIONS
 Resolve destination and archive preservation before release work. The manual
 workflow still targets the old coordination host. Record any approved changes
 and confirm the destination before dispatch. Do not treat a Git push as a
-release request. No new paid allocation, hosted changes or human collection
-were authorised at this checkpoint.
+release request. Only the hosted text model configuration was authorised.
+No new paid allocation or human collection was approved.
 
 Read .doc/papers/hri/RUNBOOK.md, PARTICIPANT_V2.md and REHEARSAL.md. Review
 hardware, target capacity, both reader groups, consent, study approval, data

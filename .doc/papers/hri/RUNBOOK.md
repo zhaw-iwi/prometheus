@@ -2,9 +2,12 @@
 
 **Review build only. Use SYNTHETIC with invented information.** No release,
 human data collection or additional paid text calls have been approved.
-The old host returned HTTP 503 at the M7 checkpoint. Current health,
-configuration and data are unknown. The manual workflow still targets
-that host. Do not dispatch it while these [decisions](../../../.agents/handoff_experimentv2.txt)
+On 21 December 2026 the authorised Heroku config update pinned Luna on
+`coordination` v45. The deployed M7 build still returns HTTP 503 because
+schema validation reports missing table `study_arena_case`. The hosted
+collection flag is set to true. Verify it is disabled before any recovery.
+Stored data remains uninspected. The manual workflow still targets that host.
+Do not dispatch it while these [decisions](../../../.agents/handoff_experimentv2.txt)
 are open.
 
 ## Reproduce the candidate locally
@@ -57,7 +60,7 @@ for the disposable session, screenshots and restricted evidence.
 | `prometheus.study.max-active`, `presence-seconds` | Local candidate 4 and 120. Pool maximum 10 in local tests. Review [capacity](CAPACITY.md) before choosing any hosted values. |
 | `prometheus.study.source-revision`, `source-dirty` | Exact build commit and actual dirty state. A release must be reproducible from a clean revision. |
 | `prometheus.admin.token` | Private operator secret, separate from invitation codes. Use HTTPS on any approved host. |
-| `openai.openaivsazureopenai`, `url`, `key`, `model`, `reasoning-effort` | The test connects to a loopback stub with an invented key. Model defaults are `gpt-5.2` and `none`. Verify every effective route. Real text qualification needs a new allocation. |
+| `openai.openaivsazureopenai`, `url`, `key`, `model`, `reasoning-effort` | The test connects to a loopback stub with an invented key. Model defaults are `gpt-6-luna` and `none`. Verify every effective route. Real text qualification needs a new allocation. |
 
 ## Operator session
 

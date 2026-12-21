@@ -75,6 +75,12 @@ and regulation diagnostics remain future work.
 
 ### Current milestone state
 
+- 21 December 2026. Text defaults to `gpt-6-luna` with effort `none` locally,
+  in production and in the study JAR. Heroku `coordination` v45 pins the same
+  route on M7. Startup still fails validation for missing `study_arena_case`.
+  Its collection flag is true. Confirm collection is disabled before recovery.
+  No schema change or paid inference. See `.agents/handoff_experimentv2.txt`.
+
 - Experiment V2 M8 local checkpoint. Packaged text journey and four-session
   restart passed. The 30-minute run exceeded the old hourly query reference.
   Deployment, human collection and fresh paid qualification remain on hold.
@@ -106,8 +112,8 @@ and regulation diagnostics remain future work.
 - Earlier Experiment V2 deployment checkpoint at M7 (`ab483432`). Hosted
   M8 work awaits the owner's deployment and data decision. The existing branch-push
   workflow deployed M6B and M7 to the `coordination` Heroku app. GitHub reports
-  success, but a subsequent public health request returned HTTP 503; the cause
-  and hosted schema/data state are unverified. The workflow is now manual-only
+  success, but a subsequent public health request returned HTTP 503. The
+  startup failure is now documented above. Hosted data remains uninspected. The workflow is now manual-only
   so checkpoint pushes do not deploy. No rollback, schema reset or collection
   change was attempted. Resume from `.agents/handoff_experimentv2.txt` after
   deciding V2's deployment target and preservation of the existing study data.

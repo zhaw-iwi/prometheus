@@ -56,7 +56,9 @@ The arena browser journeys execute all three encounters per selected level;
 pure scorer/resident tests exercise individual encounters and alternate branches.
 
 The following historical invocation is disabled for R7 until a new budget is
-approved and priced for the revised materials. No real API calls were run for R7.
+approved and priced for the revised materials and `gpt-6-luna` route.
+The runner uses the release model and effort, then checks for a matching
+funded plan. No paid inference calls were run for R7.
 
 ```powershell
 python tests/gptlive/run_acceptance.py --study --study-camera --study-level L1 --paid-core coordination-text --java-tests none --database-properties $db

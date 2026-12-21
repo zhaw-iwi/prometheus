@@ -290,8 +290,11 @@ optional entry. Distinguish resident scores, delivery and term fidelity. Keep
 the synthetic comparison private. Use `hri-cockpit-v2`, `care-game-cases-v2`
 and restricted `hri-dataset-v3`. No legacy schema upgrades. One process,
 scheduled ticks off, dedicated web boundary, fresh schema. Use only disposable
-loopback MySQL with `tests/gptlive/run_acceptance.py`. Human collection is
-closed. The M7 paid budget is closed. Hosting and archive decisions are open.
+loopback MySQL with `tests/gptlive/run_acceptance.py`. Text defaults to
+`gpt-6-luna` with effort `none`. Human collection is unauthorised. The
+crashed Heroku app still has its collection flag set to true. Verify it is
+disabled before recovery. The M7 budget is closed. Hosting and archive
+decisions remain open.
 Read `.doc/papers/hri/README.md`, `.agents/EXPERIMENTV2_RESULTS.md` and
 `.agents/handoff_experimentv2.txt` before continuing.
 

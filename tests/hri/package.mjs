@@ -22,7 +22,7 @@ const stub=http.createServer(async(req,res)=>{
     for await(const chunk of req){body+=chunk;if(body.length>250000)throw Error('Oversize request');}
     if(body.includes('PRIVATE_'))throw Error('Private data in provider request');
     const {model,reasoning_effort,messages}=JSON.parse(body);
-    expect([model,reasoning_effort]).toEqual(['gpt-5.2','none']);
+    expect([model,reasoning_effort]).toEqual(['gpt-6-luna','none']);
     const marker='\n{"currentUserTurn":';
     const prompt=messages.find(m=>m.content.includes(marker))?.content;
     const turn=prompt?JSON.parse(prompt.slice(prompt.lastIndexOf(marker)+1)).currentUserTurn:
