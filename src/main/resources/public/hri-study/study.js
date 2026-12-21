@@ -93,10 +93,15 @@ function pageView(page){
   if(live){guide(page);void stream();}else{globalThis.ValerianEmbodiment.settle();stopStream();camera.stop('Camera off while completing private study steps.');}
   chat.hidden=!live&& !assessment;chat.querySelector('.input-row').hidden=!live;$('agent-controls').hidden=!live;
   if(s.stage==='COMPLETE'){$('completion-copy').textContent=page.debrief;void arena.open(s.id);}else arena.close();
-  if(previous!==s.stage){report('STAGE_VIEW',s.stage);if(!live)$('form-heading').focus();}
+  if(previous!==s.stage){report('STAGE_VIEW',s.stage);if(s.stage==='INTENTION')$('task-details').querySelector('summary').focus();
+    else if(!live)$('form-heading').focus();}
   pendingView();
 }
 function activityView(conversation,activity){
+  if(state.page.session.stage==='ASSESSMENT'){
+    $('form-copy').textContent=(conversation.agreement?'Your latest accepted rules have been saved. ':'You finished without an agreement. ')+
+      (conversation.draft?'The unaccepted draft is excluded. ':'')+'Your answers here are private. They do not change the game.';
+  }
   state.activity=activity;$('draft-terms').textContent=terms(conversation.draft);$('accepted-terms').textContent=terms(conversation.agreement);
   const game=parse(activity?.game);$('activity-state').textContent=`${conversation.phase.toLowerCase().replaceAll('_',' ')}${game?` - ${game.spent} turns used${game.outcome?' - '+game.outcome.toLowerCase().replaceAll('_',' '):''}`:''}`;
   $('prediction-form').hidden=!active()||!activity?.predictionRequired||activity.predictionSaved;

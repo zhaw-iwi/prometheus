@@ -91,6 +91,12 @@ Human reviews and coding are pending. Only invented codes exercise
 disagreement, adjudication, resolved and unresolved examples. The illustrative
 precision target requires pilot evidence and owner review before MAIN.
 
+## R7 · Revised text journeys, offline
+
+Base 3623095d, hri-cockpit-v2, care-game-cases-v2. Ran the three R7 runner selections in PLAN_EXPERIMENTV2 on isolated MySQL 8.4.5. Boundary Java 3/3 and participant/operator Chromium 14/14 (221d52868a), generated camera and all three fixture journeys 7/7 (4efbfb2744), real detector assets with generated video 1/1 (d1aa8fe18d). The first detector attempt 76bce16e9e timed out clicking Stop camera during concurrent tests. Passed unchanged alone. An earlier invalid Java selector ran no tests. Python runner 23/23 and budget 3/3. No skipped or flaky cases in passing browser reports.
+
+Codex engineering review of the synthetic journey reports and screenshot selections under ignored target/gptlive-acceptance-*/browser-false. L1 free clue then correct on turn three. L2 held sign, typed exhaustion, no reveal. L3 3→4 revision, two sign clues and fresh cases scoring 6/4/2. All primary checks succeeded with scripted responses. Inspected desktop and narrow intention, prediction, robot, readiness, post, denial, reduced motion, operator and results views. Narrow pages require vertical scrolling, especially to see the robot. No observed overlap. Physical recognition, human understanding and independent semantic review pending. Live OpenAI qualification NOT RUN, zero paid requests, no voice. The consumed M7 plan is rejected even if its local ledger is missing.
+
 ## M0 — source reconciliation and pilot contract
 
 Read the shared graph, study admission/receipts/recorder, typed game contract,

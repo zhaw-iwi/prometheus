@@ -1,3 +1,6 @@
+import {execFile} from 'node:child_process';
+import {promisify} from 'node:util';
+import fs from 'node:fs/promises';
 import {test,expect} from './fixtures/study-text-only.mjs';
 import {admin,headers,agreement,move,invitation,get,prepare,say,finish,screenshot} from './fixtures/study-v2.mjs';
 
@@ -77,4 +80,26 @@ test('V2 movement demonstration and accessibility fallback do not start a game',
   await screenshot(page,info,'reduced-motion-desktop',1366,768);await screenshot(page,info,'reduced-motion-narrow',390,844);
   await page.getByRole('button',{name:'Details',exact:true}).click();await page.emulateMedia({reducedMotion:'no-preference'});await say(page,'Show me a nod');
   await expect(page.locator('#movement-status')).toContainText('Details view');expect((await get(request,i,'activity')).game).toBeNull();
+});
+
+test('V2 camera denial keeps keyboard chat and early exit available',async({page,request},info)=>{
+  await page.addInitScript(()=>{navigator.mediaDevices.getUserMedia=async()=>{throw new DOMException('Denied','NotAllowedError');};});
+  const i=await invitation(request,'L2');await prepare(page,i);
+  await page.getByRole('button',{name:'Start camera',exact:true}).click();
+  await expect(page.locator('#camera-status')).toContainText('permission was denied');
+  await expect(page.getByLabel('Message to the robot',{exact:true})).toBeEnabled();
+  await screenshot(page,info,'denial-narrow',390,844);
+  await finish(page,'L2');expect((await get(request,i,'arena/eligibility')).eligible).toBe(false);
+});
+
+for(const level of ['L1','L2','L3'])test('V2 text qualification driver with fixture replies '+level,async({},info)=>{
+  test.setTimeout(210000);
+  const output=info.outputPath('journey.json');
+  await fs.mkdir(info.outputDir,{recursive:true});
+  await promisify(execFile)(process.execPath,['tests/hri/provider_journey.mjs','--fixture-provider',output],{
+    env:{...process.env,PROMETHEUS_STUDY_LEVEL:level},timeout:195000,windowsHide:true
+  });
+  const report=JSON.parse(await fs.readFile(output,'utf8'));
+  expect(report.provider).toBe('FIXTURE');expect(report.passed,report.error).toBe(true);
+  expect(report.audioViolations).toEqual([]);
 });

@@ -15,6 +15,9 @@ class AcceptanceRunnerTest(unittest.TestCase):
                           {'OPENAI_MODEL':'another-model','OPENAI_API_KEY':'not-a-real-key'},'differs from the priced paid plan')
         self.run_rejected(['--study','--paid-core','coordination-text'],
                           {'OPENAI_MODEL':'gpt-5.2','OPENAI_REASONING_EFFORT':'none','OPENAI_API_KEY':'not-a-real-key'},'requires --study-level')
+    def test_missing_local_ledger_never_reopens_m7_funds(self):
+        self.run_rejected(['--study','--study-camera','--paid-core','coordination-text','--study-level','L1'],
+                          {'OPENAI_MODEL':'gpt-5.2','OPENAI_REASONING_EFFORT':'none','OPENAI_API_KEY':'not-a-real-key'},'M7 allocation closed')
     def test_integrated_study_selection_cannot_hide_cases_or_bill(self):
         for extra in (['--browser-grep','guess'],['--study-level','L1'],['--paid-core','coordination-text'],['--java-tests','none']):
             self.run_rejected(['--study-acceptance',*extra],{},'owns its complete offline selection')

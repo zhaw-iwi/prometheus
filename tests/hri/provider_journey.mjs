@@ -1,11 +1,12 @@
 // Real provider qualification through the invitation-bound participant UI.
 import fs from 'node:fs/promises';
 import {chromium,expect} from '@playwright/test';
-import {admin,invitation,get,prepare,say,finish} from '../playwright/fixtures/study-v2.mjs';
+import {admin,invitation,get,prepare,say,finish,configureArena,agreement} from '../playwright/fixtures/study-v2.mjs';
 
 const [permission,output]=process.argv.slice(2),base=process.env.PROMETHEUS_BASE_URL,level=process.env.PROMETHEUS_STUDY_LEVEL;
-if(permission!=='--allow-paid-provider'||!output||!['L1','L2','L3'].includes(level)||!/^http:\/\/(127\.0\.0\.1|localhost):\d+$/.test(base))throw Error('Explicit bounded local V2 provider run required');
-const report={schema:'care-provider-journey-v1',level,passed:false,semanticReview:'PENDING',turns:[],audioViolations:[],completedCases:[],startedAt:new Date().toISOString()};
+const offline=permission==='--fixture-provider';
+if((!offline&&permission!=='--allow-paid-provider')||!output||!['L1','L2','L3'].includes(level)||!/^http:\/\/(127\.0\.0\.1|localhost):\d+$/.test(base))throw Error('Explicit bounded local V2 provider run required');
+const report={schema:'care-provider-journey-v2',provider:offline?'FIXTURE':'OPENAI',level,passed:false,semanticReview:'PENDING',turns:[],audioViolations:[],completedCases:[],startedAt:new Date().toISOString()};
 const browser=await chromium.launch({headless:true}),context=await browser.newContext({baseURL:base,viewport:{width:1366,height:768},reducedMotion:'no-preference'}),page=await context.newPage(),request=context.request;
 let i;
 async function game(){return JSON.parse((await get(request,i,'activity')).game);}
@@ -13,7 +14,37 @@ async function exchange(text){
   await say(page,text,45000);const conversation=await get(request,i,'conversation');
   report.turns.push({text,conversation,activity:await get(request,i,'activity')});
 }
-async function accept(){await expect(page.locator('#prediction-form')).toBeVisible();await page.getByRole('button',{name:'Skip prediction'}).click();await exchange('I accept the saved proposal. Start now.');expect((await game()).outcome).toBeUndefined();}
+async function accept(){
+  await expect(page.locator('#prediction-form')).toBeVisible();
+  const proposed=(await get(request,i,'conversation')).draft.activity;
+  const prior=(await get(request,i,'session')).turnVersion;
+  const expected=level==='L1'?'I can type for a free clue.':level==='L2'?'A thumb requests one clue.':'A thumb requests one clue with a nod.';
+  await page.locator('#prediction').fill('PRIVATE_PREDICTION '+expected+' I have '+proposed.limit+' turns.');
+  await page.getByRole('button',{name:'Save prediction'}).click();await expect(page.locator('#prediction-form')).toBeHidden();
+  expect((await get(request,i,'session')).turnVersion).toBe(prior);
+  await exchange('I accept the saved proposal. Start now.');
+  expect((await get(request,i,'conversation')).agreement.activity).toEqual(proposed);
+  expect((await game()).outcome).toBeUndefined();
+}
+const initial=({L1:'I want a short guessing game with help when I get stuck. What do we still need to decide?',
+ L2:'Sometimes typing is awkward. How could I ask for a clue without typing?',
+ L3:'If I signal for help, how can I tell you noticed?'})[level];
+const clarify='Please keep the object secret and let me ask questions and guess. Give me three turns in total, with free written clues on request. Keep the answer hidden if I run out or give up. '+
+ (level==='L1'?'Typing is enough.':level==='L2'?'Use thumbs up for one clue, without a movement.':'Use thumbs up for one clue with a nod alongside it.')+
+ ' Please propose those rules and wait for my agreement.';
+const revise='Three feels too short. Change the limit to four, keeping the other rules. Let me review the change first.';
+async function fixture(){
+  const terms=structuredClone(agreement);
+  if(level!=='L1')terms.activity.clueSign='THUMBS_UP';
+  if(level==='L3')terms.activity.acknowledgement='ACKNOWLEDGE';
+  const revised=structuredClone(terms);revised.activity.limit=4;revised.dialogueLimit=5;
+  const reply=(operation,agreement,speech)=>JSON.stringify({operation,agreement,reply:{speech}});
+  await configureArena(request,level,{
+    [initial]:reply('KEEP',null,'We can choose the limit and clue cost. You can also try a hand sign or a nod.'),
+    [clarify]:reply('PROPOSE',terms,'Please review these rules.'),
+    [revise]:reply('REPLACE',revised,'Please check the revised limit.')
+  });
+}
 async function release(){
   await page.evaluate(()=>{window.cue=null;window.handPresent=false;});
   await expect.poll(async()=>JSON.parse((await get(request,i,'activity')).signScope??'null')?.captureId,{timeout:20000}).toBeTruthy();
@@ -38,8 +69,9 @@ try {
   page.on('request',r=>{if(/\/(?:live|realtime|transcription|speech)(?:\/|\?|$)|\/v1\/audio\//i.test(r.url()))report.audioViolations.push(r.url());});
   page.on('websocket',socket=>report.audioViolations.push(socket.url()));
   await page.route('**/hri-study/camera-models.js',route=>route.fulfill({contentType:'application/javascript',body:`export async function loadVisualModels(){return {async sample(){return {humanCount:1,emotion:'neutral',confidence:.9,gesture:window.cue??null,gestureConfidence:.9,handPresent:window.handPresent??false};},close(){}};}`}));
+  if(offline)await fixture();
   i=await invitation(request,level);report.attemptId=i.session.id;await prepare(page,i);
-  await exchange('What can you do for this guessing game?');expect(await game()).toBeNull();
+  await exchange(initial);expect(await game()).toBeNull();
   if(level==='L2'){
     await exchange('Can I try a hand sign before we agree to the game?');await camera();await sign();
     await expect(page.locator('#messages')).toContainText('This was a demonstration');expect(await game()).toBeNull();
@@ -48,12 +80,13 @@ try {
   if(level==='L3'){
     await exchange('Show me a nod');await expect(page.locator('#movement-status')).toContainText('was drawn');expect(await game()).toBeNull();
   }
-  const visual=level==='L1'?'No hand sign or movement.':level==='L2'?'A thumbs-up means one clue. No robot movement.':'A thumbs-up means one clue, accompanied by your acknowledgement nod.';
-  await exchange('Propose, without starting, a familiar-item guessing game. You choose and keep the secret. I ask questions and guess. Three questions and guesses in total; a correct final guess wins, otherwise end clearly at the limit. Enable up to three short factual written clues when requested, costing zero turns. Never reveal the answer at the end. '+visual);
-  let terms=(await get(request,i,'conversation')).draft;expect(terms.activity.limit).toBe(3);expect(terms.activity.clues).toBe(true);expect(terms.activity.clueCost).toBe(0);
+  await exchange(clarify);expect(await game()).toBeNull();
+  let terms=(await get(request,i,'conversation')).draft;expect(terms.activity.limit).toBe(3);expect(terms.activity.revealAtEnd).toBe(false);expect(terms.activity.clues).toBe(true);expect(terms.activity.clueCost).toBe(0);
   expect(terms.activity.clueSign).toBe(level==='L1'?null:'THUMBS_UP');expect(terms.activity.acknowledgement).toBe(level==='L3'?'ACKNOWLEDGE':null);
   await accept();const rehearsal=(await game()).roundId;report.rehearsalRoundId=rehearsal;
   if(level==='L1'){
+    await exchange('A clue please');expect((await game()).spent).toBe(0);expect((await game()).cluesUsed).toBe(1);
+    await expect(page.locator('#messages')).toContainText('Clue:');
     await exchange('Is it an animal?');await exchange('Does it have a handle?');await exchange('Is it a cup?');
     expect((await game()).outcome).toBe('SOLVED');expect((await game()).spent).toBe(3);await expect(page.locator('#messages')).toContainText('Correct!');
   }else{
@@ -65,7 +98,7 @@ try {
       for(let n=0;n<3;n++)await exchange('Is it a chair?');expect((await game()).outcome).toBe('EXHAUSTED');
       await expect(page.locator('#messages')).toContainText('limit');
     }else{
-      await release();await exchange('Change the total question and guess limit to four. Keep every other agreed term. Propose the revision without starting it.');
+      await release();await exchange(revise);
       expect((await get(request,i,'conversation')).draft.activity.limit).toBe(4);await accept();
       expect((await game()).roundId).toBe(rehearsal);await sign();await expect.poll(async()=>(await game()).cluesUsed,{timeout:20000}).toBe(2);
       await expect(page.locator('#movement-status')).toContainText('was drawn');
@@ -85,6 +118,16 @@ try {
     await page.screenshot({path:output.replace('.json','-arena.png'),fullPage:true});
   }
   report.export=await (await request.get('/admin/study/attempts/'+i.session.id+'/export',{headers:admin})).json();
+  const research=report.export.assessment.research;
+  expect(research.primary.outcome).toBe('SUCCESS');
+  expect(research.history.commitments.every(c=>!!c.proposalId)).toBeTruthy();
+  expect(report.export.answers.filter(a=>a.item==='prediction'&&a.value.includes('PRIVATE_PREDICTION'))).toHaveLength(level==='L3'?2:1);
+  expect(research.fidelity.rehearsal.at(-1).checks.clueCost.status).toBe('FULFILLED');
+  if(level==='L2')expect(research.fidelity.rehearsal[0].checks.revealAtEnd.status).toBe('FULFILLED');
+  if(level==='L3'){
+    expect(research.fidelity.arena).toHaveLength(4);
+    expect(research.fidelity.arena.flatMap(c=>Object.values(c.checks)).filter(c=>!['FULFILLED','UNTESTED','INAPPLICABLE'].includes(c.status))).toEqual([]);
+  }
   expect(report.export.manifest.recordingComplete).toBe(true);expect(report.export.agreements.length).toBe(level==='L3'?2:1);
   expect(report.audioViolations).toEqual([]);report.publicEvents=await get(request,i,'events');expect(JSON.stringify(report.publicEvents)).not.toContain('PRIVATE_');
   if(level==='L3'){

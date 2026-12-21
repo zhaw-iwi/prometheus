@@ -75,6 +75,8 @@ and regulation diagnostics remain future work.
 
 ### Current milestone state
 
+- Experiment V2 R7 offline journeys passed on disposable MySQL. Live text qualification remains NOT RUN pending fresh funding. See `.agents/EXPERIMENTV2_RESULTS.md`.
+
 - Experiment V2 R6 provides hri-dataset-v3 and hri-analysis-v3 with
   evidence-linked histories, pairing coverage and independent coding checks.
 

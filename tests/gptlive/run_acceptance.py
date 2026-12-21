@@ -149,6 +149,8 @@ def main():
             if model != study_plan['model'] or effort != study_plan['reasoningEffort']:
                 raise SystemExit('Study model/effort differs from the priced paid plan; no billing permitted.')
             if not args.study_level: parser.error('Paid V2 requires --study-level L1, L2 or L3')
+            if study_plan.get('materialsVersion') != 'hri-cockpit-v2':
+                raise SystemExit('M7 allocation closed. A fresh priced allocation for hri-cockpit-v2 is required.')
         else:
             model = os.environ.get('OPENAI_MODEL') or provider_props.get('openai.model', '')
         if not key or key.startswith('${') or not re.fullmatch(r'[a-zA-Z0-9._:-]{1,128}', model):

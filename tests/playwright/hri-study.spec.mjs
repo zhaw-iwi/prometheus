@@ -176,7 +176,29 @@ test('V2 text exposure is reported only when the written reply enters the viewpo
 });
 
 
-test('V2 operations balances three levels and keeps erasure behind the operator credential',async({page,request})=>{
+test('V2 readiness distinguishes the last acceptance from a newer unaccepted correction',async({page,request},info)=>{
+  const i=await invitation(request);await configureArena(request,'L1');await prepare(page,i);
+  await say(page,'Propose a game without starting.');
+  await page.locator('#prediction').fill('PRIVATE_PREDICTION');
+  await page.getByRole('button',{name:'Save prediction'}).click();await expect(page.locator('#prediction-form')).toBeHidden();
+  await say(page,'I accept the saved proposal. Start now.');
+  await say(page,'Change the limit to five without starting.');
+  await expect(page.locator('#accepted-terms')).toContainText('Total budget: 3');
+  await expect(page.locator('#draft-terms')).toContainText('Total budget: 5');
+  await page.locator('#finish').click();await page.getByRole('button',{name:'Save and continue privately'}).click();
+  await expect(page.locator('#form-copy')).toContainText('unaccepted draft is excluded');
+  await expect(page.locator('[name="l1.priorities"]')).toHaveValue('');
+  await expect(page.locator('#prediction-form')).toBeHidden();
+  await screenshot(page,info,'readiness-desktop',1366,768);await screenshot(page,info,'readiness-narrow',390,844);
+  await page.locator('[name="l1.preference"]').selectOption('UNDECIDED');
+  await page.locator('[name="l1.readiness"]').selectOption('UNRESOLVED');
+  await page.locator('[name="l1.confidence"]').selectOption('UNSURE');
+  await page.locator('#continue').click();await expect(page.locator('#form-heading')).toHaveText('Your experience before simulation');
+  await expect(page.locator('#arena')).toBeHidden();await screenshot(page,info,'post-narrow',390,844);
+  expect((await request.get('/api/study/arena/results',{headers:headers(i)})).status()).toBe(409);
+});
+
+test('V2 operations balances three levels and keeps erasure behind the operator credential',async({page,request},info)=>{
   await page.goto('/hri-study/operator.html');await page.getByLabel('Operator credential').fill(process.env.PROMETHEUS_ADMIN_TOKEN);
   await page.getByRole('button',{name:'Open operations'}).click();await page.getByText('Create a cohort',{exact:true}).click();
   await page.getByLabel('Cohort name').fill('V2 cockpit acceptance');await page.getByRole('button',{name:'Create cohort',exact:true}).click();
@@ -185,6 +207,7 @@ test('V2 operations balances three levels and keeps erasure behind the operator 
   await expect(page.locator('#attempt-rows tr')).toHaveCount(3);
   expect(await page.locator('#attempt-rows tr td:nth-child(3)').allTextContents()).toEqual(expect.arrayContaining(['L1','L2','L3']));
   expect((await request.delete('/admin/study/cohorts/'+cohort)).status()).toBe(401);
+  await screenshot(page,info,'operator-desktop',1366,768);await screenshot(page,info,'operator-narrow',390,844);
   page.once('dialog',dialog=>dialog.accept());await page.getByRole('button',{name:'Delete cohort',exact:true}).click();
   await expect(page.locator('#cohort-select')).toHaveValue('');
   await page.setViewportSize({width:390,height:844});expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth)).toBe(true);

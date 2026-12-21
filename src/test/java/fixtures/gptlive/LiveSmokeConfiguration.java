@@ -38,6 +38,8 @@ public class LiveSmokeConfiguration {
                 }
                 ch.zhaw.prometheus.logging.ActivityTrace.inference(request.requestId(), request.purpose().name(), "fixture-model", "low", 10, 5, 1);
                 String prompt = request.messages().stream().map(PromptMessage::getContent).reduce("", (a, b) -> a + "\n" + b);
+                if (!provider.studyScript.isEmpty() && prompt.contains("PRIVATE_"))
+                    throw new AssertionError("A private study marker entered a fixture provider request");
                 if (prompt.contains("CARE_GAME_INPUT:")) {
                     String turn=request.messages().getLast().getContent();
                     if(provider.studyScript.containsKey(turn))return provider.studyScript.get(turn);

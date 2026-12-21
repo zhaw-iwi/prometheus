@@ -1,5 +1,28 @@
 # Experiment V2 bounded text-provider matrix
 
+## Revised text journeys · R7
+
+The revised driver runs in Chromium using the participant invitation,
+generated camera and the ordinary digital renderer. Every journey begins
+with an incomplete intention and an unstarted game. Participants save their
+own prediction before accepting each reviewed proposal in chat.
+
+| Level | Qualification target |
+| --- | --- |
+| L1 | Clarify preferences, request a free written clue, ask two questions and guess correctly on the third turn. |
+| L2 | Ask about hands-free typing alternatives, demonstrate a sign, accept a thumbs-up mapping, hold it, switch to typing and exhaust three turns without revealing the answer. |
+| L3 | Ask how to recognise a response, demonstrate a nod, agree the sign and movement, revise the limit to four after rehearsal, release, signal again and run all four cases after post lock. |
+
+Check `journey.json` for the reviewed proposal, prediction links, actual
+agreement, primary and execution checks and absence of audio. The offline
+driver uses scripted fixture replies and labels them FIXTURE. Actual OpenAI
+verification of these materials is **NOT RUN**. The previous budget is closed.
+The runner rejects that plan even on a machine without a local ledger.
+A new approved allocation, reconciled accounting, current prices and separate
+versioned reservation records are required for another real run.
+
+## M7 historical qualification
+
 Owner allocation: **$100 total**, including failures. Versioned plan:
 `tests/hri/paid-plan.json`; cumulative local ledger:
 `target/experimentv2-paid-budget.json`. Ten attempts reserve $10 each (five L1,
@@ -35,7 +58,7 @@ A renderer receipt proves only technical digital movement under its documented
 conditions, not human perception. Physical webcam/lighting, accessibility and
 healthcare/general-reader comprehension require the separate laptop pilot.
 
-Current qualification: L1 `68657baecd`, L2 `1c2e46ad8d` and L3 `761f7faf9b`
+M7 qualification: L1 `68657baecd`, L2 `1c2e46ad8d` and L3 `761f7faf9b`
 passed, with separate Codex engineering semantic-review artifacts. All ten
 reservations are consumed. One unused L2 slot was reassigned to the diagnosed L1
 article-normalization retest before use; the total allocation did not increase.
