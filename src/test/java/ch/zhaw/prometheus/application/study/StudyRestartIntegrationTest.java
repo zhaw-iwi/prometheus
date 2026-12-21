@@ -40,7 +40,7 @@ class StudyRestartIntegrationTest {
             var answers=new HashMap<String,String>();
             first.getBean(StudyMaterials.class).manifest().pre().forEach(i -> answers.put(i.id(),i.kind().equals("rating7")?"4":i.kind().equals("choice")?"SKIP":"None"));
             sessions.form(token,"pre",answers);
-            sessions.form(token,"intention",Map.of("intention","Negotiate simple signs"));
+            sessions.form(token,"intention",Map.of("intention","Negotiate simple signs","intention.status","PREFERENCE"));
             sessions.form(token,"private",Map.of("private","Open palm means wait"));
             agent=first.getBean(StudyAttemptRepository.class).findById(id).orElseThrow().agentId;
             var turns=first.getBean(StudyTurns.class);

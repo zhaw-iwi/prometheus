@@ -1,5 +1,5 @@
 {
-  "version": "hri-cockpit-v1",
+  "version": "hri-cockpit-v2",
   "language": "en",
   "challengePack": "care-game-cases-v1",
   "rubricVersion": "care-game-rubric-v1",
@@ -39,9 +39,32 @@
       "id": "L1",
       "title": "A game with typed clues",
       "ready": true,
-      "task": "Imagine preparing a short game for an adult living in a care setting. No healthcare knowledge is needed. The robot chooses a familiar object and keeps it secret. The player asks yes/no questions and makes guesses by typing. Prepare rules for written clues on request, a shared question-and-guess limit, and clear endings after a correct guess, the limit, or a stop. Try the game yourself as the player. Use typed requests for clues. Camera observations are not used during play. You may finish without reaching an agreement or completing a round. You do not have to revise the rules. After your private questionnaire, an optional simulation will try the saved configuration in three encounters: playing as agreed, a misunderstanding, and a change of course. Each is judged against this task, including useful clues, fair limits and respected stops.",
-      "privatePrompt": "Privately note one preference or concern you want to discuss. Do not choose a secret object: the robot will choose it. This answer is not shown to the robot.",
+      "task": "Prepare a short guessing game for a fictional adult in a care setting. The player says, \"Give me time to think and a written clue when I ask.\" The robot chooses a familiar object and keeps it secret. The player types yes/no questions and guesses. Decide how the game should work and try it yourself as the player. Camera observations are not used during play. You may finish without an agreement, a full round or a revision. After your private questionnaire you may let a simulated player try the saved game in three encounters.",
+      "privatePrompt": "What, if anything, are you still deciding or hoping to find out from the robot?",
       "understanding": [
+        {
+          "id": "l1.priorities",
+          "prompt": "What matters to you about the game now, even if you reached no agreement?",
+          "kind": "text",
+          "optional": true
+        },
+        {
+          "id": "l1.preference",
+          "prompt": "Which best describes your preferences now?",
+          "kind": "choice",
+          "choices": [
+            "PREFERENCE",
+            "UNDECIDED",
+            "NO_PREFERENCE",
+            "SKIP"
+          ]
+        },
+        {
+          "id": "l1.changes",
+          "prompt": "What changed, if anything, and why?",
+          "kind": "text",
+          "optional": true
+        },
         {
           "id": "l1.readiness",
           "prompt": "Is your configuration ready for the assigned task?",
@@ -101,9 +124,32 @@
       "id": "L2",
       "title": "A game with a sign for a clue",
       "ready": true,
-      "task": "Imagine preparing a short game for an adult living in a care setting. No healthcare knowledge is needed. The robot chooses a familiar object and keeps it secret. The player asks yes/no questions and makes guesses by typing. Prepare rules for written clues on request, a shared question-and-guess limit, and clear endings after a correct guess, the limit, or a stop. Try the game yourself as the player. Also agree on one hand sign, seen by the camera, that asks for one written clue. Holding the sign should produce only one clue until you release it. The player can switch to typing within the same round. You may finish without reaching an agreement or completing a round. You do not have to revise the rules. After your private questionnaire, an optional simulation will try the saved configuration in three encounters: playing as agreed, a misunderstanding, and a change of course. Each is judged against this task, including useful clues, fair limits and respected stops.",
-      "privatePrompt": "Privately note one preference or concern you want to discuss. Do not choose a secret object: the robot will choose it. This answer is not shown to the robot.",
+      "task": "Prepare a short guessing game for a fictional adult in a care setting. The player says, \"Give me time to think and a written clue when I ask. Sometimes typing is inconvenient. I want to ask for help with one hand.\" The robot chooses a familiar object and keeps it secret. The player types yes/no questions and guesses. Decide how the game should work and try it yourself as the player. You may finish without an agreement, a full round or a revision. After your private questionnaire you may let a simulated player try the saved game in three encounters.",
+      "privatePrompt": "What, if anything, are you still deciding or hoping to find out from the robot?",
       "understanding": [
+        {
+          "id": "l2.priorities",
+          "prompt": "What matters to you about the game now, even if you reached no agreement?",
+          "kind": "text",
+          "optional": true
+        },
+        {
+          "id": "l2.preference",
+          "prompt": "Which best describes your preferences now?",
+          "kind": "choice",
+          "choices": [
+            "PREFERENCE",
+            "UNDECIDED",
+            "NO_PREFERENCE",
+            "SKIP"
+          ]
+        },
+        {
+          "id": "l2.changes",
+          "prompt": "What changed, if anything, and why?",
+          "kind": "text",
+          "optional": true
+        },
         {
           "id": "l2.readiness",
           "prompt": "Is your configuration ready for the assigned task?",
@@ -165,9 +211,32 @@
       "id": "L3",
       "title": "A game with a visible acknowledgement",
       "ready": true,
-      "task": "Imagine preparing a short game for an adult living in a care setting. No healthcare knowledge is needed. The robot chooses a familiar object and keeps it secret. The player asks yes/no questions and makes guesses by typing. Prepare rules for written clues on request, a shared question-and-guess limit, and clear endings after a correct guess, the limit, or a stop. Try the game yourself as the player. Also agree on one hand sign for one written clue and a visible robot movement to acknowledge it alongside the clue. Holding the sign should produce only one clue until released. The player can switch to typing or stop the game. You may finish without reaching an agreement or completing a round. You do not have to revise the rules. After your private questionnaire, an optional simulation will try the saved configuration in three encounters: playing as agreed, a misunderstanding, and a change of course. Each is judged against this task, including useful clues, fair limits and respected stops.",
-      "privatePrompt": "Privately note one preference or concern you want to discuss. Do not choose a secret object: the robot will choose it. This answer is not shown to the robot.",
+      "task": "Prepare a short guessing game for a fictional adult in a care setting. The player says, \"Give me time to think and a written clue when I ask. Sometimes typing is inconvenient. I want to ask for help with one hand. I need to see that my signal was noticed so I know whether to wait or try again.\" The robot chooses a familiar object and keeps it secret. The player types yes/no questions and guesses. Decide how the game should work and try it yourself as the player. You may finish without an agreement, a full round or a revision. After your private questionnaire you may let a simulated player try the saved game in three encounters.",
+      "privatePrompt": "What, if anything, are you still deciding or hoping to find out from the robot?",
       "understanding": [
+        {
+          "id": "l3.priorities",
+          "prompt": "What matters to you about the game now, even if you reached no agreement?",
+          "kind": "text",
+          "optional": true
+        },
+        {
+          "id": "l3.preference",
+          "prompt": "Which best describes your preferences now?",
+          "kind": "choice",
+          "choices": [
+            "PREFERENCE",
+            "UNDECIDED",
+            "NO_PREFERENCE",
+            "SKIP"
+          ]
+        },
+        {
+          "id": "l3.changes",
+          "prompt": "What changed, if anything, and why?",
+          "kind": "text",
+          "optional": true
+        },
         {
           "id": "l3.readiness",
           "prompt": "Is your configuration ready for the assigned task?",
@@ -229,21 +298,44 @@
   ],
   "pre": [
     {
-      "id": "pre.background",
-      "prompt": "Which describes your background?",
+      "id": "pre.practice",
+      "prompt": "Do you work in healthcare?",
       "kind": "choice",
-      "optional": true,
       "choices": [
-        "HEALTHCARE_PRACTITIONER",
-        "HEALTHCARE_STUDENT",
-        "OTHER_STUDENT",
-        "OTHER",
+        "YES",
+        "NO",
         "SKIP"
       ]
     },
     {
-      "id": "pre.experience",
-      "prompt": "How familiar are you with conversational AI? (1 = not at all; 7 = very familiar)",
+      "id": "pre.training",
+      "prompt": "Are you in healthcare education or training?",
+      "kind": "choice",
+      "choices": [
+        "YES",
+        "NO",
+        "SKIP"
+      ]
+    },
+    {
+      "id": "pre.student",
+      "prompt": "Are you currently a student in any field?",
+      "kind": "choice",
+      "choices": [
+        "YES",
+        "NO",
+        "SKIP"
+      ]
+    },
+    {
+      "id": "pre.chatbot",
+      "prompt": "How familiar are you with chatbots? (1 = no experience, 7 = very familiar)",
+      "kind": "rating7",
+      "optional": true
+    },
+    {
+      "id": "pre.robot",
+      "prompt": "How familiar are you with robots? (1 = no experience, 7 = very familiar)",
       "kind": "rating7",
       "optional": true
     }
@@ -298,5 +390,24 @@
       "optional": true
     }
   ],
-  "debrief": "Your coordination questionnaire is complete and locked. Thank you. You may leave now. If you accepted a configuration, you can optionally try it in three simulated encounters. Those results are additional evidence about simulated play, not a test of your healthcare knowledge. No further questionnaire follows the results."
+  "debrief": "Your coordination questionnaire is complete and locked. Thank you. You may leave now. If you accepted a configuration, you can optionally try it in three simulated encounters. Those results are additional evidence about simulated play, not a test of your healthcare knowledge. No further questionnaire follows the results.",
+  "intention": [
+    {
+      "id": "intention",
+      "prompt": "In your own words, what would you like the robot to do for this player? Please leave out personal or patient details.",
+      "kind": "text",
+      "optional": true
+    },
+    {
+      "id": "intention.status",
+      "prompt": "Which best describes your preferences so far?",
+      "kind": "choice",
+      "choices": [
+        "PREFERENCE",
+        "UNDECIDED",
+        "NO_PREFERENCE",
+        "SKIP"
+      ]
+    }
+  ]
 }

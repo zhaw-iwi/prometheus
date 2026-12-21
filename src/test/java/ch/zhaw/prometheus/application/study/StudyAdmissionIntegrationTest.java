@@ -27,8 +27,8 @@ class StudyAdmissionIntegrationTest {
     StudySessions.Invitation prepared(){
         var i=sessions.invite(StudyAttempt.Mode.SYNTHETIC,"L1",null);owned.add(i.session().id());
         sessions.consent(i.token(),StudySessions.SYNTHETIC_CONSENT);
-        var pre=new HashMap<String,String>();materials.manifest().pre().forEach(x->pre.put(x.id(),x.kind().equals("rating7")?"4":"OTHER_STUDENT"));
-        sessions.form(i.token(),"pre",pre);sessions.form(i.token(),"intention",Map.of("intention","Short activity"));return i;
+        var pre=new HashMap<String,String>();materials.manifest().pre().forEach(x->pre.put(x.id(),x.kind().equals("rating7")?"4":"NO"));
+        sessions.form(i.token(),"pre",pre);sessions.form(i.token(),"intention",Map.of("intention","Short activity","intention.status","PREFERENCE"));return i;
     }
     void start(StudySessions.Invitation i){sessions.form(i.token(),"private",Map.of("private","Synthetic private preference"));}
     @Test void fullWaveRollsBackProvisioningAndFinishReleasesItsSlot(){

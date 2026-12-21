@@ -41,8 +41,8 @@ class CareGameIntegrationTest {
                 .contentType(MediaType.APPLICATION_JSON).content("{\"mode\":\"SYNTHETIC\",\"scenario\":\"L1\"}")).andExpect(status().isOk()).andReturn();
         var i=json.readValue(response.getResponse().getContentAsString(),StudySessions.Invitation.class);
         apiPost(i.token(),"consent",Map.of("version",StudySessions.SYNTHETIC_CONSENT));
-        apiPost(i.token(),"forms/pre",Map.of("pre.background","OTHER_STUDENT","pre.experience","4"));
-        apiPost(i.token(),"forms/intention",Map.of("intention","PRIVATE_INTENTION"));
+        apiPost(i.token(),"forms/pre",Map.of("pre.practice","NO","pre.training","YES","pre.student","YES","pre.robot","3","pre.chatbot","4"));
+        apiPost(i.token(),"forms/intention",Map.of("intention","PRIVATE_INTENTION","intention.status","PREFERENCE"));
         apiPost(i.token(),"forms/private",Map.of("private","PRIVATE_PREPARATION"));return i;
     }
     StudyTurns.View say(String token,String text) throws Exception {

@@ -45,7 +45,7 @@ class StudyCohortsIntegrationTest {
         var answers=new HashMap<String,String>();
         materials.manifest().pre().forEach(i->answers.put(i.id(),i.kind().equals("rating7")?"4":i.kind().equals("choice")?"SKIP":"None"));
         sessions.form(removed.token(),"pre",answers);
-        sessions.form(removed.token(),"intention",Map.of("intention","private test intention"));
+        sessions.form(removed.token(),"intention",Map.of("intention","private test intention","intention.status","PREFERENCE"));
         sessions.form(removed.token(),"private",Map.of("private","private test answer"));
         var agent=attempts.findById(removed.session().id()).orElseThrow().agentId;
         assertTrue(ownership.contains(agent));

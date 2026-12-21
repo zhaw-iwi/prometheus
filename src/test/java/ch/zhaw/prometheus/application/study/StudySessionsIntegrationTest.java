@@ -36,13 +36,13 @@ class StudySessionsIntegrationTest {
     StudySessions.Invitation invite() { return sessions.invite(Mode.SYNTHETIC,"L1",null); }
     Map<String,String> pre() {
         var answers=new HashMap<String,String>();
-        materials.manifest().pre().forEach(i -> answers.put(i.id(),i.kind().equals("rating7")?"4":"OTHER_STUDENT"));
+        materials.manifest().pre().forEach(i -> answers.put(i.id(),i.kind().equals("rating7")?"4":"NO"));
         return answers;
     }
     void prepare(StudySessions.Invitation invite) {
         sessions.consent(invite.token(),StudySessions.SYNTHETIC_CONSENT);
         sessions.form(invite.token(),"pre",pre());
-        sessions.form(invite.token(),"intention",Map.of("intention","I want a short game"));
+        sessions.form(invite.token(),"intention",Map.of("intention","I want a short game","intention.status","PREFERENCE"));
     }
     UUID agentId(StudySessions.Invitation invite) { return attempts.findById(invite.session().id()).orElseThrow().agentId; }
     @Test void ownershipFencesBeforeCommitAndRemovesRolledBackProvisioning(){

@@ -33,7 +33,7 @@ class StudyV2ProcedureIntegrationTest {
         var i=sessions.invite(StudyAttempt.Mode.SYNTHETIC,"L1",null);
         sessions.consent(i.token(),StudySessions.SYNTHETIC_CONSENT);
         sessions.form(i.token(),"pre",answers(materials.manifest().pre()));
-        sessions.form(i.token(),"intention",Map.of("intention","PRIVATE_INTENTION_MARKER"));
+        sessions.form(i.token(),"intention",Map.of("intention","PRIVATE_INTENTION_MARKER","intention.status","PREFERENCE"));
         sessions.form(i.token(),"private",Map.of("private","PRIVATE_PREPARATION_MARKER"));return i;
     }
     Map<String,String> answers(List<StudyMaterials.Item> fields){
@@ -70,12 +70,15 @@ class StudyV2ProcedureIntegrationTest {
           """;
         when(gateway.infer(any())).thenReturn(proposal);
         assertEquals(StudyTurn.Status.COMMITTED,turns.submit(token,new StudyTurns.Request(UUID.randomUUID(),0,"Propose a greeting.")).status());
-        procedure.predict(token,Map.of("revision",procedure.view(token).revision(),"prediction","SKIP"));
+        String firstRevision=procedure.view(token).revision();
+        procedure.predict(token,Map.of("revision",firstRevision,"prediction","PRIVATE_PREDICTION"));
         when(gateway.infer(any())).thenReturn("{\"operation\":\"START\",\"agreement\":null,\"reply\":{\"speech\":\"Hello.\"}}");
         assertEquals(StudyTurn.Status.COMMITTED,turns.submit(token,new StudyTurns.Request(UUID.randomUUID(),1,"I accept the proposal. Start now.")).status());
         var accepted=evidence.export(i.session().id()).path("agreements").get(0).deepCopy();
         when(gateway.infer(any())).thenReturn(proposal.replace("PROPOSE","REPLACE").replace("Greeting","Changed game"));
         turns.submit(token,new StudyTurns.Request(UUID.randomUUID(),2,"Change the rules. Do not start."));
+        assertNotEquals(firstRevision,procedure.view(token).revision());
+        assertThrows(ResponseStatusException.class,()->procedure.predict(token,Map.of("revision",firstRevision,"prediction","PRIVATE_PREDICTION")));
         finish(i);var freezeId=sessions.get(token).primaryFreezeId();var freeze=json.readTree(records.findById(freezeId).orElseThrow().payload);
         assertEquals(accepted,freeze.at("/configuration/accepted"));assertTrue(freeze.at("/configuration/newerDraft").asBoolean());
         assertFalse(evidence.participantEvents(token).toString().contains("PRIVATE_"));
@@ -84,6 +87,17 @@ class StudyV2ProcedureIntegrationTest {
         sessions.form(token,"post",answers(materials.manifest().post()));assertTrue(arena.eligibility(token).eligible());
         assertEquals(freezeId,arena.eligibility(token).primaryFreezeId());
         sessions.revoke(i.session().id());assertThrows(ResponseStatusException.class,()->arena.eligibility(token));
+    }
+    @Test void privatePreparationAcceptsNoPreferenceWithoutInventedText(){
+        var i=sessions.invite(StudyAttempt.Mode.SYNTHETIC,"L2",null);String token=i.token();
+        sessions.consent(token,StudySessions.SYNTHETIC_CONSENT);
+        var pre=answers(materials.manifest().pre());pre.put("pre.training","YES");pre.put("pre.student","YES");
+        sessions.form(token,"pre",pre);
+        assertThrows(ResponseStatusException.class,()->sessions.form(token,"intention",Map.of("intention","")));
+        sessions.form(token,"intention",Map.of("intention","","intention.status","NO_PREFERENCE"));
+        assertEquals(StudyAttempt.Stage.PRIVATE,sessions.page(token).session().stage());
+        assertEquals(0,sessions.form(token,"private",Map.of("private","")).turnVersion());
+        verifyNoInteractions(gateway);
     }
     @Test void withdrawnPreparationCannotProvisionOrExposeAnotherInvitation(){
         var i=sessions.invite(StudyAttempt.Mode.SYNTHETIC,"L2",null);

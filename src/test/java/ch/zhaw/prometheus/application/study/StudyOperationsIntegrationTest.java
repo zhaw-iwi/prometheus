@@ -25,12 +25,12 @@ class StudyOperationsIntegrationTest {
     @MockitoSpyBean StudyMaterials materials;@MockitoBean LanguageModelGateway gateway;
     StudySessions.Invitation ready(){var invitation=sessions.invite(Mode.SYNTHETIC,"L1",null);String token=invitation.token();sessions.consent(token,StudySessions.SYNTHETIC_CONSENT);
         var answers=new HashMap<String,String>();materials.manifest().pre().forEach(i->answers.put(i.id(),i.kind().equals("rating7")?"4":i.kind().equals("choice")?"SKIP":"None"));sessions.form(token,"pre",answers);
-        sessions.form(token,"intention",Map.of("intention","Private intention"));sessions.form(token,"private",Map.of("private","Private secret"));return invitation;}
+        sessions.form(token,"intention",Map.of("intention","Private intention","intention.status","PREFERENCE"));sessions.form(token,"private",Map.of("private","Private secret"));return invitation;}
     Map<String,String> postAnswers(){var answers=new HashMap<String,String>();materials.manifest().post().forEach(i->answers.put(i.id(),i.kind().equals("rating7")?"4":""));return answers;}
     @Test void finalQuestionnaireCompletesTheAttemptAndLocksItsAnswers(){
         var invite=ready();String token=invite.token();assertThrows(ResponseStatusException.class,()->sessions.form(token,"post",postAnswers()));
         sessions.finish(token,"NO_AGREEMENT");assertNull(sessions.page(token).debrief());
-        var understanding=new HashMap<String,String>();sessions.page(token).fields().forEach(i->understanding.put(i.id(),i.kind().equals("choice")?"UNRESOLVED":i.kind().equals("rating7")?"UNSURE":"Not applicable."));
+        var understanding=new HashMap<String,String>();sessions.page(token).fields().forEach(i->understanding.put(i.id(),i.kind().equals("choice")?"SKIP":i.kind().equals("rating7")?"UNSURE":"Not applicable."));
         sessions.form(token,"readiness",understanding);assertEquals(Stage.POST,sessions.page(token).session().stage());assertNull(sessions.page(token).debrief());
         sessions.form(token,"readiness",understanding);var changed=new HashMap<>(understanding);changed.put(changed.keySet().iterator().next(),"Changed after submission");assertThrows(ResponseStatusException.class,()->sessions.form(token,"readiness",changed));
         var post=postAnswers();post.put("post.umux.capabilities","SKIP");post.put("post.effort","NOT_APPLICABLE");

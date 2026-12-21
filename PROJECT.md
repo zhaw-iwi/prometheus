@@ -75,6 +75,10 @@ and regulation diagnostics remain future work.
 
 ### Current milestone state
 
+- Experiment V2 R2 adds private initial and final preferences, change reasons,
+  overlapping roles and separate robot and chatbot familiarity. Use fresh
+  `hri-cockpit-v2` invitations.
+
 - Experiment V2 R1, 21 December 2026. The revised protocol and ten synthetic
   coding exercises separate intent, agreement, execution and assigned success.
   See `.agents/PLAN_EXPERIMENTV2.md` and `.agents/EXPERIMENTV2_RESULTS.md`.

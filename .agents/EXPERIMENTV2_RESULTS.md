@@ -20,6 +20,19 @@ or executor qualification is claimed.
 `node --test tests/hri/intent.test.mjs` passed 10/10 on Node 22.17.
 `git diff --check` passed. No generated data required.
 
+## R2 · Private accounts
+
+Base 6bbfca1e. The invitation freezes both account prompts. Partial answers
+survive reload in the same tab. The recorded proposal gates predictions.
+Disposable MySQL 8.4.5, JDK 21, Node 22.17, local inference only.
+`run_acceptance.py --study --java-tests StudyMaterialsTest,StudyV2ProcedureIntegrationTest,StudyResearchIntegrationTest,StudyOperationsIntegrationTest,StudyAdmissionIntegrationTest,StudySessionsIntegrationTest,StudyCohortsIntegrationTest,StudyTurnsIntegrationTest --browser --browser-grep 'private intention|shared cockpit completes'`
+with the private loopback properties passed 38 Java and two Chromium cases
+in `target/gptlive-acceptance-c430199831`. Inspected both intention screenshots,
+1366 × 768 and 390 × 844. No clipping. Long narrow brief requires scrolling.
+No private markers found in application logs. Tests cover stale prediction,
+no agreement, superseded draft, frozen priority answers, duplicate lock,
+withdrawal, interruption and chat isolation. No human or paid qualification.
+
 ## M0 — source reconciliation and pilot contract
 
 Read the shared graph, study admission/receipts/recorder, typed game contract,

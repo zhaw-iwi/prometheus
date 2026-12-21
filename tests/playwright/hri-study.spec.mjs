@@ -1,6 +1,26 @@
 import {test,expect} from './fixtures/study-text-only.mjs';
 
-import {admin,headers,invitation,get,configure,configureArena,prepare,say,finish,screenshot} from './fixtures/study-v2.mjs';
+import {admin,headers,invitation,get,enter,configure,configureArena,prepare,say,finish,screenshot} from './fixtures/study-v2.mjs';
+
+test('V2 private intention survives an interrupted save and keyboard resume',async({page,request},info)=>{
+  const i=await invitation(request,'L3');await enter(page,i);
+  await page.locator('#consent').check();await page.locator('#continue').click();
+  await expect(page.locator('#fields select')).toHaveCount(5);
+  for(const field of await page.locator('#fields select').all())await field.selectOption('SKIP');
+  await page.locator('#continue').click();
+  const intention=page.locator('[name="intention"]'),status=page.locator('[name="intention.status"]');
+  await intention.fill('PRIVATE_RESUME');await intention.press('Tab');await expect(status).toBeFocused();
+  await status.selectOption('UNDECIDED');
+  await page.route('**/forms/intention',r=>r.abort(),{times:1});
+  await page.locator('#continue').click();await expect(page.locator('#notice')).toBeVisible();
+  await page.reload();await expect(intention).toHaveValue('PRIVATE_RESUME');await expect(status).toHaveValue('UNDECIDED');
+  await expect(page.locator('#cockpit')).toBeHidden();
+  await screenshot(page,info,'intention-desktop',1366,768);await screenshot(page,info,'intention-narrow',390,844);
+  await page.locator('#continue').click();await expect(page.locator('#form-heading')).toHaveText('Your private preparation');
+  await page.locator('#continue').click();await expect(page.locator('#cockpit')).toBeVisible();
+  expect((await get(request,i,'session')).turnVersion).toBe(0);
+  await expect(page.locator('#workspace')).not.toContainText('PRIVATE_RESUME');
+});
 
 for(const level of ['L1','L2','L3'])test('V2 arena worker and three explained results for '+level+' without audio',async({page,request},info)=>{
   test.setTimeout(180000);

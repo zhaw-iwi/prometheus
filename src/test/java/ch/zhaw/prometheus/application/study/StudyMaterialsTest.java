@@ -13,9 +13,21 @@ class StudyMaterialsTest {
         assertTrue(m.scenario("L3").rubric().contains("Visible agreed acknowledgement accompanies the clue"));
         for(String old:java.util.List.of("hri-text-v2-draft","hri-text-v7","hri-text-v8","hri-text-v9"))assertThrows(org.springframework.web.server.ResponseStatusException.class,()->m.select(old));
     }
+    @Test void privateAccountsRemainOpenAndSeparateFromImplementationChoices(){
+        var manifest=new StudyMaterials().manifest();
+        assertEquals("text",manifest.intention().getFirst().kind());
+        assertTrue(manifest.intention().getFirst().optional());
+        assertEquals(java.util.List.of("PREFERENCE","UNDECIDED","NO_PREFERENCE","SKIP"),manifest.intention().getLast().choices());
+        assertEquals(java.util.List.of("pre.practice","pre.training","pre.student","pre.chatbot","pre.robot"),
+                manifest.pre().stream().map(StudyMaterials.Item::id).toList());
+        for(var scenario:manifest.scenarios()){
+            assertFalse(scenario.task().toLowerCase().matches(".*(thumb|palm|nod|bow|three turns).*"));
+            assertEquals("text",scenario.understanding().getFirst().kind());
+        }
+    }
     @Test void invalidLevelLanguagePackDuplicateItemAndPrematureReadinessFailClosed(){
         String json=new Gson().toJson(new StudyMaterials().manifest());
-        for(String invalid:java.util.List.of(json.replace("hri-cockpit-v1","hri-text-v7"),json.replace("care-game-cases-v1","unknown"),json.replace("\"en\"","\"de\""),json.replace("l1.confidence","l1.readiness"),json.replace("\"L1\"","\"guess\""),json.replace("\"ready\":true","\"ready\":false")))
+        for(String invalid:java.util.List.of(json.replace("hri-cockpit-v2","hri-text-v7"),json.replace("care-game-cases-v1","unknown"),json.replace("\"en\"","\"de\""),json.replace("l1.confidence","l1.readiness"),json.replace("\"L1\"","\"guess\""),json.replace("\"ready\":true","\"ready\":false")))
             assertThrows(IllegalArgumentException.class,()->StudyMaterials.parse(invalid));
     }
     @Test void studyPresentationReusesControlWithoutCorePersonaOrVoice() {

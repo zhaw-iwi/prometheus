@@ -11,7 +11,7 @@ const board=document.querySelector('valerian-behaviour-board');
 const interactive=new Set(['COORDINATION','REVISION','TRIAL']);
 const privateStages=new Set(['PRE','INTENTION','PRIVATE','ASSESSMENT','POST']);
 const state={token:null,page:null,activity:null,pending:null,busy:false,visionBusy:false,displayed:new Set(),rendered:new Set(),stream:null,epoch:0,generation:0,ending:false,outbox:null};
-const labels={READY:'Ready',NOT_READY:'Not ready',UNRESOLVED:'Unresolved',UNSURE:'Unsure',SKIP:'Prefer not to answer',NOT_APPLICABLE:'Not applicable',HEALTHCARE_PRACTITIONER:'Healthcare practitioner',HEALTHCARE_STUDENT:'Healthcare student',OTHER_STUDENT:'Student in another field',OTHER:'Another background'};
+const labels={READY:'Ready',NOT_READY:'Not ready',UNRESOLVED:'Unresolved',UNSURE:'Unsure',SKIP:'Prefer not to answer',NOT_APPLICABLE:'Not applicable',YES:'Yes',NO:'No',PREFERENCE:'I have a preference',UNDECIDED:'I am still deciding',NO_PREFERENCE:'I have no preference'};
 const storage={get(key){try{return sessionStorage.getItem(key);}catch{return null;}},set(key,value){try{value==null?sessionStorage.removeItem(key):sessionStorage.setItem(key,value);}catch{}}};
 const key=suffix=>`hri-v2:${state.page?.session.id}:${suffix}`;
 const parse=text=>{try{return JSON.parse(text);}catch{return null;}};
@@ -82,7 +82,14 @@ function pageView(page){
   observePrompt($('task-card'),'TASK_'+s.scenario);
   observePrompt($('arena-criteria'),'ARENA_CRITERIA_'+s.scenario);
   if(previous!==s.stage){$('task-details').open=['INTENTION','PRIVATE'].includes(s.stage);if(live&&!camera.running)$('camera-status').textContent='Camera off. Select Start camera to explore, or continue by typing.';}
-  if(previous!==s.stage&&!$('private-form').hidden)formView(page);
+  if(previous!==s.stage){
+    if($('private-form').hidden)$('fields').replaceChildren();
+    else formView(page);
+    if(['WITHDRAWN','REVOKED','REPLACED'].includes(s.stage)){
+      for(const stage of privateStages)storage.set(key('form.'+stage),null);
+      storage.set(key('prediction.'+state.predictionRevision),null);
+    }
+  }
   if(live){guide(page);void stream();}else{globalThis.ValerianEmbodiment.settle();stopStream();camera.stop('Camera off while completing private study steps.');}
   chat.hidden=!live&& !assessment;chat.querySelector('.input-row').hidden=!live;$('agent-controls').hidden=!live;
   if(s.stage==='COMPLETE'){$('completion-copy').textContent=page.debrief;void arena.open(s.id);}else arena.close();
@@ -253,7 +260,8 @@ $('step-form').addEventListener('submit',async event=>{event.preventDefault();co
   try{if(stage==='INFORMATION')await api('consent',{version:state.page.informationVersion});else await api('forms/'+state.page.formKind,Object.fromEntries(new FormData(event.target)));storage.set(key('form.'+stage),null);await refresh();notice();}catch(error){errorNotice(error);}finally{$('continue').disabled=false;}});
 $('prediction').addEventListener('input',()=>storage.set(key('prediction.'+state.activity?.revision),$('prediction').value));
 $('prediction-form').addEventListener('submit',async event=>{event.preventDefault();const prediction=event.submitter?.value||$('prediction').value.trim();if(!prediction){notice('Enter a prediction, choose Unsure, or skip.');return;}
-  try{await api('predictions',{revision:state.activity.revision,prediction});await refresh();notice('Private prediction saved. You may accept the proposal in chat.');}catch(error){errorNotice(error);}});
+  const revision=state.activity.revision;
+  try{await api('predictions',{revision,prediction});storage.set(key('prediction.'+revision),null);$('prediction').value='';await refresh();notice('Private prediction saved. You may accept the proposal in chat.');}catch(error){errorNotice(error);}});
 chat.addEventListener('valerian-send',()=>void sendText(chat.input.value).catch(errorNotice));chat.input.addEventListener('input',()=>storage.set(key('draft'),chat.input.value));
 $('agent-help').addEventListener('click',()=>void sendText('Help me').catch(errorNotice));$('stop-game').addEventListener('click',()=>void sendText('Stop playing').catch(errorNotice));
 $('check-pending').addEventListener('click',()=>void checkPending());$('retry-original').addEventListener('click',()=>{if(state.pending)void sendRequest(state.pending);});

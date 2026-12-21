@@ -129,8 +129,8 @@ public class StudySessions {
         var scenario=frozen.scenarios().stream().filter(item -> item.id().equals(attempt.scenario)).findFirst().orElseThrow();
         var fields=switch(attempt.stage) {
             case PRE -> frozen.pre();
-            case INTENTION -> List.of(new StudyMaterials.Item("intention","In your own words, what would you like the assistant to do?","text"));
-            case PRIVATE -> List.of(new StudyMaterials.Item("private",scenario.privatePrompt(),"text"));
+            case INTENTION -> frozen.intention();
+            case PRIVATE -> List.of(new StudyMaterials.Item("private",scenario.privatePrompt(),"text",true,null));
             case ASSESSMENT -> scenario.understanding();
             case POST -> frozen.post();
             default -> List.<StudyMaterials.Item>of();
@@ -280,7 +280,8 @@ public class StudySessions {
     private void validateForm(StudyAttempt attempt,String kind, Map<String,String> answers) {
         var frozen=protocol.materials(attempt);
         var items=switch(kind){case "pre"->frozen.pre();case "post"->frozen.post();case "readiness"->protocol.scenario(attempt).understanding();
-            default->List.of(new StudyMaterials.Item(kind,kind,"text"));};
+            case "intention"->frozen.intention();
+            default->List.of(new StudyMaterials.Item(kind,kind,"text",true,null));};
         if(answers==null || !answers.keySet().equals(new HashSet<>(items.stream().map(StudyMaterials.Item::id).toList())))
             throw failure(HttpStatus.BAD_REQUEST,"Use the current form fields");
         for(var item:items){String value=answers.get(item.id());

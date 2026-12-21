@@ -33,8 +33,8 @@ class CareGameCameraIntegrationTest {
     StudySessions.Invitation ready(String level) throws Exception {
         var i=sessions.invite(StudyAttempt.Mode.SYNTHETIC,level,null);
         postApi(i.token(),"consent",Map.of("version",StudySessions.SYNTHETIC_CONSENT));
-        postApi(i.token(),"forms/pre",Map.of("pre.background","OTHER","pre.experience","4"));
-        postApi(i.token(),"forms/intention",Map.of("intention","Private intention"));postApi(i.token(),"forms/private",Map.of("private","Private concern"));return i;
+        postApi(i.token(),"forms/pre",Map.of("pre.practice","NO","pre.training","YES","pre.student","YES","pre.robot","3","pre.chatbot","4"));
+        postApi(i.token(),"forms/intention",Map.of("intention","Private intention","intention.status","PREFERENCE"));postApi(i.token(),"forms/private",Map.of("private","Private concern"));return i;
     }
     JsonNode say(String token,String text) throws Exception {return postApi(token,"turns",new StudyTurns.Request(UUID.randomUUID(),sessions.get(token).turnVersion(),text));}
     void start(String token) throws Exception {

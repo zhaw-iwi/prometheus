@@ -8,7 +8,7 @@ import com.google.gson.Gson;
 /** The sole active protocol. Issuance stores a complete immutable copy for each attempt. */
 @Component
 public class StudyMaterials {
-    public static final String VERSION = "hri-cockpit-v1";
+    public static final String VERSION = "hri-cockpit-v2";
     public static final String CHALLENGE_PACK = "care-game-cases-v1";
     public static final String RUBRIC = "care-game-rubric-v1";
     public static final Set<String> LEVELS = Set.of("L1", "L2", "L3");
@@ -27,8 +27,8 @@ public class StudyMaterials {
         public Workflow { steps=List.copyOf(steps); }
     }
     public record Manifest(String version,String language,String challengePack,String rubricVersion,
-            Workflow workflow,List<Scenario> scenarios,List<Item> pre,List<Item> post,String debrief) {
-        public Manifest { scenarios=List.copyOf(scenarios);pre=List.copyOf(pre);post=List.copyOf(post); }
+            Workflow workflow,List<Scenario> scenarios,List<Item> pre,List<Item> intention,List<Item> post,String debrief) {
+        public Manifest { scenarios=List.copyOf(scenarios);pre=List.copyOf(pre);intention=List.copyOf(intention);post=List.copyOf(post); }
     }
     private final Manifest manifest;
     public StudyMaterials() {
@@ -58,6 +58,8 @@ public class StudyMaterials {
                 scenario.understanding().forEach(i->item(i,ids));scenario.rubric().forEach(r->require(nonempty(r)));
             }
             require(levels.equals(LEVELS) && !value.pre().isEmpty() && value.post().size()==8 && nonempty(value.debrief()));
+            require(value.intention().size()==2);
+            value.intention().forEach(i->item(i,ids));
             value.pre().forEach(i->item(i,ids));value.post().forEach(i->item(i,ids));return value;
         } catch(RuntimeException invalid){throw new IllegalArgumentException("Invalid study materials",invalid);}
     }

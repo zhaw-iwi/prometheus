@@ -32,7 +32,9 @@ public class StudyProcedure {
         var attempt=sessions.require(token,false); open(attempt);
         if(attempt.agentId==null) return new Activity("0",false,false,null,null,0,null,null);
         var storage=storage(attempt);
-        return new Activity(revision(storage),attempt.postLockId==null&&required(storage),saved(attempt,storage),text(ch.zhaw.prometheus.agentdefs.study.CareGame.publicState(storage)),
+        boolean reviewing=attempt.postLockId==null && Set.of(StudyAttempt.Stage.COORDINATION,
+                StudyAttempt.Stage.REVISION,StudyAttempt.Stage.TRIAL).contains(attempt.stage);
+        return new Activity(revision(storage),reviewing&&required(storage),saved(attempt,storage),text(ch.zhaw.prometheus.agentdefs.study.CareGame.publicState(storage)),
                 attempt.scenePayload,attempt.sceneVersion,text(ch.zhaw.prometheus.agentdefs.study.StudySigns.scope(storage)),
                 StudyWorkflow.read(storage,attempt.pendingRequest!=null));
     }

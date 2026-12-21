@@ -49,6 +49,8 @@ class StudyResearchIntegrationTest {
         var metadata=exported.path("records").get(0).path("data");assertEquals("TEXT",metadata.path("dialogueChannel").asText());
         assertEquals("L3",metadata.at("/assignedScenario/id").asText());assertEquals(64,metadata.path("materialsSha256").asText().length());
         assertTrue(exported.path("answers").toString().contains("PRIVATE_RESEARCH_MARKER"));
+        for(String id:List.of("intention.status","pre.robot","pre.chatbot","l3.priorities","l3.changes","l3.preference"))
+            assertTrue(exported.path("answers").toString().contains(id),id);
         assertFalse(evidence.participantEvents(token).toString().contains("PRIVATE_RESEARCH_MARKER"));assertFalse(turns.conversation(token).toString().contains("PRIVATE_RESEARCH_MARKER"));
         for(var call:mockingDetails(gateway).getInvocations())assertFalse(Arrays.toString(call.getArguments()).contains("PRIVATE_RESEARCH_MARKER"));
         var dataset=operations.dataset(StudyAttempt.Mode.SYNTHETIC);assertEquals("hri-dataset-v2",dataset.path("schema").asText());
