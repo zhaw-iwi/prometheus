@@ -55,6 +55,20 @@ Both are flagged independently. Sign, gesture, receipt loss, hidden output,
 timing, give-up, held sign, release and fresh rehearsal checks passed.
 Evidence covers recorded opportunities only. No physical sensing validation.
 
+## R5 · Matched transfer cases
+
+Base 2211517d. Synthetic comparisons only, initiated by the operator after
+the measured submission. Four independent rounds reuse the existing worker.
+Matching terms reuse evidence. Changed terms get a private run. Rehearsed
+operations flag possible overlap, pending human assessment.
+`run_acceptance.py --study --java-tests StudyMaterialsTest,ArenaResidentTest,StudyArenaIntegrationTest,StudyArenaRestartIntegrationTest,StudyArenaResultsIntegrationTest,ArenaScoringTest,StudyReplayTest`
+on disposable MySQL passed 49/49 in target/gptlive-acceptance-2895f32c1f.
+Initial 4bb2085fe1 exposed an ordering bug in the comparison projection.
+Constructing history before comparing fixed both unmatched results.
+Tests cover setting mismatch, all levels, both clue costs, limits 3/10,
+missing output, retry, restart, withdrawal, erasure, ties, opt-out, private
+run isolation and unchanged measured outcome. No extra human execution.
+
 ## M0 — source reconciliation and pilot contract
 
 Read the shared graph, study admission/receipts/recorder, typed game contract,

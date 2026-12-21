@@ -22,7 +22,7 @@ public class StudyArenaAccess {
         var attempt=sessions.require(token,false);requireLocked(attempt);
         var freeze=records.findByAttemptIdAndRecordKey(attempt.id,"primary-freeze").orElseThrow();
         var configuration=attempt.explorationFinishedAt==null?recorder.parse(freeze.payload).path("configuration"):recorder.parse(records.findByAttemptIdAndRecordKey(attempt.id,"exploratory-final").orElseThrow().payload);
-        boolean accepted=configuration.hasNonNull("accepted");var submitted=entries.findByAttemptIdOrderByOrdinal(attempt.id);
+        boolean accepted=configuration.hasNonNull("accepted");var submitted=entries.participantEntries(attempt.id);
         boolean canSubmit=accepted&&(submitted.isEmpty()||submitted.size()==1&&attempt.explorationFinishedAt!=null&&!configuration.path("acceptanceId").asText().equals(submitted.getFirst().acceptanceId.toString()));
         return new Eligibility(accepted,attempt.primaryFreezeId,attempt.postLockId,attempt.scenario,attempt.challengePack,attempt.rubricVersion,
             configuration.at("/accepted/revision").asLong(),configuration.path("newerDraft").asBoolean(),configuration.at("/accepted/agreement"),canSubmit,attempt.explorationStartedAt!=null,attempt.explorationFinishedAt!=null);

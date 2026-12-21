@@ -75,6 +75,9 @@ and regulation diagnostics remain future work.
 
 ### Current milestone state
 
+- Experiment V2 R5 supports matched first/final cases for synthetic attempts.
+  Use care-game-cases-v2 on a fresh schema. Human arena entry stays optional.
+
 - Experiment V2 R4 adds restricted care-fidelity-v1 checks for rehearsal
   and independent resident rounds. Resident points and primary rules stay unchanged.
 

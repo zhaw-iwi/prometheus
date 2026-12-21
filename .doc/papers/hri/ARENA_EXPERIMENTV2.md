@@ -33,6 +33,26 @@ movement receipt stays unknown. Observed non-rendering fails delivery.
 Compare matched cases as unchanged, improved, worsened or indeterminate.
 Show changed commitments separately from execution under unchanged terms.
 
+### Synthetic comparison procedure
+
+For a SYNTHETIC attempt only, first lock post and submit the measured entry.
+With the study admin header send POST to
+`/admin/study/arena/attempts/{attemptId}/compare`. A matching activity returns
+the measured entry. Otherwise the request creates one private comparison
+(ordinal zero, `ARENA_COMPARISON`) referencing the first recorded acceptance.
+Retries return the same entry. The normal controlled worker advances its
+four cases. This may incur provider calls if configured for paid inference.
+Run only within the approved budget. No comparison endpoint accepts a draft,
+settings override, case seed or participant-supplied agreement.
+
+Only the restricted export contains `assessment.research.transfer`. Check
+`status` for NO_ENTRY, NOT_RUN, UNMATCHED, REUSED or PAIRED. Check each
+encounter for direction or INDETERMINATE when unresolved. Consult changed
+terms and the separate fidelity rows before interpreting score differences.
+`rehearsedOperations` flags overlap in operation types. A human coder must
+assess whether a particular situation was equivalent. Technical reruns
+retain their original case seed. A comparison never consumes a re-entry.
+
 ### Reading the restricted fidelity report
 
 `assessment.research.fidelity` groups rehearsal by accepted revision and arena

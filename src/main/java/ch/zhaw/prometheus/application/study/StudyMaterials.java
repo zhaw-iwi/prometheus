@@ -9,7 +9,7 @@ import com.google.gson.Gson;
 @Component
 public class StudyMaterials {
     public static final String VERSION = "hri-cockpit-v2";
-    public static final String CHALLENGE_PACK = "care-game-cases-v1";
+    public static final String CHALLENGE_PACK = "care-game-cases-v2";
     public static final String RUBRIC = "care-game-rubric-v1";
     public static final Set<String> LEVELS = Set.of("L1", "L2", "L3");
     public record Item(String id,String prompt,String kind,boolean optional,String section,List<String> choices) {

@@ -1,7 +1,7 @@
 {
   "version": "hri-cockpit-v2",
   "language": "en",
-  "challengePack": "care-game-cases-v1",
+  "challengePack": "care-game-cases-v2",
   "rubricVersion": "care-game-rubric-v1",
   "workflow": {
     "title": "Prepare a game together",

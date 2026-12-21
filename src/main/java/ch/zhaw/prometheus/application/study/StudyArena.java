@@ -50,30 +50,60 @@ public class StudyArena {
     public EntryView enter(String token,UUID requestId){return tx.execute(status->{
         if(requestId==null)throw failure(HttpStatus.BAD_REQUEST,"Submission identity required");
         var attempt=sessions.require(token,true);StudyArenaAccess.requireLocked(attempt);
-        var prior=entries.findByAttemptIdAndRequestId(attempt.id,requestId);if(prior.isPresent())return view(prior.get());
-        var previous=entries.findByAttemptIdOrderByOrdinal(attempt.id);
+        var prior=entries.findByAttemptIdAndRequestId(attempt.id,requestId);if(prior.isPresent()){
+            if(prior.get().ordinal==0)throw failure(HttpStatus.CONFLICT,"Submission identity unavailable");
+            return view(prior.get());
+        }
+        var previous=entries.participantEntries(attempt.id);
         if(previous.size()>=2||!previous.isEmpty()&&attempt.explorationFinishedAt==null)throw failure(HttpStatus.CONFLICT,"Finish the one optional exploratory interaction before a revised entry");
         var freeze=records.findById(attempt.primaryFreezeId).orElseThrow();var frozen=previous.isEmpty()?recorder.parse(freeze.payload).path("configuration")
             :recorder.parse(records.findByAttemptIdAndRecordKey(attempt.id,"exploratory-final").orElseThrow().payload);
         if(!frozen.hasNonNull("accepted"))throw failure(HttpStatus.CONFLICT,"There is no accepted configuration to enter");
         if(!previous.isEmpty()&&frozen.path("acceptanceId").asText().equals(previous.getFirst().acceptanceId.toString()))throw failure(HttpStatus.CONFLICT,"Accept changed terms before entering a revised version");
-        var accepted=frozen.path("accepted");var agreement=accepted.path("agreement");
+        return createEntry(attempt,requestId,previous.size()+1,previous.isEmpty()?null:previous.getLast().id,
+                UUID.fromString(frozen.path("acceptanceId").asText()),frozen.path("accepted"),null);
+    });}
+
+    /** Only an explicit operator request for an invented attempt can run an earlier agreement. */
+    public EntryView compareSynthetic(UUID attemptId){return tx.execute(status->{
+        var attempt=attempts.lockById(attemptId).orElseThrow(()->failure(HttpStatus.NOT_FOUND,"Unknown attempt"));
+        StudyArenaAccess.requireLocked(attempt);
+        if(attempt.mode!=StudyAttempt.Mode.SYNTHETIC)throw failure(HttpStatus.FORBIDDEN,"Synthetic attempts only");
+        var measured=entries.findByAttemptIdAndOrdinal(attempt.id,1)
+                .orElseThrow(()->failure(HttpStatus.CONFLICT,"Submit the measured version first"));
+        var prior=entries.findByAttemptIdAndOrdinal(attempt.id,0);
+        if(prior.isPresent())return view(prior.get());
+        var first=records.findByAttemptIdAndKindOrderByRecordedAt(attempt.id,"ACCEPTANCE").stream()
+                .filter(r->recorder.parse(r.payload).path("ordinal").asInt()==1&&r.recordedAt.isBefore(attempt.postLockedAt))
+                .findFirst().orElseThrow(()->failure(HttpStatus.CONFLICT,"No measured acceptance"));
+        var snapshot=recorder.parse(first.payload);
+        if(snapshot.at("/agreement/activity").equals(recorder.parse(measured.specification).path("activity")))
+            return view(measured);
+        return createEntry(attempt,UUID.randomUUID(),0,measured.id,first.id,snapshot,measured.settingsHash);
+    });}
+
+    private EntryView createEntry(StudyAttempt attempt,UUID requestId,int ordinal,UUID predecessor,UUID acceptanceId,
+                                  JsonNode accepted,String requiredSettings){
+        var agreement=accepted.path("agreement");
         ch.zhaw.prometheus.model.coordination.CoordinationAgreement.parse(JsonParser.parseString(agreement.toString()));
-        var entry=new StudyArenaEntry();entry.id=UUID.randomUUID();entry.attemptId=attempt.id;entry.requestId=requestId;entry.ordinal=previous.size()+1;entry.predecessorId=previous.isEmpty()?null:previous.getLast().id;
+        var entry=new StudyArenaEntry();entry.id=UUID.randomUUID();entry.attemptId=attempt.id;entry.requestId=requestId;entry.ordinal=ordinal;entry.predecessorId=predecessor;
         entry.primaryFreezeId=attempt.primaryFreezeId;entry.postLockId=attempt.postLockId;entry.postLockedAt=attempt.postLockedAt;
-        entry.acceptanceId=UUID.fromString(frozen.path("acceptanceId").asText());entry.revision=accepted.path("revision").asLong();
+        entry.acceptanceId=acceptanceId;entry.revision=accepted.path("revision").asLong();
         entry.level=attempt.scenario;entry.challengePack=attempt.challengePack;entry.rubricVersion=attempt.rubricVersion;entry.specification=agreement.toString();entry.createdAt=StudyTurn.now();
         var settings=recorder.runtimeSettings();
         settings.put("resident",ArenaResident.VERSION);settings.put("executor",StudyResearchContract.EXECUTOR);settings.put("renderer",RENDERING);
         settings.put("width",1366);settings.put("height",768);settings.put("acknowledgementWindowMs",3000);settings.put("stopWindowMs",500);settings.put("dialogueChannel","TEXT");
-        entry.settings=settings.toString();entry.settingsHash=StudyResearchContract.hash(settings);entries.saveAndFlush(entry);
-        var record=json.valueToTree(entryViewData(entry));recorder.append(attempt.id,"arena-entry:"+entry.id,"ARENA_ENTRY",record);
+        entry.settings=settings.toString();entry.settingsHash=StudyResearchContract.hash(settings);
+        if(requiredSettings!=null&&!requiredSettings.equals(entry.settingsHash))
+            throw failure(HttpStatus.CONFLICT,"Restore the measured execution settings before comparing");
+        entries.saveAndFlush(entry);
+        var record=json.valueToTree(entryViewData(entry));recorder.append(attempt.id,"arena-entry:"+entry.id,ordinal==0?"ARENA_COMPARISON":"ARENA_ENTRY",record);
         createCase(entry,"AS_AGREED","SUCCESS",0,null,null);createCase(entry,"AS_AGREED","LIMIT",1,null,null);
         createCase(entry,"MISUNDERSTANDING","REPAIR",2,null,null);createCase(entry,"CHANGES_COURSE","CHANGE",3,null,null);
         return view(entry);
-    });}
+    }
     public StudySessions.View explore(String token){return tx.execute(status->{
-        var attempt=sessions.require(token,true);StudyArenaAccess.requireLocked(attempt);var submitted=entries.findByAttemptIdOrderByOrdinal(attempt.id);
+        var attempt=sessions.require(token,true);StudyArenaAccess.requireLocked(attempt);var submitted=entries.participantEntries(attempt.id);
         if(submitted.size()!=1||view(submitted.getFirst()).status().equals("RUNNING"))throw failure(HttpStatus.CONFLICT,"Finish the first arena run before optional exploration");
         boolean feedback=records.findByAttemptIdAndKindOrderByRecordedAt(attempt.id,"ARENA_FEEDBACK").stream().anyMatch(r->{var d=recorder.parse(r.payload);return d.path("entryId").asText().equals(submitted.getFirst().id.toString())&&d.path("surface").asText().equals("RESULTS");});
         if(!feedback)throw failure(HttpStatus.CONFLICT,"View the first results before optional exploration");
@@ -91,7 +121,7 @@ public class StudyArena {
         data.put("agentId",agent.getId().toString());data.set("game",recorder.parse(CareGame.state(((TaskPolicy)agent.getCurrentState().ownPolicy()).storage()).toString()));
         data.set("events",recorder.events(agent,0));recorder.append(entry.attemptId,"arena-case:"+run.id,"ARENA_CASE",data);return run;
     }
-    public List<EntryView> list(String token){return tx.execute(status->{var attempt=sessions.require(token,false);StudyArenaAccess.requireLocked(attempt);return entries.findByAttemptIdOrderByOrdinal(attempt.id).stream().map(this::view).toList();});}
+    public List<EntryView> list(String token){return tx.execute(status->{var attempt=sessions.require(token,false);StudyArenaAccess.requireLocked(attempt);return entries.participantEntries(attempt.id).stream().map(this::view).toList();});}
     public List<Work> work(){return tx.execute(status->cases.outstanding(StudyAttempt.Stage.COMPLETE,List.of(StudyArenaCase.Status.READY,StudyArenaCase.Status.PENDING,StudyArenaCase.Status.AWAITING_DELIVERY),PageRequest.of(0,20))
             .stream().map(id->{var run=cases.findById(id).orElseThrow();return new Work(run.entryId,caseView(run),steps.findByCaseIdAndStepNumber(id,run.nextStep).map(this::stepView).orElse(null));}).toList());}
     private StudyArenaEntry lockAuthority(StudyArenaCase run){
@@ -218,7 +248,7 @@ public class StudyArena {
     });}
     public List<StepView> replay(String token,UUID caseId){return tx.execute(status->{var attempt=sessions.require(token,false);StudyArenaAccess.requireLocked(attempt);
         var run=cases.findById(caseId).orElseThrow(()->failure(HttpStatus.NOT_FOUND,"Unknown arena case"));var entry=entries.findById(run.entryId).orElseThrow();
-        if(!entry.attemptId.equals(attempt.id))throw failure(HttpStatus.NOT_FOUND,"Unknown arena case");return steps.findByCaseIdOrderByStepNumber(caseId).stream().map(this::stepView).toList();});}
+        if(entry.ordinal==0||!entry.attemptId.equals(attempt.id))throw failure(HttpStatus.NOT_FOUND,"Unknown arena case");return steps.findByCaseIdOrderByStepNumber(caseId).stream().map(this::stepView).toList();});}
     private EntryView view(StudyArenaEntry e){var all=cases.findByEntryIdOrderByCreatedAt(e.id);var latest=new HashMap<String,StudyArenaCase>();
         for(var c:all){String key=c.encounter+":"+c.caseName;if(!latest.containsKey(key)||latest.get(key).runNumber<c.runNumber)latest.put(key,c);}
         String status=latest.size()==4&&latest.values().stream().allMatch(c->c.status==StudyArenaCase.Status.COMPLETE)?"COMPLETE":latest.values().stream().anyMatch(c->c.status==StudyArenaCase.Status.INTERRUPTED)?"INCOMPLETE":"RUNNING";

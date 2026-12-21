@@ -46,7 +46,10 @@ class StudyArenaResultsIntegrationTest {
         return new Prepared(i,entry);
     }
     @Test void tiesOptOutLevelAndModelSettingsStaySeparatedAndErasureRemovesRanking() throws Exception {
-        var a=captured("L3",false);var b=captured("L3",false);var otherLevel=captured("L2",false);
+        var a=captured("L3",false);
+        assertEquals(a.entry.id(),arena.compareSynthetic(a.invitation.session().id()).id());
+        assertEquals(1,results.results(a.invitation.token()).size());
+        var b=captured("L3",false);var otherLevel=captured("L2",false);
         var original=new EnumMap<InferencePurpose,OpenAIProperties.InferenceRoute>(InferencePurpose.class);original.putAll(properties.getRoutes());Prepared otherModel;
         try{var changed=new EnumMap<InferencePurpose,OpenAIProperties.InferenceRoute>(original);var route=new OpenAIProperties.InferenceRoute();route.setModel("fixture-other-model");changed.put(InferencePurpose.EXTRACTION,route);properties.setRoutes(changed);otherModel=captured("L3",false);}finally{properties.setRoutes(original);}
         for(var p:List.of(a,b,otherLevel,otherModel))results.ranking(p.invitation.token(),p.entry.id(),new StudyArenaResults.Ranking(UUID.randomUUID(),true));

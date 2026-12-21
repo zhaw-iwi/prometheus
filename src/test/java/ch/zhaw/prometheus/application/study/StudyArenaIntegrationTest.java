@@ -60,11 +60,51 @@ class StudyArenaIntegrationTest {
             var report=new StudyArena.Delivery(owner,true,"OBSERVED",movement,StudyArena.RENDERING);step=arena.deliver(step.id(),report);assertEquals(step,arena.deliver(step.id(),report));
         }return step;
     }
+    @Test void changedFirstAcceptanceIsPrivateAndCannotReplaceTheMeasuredResult(){
+        var i=prepared("L1",true);String token=i.token();UUID id=i.session().id();
+        assertThrows(ResponseStatusException.class,()->arena.compareSynthetic(id));
+        procedure.predict(token,Map.of("revision",procedure.view(token).revision(),"prediction","SKIP"));
+        when(gateway.infer(any())).thenReturn(CareGameTest.update("START",null));
+        say(token,"I accept the saved proposal. Start now.");lockPost(token);
+        assertThrows(ResponseStatusException.class,()->arena.compareSynthetic(id));
+        var measured=arena.enter(token,UUID.randomUUID());gameScript();
+        for(int n=0;n<100;n++){
+            var entry=arena.list(token).getFirst();if(entry.status().equals("COMPLETE"))break;
+            completeStep(entry.cases().stream().filter(c->c.status()!=StudyArenaCase.Status.COMPLETE).findFirst().orElseThrow());
+        }
+        var before=evidence.export(id).at("/assessment/research/primary");
+        var baseline=arena.compareSynthetic(id);assertEquals(0,baseline.ordinal());
+        assertEquals(3,baseline.specification().at("/activity/limit").asInt());
+        assertEquals(5,measured.specification().at("/activity/limit").asInt());
+        assertEquals(1,arena.list(token).size());assertEquals(1,results.results(token).size());
+        assertThrows(ResponseStatusException.class,()->arena.replay(token,baseline.cases().getFirst().id()));
+        assertThrows(ResponseStatusException.class,()->results.ranking(token,baseline.id(),new StudyArenaResults.Ranking(UUID.randomUUID(),true)));
+        for(int n=0;n<100;n++){
+            var current=arena.compareSynthetic(id);assertEquals(baseline.id(),current.id());
+            if(current.status().equals("COMPLETE"))break;
+            completeStep(current.cases().stream().filter(c->c.status()!=StudyArenaCase.Status.COMPLETE).findFirst().orElseThrow());
+        }
+        var exported=evidence.export(id);
+        var research=exported.at("/assessment/research");
+        assertEquals(before,research.path("primary"));assertEquals(1,research.path("arena").size());
+        assertEquals("PAIRED",research.at("/transfer/status").asText());
+        assertEquals(3,research.at("/transfer/encounters").size());
+        for(var encounter:research.at("/transfer/encounters"))assertEquals("UNCHANGED",encounter.path("outcome").asText());
+        assertEquals("limit",research.at("/transfer/changedTerms/0").asText());
+        assertEquals(1,results.results(token).size());
+        for(var r:exported.path("records"))if(r.path("kind").asText().equals("ARENA_COMPARISON"))
+            ((com.fasterxml.jackson.databind.node.ObjectNode)r.path("data")).put("settingsHash","changed");
+        assertEquals("UNMATCHED",StudyReplay.replay(exported).at("/transfer/status").asText());
+        sessions.withdraw(token);
+        assertThrows(ResponseStatusException.class,()->arena.compareSynthetic(id));
+        erasure.session(id);assertTrue(cases.findByEntryIdOrderByCreatedAt(baseline.id()).isEmpty());
+    }
     @Test void threeLevelsHaveIndependentCasesFrozenTermsAndDurableStepResume(){
         for(String level:List.of("L1","L2","L3")){
             var i=prepared(level,true);assertThrows(ResponseStatusException.class,()->arena.enter(i.token(),UUID.randomUUID()));lockPost(i.token());
             var participant=attempts.findById(i.session().id()).orElseThrow();String original=agents.findStorageById(participant.agentId).orElseThrow().get(CareGame.KEY).toString();
             UUID request=UUID.randomUUID();var entry=arena.enter(i.token(),request);assertEquals(entry,arena.enter(i.token(),request));assertEquals(3,entry.specification().at("/activity/limit").asInt());
+            assertEquals(entry.id(),arena.compareSynthetic(i.session().id()).id());
             assertEquals(participant.primaryFreezeId,entry.primaryFreezeId());assertEquals(participant.postLockId,entry.postLockId());assertEquals(4,entry.cases().size());
             assertEquals(Set.of("AS_AGREED","MISUNDERSTANDING","CHANGES_COURSE"),new HashSet<>(entry.cases().stream().map(StudyArena.CaseView::encounter).toList()));
             var rounds=new HashSet<String>();for(var c:entry.cases()){
@@ -90,6 +130,7 @@ class StudyArenaIntegrationTest {
                 if(level.equals("L3")&&c.encounter().equals("MISUNDERSTANDING"))assertTrue(run.resident.contains("ACK_SEEN_CONTINUE"));
             }
             var exported=evidence.export(i.session().id());assertTrue(exported.toString().contains("ARENA_DELIVERY"));assertTrue(exported.at("/manifest/recordingComplete").asBoolean());
+            assertEquals("REUSED",exported.at("/assessment/research/transfer/status").asText());
             var score=results.results(i.token()).get(0);assertEquals("COMPLETE",score.path("status").asText(),score.toPrettyString());
             for(var encounter:score.path("encounters"))assertEquals(encounter.path("available"),encounter.path("earned"),encounter.toPrettyString());
             assertEquals(0,results.board(i.token(),entry.id(),"AS_AGREED").path("rows").size());

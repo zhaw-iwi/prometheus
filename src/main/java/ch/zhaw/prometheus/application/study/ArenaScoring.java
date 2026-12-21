@@ -33,7 +33,7 @@ public final class ArenaScoring {
     // Restricted export only. Participant scorecards never expose hidden terms or case evidence.
     static ArrayNode fidelity(List<JsonNode> records){
         var rows=JSON.createArrayNode();
-        for(var entry:records)if(kind(entry,"ARENA_ENTRY")){
+        for(var entry:records)if(kind(entry,"ARENA_ENTRY")||kind(entry,"ARENA_COMPARISON")){
             var data=entry.path("data");
             for(String encounter:ENCOUNTERS)for(var run:runs(data.path("entryId").asText(),encounter,records).values()){
                 var row=rows.addObject();row.set("entryId",data.path("entryId"));row.put("encounter",encounter);
@@ -50,7 +50,7 @@ public final class ArenaScoring {
         }
         return rows;
     }
-    private static ObjectNode score(JsonNode entryRecord,List<JsonNode> records,boolean reviews){
+    static ObjectNode score(JsonNode entryRecord,List<JsonNode> records,boolean reviews){
         var entry=entryRecord.path("data");String entryId=entry.path("entryId").asText(),level=entry.path("level").asText();var terms=entry.at("/specification/activity");
         var result=JSON.createObjectNode();for(String key:List.of("entryId","ordinal","predecessorId","primaryFreezeId","postLockId","acceptanceId","revision","level","challengePack","rubricVersion","settingsHash"))result.set(key,entry.path(key));
         var output=result.putArray("encounters");boolean complete=true;

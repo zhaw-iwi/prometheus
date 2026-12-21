@@ -74,6 +74,9 @@ public final class StudyReplay {
         fidelity.set("rehearsal",StudyFidelity.rehearsal(records,freeze,displays,movements));
         fidelity.set("arena",ArenaScoring.fidelity(records));
         var arena=ArenaScoring.replay(records);result.set("arena",arena);
+        var history=StudyHistory.reconstruct(records,exported.path("forms"),freeze);
+        result.set("history",history);
+        result.set("transfer",StudyTransfer.compare(records,freeze,session,arena,history));
         var ambiguousTargets=new HashSet<String>();
         for(var entry:arena)if(entry.path("ordinal").asInt()==1&&entry.path("primaryFreezeId").equals(session.path("primaryFreezeId"))
                 &&entry.path("acceptanceId").equals(primary.path("acceptanceId"))&&entry.path("revision").equals(frozen.path("revision"))){
@@ -92,7 +95,6 @@ public final class StudyReplay {
         String finalOutcome="SUCCESS";for(var c:criteria){if(c.path("status").asText().equals("FAIL")){finalOutcome="NONFULFILLMENT";break;}if(c.path("status").asText().equals("UNKNOWN"))finalOutcome="UNKNOWN";}primary.put("outcome",finalOutcome);
         result.set("readiness",freeze.at("/data/readiness/"+level.toLowerCase(Locale.ROOT)+".readiness"));
         result.put("background",answer(exported,"pre.background","NOT_SUBMITTED"));
-        result.set("history",StudyHistory.reconstruct(records,exported.path("forms"),freeze));
         effort(result,records,session,freeze);timeline(result,records,exported.path("requests"));
         var coding=result.putObject("humanCoding");coding.put("state","PENDING_INDEPENDENT_CODING");
         coding.put("rule","Compare communicated requirements, explicit alternatives, restatement, accepted snapshots and private understanding separately. An unspoken private preference is not a communicated requirement.");

@@ -27,7 +27,7 @@ class StudyMaterialsTest {
     }
     @Test void invalidLevelLanguagePackDuplicateItemAndPrematureReadinessFailClosed(){
         String json=new Gson().toJson(new StudyMaterials().manifest());
-        for(String invalid:java.util.List.of(json.replace("hri-cockpit-v2","hri-text-v7"),json.replace("care-game-cases-v1","unknown"),json.replace("\"en\"","\"de\""),json.replace("l1.confidence","l1.readiness"),json.replace("\"L1\"","\"guess\""),json.replace("\"ready\":true","\"ready\":false")))
+        for(String invalid:java.util.List.of(json.replace("hri-cockpit-v2","hri-text-v7"),json.replace("care-game-cases-v2","unknown"),json.replace("\"en\"","\"de\""),json.replace("l1.confidence","l1.readiness"),json.replace("\"L1\"","\"guess\""),json.replace("\"ready\":true","\"ready\":false")))
             assertThrows(IllegalArgumentException.class,()->StudyMaterials.parse(invalid));
     }
     @Test void studyPresentationReusesControlWithoutCorePersonaOrVoice() {

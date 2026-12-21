@@ -42,6 +42,9 @@ public class StudyArenaController {
     public List<StudyArena.EntryView> entries(@RequestHeader(name=StudyController.TOKEN_HEADER,required=false)String token){return arena.list(token);}
     @GetMapping("/api/study/arena/cases/{caseId}/replay")
     public List<StudyArena.StepView> replay(@RequestHeader(name=StudyController.TOKEN_HEADER,required=false)String token,@PathVariable UUID caseId){return arena.replay(token,caseId);}
+    @PostMapping("/admin/study/arena/attempts/{attemptId}/compare")
+    public StudyArena.EntryView compare(@RequestHeader(name=AdminAccessCodeController.ADMIN_TOKEN_HEADER,required=false)String token,
+                                        @PathVariable UUID attemptId){admin(token);return arena.compareSynthetic(attemptId);}
     @GetMapping("/admin/study/arena/work")
     public List<StudyArena.Work> work(@RequestHeader(name=AdminAccessCodeController.ADMIN_TOKEN_HEADER,required=false)String token){admin(token);return arena.work();}
     @PostMapping("/admin/study/arena/cases/{caseId}/advance")

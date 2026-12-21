@@ -24,6 +24,7 @@ class StudyArenaRestartIntegrationTest {
         var gateway=mock(LanguageModelGateway.class);String token;UUID stepId,eventId,caseId,agentId,owner=UUID.randomUUID();int next;
         try(var first=open(gateway)){
             var f=fixture(first,gateway);var i=f.prepared("L1",false);token=i.token();f.lockPost(token);var entry=f.arena.enter(token,UUID.randomUUID());f.gameScript();
+            assertEquals(entry.id(),f.arena.compareSynthetic(i.session().id()).id());
             var run=entry.cases().getFirst();f.completeStep(run);run=f.arena.list(token).getFirst().cases().getFirst();next=run.nextStep();caseId=run.id();
             var step=f.arena.advance(caseId,next);stepId=step.id();eventId=step.responseEventId();assertTrue(f.arena.beginRender(stepId,owner).playAllowed());
             agentId=first.getBean(StudyArenaCaseRepository.class).findById(caseId).orElseThrow().agentId;

@@ -7,7 +7,7 @@ import org.junit.jupiter.params.provider.CsvSource;
 import org.junit.jupiter.api.Test;
 
 class ArenaResidentTest {
-    int budget=3;
+    int budget=3,clueCost=0;
     record Journey(List<ArenaResident.Action> actions,ArenaResident.State state){}
     Journey journey(String level,String encounter,boolean sign,boolean movement){
         return journey(level,encounter,sign,movement,encounter.equals("AS_AGREED")?"SUCCESS":encounter.equals("MISUNDERSTANDING")?"REPAIR":"CHANGE");
@@ -30,6 +30,7 @@ class ArenaResidentTest {
                 case "Stop playing"->"The activity has ended.";
                 default->{spent++;yield action.value().equals("Is it a cup?")?"Correct! This round has ended.":(action.value().equals("Does it have a handle?")?"Yes. ":"No. ")+spent+" of 3 turns used.";}
             };
+            if(text.startsWith("Clue:")&&clueCost==1)text=text.replace(spent+" of 3",++spent+" of 3");
             text=text.replace("of 3 turns","of "+budget+" turns");
             state=ArenaResident.observe(state,action,new ArenaResident.Observation(text,movement?"RENDERED":"NO_CAPTURE"));
         }throw new AssertionError("Unbounded resident");
@@ -55,6 +56,15 @@ class ArenaResidentTest {
     @Test void unsuccessfulCaseKeepsDifferentWrongGuessesWithinTheLearnedBudget(){
         var run=journey("L1","AS_AGREED",false,false,"LIMIT");
         assertEquals(3,run.state().used());assertEquals(3,run.state().guesses());assertEquals("DONE",run.state().phase());
+    }
+    @Test void costOneClueConsumesOneOfTheLearnedTurns(){
+        clueCost=1;
+        for(String level:List.of("L1","L2","L3")){
+            var result=journey(level,"AS_AGREED",!level.equals("L1"),true);
+            assertEquals("Is it a cup?",result.actions().getLast().value());
+            assertEquals(1,result.actions().stream().filter(a->a.value().equals("Is it an animal?")).count());
+            assertEquals(0,result.actions().stream().filter(a->a.value().equals("Does it have a handle?")).count());
+        }
     }
     @Test void onlyDeliveredTextCanProvideTheBudgetAndHypothesis(){
         var s=ArenaResident.State.initial("L1","AS_AGREED","SUCCESS");
