@@ -70,6 +70,9 @@ public final class StudyReplay {
         String outcome="SUCCESS";for(var c:criteria){if(c.path("status").asText().equals("FAIL")){outcome="NONFULFILLMENT";break;}if(c.path("status").asText().equals("UNKNOWN"))outcome="UNKNOWN";}
         primary.put("outcome",outcome);primary.put("basis","FROZEN_CONFIGURATION_AND_REHEARSAL");
         result.set("preArenaPrimary",primary.deepCopy());
+        var fidelity=result.putObject("fidelity");fidelity.put("version",StudyFidelity.VERSION);
+        fidelity.set("rehearsal",StudyFidelity.rehearsal(records,freeze,displays,movements));
+        fidelity.set("arena",ArenaScoring.fidelity(records));
         var arena=ArenaScoring.replay(records);result.set("arena",arena);
         var ambiguousTargets=new HashSet<String>();
         for(var entry:arena)if(entry.path("ordinal").asInt()==1&&entry.path("primaryFreezeId").equals(session.path("primaryFreezeId"))

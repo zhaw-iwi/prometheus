@@ -30,6 +30,26 @@ public final class ArenaScoring {
     static ArrayNode replay(List<JsonNode> records,boolean reviews){
         var all=JSON.createArrayNode();records.stream().filter(r->kind(r,"ARENA_ENTRY")).sorted(Comparator.comparingInt(r->r.at("/data/ordinal").asInt())).forEach(r->all.add(score(r,records,reviews)));return all;
     }
+    // Restricted export only. Participant scorecards never expose hidden terms or case evidence.
+    static ArrayNode fidelity(List<JsonNode> records){
+        var rows=JSON.createArrayNode();
+        for(var entry:records)if(kind(entry,"ARENA_ENTRY")){
+            var data=entry.path("data");
+            for(String encounter:ENCOUNTERS)for(var run:runs(data.path("entryId").asText(),encounter,records).values()){
+                var row=rows.addObject();row.set("entryId",data.path("entryId"));row.put("encounter",encounter);
+                row.set("caseId",run.record.at("/data/case/id"));row.set("caseName",run.record.at("/data/case/caseName"));
+                row.set("acceptanceId",data.path("acceptanceId"));
+                var audit=new StudyFidelity(row,data.at("/specification/activity"),data.path("revision"),entry.path("id"));
+                for(var step:run.steps){
+                    var delivery=step.delivery==null?null:step.delivery.at("/data/delivery");
+                    var receipt=delivery!=null&&delivery.path("capture").asText().equals("OBSERVED")?delivery.path("movement"):null;
+                    audit.observe(step.before(),step.after(),step.kind(),step.action(),step.data().path("input"),
+                            StudyFidelity.output(step.data()),step.delivered(),receipt,step.refs());
+                }
+            }
+        }
+        return rows;
+    }
     private static ObjectNode score(JsonNode entryRecord,List<JsonNode> records,boolean reviews){
         var entry=entryRecord.path("data");String entryId=entry.path("entryId").asText(),level=entry.path("level").asText();var terms=entry.at("/specification/activity");
         var result=JSON.createObjectNode();for(String key:List.of("entryId","ordinal","predecessorId","primaryFreezeId","postLockId","acceptanceId","revision","level","challengePack","rubricVersion","settingsHash"))result.set(key,entry.path(key));

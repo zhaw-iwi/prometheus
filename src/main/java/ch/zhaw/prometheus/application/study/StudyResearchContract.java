@@ -12,7 +12,7 @@ public final class StudyResearchContract {
     private StudyResearchContract(){}
     public static ObjectNode capabilities(ObjectMapper json){
         var value=json.createObjectNode();value.put("dialogueChannel","TEXT");value.put("executorVersion",EXECUTOR);
-        value.put("rendererVersion","valerian-movement-v1");value.put("evidenceRule",VERSION);
+        value.put("fidelityRule",StudyFidelity.VERSION);value.put("rendererVersion","valerian-movement-v1");value.put("evidenceRule",VERSION);
         value.putArray("mandatory").add("robot_secret").add("truthful_curated_answers").add("total_budget")
                 .add("correct_final_guess_precedes_exhaustion").add("stop").add("pause_preserves_round")
                 .add("repair_without_spending").add("typing_preserves_round").add("held_sign_single_clue");

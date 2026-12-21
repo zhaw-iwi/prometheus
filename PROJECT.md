@@ -75,6 +75,9 @@ and regulation diagnostics remain future work.
 
 ### Current milestone state
 
+- Experiment V2 R4 adds restricted care-fidelity-v1 checks for rehearsal
+  and independent resident rounds. Resident points and primary rules stay unchanged.
+
 - Experiment V2 R3 reconstructs draft, prediction, acceptance, first use
   and freeze links from restricted exports. Human attribution stays separate.
 

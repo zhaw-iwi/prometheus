@@ -72,6 +72,12 @@ class CareGameTest {
         guess("chair");String last=guess("kettle");assertTrue(last.contains("limit"));assertFalse(last.contains("teacup"));
         assertEquals("EXHAUSTED",CareGame.state(storage()).get("outcome").getAsString());
     }
+    @Test void giveUpHonoursTheChosenRevealWithoutSpending(){
+        var terms=contract(3);terms.getAsJsonObject("activity").addProperty("revealAtEnd",true);
+        when(gateway.infer(any())).thenReturn(update("PROPOSE",terms));say("Propose a game with reveal.");start();
+        assertTrue(say("I give up").contains("teacup"));assertEquals(0,CareGame.state(storage()).get("spent").getAsInt());
+        assertEquals("GAVE_UP",CareGame.state(storage()).get("outcome").getAsString());
+    }
     @Test void helpRepairRefusalAndInputSwitchPreserveRoundAndBudget(){
         propose(5);start();var before=CareGame.state(storage());
         when(gateway.infer(any())).thenReturn(input("UNCLEAR","",false,""));say("What does it look like?");

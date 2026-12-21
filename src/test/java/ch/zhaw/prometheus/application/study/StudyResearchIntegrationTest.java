@@ -45,6 +45,8 @@ class StudyResearchIntegrationTest {
         evidence.client(token,new StudyEvidence.ClientEvent(UUID.randomUUID(),"PROMPT_EXPOSURE",now.toString(),"TASK_L3"));
         var exported=evidence.export(i.session().id());var research=exported.at("/assessment/research");
         assertEquals("SUCCESS",research.at("/primary/outcome").asText());assertEquals("READY",research.path("readiness").asText());
+        for(String term:List.of("clues","clueSign","clueCost","acknowledgement"))
+            assertEquals("FULFILLED",research.at("/fidelity/rehearsal/0/checks/"+term+"/status").asText(),term);
         assertEquals(research,StudyReplay.replay(exported));assertTrue(exported.at("/manifest/recordingComplete").asBoolean());
         var metadata=exported.path("records").get(0).path("data");assertEquals("TEXT",metadata.path("dialogueChannel").asText());
         assertEquals("L3",metadata.at("/assignedScenario/id").asText());assertEquals(64,metadata.path("materialsSha256").asText().length());

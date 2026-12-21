@@ -37,7 +37,7 @@ class CareGameSignTest {
         assertEquals(1,CareGame.state(f.storage()).get("cluesUsed").getAsInt());assertEquals("release_required",StudySigns.rejection(f.storage(),p,Instant.now()));
         send(p);assertEquals(1,CareGame.state(f.storage()).get("cluesUsed").getAsInt());
         release();var replay=cue("THUMBS_UP");replay.add("observationId",p.get("observationId"));assertEquals("duplicate_sign",StudySigns.rejection(f.storage(),replay,Instant.now()));
-        send(cue("THUMBS_UP"));assertEquals(2,CareGame.state(f.storage()).get("cluesUsed").getAsInt());assertEquals(0,CareGame.state(f.storage()).get("spent").getAsInt());
+        assertEquals("ACKNOWLEDGE",send(cue("THUMBS_UP")).getNonVerbal().getAsJsonObject().get("gesture").getAsString());assertEquals(2,CareGame.state(f.storage()).get("cluesUsed").getAsInt());assertEquals(0,CareGame.state(f.storage()).get("spent").getAsInt());
     }
     @Test void wrongSignConsumesEdgeButNotBudgetAndCanRecoverAfterRelease(){
         start();release();var reply=send(cue("OPEN_PALM"));assertTrue(reply.getSpeech().contains("not our agreed"));assertNull(reply.getNonVerbal());

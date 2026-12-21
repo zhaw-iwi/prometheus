@@ -20,6 +20,40 @@ class ArenaScoringTest {
         assertEquals("PASS",criterion(records,"CHANGES_COURSE","stop_respected").path("status").asText());
         Collections.shuffle(records,new Random(17));assertEquals(a,ArenaScoring.replay(records),"Step order must not depend on timestamp ties or record enumeration");
     }
+    JsonNode check(List<JsonNode> records,String round,String term){
+        for(var row:ArenaScoring.fidelity(records))if(row.path("caseName").asText().equals(round))
+            return row.path("checks").path(term);
+        throw new AssertionError(round);
+    }
+    @Test void fullResidentCreditCannotMaskWrongCostOrForbiddenReveal() throws Exception {
+        var records=fixture();var original=ArenaScoring.replay(records);
+        assertEquals(ArenaScoring.fidelity(records),ArenaScoring.fidelity(records));
+        for(var row:ArenaScoring.fidelity(records))for(var c:row.path("checks"))
+            assertTrue(Set.of("FULFILLED","UNTESTED").contains(c.path("status").asText()),row::toString);
+        assertEquals("FULFILLED",check(records,"LIMIT","revealAtEnd").path("status").asText());
+        assertEquals("UNTESTED",check(records,"CHANGE","revealAtEnd").path("status").asText());
+        var limit=records.stream().filter(r->r.at("/data/gameAfter/outcome").asText().equals("EXHAUSTED")).findFirst().orElseThrow();
+        var event=(ObjectNode)StudyFidelity.output(limit.path("data"));var reply=(ObjectNode)json.readTree(event.path("payload").asText());
+        reply.put("speech",reply.path("speech").asText()+" The item was "+limit.at("/data/gameAfter/secret/name").asText()+".");
+        event.put("payload",reply.toString());
+        var reveal=check(records,"LIMIT","revealAtEnd");
+        assertEquals("VIOLATED",reveal.path("status").asText());assertEquals(limit.path("id"),reveal.at("/evidenceIds/0"));
+        assertEquals(original,ArenaScoring.replay(records));
+        records=fixture();((ObjectNode)entry(records).at("/data/specification/activity")).put("clueCost",1);
+        assertEquals("VIOLATED",check(records,"SUCCESS","clueCost").path("status").asText());
+        assertEquals(original,ArenaScoring.replay(records));
+    }
+    @Test void movementAndSignConflictsRemainLocalToTheObservedCase() throws Exception {
+        var records=fixture();var delivery=(ObjectNode)firstSignDelivery(records).at("/data/delivery/movement");
+        delivery.put("gesture","POLITE");
+        assertEquals("VIOLATED",check(records,"SUCCESS","acknowledgement").path("status").asText());
+        assertEquals("FULFILLED",check(records,"REPAIR","acknowledgement").path("status").asText());
+        delivery.put("gesture","ACKNOWLEDGE").put("endedAt","2026-12-09T17:42:00Z");
+        assertEquals("VIOLATED",check(records,"SUCCESS","acknowledgement").path("status").asText());
+        var input=(ObjectNode)records.stream().filter(r->r.at("/data/action/kind").asText().equals("SIGN")).findFirst().orElseThrow().at("/data/input");
+        input.put("payload",input.path("payload").asText().replace("THUMBS_UP","OPEN_PALM"));
+        assertEquals("VIOLATED",check(records,"SUCCESS","clueSign").path("status").asText());
+    }
     @Test void faithfullyOmittingARequiredFeatureDoesNotEarnItsResidentPoint() throws Exception {
         var records=fixture();((ObjectNode)entry(records).at("/data/specification/activity")).put("clues",false);
         assertEquals("FAIL",criterion(records,"AS_AGREED","clue").path("status").asText());assertEquals("FAIL",criterion(records,"AS_AGREED","sign").path("status").asText());
@@ -28,12 +62,14 @@ class ArenaScoringTest {
         var records=fixture();String before=ArenaScoring.replay(records).toString();
         String text=json.writeValueAsString(records).replace("THUMBS_UP","SIGN_SWAP").replace("OPEN_PALM","THUMBS_UP").replace("SIGN_SWAP","OPEN_PALM").replace("ACKNOWLEDGE","POLITE");
         var alternative=new ArrayList<JsonNode>();json.readTree(text).forEach(alternative::add);var score=ArenaScoring.replay(alternative).get(0);assertEquals("COMPLETE",score.path("status").asText());
+        assertEquals("FULFILLED",check(alternative,"SUCCESS","acknowledgement").path("status").asText());
         for(int n=0;n<3;n++)assertEquals(json.readTree(before).get(0).path("encounters").get(n).path("earned"),score.path("encounters").get(n).path("earned"));
     }
     @Test void observedMissingMovementAndLostCaptureAreDifferent() throws Exception {
         var records=fixture();var d=(ObjectNode)firstSignDelivery(records).at("/data/delivery");((ObjectNode)d.path("movement")).put("disposition","HIDDEN");
+        assertEquals("NOT_RENDERED",check(records,"SUCCESS","acknowledgement").path("reason").asText());
         assertEquals("FAIL",criterion(records,"AS_AGREED","acknowledgement").path("status").asText());
-        d.put("capture","LOST_CAPTURE");d.putNull("movement");var pending=criterion(records,"AS_AGREED","acknowledgement");assertEquals("PENDING_REVIEW",pending.path("status").asText());assertFalse(pending.path("reviewable").asBoolean());
+        d.put("capture","LOST_CAPTURE");d.putNull("movement");assertEquals("UNKNOWN",check(records,"SUCCESS","acknowledgement").path("status").asText());var pending=criterion(records,"AS_AGREED","acknowledgement");assertEquals("PENDING_REVIEW",pending.path("status").asText());assertFalse(pending.path("reviewable").asBoolean());
     }
     @Test void ambiguousClueRetainsProvisionalEvidenceAndVersionBoundReviewHistory() throws Exception {
         var records=fixture();boolean changed=false;for(var r:records)if(r.path("kind").asText().equals("ARENA_STEP")&&!changed)for(var e:r.at("/data/events"))if(e.path("type").asText().equals("resp.behaviour_plan")){

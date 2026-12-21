@@ -44,6 +44,17 @@ distinguishes an unaccepted proposal, a changed accepted limit and an unused
 revision. Retry, recording rollback, exact secret and spent turn checks passed.
 No automated classification of conversational intent.
 
+## R4 · Contract fidelity
+
+Base e90a8c42, hri-cockpit-v2, rubric v1. `run_acceptance.py --study --java-tests ArenaScoringTest,StudyReplayTest,CareGameTest,CareGameSignTest,CareGameCameraIntegrationTest,StudyResearchIntegrationTest`
+on disposable MySQL passed 35/35 in target/gptlive-acceptance-9535fcf7be.
+Initial a1acdbb432 had one test error selecting a typed input as JSON. Fixed
+the mutation to target the response event and reran all six suites.
+Full-credit L3 still scores 6/4/2 after either forbidden reveal or wrong cost.
+Both are flagged independently. Sign, gesture, receipt loss, hidden output,
+timing, give-up, held sign, release and fresh rehearsal checks passed.
+Evidence covers recorded opportunities only. No physical sensing validation.
+
 ## M0 — source reconciliation and pilot contract
 
 Read the shared graph, study admission/receipts/recorder, typed game contract,

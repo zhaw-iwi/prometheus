@@ -22,6 +22,7 @@ class StudyReplayTest {
         var ready=StudyReplay.replay(attempt("l1-ready"));assertEquals("READY",ready.path("readiness").asText());assertEquals("SUCCESS",ready.at("/primary/outcome").asText());
         assertEquals("NOT_TRIED",behaviour(ready,"limit_ending").path("state").asText());
         var unused=StudyReplay.replay(attempt("l2-unused"));assertEquals("UNKNOWN",unused.at("/primary/outcome").asText());assertEquals("NOT_TRIED",behaviour(unused,"sign_clue").path("state").asText());
+        assertEquals("UNTESTED",unused.at("/fidelity/rehearsal/1/checks/limit/status").asText());
         assertEquals(2,unused.at("/effort/acceptedConfigurations").asInt());assertEquals(1,unused.at("/effort/usedRevisions").asInt());
         assertEquals("SUCCESS",StudyReplay.replay(attempt("l2-used")).at("/primary/outcome").asText());
     }

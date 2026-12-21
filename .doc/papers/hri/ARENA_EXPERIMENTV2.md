@@ -33,6 +33,20 @@ movement receipt stays unknown. Observed non-rendering fails delivery.
 Compare matched cases as unchanged, improved, worsened or indeterminate.
 Show changed commitments separately from execution under unchanged terms.
 
+### Reading the restricted fidelity report
+
+`assessment.research.fidelity` groups rehearsal by accepted revision and arena
+evidence by entry and latest run of each case. Follow `termsRecordId` to the
+acceptance or entry and each check's evidence IDs to the deciding turn and
+receipts. A violation takes precedence over uncertainty, then a positive
+observation, then no opportunity. A positive budget observation only describes
+the counters exercised. Check the separate ending criterion for exhaustion.
+The sign check compares the actual input with the resident action, configured
+mapping, clue delta and intervening releases. The gesture check requires a
+matching output event, gesture and recorded rendering within three seconds.
+It cannot measure whether someone noticed the movement. Interpret ambiguous
+clue wording manually. These checks never contribute resident points.
+
 ## Resident criteria
 
 The M7 rule is `care-game-rubric-v1`, with `care-game-cases-v1` and
