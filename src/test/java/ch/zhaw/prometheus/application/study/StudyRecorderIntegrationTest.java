@@ -60,6 +60,11 @@ class StudyRecorderIntegrationTest {
         turn(invitation,"Change the rules without starting","REPLACE",agreement("Warm greeting"));
         var accepted=turn(invitation,"I accept the revised proposal. Start now.","START",null);
         var exported=evidence.export(invitation.session().id()); var snapshots=exported.path("agreements");
+        var history=exported.at("/assessment/research/history");
+        assertEquals(2,history.path("commitments").size());
+        assertTrue(history.at("/commitments/1/firstUseId").isNull());
+        assertEquals(accepted.inputEventId().toString(),history.at("/commitments/1/inputEventId").asText());
+        assertEquals(history.at("/proposals/1/acceptanceId"),history.at("/commitments/1/acceptanceId"));
         assertEquals(2,snapshots.size()); assertEquals(initial,snapshots.get(0));
         assertEquals("Warm greeting",snapshots.get(1).path("agreement").path("goal").asText());
         assertEquals(accepted.inputEventId().toString(),snapshots.get(1).path("sourceEventId").asText());

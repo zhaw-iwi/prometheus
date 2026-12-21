@@ -75,6 +75,9 @@ and regulation diagnostics remain future work.
 
 ### Current milestone state
 
+- Experiment V2 R3 reconstructs draft, prediction, acceptance, first use
+  and freeze links from restricted exports. Human attribution stays separate.
+
 - Experiment V2 R2 adds private initial and final preferences, change reasons,
   overlapping roles and separate robot and chatbot familiarity. Use fresh
   `hri-cockpit-v2` invitations.

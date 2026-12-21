@@ -69,6 +69,16 @@ class CareGameIntegrationTest {
         when(gateway.infer(any())).thenReturn(input("GUESS","",false,"cup"));assertTrue(say(token,"Is it a cup?").responsePayload().contains("Correct!"));
         assertEquals("SOLVED",state(token).path("outcome").asText());
         var exported=evidence.export(i.session().id());assertEquals(2,exported.path("agreements").size());
+        var history=exported.at("/assessment/research/history");
+        assertEquals(3,history.path("proposals").size());
+        assertTrue(history.at("/proposals/0/acceptanceId").isNull());
+        assertTrue(history.at("/proposals/0/predictionFormId").isTextual());
+        assertEquals(history.at("/proposals/1/recordId"),history.at("/commitments/0/proposalId"));
+        assertEquals(2,history.path("commitments").size());
+        assertEquals(1,history.at("/commitments/1/changes").size());
+        assertEquals(5,history.at("/commitments/1/changes/limit/from").asInt());
+        assertEquals(3,history.at("/commitments/1/changes/limit/to").asInt());
+        for(var c:history.path("commitments"))assertTrue(c.at("/firstObservation/GAME_QUESTION").isTextual());
         assertEquals(5,exported.at("/agreements/0/agreement/activity/limit").asInt());assertEquals(3,exported.at("/agreements/1/agreement/activity/limit").asInt());
         assertTrue(exported.at("/manifest/recordingComplete").asBoolean());assertFalse(evidence.participantEvents(token).toString().contains("PRIVATE_"));
         for(var call:mockingDetails(gateway).getInvocations())for(var argument:call.getArguments())if(argument instanceof InferenceRequest r)

@@ -89,6 +89,7 @@ public final class StudyReplay {
         String finalOutcome="SUCCESS";for(var c:criteria){if(c.path("status").asText().equals("FAIL")){finalOutcome="NONFULFILLMENT";break;}if(c.path("status").asText().equals("UNKNOWN"))finalOutcome="UNKNOWN";}primary.put("outcome",finalOutcome);
         result.set("readiness",freeze.at("/data/readiness/"+level.toLowerCase(Locale.ROOT)+".readiness"));
         result.put("background",answer(exported,"pre.background","NOT_SUBMITTED"));
+        result.set("history",StudyHistory.reconstruct(records,exported.path("forms"),freeze));
         effort(result,records,session,freeze);timeline(result,records,exported.path("requests"));
         var coding=result.putObject("humanCoding");coding.put("state","PENDING_INDEPENDENT_CODING");
         coding.put("rule","Compare communicated requirements, explicit alternatives, restatement, accepted snapshots and private understanding separately. An unspoken private preference is not a communicated requirement.");
@@ -106,7 +107,7 @@ public final class StudyReplay {
         var row=list.addObject();row.put("id",id);row.put("status",status);row.put("reason",reason);var refs=row.putArray("evidenceIds");
         if(evidence.has("evidenceIds"))refs.addAll((ArrayNode)evidence.path("evidenceIds"));else if(evidence.has("id"))refs.add(evidence.path("id"));
     }
-    private static boolean before(JsonNode record,JsonNode freeze){if(freeze.isNull())return true;try{return !Instant.parse(record.path("serverRecordedAt").asText()).isAfter(Instant.parse(freeze.path("serverRecordedAt").asText()));}catch(RuntimeException invalid){return false;}}
+    static boolean before(JsonNode record,JsonNode freeze){if(freeze.isNull())return true;try{return !Instant.parse(record.path("serverRecordedAt").asText()).isAfter(Instant.parse(freeze.path("serverRecordedAt").asText()));}catch(RuntimeException invalid){return false;}}
     private static boolean operation(JsonNode turn,String operation){for(var row:turn.at("/data/journal"))if(row.path("operation").asText().equals(operation))return true;return false;}
     private static ObjectNode behaviour(ArrayNode list,String name,List<JsonNode> turns,String op,Map<String,JsonNode> displays,String ending){
         var result=list.addObject();result.put("behaviour",name);result.put("state","NOT_TRIED");var ids=result.putArray("evidenceIds");

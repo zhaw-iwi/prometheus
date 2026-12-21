@@ -33,6 +33,17 @@ No private markers found in application logs. Tests cover stale prediction,
 no agreement, superseded draft, frozen priority answers, duplicate lock,
 withdrawal, interruption and chat isolation. No human or paid qualification.
 
+## R3 · Proposal and commitment history
+
+Base cfa2fdf7, materials hri-cockpit-v2. StudyHistory uses existing records.
+No database or agent changes. `run_acceptance.py --study --java-tests CareGameIntegrationTest,StudyRecorderIntegrationTest,StudyRestartIntegrationTest,StudyResearchIntegrationTest,StudyReplayTest`
+passed 19 tests in 16a9ebb822. Added a restart across a revised acceptance
+and reran StudyRestartIntegrationTest, 3/3 in 4cf5d95f39. Both used disposable
+loopback MySQL and ignored target/gptlive-acceptance-* artifacts. The export
+distinguishes an unaccepted proposal, a changed accepted limit and an unused
+revision. Retry, recording rollback, exact secret and spent turn checks passed.
+No automated classification of conversational intent.
+
 ## M0 — source reconciliation and pilot contract
 
 Read the shared graph, study admission/receipts/recorder, typed game contract,

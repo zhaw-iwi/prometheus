@@ -24,12 +24,44 @@ class StudyRestartIntegrationTest {
             assertEquals(StudyMaterials.LEVELS,levels);
         }
     }
+    @Test void revisedCommitmentAndSpentRoundSurviveRestart() throws Exception {
+        var harness=new StudyArenaRestartIntegrationTest();
+        var gateway=org.mockito.Mockito.mock(ch.zhaw.prometheus.spi.LanguageModelGateway.class);
+        String token;UUID id;com.fasterxml.jackson.databind.JsonNode before;
+        try(var first=harness.open(gateway)){
+            var f=harness.fixture(first,gateway);
+            var invitation=f.prepared("L1",false);token=invitation.token();id=invitation.session().id();
+            f.gameScript();f.say(token,"Is it an animal?");
+            org.mockito.Mockito.reset(gateway);
+            org.mockito.Mockito.when(gateway.infer(org.mockito.Mockito.any())).thenReturn(
+                    CareGameTest.update("REPLACE",CareGameTest.contract(5)),CareGameTest.update("START",null));
+            f.say(token,"Change the limit to five, without starting.");
+            f.procedure.predict(token,Map.of("revision",f.procedure.view(token).revision(),"prediction","SKIP"));
+            f.say(token,"I accept the saved proposal. Start now.");
+            before=first.getBean(StudyEvidence.class).export(id).at("/assessment/research/history");
+            assertEquals(2,before.path("commitments").size());
+            assertTrue(before.at("/commitments/0/firstUseId").isTextual());
+            assertTrue(before.at("/commitments/1/firstUseId").isNull());
+        }
+        try(var second=harness.open(gateway)){
+            var exported=second.getBean(StudyEvidence.class).export(id);
+            assertEquals(before,exported.at("/assessment/research/history"));
+            var games=new ArrayList<com.fasterxml.jackson.databind.JsonNode>();
+            for(var record:exported.path("records"))if(record.at("/data/study.careGame").isObject())
+                games.add(record.at("/data/study.careGame"));
+            assertEquals(games.getFirst().path("roundId"),games.getLast().path("roundId"));
+            assertEquals(games.getFirst().path("secret"),games.getLast().path("secret"));
+            assertEquals(1,games.getLast().path("spent").asInt());
+            assertEquals(5,before.at("/commitments/1/terms/limit").asInt());
+        }
+    }
     @Test void restartPreservesAssignmentFormsAndAgentIdentity() {
         String database=System.getenv("SPRING_DATASOURCE_URL");
         assertNotNull(database,"Use the isolated acceptance runner");
         assertTrue(database.matches("jdbc:mysql://(localhost|127\\.0\\.0\\.1):[0-9]+/prometheus_gptlive_[a-z0-9]+"));
         String token; String version; UUID id; UUID agent;
         StudyTurns.Request request;
+        com.fasterxml.jackson.databind.JsonNode history;
         int receiptCount;
         UUID responseId;
         try (var first=new SpringApplicationBuilder(PrometheusApplication.class).web(WebApplicationType.NONE).run()) {
@@ -50,6 +82,7 @@ class StudyRestartIntegrationTest {
             request=new StudyTurns.Request(UUID.randomUUID(),cursor,"What is our current state?");
             var result=turns.submit(token,request);
             assertEquals(StudyTurn.Status.COMMITTED,result.status()); responseId=result.responseEventId();
+            history=first.getBean(StudyEvidence.class).export(id).at("/assessment/research/history");
         }
         try (var restarted=new SpringApplicationBuilder(PrometheusApplication.class).web(WebApplicationType.NONE).run()) {
             var session=restarted.getBean(StudySessions.class).get(token);
@@ -64,6 +97,7 @@ class StudyRestartIntegrationTest {
             var exported=restarted.getBean(StudyEvidence.class).export(id);
             assertTrue(exported.path("manifest").path("recordingComplete").asBoolean());
             assertEquals(receiptCount,exported.path("requests").size());
+            assertTrue(history.isObject());assertEquals(history,exported.at("/assessment/research/history"));
             assertEquals(version,exported.at("/manifest/materialsVersion").asText());
             assertEquals(version,restarted.getBean(StudySessions.class).page(token).session().materialsVersion());
         }

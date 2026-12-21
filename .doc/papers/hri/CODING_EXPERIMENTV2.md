@@ -128,6 +128,20 @@ UMUX-LITE uses a complete pair only. Report raw 0–100 and the separately label
 2013 regression adjustment; do not impute missing responses or combine the
 exploratory clarity, correction, control and effort items into a new scale.
 
+## Reconstructing a revision
+
+In the restricted export, read `assessment.research.history` alongside
+`timeline` and `requests`. Follow each proposal's turn, input and response
+IDs to the original exchange. The prediction form refers to its draft revision.
+START advances the revision, so the history joins the latest exact proposal to
+the acceptance via the committing request and snapshot. Unaccepted drafts have
+no acceptance ID. A missing proposal link means the review cannot be reconstructed.
+Compare proposal changes to the prior draft and commitment changes to the prior
+acceptance. First observed operations refer to committed turns under the
+agreement revision. Consult display and movement records separately. Prompt IDs
+refer to reported exposure or clicks. A prior click alone establishes no influence.
+Only the freeze identifies the measured acceptance. Later exploration is excluded.
+
 ## Requirement coding procedure
 
 Code initial answers blind to later history. For each supported term retain
