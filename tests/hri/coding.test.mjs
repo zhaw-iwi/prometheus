@@ -18,9 +18,12 @@ import fs from 'node:fs';
 // the independent fixture labels exercise aggregation without duplicating scoring.
 function dataset(){
  const fixture=JSON.parse(fs.readFileSync('tests/hri/fixtures/v2-dataset.json','utf8'));
- for(const a of fixture.attempts){a.assessment={acceptedAgreements:a.agreements.length,umuxLite:{complete:!!a.session.postLockId},research:{schema:'hri-replay-v2',
-   primary:{freezeId:a.session.primaryFreezeId,outcome:a.expectedPrimary,criteria:[]},readiness:a.session.primaryFreezeId?'READY':null,
-   background:'OTHER_STUDENT',behaviours:[],effort:{firstRehearsal:{recordId:a.records.find(r=>r.kind==='TURN')?.id??null}}}};}
+ for(const a of fixture.attempts){a.assessment={acceptedAgreements:a.agreements.length,umuxLite:{complete:!!a.session.postLockId},research:{schema:'hri-replay-v3',
+   evidenceRule:'care-preparation-evidence-v2',humanCoding:{manual:'care-coding-v2'},
+   history:{proposals:[],commitments:[]},fidelity:{version:'care-fidelity-v1',arena:[],rehearsal:[]},
+   transfer:{status:'NO_ENTRY',encounters:[]},preArenaPrimary:{outcome:a.expectedPrimary},
+   primary:{acceptanceId:a.records.find(r=>r.kind==='PRIMARY_FREEZE')?.data.configuration.acceptanceId,freezeId:a.session.primaryFreezeId,outcome:a.expectedPrimary,criteria:[]},readiness:a.session.primaryFreezeId?'READY':null,
+   background:{student:'YES'},initialPreference:'UNDECIDED',finalPreference:'PREFERENCE',behaviours:[],effort:{firstRehearsal:{recordId:a.records.find(r=>r.kind==='TURN')?.id??null}}}};}
  return fixture;
 }
 test('V2 uses one latest consented person per level and retains failed or absent arena paths',()=>{
@@ -45,5 +48,44 @@ test('unconsented replacement does not erase earlier consented observation',()=>
 test('Java replay artifact independently reconciles the same participant denominators', {skip:!fs.existsSync('target/experimentv2/replay-fixture.json')},()=>{
  const d=JSON.parse(fs.readFileSync('target/experimentv2/replay-fixture.json','utf8')),r=summarize(d);
  assert.equal(r.levels.L1.primary.denominator,5);assert.equal(r.levels.L2.primary.SUCCESS,2);assert.equal(r.levels.L3.primary.UNKNOWN,2);
+ assert.equal(r.levels.L1.paper.terms.find(t=>t.attemptId==='l1-ready').finalTerms.limit,3);
+ assert.equal(r.levels.L1.paper.terms.find(t=>t.attemptId==='l1-no-agreement').last,null);
  assert.equal(r.levels.L1.behaviours.limit_ending.states.NOT_TRIED,3);assert.equal(r.levels.L1.unresolved.count,1);
+});
+
+test('two independent labels retain disagreement and distinct repair opportunities',()=>{
+ const d=dataset(),report=summarize(d),a=d.attempts[0];
+ const label={id:'one',term:'limit',change:'CHANGED',source:'PARTICIPANT',prompt:'AMBIGUOUS',
+  communication:'FAITHFUL',repair:'RESOLVED',understanding:'UNKNOWN',use:'OBSERVED',
+  evidenceIds:[a.records[1].id,a.forms[1].id],rationale:'Invented reviewer exercise'};
+ const unresolved={...label,id:'two',term:'clueCost',communication:'CONFLICT',repair:'UNRESOLVED'};
+ const coding={schema:'care-coding-v2',datasetSha256:report.datasetSha256,attempts:{[a.session.id]:{
+  firstCoder:{reviewer:'A',requirements:[label,unresolved]},
+  secondCoder:{reviewer:'B',requirements:[{...label,repair:'UNKNOWN'},unresolved]},
+  adjudicated:{reviewer:'C',rationale:'Synthetic adjudication',requirements:[label,unresolved]}}}};
+ const r=summarize(d,coding);assert.deepEqual(r,summarize(d,coding));
+ const c=r.levels.L1.paper.coding;
+ assert.equal(c.completed,1);assert.equal(c.pending,4);assert.equal(c.peopleWithOpportunity,1);
+ assert.deepEqual(c.agreement.repair,{same:1,compared:2});assert.equal(c.peopleWithResolvedRepair,1);
+ assert.equal(c.examples.RESOLVED.term,'limit');assert.equal(c.examples.UNRESOLVED.term,'clueCost');
+ assert.ok(!JSON.stringify(r).includes('Invented reviewer exercise'));
+ label.evidenceIds=['unknown'];assert.throws(()=>summarize(d,coding));
+ assert.throws(()=>summarize(d,{...coding,datasetSha256:'different'}));
+});
+test('duplicate answers, wrong material and a mismatched acceptance fail validation',()=>{
+ for(const mutate of [a=>a.answers.push(a.answers[0]),a=>a.assessment.research.evidenceRule='old',
+    a=>a.records.at(-1).data.configuration.accepted.revision=732]){
+   const d=dataset();mutate(d.attempts[0]);assert.throws(()=>summarize(d));
+ }
+});
+test('fresh database sign journey preserves paired accounts and primary denominators',
+ {skip:!fs.existsSync('target/experimentv2/research-db-dataset.json')},()=>{
+ const d=JSON.parse(fs.readFileSync('target/experimentv2/research-db-dataset.json','utf8'));
+ const r=summarize(d);assert.deepEqual(r,summarize(d));
+ const l=r.levels.L3;assert.ok(l.primary.SUCCESS>=1);assert.ok(l.paper.transitions['SUCCESS|SUCCESS']>=1);
+ assert.ok(l.paper.preference['SKIP|SKIP']>=1);
+ for(const level of Object.values(r.levels)){
+  assert.equal(level.paper.coding.pending,level.eligible);
+  assert.equal(Object.values(level.paper.pairs).reduce((x,y)=>x+y,0),level.eligible);
+ }
 });

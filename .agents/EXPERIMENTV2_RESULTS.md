@@ -69,6 +69,28 @@ Tests cover setting mismatch, all levels, both clue costs, limits 3/10,
 missing output, retry, restart, withdrawal, erasure, ties, opt-out, private
 run isolation and unchanged measured outcome. No extra human execution.
 
+## R6 · Reproducible tables
+
+Base f7376e88. Revised the invented exercise for the new evidence version.
+Original M7 material and evidence remain in the archive. The old ignored
+exports were correctly rejected until regenerated. On loopback MySQL
+`run_acceptance.py --study --java-tests StudyReplayTest,StudyAssessmentTest,StudyResearchIntegrationTest,StudyOperationsIntegrationTest`
+passed 15/15 in target/gptlive-acceptance-7af8ad3c2d. Node 22.17 passed
+30/30 with `node --test tests/hri/intent.test.mjs tests/hri/coding.test.mjs tests/js/hri/camera.test.mjs tests/js/hri/delivery.test.mjs`.
+Running tests/hri/analyze.mjs on both target/experimentv2 inputs and
+repeating analysis reconciled these SHA-256 fingerprints and primary
+counts in SUCCESS / NONFULFILLMENT / UNKNOWN order.
+
+- replay-fixture.json · e2e921d64b1f0ee8812ba8013a006aee11b2e953721f77b6dae8034e70c9ee40
+  · 14 people, 12 eligible. L1 1/2/2, L2 2/0/1, L3 1/1/2.
+- research-db-dataset.json · 5e2e722766c0daffd01642486a4d9552416cfb54302bc18e5b4b33ab3a9e179a
+  · ten synthetic people in the combined suite, three eligible.
+  L1 0/1/1, L2 0/0/0, L3 1/0/0. Reruns generate fresh identities.
+
+Human reviews and coding are pending. Only invented codes exercise
+disagreement, adjudication, resolved and unresolved examples. The illustrative
+precision target requires pilot evidence and owner review before MAIN.
+
 ## M0 — source reconciliation and pilot contract
 
 Read the shared graph, study admission/receipts/recorder, typed game contract,

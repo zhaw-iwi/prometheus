@@ -55,8 +55,11 @@ class StudyResearchIntegrationTest {
             assertTrue(exported.path("answers").toString().contains(id),id);
         assertFalse(evidence.participantEvents(token).toString().contains("PRIVATE_RESEARCH_MARKER"));assertFalse(turns.conversation(token).toString().contains("PRIVATE_RESEARCH_MARKER"));
         for(var call:mockingDetails(gateway).getInvocations())assertFalse(Arrays.toString(call.getArguments()).contains("PRIVATE_RESEARCH_MARKER"));
-        var dataset=operations.dataset(StudyAttempt.Mode.SYNTHETIC);assertEquals("hri-dataset-v2",dataset.path("schema").asText());
+        var dataset=operations.dataset(StudyAttempt.Mode.SYNTHETIC);assertEquals("hri-dataset-v3",dataset.path("schema").asText());
         assertFalse(dataset.toString().contains(token));
+        assertEquals("hri-replay-v3",research.path("schema").asText());
+        assertEquals("SKIP",research.path("initialPreference").asText());
+        assertEquals("SKIP",research.path("finalPreference").asText());
         var replayFile=java.nio.file.Path.of("target/experimentv2/research-db-dataset.json");java.nio.file.Files.createDirectories(replayFile.getParent());
         json.writerWithDefaultPrettyPrinter().writeValue(replayFile.toFile(),dataset);
         String csv=StudyOperations.csv(dataset);assertTrue(csv.contains("primary_outcome"));assertFalse(csv.contains("workflow_condition"));assertTrue(csv.contains("SUCCESS"));

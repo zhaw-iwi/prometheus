@@ -8,7 +8,7 @@ import com.fasterxml.jackson.databind.node.ObjectNode;
 
 /** Versioned evidence rules shipped with every assigned task, before any participant interaction. */
 public final class StudyResearchContract {
-    public static final String VERSION="care-preparation-evidence-v1", EXECUTOR="care-game-v1";
+    public static final String VERSION="care-preparation-evidence-v2", EXECUTOR="care-game-v1";
     private StudyResearchContract(){}
     public static ObjectNode capabilities(ObjectMapper json){
         var value=json.createObjectNode();value.put("dialogueChannel","TEXT");value.put("executorVersion",EXECUTOR);

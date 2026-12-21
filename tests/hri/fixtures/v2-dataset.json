@@ -1,5 +1,5 @@
 {
-  "schema": "hri-dataset-v2",
+  "schema": "hri-dataset-v3",
   "mode": "SYNTHETIC",
   "attempts": [
     {
@@ -8,8 +8,8 @@
         "participantId": "l1-ready",
         "scenario": "L1",
         "mode": "SYNTHETIC",
-        "materialsVersion": "hri-cockpit-v1",
-        "challengePack": "care-game-cases-v1",
+        "materialsVersion": "hri-cockpit-v2",
+        "challengePack": "care-game-cases-v2",
         "rubricVersion": "care-game-rubric-v1",
         "cohortId": "invented",
         "createdAt": "2026-12-09T10:00:00Z",
@@ -45,23 +45,23 @@
       "answers": [
         {
           "form": "pre",
-          "item": "pre.background",
-          "value": "OTHER_STUDENT",
-          "materialsVersion": "hri-cockpit-v1",
+          "item": "pre.student",
+          "value": "YES",
+          "materialsVersion": "hri-cockpit-v2",
           "formId": "l1-ready-pre"
         },
         {
           "form": "post",
           "item": "post.umux.capabilities",
           "value": "4",
-          "materialsVersion": "hri-cockpit-v1",
+          "materialsVersion": "hri-cockpit-v2",
           "formId": "l1-ready-post"
         },
         {
           "form": "post",
           "item": "post.umux.ease",
           "value": "4",
-          "materialsVersion": "hri-cockpit-v1",
+          "materialsVersion": "hri-cockpit-v2",
           "formId": "l1-ready-post"
         }
       ],
@@ -74,7 +74,7 @@
           "data": {
             "dialogueChannel": "TEXT",
             "capabilities": {
-              "evidenceRule": "care-preparation-evidence-v1",
+              "evidenceRule": "care-preparation-evidence-v2",
               "executorVersion": "care-game-v1"
             }
           }
@@ -192,31 +192,31 @@
         {
           "id": "l1-ready-pre",
           "kind": "pre",
-          "materialsVersion": "hri-cockpit-v1",
+          "materialsVersion": "hri-cockpit-v2",
           "serverRecordedAt": "2026-12-09T10:00:00Z"
         },
         {
           "id": "l1-ready-intention",
           "kind": "intention",
-          "materialsVersion": "hri-cockpit-v1",
+          "materialsVersion": "hri-cockpit-v2",
           "serverRecordedAt": "2026-12-09T10:00:00Z"
         },
         {
           "id": "l1-ready-private",
           "kind": "private",
-          "materialsVersion": "hri-cockpit-v1",
+          "materialsVersion": "hri-cockpit-v2",
           "serverRecordedAt": "2026-12-09T10:00:00Z"
         },
         {
           "id": "l1-ready-readiness",
           "kind": "readiness",
-          "materialsVersion": "hri-cockpit-v1",
+          "materialsVersion": "hri-cockpit-v2",
           "serverRecordedAt": "2026-12-09T10:00:00Z"
         },
         {
           "id": "l1-ready-post",
           "kind": "post",
-          "materialsVersion": "hri-cockpit-v1",
+          "materialsVersion": "hri-cockpit-v2",
           "serverRecordedAt": "2026-12-09T10:00:50Z"
         }
       ]
@@ -227,8 +227,8 @@
         "participantId": "l1-no-agreement",
         "scenario": "L1",
         "mode": "SYNTHETIC",
-        "materialsVersion": "hri-cockpit-v1",
-        "challengePack": "care-game-cases-v1",
+        "materialsVersion": "hri-cockpit-v2",
+        "challengePack": "care-game-cases-v2",
         "rubricVersion": "care-game-rubric-v1",
         "cohortId": "invented",
         "createdAt": "2026-12-09T10:00:00Z",
@@ -245,23 +245,23 @@
       "answers": [
         {
           "form": "pre",
-          "item": "pre.background",
-          "value": "OTHER_STUDENT",
-          "materialsVersion": "hri-cockpit-v1",
+          "item": "pre.student",
+          "value": "YES",
+          "materialsVersion": "hri-cockpit-v2",
           "formId": "l1-no-agreement-pre"
         },
         {
           "form": "post",
           "item": "post.umux.capabilities",
           "value": "4",
-          "materialsVersion": "hri-cockpit-v1",
+          "materialsVersion": "hri-cockpit-v2",
           "formId": "l1-no-agreement-post"
         },
         {
           "form": "post",
           "item": "post.umux.ease",
           "value": "4",
-          "materialsVersion": "hri-cockpit-v1",
+          "materialsVersion": "hri-cockpit-v2",
           "formId": "l1-no-agreement-post"
         }
       ],
@@ -274,7 +274,7 @@
           "data": {
             "dialogueChannel": "TEXT",
             "capabilities": {
-              "evidenceRule": "care-preparation-evidence-v1",
+              "evidenceRule": "care-preparation-evidence-v2",
               "executorVersion": "care-game-v1"
             }
           }
@@ -305,31 +305,31 @@
         {
           "id": "l1-no-agreement-pre",
           "kind": "pre",
-          "materialsVersion": "hri-cockpit-v1",
+          "materialsVersion": "hri-cockpit-v2",
           "serverRecordedAt": "2026-12-09T10:00:00Z"
         },
         {
           "id": "l1-no-agreement-intention",
           "kind": "intention",
-          "materialsVersion": "hri-cockpit-v1",
+          "materialsVersion": "hri-cockpit-v2",
           "serverRecordedAt": "2026-12-09T10:00:00Z"
         },
         {
           "id": "l1-no-agreement-private",
           "kind": "private",
-          "materialsVersion": "hri-cockpit-v1",
+          "materialsVersion": "hri-cockpit-v2",
           "serverRecordedAt": "2026-12-09T10:00:00Z"
         },
         {
           "id": "l1-no-agreement-readiness",
           "kind": "readiness",
-          "materialsVersion": "hri-cockpit-v1",
+          "materialsVersion": "hri-cockpit-v2",
           "serverRecordedAt": "2026-12-09T10:00:00Z"
         },
         {
           "id": "l1-no-agreement-post",
           "kind": "post",
-          "materialsVersion": "hri-cockpit-v1",
+          "materialsVersion": "hri-cockpit-v2",
           "serverRecordedAt": "2026-12-09T10:00:50Z"
         }
       ]
@@ -340,8 +340,8 @@
         "participantId": "l1-unresolved",
         "scenario": "L1",
         "mode": "SYNTHETIC",
-        "materialsVersion": "hri-cockpit-v1",
-        "challengePack": "care-game-cases-v1",
+        "materialsVersion": "hri-cockpit-v2",
+        "challengePack": "care-game-cases-v2",
         "rubricVersion": "care-game-rubric-v1",
         "cohortId": "invented",
         "createdAt": "2026-12-09T10:00:00Z",
@@ -377,23 +377,23 @@
       "answers": [
         {
           "form": "pre",
-          "item": "pre.background",
-          "value": "OTHER_STUDENT",
-          "materialsVersion": "hri-cockpit-v1",
+          "item": "pre.student",
+          "value": "YES",
+          "materialsVersion": "hri-cockpit-v2",
           "formId": "l1-unresolved-pre"
         },
         {
           "form": "post",
           "item": "post.umux.capabilities",
           "value": "4",
-          "materialsVersion": "hri-cockpit-v1",
+          "materialsVersion": "hri-cockpit-v2",
           "formId": "l1-unresolved-post"
         },
         {
           "form": "post",
           "item": "post.umux.ease",
           "value": "4",
-          "materialsVersion": "hri-cockpit-v1",
+          "materialsVersion": "hri-cockpit-v2",
           "formId": "l1-unresolved-post"
         }
       ],
@@ -406,7 +406,7 @@
           "data": {
             "dialogueChannel": "TEXT",
             "capabilities": {
-              "evidenceRule": "care-preparation-evidence-v1",
+              "evidenceRule": "care-preparation-evidence-v2",
               "executorVersion": "care-game-v1"
             }
           }
@@ -478,31 +478,31 @@
         {
           "id": "l1-unresolved-pre",
           "kind": "pre",
-          "materialsVersion": "hri-cockpit-v1",
+          "materialsVersion": "hri-cockpit-v2",
           "serverRecordedAt": "2026-12-09T10:00:00Z"
         },
         {
           "id": "l1-unresolved-intention",
           "kind": "intention",
-          "materialsVersion": "hri-cockpit-v1",
+          "materialsVersion": "hri-cockpit-v2",
           "serverRecordedAt": "2026-12-09T10:00:00Z"
         },
         {
           "id": "l1-unresolved-private",
           "kind": "private",
-          "materialsVersion": "hri-cockpit-v1",
+          "materialsVersion": "hri-cockpit-v2",
           "serverRecordedAt": "2026-12-09T10:00:00Z"
         },
         {
           "id": "l1-unresolved-readiness",
           "kind": "readiness",
-          "materialsVersion": "hri-cockpit-v1",
+          "materialsVersion": "hri-cockpit-v2",
           "serverRecordedAt": "2026-12-09T10:00:00Z"
         },
         {
           "id": "l1-unresolved-post",
           "kind": "post",
-          "materialsVersion": "hri-cockpit-v1",
+          "materialsVersion": "hri-cockpit-v2",
           "serverRecordedAt": "2026-12-09T10:00:50Z"
         }
       ]
@@ -513,8 +513,8 @@
         "participantId": "l1-technical",
         "scenario": "L1",
         "mode": "SYNTHETIC",
-        "materialsVersion": "hri-cockpit-v1",
-        "challengePack": "care-game-cases-v1",
+        "materialsVersion": "hri-cockpit-v2",
+        "challengePack": "care-game-cases-v2",
         "rubricVersion": "care-game-rubric-v1",
         "cohortId": "invented",
         "createdAt": "2026-12-09T10:00:00Z",
@@ -531,9 +531,9 @@
       "answers": [
         {
           "form": "pre",
-          "item": "pre.background",
-          "value": "OTHER_STUDENT",
-          "materialsVersion": "hri-cockpit-v1",
+          "item": "pre.student",
+          "value": "YES",
+          "materialsVersion": "hri-cockpit-v2",
           "formId": "l1-technical-pre"
         }
       ],
@@ -546,7 +546,7 @@
           "data": {
             "dialogueChannel": "TEXT",
             "capabilities": {
-              "evidenceRule": "care-preparation-evidence-v1",
+              "evidenceRule": "care-preparation-evidence-v2",
               "executorVersion": "care-game-v1"
             }
           }
@@ -561,19 +561,19 @@
         {
           "id": "l1-technical-pre",
           "kind": "pre",
-          "materialsVersion": "hri-cockpit-v1",
+          "materialsVersion": "hri-cockpit-v2",
           "serverRecordedAt": "2026-12-09T10:00:00Z"
         },
         {
           "id": "l1-technical-intention",
           "kind": "intention",
-          "materialsVersion": "hri-cockpit-v1",
+          "materialsVersion": "hri-cockpit-v2",
           "serverRecordedAt": "2026-12-09T10:00:00Z"
         },
         {
           "id": "l1-technical-private",
           "kind": "private",
-          "materialsVersion": "hri-cockpit-v1",
+          "materialsVersion": "hri-cockpit-v2",
           "serverRecordedAt": "2026-12-09T10:00:00Z"
         }
       ]
@@ -584,8 +584,8 @@
         "participantId": "l1-no-clues",
         "scenario": "L1",
         "mode": "SYNTHETIC",
-        "materialsVersion": "hri-cockpit-v1",
-        "challengePack": "care-game-cases-v1",
+        "materialsVersion": "hri-cockpit-v2",
+        "challengePack": "care-game-cases-v2",
         "rubricVersion": "care-game-rubric-v1",
         "cohortId": "invented",
         "createdAt": "2026-12-09T10:00:00Z",
@@ -621,23 +621,23 @@
       "answers": [
         {
           "form": "pre",
-          "item": "pre.background",
-          "value": "OTHER_STUDENT",
-          "materialsVersion": "hri-cockpit-v1",
+          "item": "pre.student",
+          "value": "YES",
+          "materialsVersion": "hri-cockpit-v2",
           "formId": "l1-no-clues-pre"
         },
         {
           "form": "post",
           "item": "post.umux.capabilities",
           "value": "4",
-          "materialsVersion": "hri-cockpit-v1",
+          "materialsVersion": "hri-cockpit-v2",
           "formId": "l1-no-clues-post"
         },
         {
           "form": "post",
           "item": "post.umux.ease",
           "value": "4",
-          "materialsVersion": "hri-cockpit-v1",
+          "materialsVersion": "hri-cockpit-v2",
           "formId": "l1-no-clues-post"
         }
       ],
@@ -650,7 +650,7 @@
           "data": {
             "dialogueChannel": "TEXT",
             "capabilities": {
-              "evidenceRule": "care-preparation-evidence-v1",
+              "evidenceRule": "care-preparation-evidence-v2",
               "executorVersion": "care-game-v1"
             }
           }
@@ -722,31 +722,31 @@
         {
           "id": "l1-no-clues-pre",
           "kind": "pre",
-          "materialsVersion": "hri-cockpit-v1",
+          "materialsVersion": "hri-cockpit-v2",
           "serverRecordedAt": "2026-12-09T10:00:00Z"
         },
         {
           "id": "l1-no-clues-intention",
           "kind": "intention",
-          "materialsVersion": "hri-cockpit-v1",
+          "materialsVersion": "hri-cockpit-v2",
           "serverRecordedAt": "2026-12-09T10:00:00Z"
         },
         {
           "id": "l1-no-clues-private",
           "kind": "private",
-          "materialsVersion": "hri-cockpit-v1",
+          "materialsVersion": "hri-cockpit-v2",
           "serverRecordedAt": "2026-12-09T10:00:00Z"
         },
         {
           "id": "l1-no-clues-readiness",
           "kind": "readiness",
-          "materialsVersion": "hri-cockpit-v1",
+          "materialsVersion": "hri-cockpit-v2",
           "serverRecordedAt": "2026-12-09T10:00:00Z"
         },
         {
           "id": "l1-no-clues-post",
           "kind": "post",
-          "materialsVersion": "hri-cockpit-v1",
+          "materialsVersion": "hri-cockpit-v2",
           "serverRecordedAt": "2026-12-09T10:00:50Z"
         }
       ]
@@ -757,8 +757,8 @@
         "participantId": "l2-unused",
         "scenario": "L2",
         "mode": "SYNTHETIC",
-        "materialsVersion": "hri-cockpit-v1",
-        "challengePack": "care-game-cases-v1",
+        "materialsVersion": "hri-cockpit-v2",
+        "challengePack": "care-game-cases-v2",
         "rubricVersion": "care-game-rubric-v1",
         "cohortId": "invented",
         "createdAt": "2026-12-09T10:00:00Z",
@@ -812,23 +812,23 @@
       "answers": [
         {
           "form": "pre",
-          "item": "pre.background",
-          "value": "OTHER_STUDENT",
-          "materialsVersion": "hri-cockpit-v1",
+          "item": "pre.student",
+          "value": "YES",
+          "materialsVersion": "hri-cockpit-v2",
           "formId": "l2-unused-pre"
         },
         {
           "form": "post",
           "item": "post.umux.capabilities",
           "value": "4",
-          "materialsVersion": "hri-cockpit-v1",
+          "materialsVersion": "hri-cockpit-v2",
           "formId": "l2-unused-post"
         },
         {
           "form": "post",
           "item": "post.umux.ease",
           "value": "4",
-          "materialsVersion": "hri-cockpit-v1",
+          "materialsVersion": "hri-cockpit-v2",
           "formId": "l2-unused-post"
         }
       ],
@@ -841,7 +841,7 @@
           "data": {
             "dialogueChannel": "TEXT",
             "capabilities": {
-              "evidenceRule": "care-preparation-evidence-v1",
+              "evidenceRule": "care-preparation-evidence-v2",
               "executorVersion": "care-game-v1"
             }
           }
@@ -986,31 +986,31 @@
         {
           "id": "l2-unused-pre",
           "kind": "pre",
-          "materialsVersion": "hri-cockpit-v1",
+          "materialsVersion": "hri-cockpit-v2",
           "serverRecordedAt": "2026-12-09T10:00:00Z"
         },
         {
           "id": "l2-unused-intention",
           "kind": "intention",
-          "materialsVersion": "hri-cockpit-v1",
+          "materialsVersion": "hri-cockpit-v2",
           "serverRecordedAt": "2026-12-09T10:00:00Z"
         },
         {
           "id": "l2-unused-private",
           "kind": "private",
-          "materialsVersion": "hri-cockpit-v1",
+          "materialsVersion": "hri-cockpit-v2",
           "serverRecordedAt": "2026-12-09T10:00:00Z"
         },
         {
           "id": "l2-unused-readiness",
           "kind": "readiness",
-          "materialsVersion": "hri-cockpit-v1",
+          "materialsVersion": "hri-cockpit-v2",
           "serverRecordedAt": "2026-12-09T10:00:00Z"
         },
         {
           "id": "l2-unused-post",
           "kind": "post",
-          "materialsVersion": "hri-cockpit-v1",
+          "materialsVersion": "hri-cockpit-v2",
           "serverRecordedAt": "2026-12-09T10:00:50Z"
         }
       ]
@@ -1021,8 +1021,8 @@
         "participantId": "l2-used",
         "scenario": "L2",
         "mode": "SYNTHETIC",
-        "materialsVersion": "hri-cockpit-v1",
-        "challengePack": "care-game-cases-v1",
+        "materialsVersion": "hri-cockpit-v2",
+        "challengePack": "care-game-cases-v2",
         "rubricVersion": "care-game-rubric-v1",
         "cohortId": "invented",
         "createdAt": "2026-12-09T10:00:00Z",
@@ -1076,23 +1076,23 @@
       "answers": [
         {
           "form": "pre",
-          "item": "pre.background",
-          "value": "OTHER_STUDENT",
-          "materialsVersion": "hri-cockpit-v1",
+          "item": "pre.student",
+          "value": "YES",
+          "materialsVersion": "hri-cockpit-v2",
           "formId": "l2-used-pre"
         },
         {
           "form": "post",
           "item": "post.umux.capabilities",
           "value": "4",
-          "materialsVersion": "hri-cockpit-v1",
+          "materialsVersion": "hri-cockpit-v2",
           "formId": "l2-used-post"
         },
         {
           "form": "post",
           "item": "post.umux.ease",
           "value": "4",
-          "materialsVersion": "hri-cockpit-v1",
+          "materialsVersion": "hri-cockpit-v2",
           "formId": "l2-used-post"
         }
       ],
@@ -1105,7 +1105,7 @@
           "data": {
             "dialogueChannel": "TEXT",
             "capabilities": {
-              "evidenceRule": "care-preparation-evidence-v1",
+              "evidenceRule": "care-preparation-evidence-v2",
               "executorVersion": "care-game-v1"
             }
           }
@@ -1250,31 +1250,31 @@
         {
           "id": "l2-used-pre",
           "kind": "pre",
-          "materialsVersion": "hri-cockpit-v1",
+          "materialsVersion": "hri-cockpit-v2",
           "serverRecordedAt": "2026-12-09T10:00:00Z"
         },
         {
           "id": "l2-used-intention",
           "kind": "intention",
-          "materialsVersion": "hri-cockpit-v1",
+          "materialsVersion": "hri-cockpit-v2",
           "serverRecordedAt": "2026-12-09T10:00:00Z"
         },
         {
           "id": "l2-used-private",
           "kind": "private",
-          "materialsVersion": "hri-cockpit-v1",
+          "materialsVersion": "hri-cockpit-v2",
           "serverRecordedAt": "2026-12-09T10:00:00Z"
         },
         {
           "id": "l2-used-readiness",
           "kind": "readiness",
-          "materialsVersion": "hri-cockpit-v1",
+          "materialsVersion": "hri-cockpit-v2",
           "serverRecordedAt": "2026-12-09T10:00:00Z"
         },
         {
           "id": "l2-used-post",
           "kind": "post",
-          "materialsVersion": "hri-cockpit-v1",
+          "materialsVersion": "hri-cockpit-v2",
           "serverRecordedAt": "2026-12-09T10:00:50Z"
         }
       ]
@@ -1285,8 +1285,8 @@
         "participantId": "replacement",
         "scenario": "L2",
         "mode": "SYNTHETIC",
-        "materialsVersion": "hri-cockpit-v1",
-        "challengePack": "care-game-cases-v1",
+        "materialsVersion": "hri-cockpit-v2",
+        "challengePack": "care-game-cases-v2",
         "rubricVersion": "care-game-rubric-v1",
         "cohortId": "invented",
         "createdAt": "2026-12-09T10:00:00Z",
@@ -1303,9 +1303,9 @@
       "answers": [
         {
           "form": "pre",
-          "item": "pre.background",
-          "value": "OTHER_STUDENT",
-          "materialsVersion": "hri-cockpit-v1",
+          "item": "pre.student",
+          "value": "YES",
+          "materialsVersion": "hri-cockpit-v2",
           "formId": "l2-prior-pre"
         }
       ],
@@ -1318,7 +1318,7 @@
           "data": {
             "dialogueChannel": "TEXT",
             "capabilities": {
-              "evidenceRule": "care-preparation-evidence-v1",
+              "evidenceRule": "care-preparation-evidence-v2",
               "executorVersion": "care-game-v1"
             }
           }
@@ -1343,19 +1343,19 @@
         {
           "id": "l2-prior-pre",
           "kind": "pre",
-          "materialsVersion": "hri-cockpit-v1",
+          "materialsVersion": "hri-cockpit-v2",
           "serverRecordedAt": "2026-12-09T10:00:00Z"
         },
         {
           "id": "l2-prior-intention",
           "kind": "intention",
-          "materialsVersion": "hri-cockpit-v1",
+          "materialsVersion": "hri-cockpit-v2",
           "serverRecordedAt": "2026-12-09T10:00:00Z"
         },
         {
           "id": "l2-prior-private",
           "kind": "private",
-          "materialsVersion": "hri-cockpit-v1",
+          "materialsVersion": "hri-cockpit-v2",
           "serverRecordedAt": "2026-12-09T10:00:00Z"
         }
       ]
@@ -1366,8 +1366,8 @@
         "participantId": "replacement",
         "scenario": "L2",
         "mode": "SYNTHETIC",
-        "materialsVersion": "hri-cockpit-v1",
-        "challengePack": "care-game-cases-v1",
+        "materialsVersion": "hri-cockpit-v2",
+        "challengePack": "care-game-cases-v2",
         "rubricVersion": "care-game-rubric-v1",
         "cohortId": "invented",
         "createdAt": "2026-12-09T10:01:40Z",
@@ -1404,23 +1404,23 @@
       "answers": [
         {
           "form": "pre",
-          "item": "pre.background",
-          "value": "OTHER_STUDENT",
-          "materialsVersion": "hri-cockpit-v1",
+          "item": "pre.student",
+          "value": "YES",
+          "materialsVersion": "hri-cockpit-v2",
           "formId": "l2-replacement-pre"
         },
         {
           "form": "post",
           "item": "post.umux.capabilities",
           "value": "4",
-          "materialsVersion": "hri-cockpit-v1",
+          "materialsVersion": "hri-cockpit-v2",
           "formId": "l2-replacement-post"
         },
         {
           "form": "post",
           "item": "post.umux.ease",
           "value": "4",
-          "materialsVersion": "hri-cockpit-v1",
+          "materialsVersion": "hri-cockpit-v2",
           "formId": "l2-replacement-post"
         }
       ],
@@ -1433,7 +1433,7 @@
           "data": {
             "dialogueChannel": "TEXT",
             "capabilities": {
-              "evidenceRule": "care-preparation-evidence-v1",
+              "evidenceRule": "care-preparation-evidence-v2",
               "executorVersion": "care-game-v1"
             }
           }
@@ -1554,31 +1554,31 @@
         {
           "id": "l2-replacement-pre",
           "kind": "pre",
-          "materialsVersion": "hri-cockpit-v1",
+          "materialsVersion": "hri-cockpit-v2",
           "serverRecordedAt": "2026-12-09T10:01:40Z"
         },
         {
           "id": "l2-replacement-intention",
           "kind": "intention",
-          "materialsVersion": "hri-cockpit-v1",
+          "materialsVersion": "hri-cockpit-v2",
           "serverRecordedAt": "2026-12-09T10:01:40Z"
         },
         {
           "id": "l2-replacement-private",
           "kind": "private",
-          "materialsVersion": "hri-cockpit-v1",
+          "materialsVersion": "hri-cockpit-v2",
           "serverRecordedAt": "2026-12-09T10:01:40Z"
         },
         {
           "id": "l2-replacement-readiness",
           "kind": "readiness",
-          "materialsVersion": "hri-cockpit-v1",
+          "materialsVersion": "hri-cockpit-v2",
           "serverRecordedAt": "2026-12-09T10:01:40Z"
         },
         {
           "id": "l2-replacement-post",
           "kind": "post",
-          "materialsVersion": "hri-cockpit-v1",
+          "materialsVersion": "hri-cockpit-v2",
           "serverRecordedAt": "2026-12-09T10:02:30Z"
         }
       ]
@@ -1589,8 +1589,8 @@
         "participantId": "l3-missed",
         "scenario": "L3",
         "mode": "SYNTHETIC",
-        "materialsVersion": "hri-cockpit-v1",
-        "challengePack": "care-game-cases-v1",
+        "materialsVersion": "hri-cockpit-v2",
+        "challengePack": "care-game-cases-v2",
         "rubricVersion": "care-game-rubric-v1",
         "cohortId": "invented",
         "createdAt": "2026-12-09T10:00:00Z",
@@ -1626,23 +1626,23 @@
       "answers": [
         {
           "form": "pre",
-          "item": "pre.background",
-          "value": "OTHER_STUDENT",
-          "materialsVersion": "hri-cockpit-v1",
+          "item": "pre.student",
+          "value": "YES",
+          "materialsVersion": "hri-cockpit-v2",
           "formId": "l3-missed-pre"
         },
         {
           "form": "post",
           "item": "post.umux.capabilities",
           "value": "4",
-          "materialsVersion": "hri-cockpit-v1",
+          "materialsVersion": "hri-cockpit-v2",
           "formId": "l3-missed-post"
         },
         {
           "form": "post",
           "item": "post.umux.ease",
           "value": "4",
-          "materialsVersion": "hri-cockpit-v1",
+          "materialsVersion": "hri-cockpit-v2",
           "formId": "l3-missed-post"
         }
       ],
@@ -1655,7 +1655,7 @@
           "data": {
             "dialogueChannel": "TEXT",
             "capabilities": {
-              "evidenceRule": "care-preparation-evidence-v1",
+              "evidenceRule": "care-preparation-evidence-v2",
               "executorVersion": "care-game-v1"
             }
           }
@@ -1793,31 +1793,31 @@
         {
           "id": "l3-missed-pre",
           "kind": "pre",
-          "materialsVersion": "hri-cockpit-v1",
+          "materialsVersion": "hri-cockpit-v2",
           "serverRecordedAt": "2026-12-09T10:00:00Z"
         },
         {
           "id": "l3-missed-intention",
           "kind": "intention",
-          "materialsVersion": "hri-cockpit-v1",
+          "materialsVersion": "hri-cockpit-v2",
           "serverRecordedAt": "2026-12-09T10:00:00Z"
         },
         {
           "id": "l3-missed-private",
           "kind": "private",
-          "materialsVersion": "hri-cockpit-v1",
+          "materialsVersion": "hri-cockpit-v2",
           "serverRecordedAt": "2026-12-09T10:00:00Z"
         },
         {
           "id": "l3-missed-readiness",
           "kind": "readiness",
-          "materialsVersion": "hri-cockpit-v1",
+          "materialsVersion": "hri-cockpit-v2",
           "serverRecordedAt": "2026-12-09T10:00:00Z"
         },
         {
           "id": "l3-missed-post",
           "kind": "post",
-          "materialsVersion": "hri-cockpit-v1",
+          "materialsVersion": "hri-cockpit-v2",
           "serverRecordedAt": "2026-12-09T10:00:50Z"
         }
       ]
@@ -1828,8 +1828,8 @@
         "participantId": "l3-missing-report",
         "scenario": "L3",
         "mode": "SYNTHETIC",
-        "materialsVersion": "hri-cockpit-v1",
-        "challengePack": "care-game-cases-v1",
+        "materialsVersion": "hri-cockpit-v2",
+        "challengePack": "care-game-cases-v2",
         "rubricVersion": "care-game-rubric-v1",
         "cohortId": "invented",
         "createdAt": "2026-12-09T10:00:00Z",
@@ -1865,23 +1865,23 @@
       "answers": [
         {
           "form": "pre",
-          "item": "pre.background",
-          "value": "OTHER_STUDENT",
-          "materialsVersion": "hri-cockpit-v1",
+          "item": "pre.student",
+          "value": "YES",
+          "materialsVersion": "hri-cockpit-v2",
           "formId": "l3-missing-report-pre"
         },
         {
           "form": "post",
           "item": "post.umux.capabilities",
           "value": "4",
-          "materialsVersion": "hri-cockpit-v1",
+          "materialsVersion": "hri-cockpit-v2",
           "formId": "l3-missing-report-post"
         },
         {
           "form": "post",
           "item": "post.umux.ease",
           "value": "4",
-          "materialsVersion": "hri-cockpit-v1",
+          "materialsVersion": "hri-cockpit-v2",
           "formId": "l3-missing-report-post"
         }
       ],
@@ -1894,7 +1894,7 @@
           "data": {
             "dialogueChannel": "TEXT",
             "capabilities": {
-              "evidenceRule": "care-preparation-evidence-v1",
+              "evidenceRule": "care-preparation-evidence-v2",
               "executorVersion": "care-game-v1"
             }
           }
@@ -2015,31 +2015,31 @@
         {
           "id": "l3-missing-report-pre",
           "kind": "pre",
-          "materialsVersion": "hri-cockpit-v1",
+          "materialsVersion": "hri-cockpit-v2",
           "serverRecordedAt": "2026-12-09T10:00:00Z"
         },
         {
           "id": "l3-missing-report-intention",
           "kind": "intention",
-          "materialsVersion": "hri-cockpit-v1",
+          "materialsVersion": "hri-cockpit-v2",
           "serverRecordedAt": "2026-12-09T10:00:00Z"
         },
         {
           "id": "l3-missing-report-private",
           "kind": "private",
-          "materialsVersion": "hri-cockpit-v1",
+          "materialsVersion": "hri-cockpit-v2",
           "serverRecordedAt": "2026-12-09T10:00:00Z"
         },
         {
           "id": "l3-missing-report-readiness",
           "kind": "readiness",
-          "materialsVersion": "hri-cockpit-v1",
+          "materialsVersion": "hri-cockpit-v2",
           "serverRecordedAt": "2026-12-09T10:00:00Z"
         },
         {
           "id": "l3-missing-report-post",
           "kind": "post",
-          "materialsVersion": "hri-cockpit-v1",
+          "materialsVersion": "hri-cockpit-v2",
           "serverRecordedAt": "2026-12-09T10:00:50Z"
         }
       ]
@@ -2050,8 +2050,8 @@
         "participantId": "l3-missing-plan",
         "scenario": "L3",
         "mode": "SYNTHETIC",
-        "materialsVersion": "hri-cockpit-v1",
-        "challengePack": "care-game-cases-v1",
+        "materialsVersion": "hri-cockpit-v2",
+        "challengePack": "care-game-cases-v2",
         "rubricVersion": "care-game-rubric-v1",
         "cohortId": "invented",
         "createdAt": "2026-12-09T10:00:00Z",
@@ -2087,23 +2087,23 @@
       "answers": [
         {
           "form": "pre",
-          "item": "pre.background",
-          "value": "OTHER_STUDENT",
-          "materialsVersion": "hri-cockpit-v1",
+          "item": "pre.student",
+          "value": "YES",
+          "materialsVersion": "hri-cockpit-v2",
           "formId": "l3-missing-plan-pre"
         },
         {
           "form": "post",
           "item": "post.umux.capabilities",
           "value": "4",
-          "materialsVersion": "hri-cockpit-v1",
+          "materialsVersion": "hri-cockpit-v2",
           "formId": "l3-missing-plan-post"
         },
         {
           "form": "post",
           "item": "post.umux.ease",
           "value": "4",
-          "materialsVersion": "hri-cockpit-v1",
+          "materialsVersion": "hri-cockpit-v2",
           "formId": "l3-missing-plan-post"
         }
       ],
@@ -2116,7 +2116,7 @@
           "data": {
             "dialogueChannel": "TEXT",
             "capabilities": {
-              "evidenceRule": "care-preparation-evidence-v1",
+              "evidenceRule": "care-preparation-evidence-v2",
               "executorVersion": "care-game-v1"
             }
           }
@@ -2254,31 +2254,31 @@
         {
           "id": "l3-missing-plan-pre",
           "kind": "pre",
-          "materialsVersion": "hri-cockpit-v1",
+          "materialsVersion": "hri-cockpit-v2",
           "serverRecordedAt": "2026-12-09T10:00:00Z"
         },
         {
           "id": "l3-missing-plan-intention",
           "kind": "intention",
-          "materialsVersion": "hri-cockpit-v1",
+          "materialsVersion": "hri-cockpit-v2",
           "serverRecordedAt": "2026-12-09T10:00:00Z"
         },
         {
           "id": "l3-missing-plan-private",
           "kind": "private",
-          "materialsVersion": "hri-cockpit-v1",
+          "materialsVersion": "hri-cockpit-v2",
           "serverRecordedAt": "2026-12-09T10:00:00Z"
         },
         {
           "id": "l3-missing-plan-readiness",
           "kind": "readiness",
-          "materialsVersion": "hri-cockpit-v1",
+          "materialsVersion": "hri-cockpit-v2",
           "serverRecordedAt": "2026-12-09T10:00:00Z"
         },
         {
           "id": "l3-missing-plan-post",
           "kind": "post",
-          "materialsVersion": "hri-cockpit-v1",
+          "materialsVersion": "hri-cockpit-v2",
           "serverRecordedAt": "2026-12-09T10:00:50Z"
         }
       ]
@@ -2289,8 +2289,8 @@
         "participantId": "l3-ready",
         "scenario": "L3",
         "mode": "SYNTHETIC",
-        "materialsVersion": "hri-cockpit-v1",
-        "challengePack": "care-game-cases-v1",
+        "materialsVersion": "hri-cockpit-v2",
+        "challengePack": "care-game-cases-v2",
         "rubricVersion": "care-game-rubric-v1",
         "cohortId": "invented",
         "createdAt": "2026-12-09T10:00:00Z",
@@ -2326,23 +2326,23 @@
       "answers": [
         {
           "form": "pre",
-          "item": "pre.background",
-          "value": "OTHER_STUDENT",
-          "materialsVersion": "hri-cockpit-v1",
+          "item": "pre.student",
+          "value": "YES",
+          "materialsVersion": "hri-cockpit-v2",
           "formId": "l3-ready-pre"
         },
         {
           "form": "post",
           "item": "post.umux.capabilities",
           "value": "4",
-          "materialsVersion": "hri-cockpit-v1",
+          "materialsVersion": "hri-cockpit-v2",
           "formId": "l3-ready-post"
         },
         {
           "form": "post",
           "item": "post.umux.ease",
           "value": "4",
-          "materialsVersion": "hri-cockpit-v1",
+          "materialsVersion": "hri-cockpit-v2",
           "formId": "l3-ready-post"
         }
       ],
@@ -2355,7 +2355,7 @@
           "data": {
             "dialogueChannel": "TEXT",
             "capabilities": {
-              "evidenceRule": "care-preparation-evidence-v1",
+              "evidenceRule": "care-preparation-evidence-v2",
               "executorVersion": "care-game-v1"
             }
           }
@@ -2493,31 +2493,31 @@
         {
           "id": "l3-ready-pre",
           "kind": "pre",
-          "materialsVersion": "hri-cockpit-v1",
+          "materialsVersion": "hri-cockpit-v2",
           "serverRecordedAt": "2026-12-09T10:00:00Z"
         },
         {
           "id": "l3-ready-intention",
           "kind": "intention",
-          "materialsVersion": "hri-cockpit-v1",
+          "materialsVersion": "hri-cockpit-v2",
           "serverRecordedAt": "2026-12-09T10:00:00Z"
         },
         {
           "id": "l3-ready-private",
           "kind": "private",
-          "materialsVersion": "hri-cockpit-v1",
+          "materialsVersion": "hri-cockpit-v2",
           "serverRecordedAt": "2026-12-09T10:00:00Z"
         },
         {
           "id": "l3-ready-readiness",
           "kind": "readiness",
-          "materialsVersion": "hri-cockpit-v1",
+          "materialsVersion": "hri-cockpit-v2",
           "serverRecordedAt": "2026-12-09T10:00:00Z"
         },
         {
           "id": "l3-ready-post",
           "kind": "post",
-          "materialsVersion": "hri-cockpit-v1",
+          "materialsVersion": "hri-cockpit-v2",
           "serverRecordedAt": "2026-12-09T10:00:50Z"
         }
       ]
@@ -2528,8 +2528,8 @@
         "participantId": "l3-withdrawn",
         "scenario": "L3",
         "mode": "SYNTHETIC",
-        "materialsVersion": "hri-cockpit-v1",
-        "challengePack": "care-game-cases-v1",
+        "materialsVersion": "hri-cockpit-v2",
+        "challengePack": "care-game-cases-v2",
         "rubricVersion": "care-game-rubric-v1",
         "cohortId": "invented",
         "createdAt": "2026-12-09T10:00:00Z",
@@ -2565,23 +2565,23 @@
       "answers": [
         {
           "form": "pre",
-          "item": "pre.background",
-          "value": "OTHER_STUDENT",
-          "materialsVersion": "hri-cockpit-v1",
+          "item": "pre.student",
+          "value": "YES",
+          "materialsVersion": "hri-cockpit-v2",
           "formId": "l3-withdrawn-pre"
         },
         {
           "form": "post",
           "item": "post.umux.capabilities",
           "value": "4",
-          "materialsVersion": "hri-cockpit-v1",
+          "materialsVersion": "hri-cockpit-v2",
           "formId": "l3-withdrawn-post"
         },
         {
           "form": "post",
           "item": "post.umux.ease",
           "value": "4",
-          "materialsVersion": "hri-cockpit-v1",
+          "materialsVersion": "hri-cockpit-v2",
           "formId": "l3-withdrawn-post"
         }
       ],
@@ -2594,7 +2594,7 @@
           "data": {
             "dialogueChannel": "TEXT",
             "capabilities": {
-              "evidenceRule": "care-preparation-evidence-v1",
+              "evidenceRule": "care-preparation-evidence-v2",
               "executorVersion": "care-game-v1"
             }
           }
@@ -2732,31 +2732,31 @@
         {
           "id": "l3-withdrawn-pre",
           "kind": "pre",
-          "materialsVersion": "hri-cockpit-v1",
+          "materialsVersion": "hri-cockpit-v2",
           "serverRecordedAt": "2026-12-09T10:00:00Z"
         },
         {
           "id": "l3-withdrawn-intention",
           "kind": "intention",
-          "materialsVersion": "hri-cockpit-v1",
+          "materialsVersion": "hri-cockpit-v2",
           "serverRecordedAt": "2026-12-09T10:00:00Z"
         },
         {
           "id": "l3-withdrawn-private",
           "kind": "private",
-          "materialsVersion": "hri-cockpit-v1",
+          "materialsVersion": "hri-cockpit-v2",
           "serverRecordedAt": "2026-12-09T10:00:00Z"
         },
         {
           "id": "l3-withdrawn-readiness",
           "kind": "readiness",
-          "materialsVersion": "hri-cockpit-v1",
+          "materialsVersion": "hri-cockpit-v2",
           "serverRecordedAt": "2026-12-09T10:00:00Z"
         },
         {
           "id": "l3-withdrawn-post",
           "kind": "post",
-          "materialsVersion": "hri-cockpit-v1",
+          "materialsVersion": "hri-cockpit-v2",
           "serverRecordedAt": "2026-12-09T10:00:50Z"
         }
       ]
@@ -2767,8 +2767,8 @@
         "participantId": "l3-unconsented",
         "scenario": "L3",
         "mode": "SYNTHETIC",
-        "materialsVersion": "hri-cockpit-v1",
-        "challengePack": "care-game-cases-v1",
+        "materialsVersion": "hri-cockpit-v2",
+        "challengePack": "care-game-cases-v2",
         "rubricVersion": "care-game-rubric-v1",
         "cohortId": "invented",
         "createdAt": "2026-12-09T10:00:00Z",
@@ -2792,7 +2792,7 @@
           "data": {
             "dialogueChannel": "TEXT",
             "capabilities": {
-              "evidenceRule": "care-preparation-evidence-v1",
+              "evidenceRule": "care-preparation-evidence-v2",
               "executorVersion": "care-game-v1"
             }
           }

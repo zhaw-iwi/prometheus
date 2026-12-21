@@ -13,7 +13,7 @@ public final class StudyReplay {
     private static final ObjectMapper JSON=new ObjectMapper();
     private StudyReplay(){}
     public static ObjectNode replay(JsonNode exported){
-        var result=JSON.createObjectNode();result.put("schema","hri-replay-v2");result.put("evidenceRule",StudyResearchContract.VERSION);
+        var result=JSON.createObjectNode();result.put("schema","hri-replay-v3");result.put("evidenceRule",StudyResearchContract.VERSION);
         var session=exported.path("session");String level=session.path("scenario").asText();
         var records=new ArrayList<JsonNode>();exported.path("records").forEach(records::add);
         var byId=new HashMap<String,JsonNode>();var displays=new HashMap<String,JsonNode>();var movements=new HashMap<String,JsonNode>();
@@ -94,14 +94,19 @@ public final class StudyReplay {
         }
         String finalOutcome="SUCCESS";for(var c:criteria){if(c.path("status").asText().equals("FAIL")){finalOutcome="NONFULFILLMENT";break;}if(c.path("status").asText().equals("UNKNOWN"))finalOutcome="UNKNOWN";}primary.put("outcome",finalOutcome);
         result.set("readiness",freeze.at("/data/readiness/"+level.toLowerCase(Locale.ROOT)+".readiness"));
-        result.put("background",answer(exported,"pre.background","NOT_SUBMITTED"));
+        var background=result.putObject("background");
+        for(String key:List.of("practice","training","student","chatbot","robot"))
+            background.put(key,answer(exported,"pre."+key,"NOT_SUBMITTED"));
+        result.put("confidence",answer(exported,level.toLowerCase(Locale.ROOT)+".confidence","NOT_SUBMITTED"));
+        result.put("initialPreference",answer(exported,"intention.status","NOT_SUBMITTED"));
+        result.put("finalPreference",answer(exported,level.toLowerCase(Locale.ROOT)+".preference","NOT_SUBMITTED"));
         effort(result,records,session,freeze);timeline(result,records,exported.path("requests"));
-        var coding=result.putObject("humanCoding");coding.put("state","PENDING_INDEPENDENT_CODING");
+        var coding=result.putObject("humanCoding");coding.put("state","PENDING_INDEPENDENT_CODING");coding.put("manual","care-coding-v2");
         coding.put("rule","Compare communicated requirements, explicit alternatives, restatement, accepted snapshots and private understanding separately. An unspoken private preference is not a communicated requirement.");
         for(String coder:List.of("firstCoder","secondCoder","adjudicated")){
             var blank=coding.putObject(coder);
             for(String field:List.of("fidelityToCommunicatedRequirements","understanding","spontaneousOrPrompted","repairOpportunity","correctionChangedLaterBehaviour","rationale"))blank.putNull(field);
-            blank.putArray("evidenceIds");
+            blank.putArray("evidenceIds");blank.putArray("requirements");
         }
         return result;
     }

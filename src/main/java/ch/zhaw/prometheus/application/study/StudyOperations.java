@@ -82,21 +82,22 @@ public class StudyOperations {
         if(cohortId!=null)cohorts.require(cohortId,mode,false);
         var selected=cohortId==null?attempts.findByModeOrderByCreatedAt(mode):attempts.findByCohortIdOrderByCreatedAt(cohortId);
         if(selected.size()>1000)throw failure(HttpStatus.CONFLICT,"Export at most 1000 attempts per dataset");
-        var result=json.createObjectNode();result.put("schema","hri-dataset-v2");result.put("mode",mode.name());
+        var result=json.createObjectNode();result.put("schema","hri-dataset-v3");result.put("mode",mode.name());
         result.set("cohorts",json.valueToTree(cohorts.list(mode).stream().filter(c->cohortId==null || c.id().equals(cohortId)).toList()));
         result.put("exportedAt",Instant.now().toString());var data=result.putArray("attempts");var participants=new HashSet<UUID>();var stages=new TreeMap<String,Integer>();var scenarios=new TreeMap<String,Integer>();
         for(var attempt:selected){data.add(evidence.export(attempt.id));participants.add(attempt.participantId==null?attempt.id:attempt.participantId);
             stages.merge(attempt.stage.name(),1,Integer::sum);if(attempt.predecessorId==null)scenarios.merge(attempt.scenario,1,Integer::sum);}
         var counts=result.putObject("counts");counts.put("attempts",selected.size());counts.put("participants",participants.size());
         counts.set("attemptStages",json.valueToTree(stages));counts.set("initialAssignments",json.valueToTree(scenarios));
-        result.put("interpretation","Includes existing attempts in the selected dataset or cohort. Replacement attempts share participant identity. No automatic fidelity or comprehension judgment.");return result;
+        result.put("interpretation","Includes existing attempts in the selected dataset or cohort. Replacement attempts share participant identity. Execution checks are separate from human intent and comprehension coding.");return result;
     }
     public static String csv(JsonNode dataset){
-        var rows=new StringBuilder("participant_id,attempt_id,predecessor_id,mode,level,materials_version,cohort_id,stage,finish_reason,primary_freeze_id,post_lock_id,post_locked_at,primary_outcome,readiness,background,typed_turns,accepted_configurations,used_revisions,first_agreement_seconds,first_rehearsal_seconds,recording_complete,umux_lite_raw_0_100,umux_lite_adjusted_2013,item,form,value\r\n");
+        var rows=new StringBuilder("participant_id,attempt_id,predecessor_id,mode,level,materials_version,cohort_id,stage,finish_reason,primary_freeze_id,post_lock_id,post_locked_at,primary_outcome,readiness,practice,training,student,chatbot_familiarity,robot_familiarity,typed_turns,accepted_configurations,used_revisions,first_agreement_seconds,first_rehearsal_seconds,recording_complete,umux_lite_raw_0_100,umux_lite_adjusted_2013,item,form,value\r\n");
         for(var attempt:dataset.path("attempts")){
             var session=attempt.path("session");var assessment=attempt.path("assessment");var research=assessment.path("research");var prefix=new ArrayList<String>();
             for(String key:List.of("participantId","id","predecessorId","mode","scenario","materialsVersion","cohortId","stage","finishReason","primaryFreezeId","postLockId","postLockedAt"))prefix.add(cell(session.path(key)));
-            prefix.add(cell(research.at("/primary/outcome")));prefix.add(cell(research.path("readiness")));prefix.add(cell(research.path("background")));
+            prefix.add(cell(research.at("/primary/outcome")));prefix.add(cell(research.path("readiness")));
+            for(String field:List.of("practice","training","student","chatbot","robot"))prefix.add(cell(research.path("background").path(field)));
             for(String key:List.of("typedTurns","acceptedConfigurations","usedRevisions"))prefix.add(cell(research.path("effort").path(key)));
             prefix.add(cell(research.at("/effort/firstAgreement/secondsFromCoordination")));prefix.add(cell(research.at("/effort/firstRehearsal/secondsFromCoordination")));
             prefix.add(cell(attempt.at("/manifest/recordingComplete")));prefix.add(cell(assessment.at("/umuxLite/raw0to100")));prefix.add(cell(assessment.at("/umuxLite/regressionAdjusted2013")));

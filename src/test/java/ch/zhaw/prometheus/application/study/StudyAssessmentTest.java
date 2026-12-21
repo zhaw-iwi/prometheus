@@ -19,6 +19,16 @@ class StudyAssessmentTest {
         assertEquals("SKIP",result.path("missingness").path("post.umux.capabilities").asText());assertEquals("NOT_APPLICABLE",result.path("missingness").path("post.effort").asText());assertFalse(result.path("agreementAssessmentApplicable").asBoolean());
         assertFalse(result.has("coordinationComposite"));
     }
+    @Test void privateAccountCoverageDoesNotRevealContentOrConflateBlankAndMissing(){
+        var data=fixture("SKIP","SKIP");data.putObject("session").put("scenario","L3");
+        data.withArray("answers").addObject().put("item","intention").put("value","PRIVATE_TEXT");
+        data.withArray("answers").addObject().put("item","l3.changes").put("value","");
+        var coverage=StudyAssessment.score(data).path("accountCoverage");
+        assertEquals("ANSWERED",coverage.path("intention").asText());
+        assertEquals("BLANK",coverage.path("l3.changes").asText());
+        assertEquals("NOT_SUBMITTED",coverage.path("l3.priorities").asText());
+        assertFalse(coverage.toString().contains("PRIVATE_TEXT"));
+    }
     @Test void csvIncludesFailedAttemptsWithoutAnswersAndEscapesSpreadsheetFormulas(){
         var dataset=new ObjectMapper().createObjectNode();var attempts=dataset.putArray("attempts");var empty=attempts.addObject();empty.putObject("session").put("id","failed").put("stage","WITHDRAWN");empty.putArray("answers");
         var withAnswer=attempts.addObject();withAnswer.putObject("session").put("id","with-answer");withAnswer.putArray("answers").addObject().put("form","post").put("item","feedback").put("value","=1+1,\"quoted\"\nsecond line");

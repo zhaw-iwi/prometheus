@@ -19,7 +19,10 @@ class StudyReplayTest {
         Path output=Path.of("target/experimentv2/replay-fixture.json");Files.createDirectories(output.getParent());json.writerWithDefaultPrettyPrinter().writeValue(output.toFile(),dataset);
     }
     @Test void readyIsSeparateFromUntriedEndingAndAnAcceptedUnusedRevisionIsUnknown() throws Exception {
-        var ready=StudyReplay.replay(attempt("l1-ready"));assertEquals("READY",ready.path("readiness").asText());assertEquals("SUCCESS",ready.at("/primary/outcome").asText());
+        var ready=StudyReplay.replay(attempt("l1-ready"));
+        assertEquals("YES",ready.at("/background/student").asText());
+        assertEquals("care-coding-v2",ready.at("/humanCoding/manual").asText());
+        assertEquals("NO_ENTRY",ready.at("/transfer/status").asText());assertEquals("READY",ready.path("readiness").asText());assertEquals("SUCCESS",ready.at("/primary/outcome").asText());
         assertEquals("NOT_TRIED",behaviour(ready,"limit_ending").path("state").asText());
         var unused=StudyReplay.replay(attempt("l2-unused"));assertEquals("UNKNOWN",unused.at("/primary/outcome").asText());assertEquals("NOT_TRIED",behaviour(unused,"sign_clue").path("state").asText());
         assertEquals("UNTESTED",unused.at("/fidelity/rehearsal/1/checks/limit/status").asText());

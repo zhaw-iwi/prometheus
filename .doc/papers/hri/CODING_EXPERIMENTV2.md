@@ -167,9 +167,51 @@ cases before collection. Two independent reviewers must cite IDs and retain
 original labels, raw agreement and the adjudicator's reason for each change.
 Both independent coding and reader review remain pending.
 
+## Analysis release and independent labels
+
+Use `hri-analysis-v3` with `care-coding-v2`. Keep the source export read-only.
+The SHA-256 in the table file covers UTF-8 JSON.stringify of the parsed export
+in source key order. Supplying no coding file leaves all eligible cases pending.
+Give reviewers separate copies. Show only the initial account in the first
+pass and lock those labels before revealing later records. Use stable unit
+IDs per term and episode. Log additions and disagreements during alignment.
+Never discard a unit because the other coder initially missed it.
+
+Provide a separate JSON file with schema `care-coding-v2`, `datasetSha256`
+and `attempts` keyed by included attempt ID. Each coded attempt has
+`firstCoder`, `secondCoder` and, after review, `adjudicated`. Each contains
+a pseudonymous `reviewer` and `requirements` list. The adjudicator also
+records a rationale for the resolution. Retain original labels. Every unit
+has id, term, change, source, prompt, communication, repair, understanding,
+use, evidenceIds and rationale. Use the finite categories in
+[paper.mjs](../../../tests/hri/paper.mjs) and the invented file construction in
+[coding.test.mjs](../../../tests/hri/coding.test.mjs). Cite the actual forms,
+request and proposal exchanges, decisions and use where observable. Explain
+missing opportunities. Check descriptive agreement per field before inspecting
+the adjudicated counts. Example rows contain only pseudonymous references.
+Review and redact the underlying exchange separately before any publication.
+
+Run `node tests/hri/analyze.mjs input.json tables.json labels.json` on the
+protected analysis machine. Keep all three files restricted. After withdrawal
+or erasure remove affected local files, labels, examples and derived outputs
+under the approved policy and rebuild from a fresh export. A fingerprint
+mismatch prevents accidental reuse of an old label file.
+
+For a proposed descriptive MAIN, use one person as the resampling unit within
+level. Report exact counts and missingness plus 95% participant bootstrap
+intervals (10,000 resamples, seed 20261221) for primary proportions and
+within-person changes. Resample each person's complete history together.
+Report sparse outcomes as counts and use Wilson intervals for binary rates
+at the boundaries. A planning target of 43 eligible people per level gives
+roughly ±15 percentage points at the worst-case 50% proportion using the
+normal approximation. This is a precision illustration. Size the actual
+sample after a separate pilot estimates missingness and voluntary entry.
+Freeze the resulting recruitment target and analysis before MAIN. Avoid
+causal or powered between-group claims.
+
 ## Reproduction
 
-Run `StudyReplayTest,StudyAssessmentTest` through the project test workflow, then:
+Run `StudyReplayTest,StudyAssessmentTest,StudyResearchIntegrationTest` through the project test workflow, then:
 
 ```powershell
 node --test tests/hri/coding.test.mjs
