@@ -1,36 +1,149 @@
 <!doctype html>
 <html lang="en" data-theme="light">
-<head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="referrer" content="no-referrer">
-<title>Prepare a game with Valerian</title><link rel="icon" href="favicon.svg" type="image/svg+xml">
-<link rel="stylesheet" href="study.css"><link rel="stylesheet" href="/valerian/embodiment/view.css">
-<script type="module" src="study.js"></script></head>
-<body><a class="skip-link" href="#main-content">Skip to main content</a>
-<header class="site-header"><strong>ZHAW SIRA Lab - Coordination study</strong><div class="tools"><a href="privacy.html" target="_blank" rel="noopener">Privacy</a><button id="study-help" type="button">Study help</button><button id="exit" type="button" hidden>Leave this tab</button></div></header>
-<main id="main-content"><p id="notice" role="alert" hidden></p>
-<section id="entry" class="card welcome"><p class="eyebrow">Prepare - Try - Reflect</p><h1>Prepare a game with Valerian</h1>
-<p>Work out a familiar-item guessing game with a digital robot, then try it yourself as the player. You can take part on your own. No healthcare knowledge is needed.</p>
-<p>You will answer a short private questionnaire before any optional simulation results. The app uses typed conversation and optional camera observations. It never uses a microphone or plays speech.</p>
-<form id="entry-form"><label for="credential">Session invitation</label><input id="credential" type="password" autocomplete="off" maxlength="43" required><button>Start or resume session</button></form></section>
-<div id="workspace" hidden><header class="session-heading"><div><p id="mode" class="eyebrow"></p><h1 id="heading"></h1></div><button id="withdraw" type="button">Withdraw</button></header>
-<details id="task-details" class="card assigned-task" hidden><summary>Your assigned task</summary><p id="task-card"></p><h3>How the optional arena is scored</h3><ul id="arena-criteria"></ul><p>Each criterion is one point. Missing evidence or an unresolved judgment keeps a result provisional. Different supported signs and movements can earn the same points.</p></details>
-<section id="study-guide" class="card guide" hidden aria-label="Private study guide"><div class="section-title"><h2>Study guide</h2><span>Private study controls</span></div>
-
-<nav id="guide-nav" aria-label="Study guide steps"></nav><p id="guide-copy"></p>
-<form id="prediction-form" class="private-checkpoint" hidden><h3>Private prediction</h3><label for="prediction">What do you expect the robot to do next if you accept this proposal?</label><textarea id="prediction" maxlength="2000" rows="2"></textarea><div class="tools"><button type="submit">Save prediction</button><button type="submit" name="missing" value="UNSURE">Unsure</button><button type="submit" name="missing" value="SKIP">Skip prediction</button></div><p>This answer is not shown to the robot. Accept the reviewed proposal in chat when you agree.</p></form>
-<div class="tools"><button id="finish" type="button">Finish coordination</button><span>No completed game or revision is required.</span></div></section>
-<section id="private-form" class="card private" hidden><p class="eyebrow">Private - Not sent to the robot</p><h2 id="form-heading" tabindex="-1"></h2><p id="form-copy"></p><form id="step-form"><div id="fields"></div><button id="continue" type="submit">Save and continue</button></form></section>
-<section id="cockpit" class="cockpit-grid" hidden aria-label="Valerian cockpit">
-<aside class="card perception"><h2>Perception</h2><valerian-camera-preview></valerian-camera-preview><p id="camera-status" role="status">Camera off. You can continue by typing.</p><div class="tools"><button id="start-camera" type="button">Start camera</button><button id="stop-camera" type="button" disabled>Stop camera</button></div><p class="hint">Images stay in this browser. Only derived observations are sent. Recognition can be wrong; an expression label does not establish feelings.</p><p id="camera-delivery" class="hint"></p></aside>
-<section class="card interaction"><div class="section-title"><h2>Interaction - Text</h2><span id="connection" role="status">Connecting</span></div><p id="activity-state" role="status"></p>
-<valerian-text-conversation></valerian-text-conversation><p id="delivery" role="status">Ready for your message.</p>
-<div id="pending-panel" class="private-checkpoint" hidden><p id="pending-copy"></p><div class="tools"><button id="check-pending" type="button">Check saved result</button><button id="retry-original" type="button" hidden>Send original submission</button><button id="discard-pending" type="button">Discard pending submission</button></div></div>
-<div class="tools" id="agent-controls"><button id="agent-help" type="button">Ask the robot for help</button><button id="stop-game" type="button">Stop game</button></div>
-<details id="terms" open><summary>Proposed and active rules</summary><h3>Draft - not yet active</h3><p id="draft-terms"></p><h3>Accepted rules</h3><p id="accepted-terms"></p></details></section>
-<aside class="card behaviour"><h2>Behaviour</h2><valerian-behaviour-board participant></valerian-behaviour-board><p id="movement-status" role="status" class="hint"></p></aside></section>
-<section id="completion" class="card private" hidden><h2 id="completion-title" tabindex="-1">Your questionnaire is complete</h2><p id="completion-copy"></p><button id="finish-session" type="button">Finish session</button><div id="arena"></div></section>
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="referrer" content="no-referrer">
+  <title>Prepare a game with Valerian</title>
+  <link rel="icon" href="favicon.svg" type="image/svg+xml">
+  <script src="study-header.js"></script>
+  <link rel="stylesheet" href="/valerian/embodiment/view.css">
+  <link rel="stylesheet" href="study.css">
+  <script type="module" src="study.js"></script>
+</head>
+<body>
+<a class="skip-link" href="#main-content">Skip to main content</a>
+<main id="main-content" tabindex="-1">
+  <p id="notice" role="alert" hidden></p>
+  <section id="entry" class="card access-card" aria-labelledby="access-title">
+    <header class="card-header">
+      <h1 id="access-title"><i class="bi bi-key" aria-hidden="true"></i>Valerian Cockpit</h1>
+      <div class="header-actions"></div>
+    </header>
+    <div class="card-body">
+      <form id="entry-form">
+        <label for="credential" class="metric-label">Session invitation</label>
+        <div class="input-row">
+          <input id="credential" type="password" autocomplete="off" maxlength="43" required>
+          <button type="submit" aria-label="Enter – Start or resume session">
+            <i class="bi bi-box-arrow-in-right" aria-hidden="true"></i>Enter
+          </button>
+        </div>
+      </form>
+      <div class="access-links">
+        <button type="button" id="entry-help" aria-haspopup="dialog">About the study</button>
+        <a href="privacy.html" target="_blank" rel="noopener">Privacy</a>
+      </div>
+    </div>
+  </section>
+  <div id="workspace" hidden>
+    <header class="session-heading">
+      <div class="session-title">
+        <span>Valerian Cockpit</span>
+        <h1 id="heading"></h1>
+      </div>
+      <nav class="tools" aria-label="Study tools">
+        <span id="mode" class="status-pill"></span>
+        <div class="header-actions">
+          <a class="utility toolbar-button" href="privacy.html" target="_blank" rel="noopener" title="Privacy" aria-label="Privacy"><i class="bi bi-shield-check" aria-hidden="true"></i></a>
+          <button id="study-help" class="toolbar-button" type="button" title="Study help" aria-label="Study help"><i class="bi bi-question-circle" aria-hidden="true"></i></button>
+          <button id="exit" class="toolbar-button" type="button" title="Leave this tab" aria-label="Leave this tab" hidden><i class="bi bi-box-arrow-right" aria-hidden="true"></i></button>
+        </div>
+        <button id="withdraw" type="button">Withdraw</button>
+      </nav>
+    </header>
+    <div class="briefing">
+      <details id="task-details" class="card assigned-task" hidden>
+        <summary>Your assigned task</summary>
+        <p id="task-card"></p>
+        <h3>How the optional arena is scored</h3>
+        <ul id="arena-criteria"></ul>
+        <p>Each criterion is one point. Missing evidence or an unresolved judgment keeps a result provisional. Different supported signs and movements can earn the same points.</p>
+      </details>
+      <section id="study-guide" class="card guide" hidden aria-label="Private study guide">
+        <div class="guide-tools">
+          <h2>Study guide</h2>
+          <nav id="guide-nav" aria-label="Study guide steps"></nav>
+          <button id="finish" type="button">Finish coordination</button>
+        </div>
+        <p id="guide-copy"></p>
+        <p class="hint">Private study controls. No completed game or revision is required.</p>
+      </section>
+    </div>
+    <section id="private-form" class="card private" hidden>
+      <h2 id="form-heading" class="card-header" tabindex="-1"></h2>
+      <div class="card-body">
+        <p class="metric-label">Private · Not sent to the robot</p>
+        <p id="form-copy"></p>
+        <form id="step-form"><div id="fields"></div><button id="continue" type="submit">Save and continue</button></form>
+      </div>
+    </section>
+    <section id="cockpit" class="cockpit-grid" hidden aria-label="Valerian cockpit">
+      <form id="prediction-form" class="card" hidden>
+        <h2 class="card-header"><i class="bi bi-person-lock" aria-hidden="true"></i>Private prediction</h2>
+        <div class="card-body">
+          <label for="prediction">What do you expect the robot to do next if you accept this proposal?</label>
+          <textarea id="prediction" maxlength="2000" rows="2"></textarea>
+          <div class="tools">
+            <button type="submit">Save prediction</button>
+            <button type="submit" class="secondary" name="missing" value="UNSURE">Unsure</button>
+            <button type="submit" class="secondary" name="missing" value="SKIP">Skip prediction</button>
+          </div>
+          <p class="hint">This answer is not shown to the robot. Accept the reviewed proposal in chat when you agree.</p>
+        </div>
+      </form>
+      <aside class="card perception">
+        <h2 class="card-header"><i class="bi bi-radar" aria-hidden="true"></i>Sensing</h2>
+        <div class="card-body">
+          <valerian-camera-preview></valerian-camera-preview>
+          <p class="metric-label">Camera</p>
+          <p id="camera-status" role="status">Camera off. You can continue by typing.</p>
+          <div class="tools">
+            <button id="start-camera" type="button">Start camera</button>
+            <button id="stop-camera" type="button" disabled>Stop camera</button>
+          </div>
+          <p class="hint">Images stay in this browser. Only derived observations are sent. Recognition can be wrong. An expression label does not establish feelings.</p>
+          <p id="camera-delivery" class="hint"></p>
+        </div>
+      </aside>
+      <section class="card interaction">
+        <header class="card-header">
+          <h2><i class="bi bi-chat-dots" aria-hidden="true"></i>Interaction</h2>
+          <span id="connection" class="status-pill" role="status">Connecting</span>
+        </header>
+        <div class="card-body">
+          <div class="interaction-tabs"><strong><i class="bi bi-keyboard" aria-hidden="true"></i>Text</strong><span id="activity-state" role="status"></span></div>
+          <valerian-text-conversation></valerian-text-conversation>
+          <p id="delivery" role="status">Ready for your message.</p>
+          <div id="pending-panel" class="surface-panel" hidden>
+            <p id="pending-copy"></p>
+            <div class="tools"><button id="check-pending" type="button">Check saved result</button><button id="retry-original" type="button" hidden>Send original submission</button><button id="discard-pending" type="button">Discard pending submission</button></div>
+          </div>
+          <div id="agent-controls" class="surface-panel">
+            <p class="metric-label">Conversation shortcuts</p>
+            <div class="tools"><button id="agent-help" type="button">Ask the robot for help</button><button id="stop-game" type="button">Stop game</button></div>
+          </div>
+          <details id="terms" class="surface-panel" open>
+            <summary>Proposed and active rules</summary>
+            <h3>Draft - not yet active</h3><p id="draft-terms"></p>
+            <h3>Accepted rules</h3><p id="accepted-terms"></p>
+          </details>
+        </div>
+      </section>
+      <aside class="card behaviour">
+        <h2 class="card-header"><i class="bi bi-send-fill" aria-hidden="true"></i>Behaviour</h2>
+        <div class="card-body">
+          <valerian-behaviour-board participant></valerian-behaviour-board>
+          <p id="movement-status" role="status" class="hint"></p>
+        </div>
+      </aside>
+    </section>
+<section id="completion" class="card private" hidden><h2 class="card-header" id="completion-title" tabindex="-1">Your questionnaire is complete</h2><div class="card-body"><p id="completion-copy"></p><button id="finish-session" type="button">Finish session</button><div id="arena"></div></div></section>
 <section id="closed" class="card private" hidden><h2>Session closed</h2><p id="closed-copy"></p></section></div>
 </main>
-<dialog id="help-dialog"><h2>Study help</h2><p>The study guide and private forms are separate from the robot conversation. You can explore, agree, try and revise in any useful order. A successful guess or revision is not required to finish.</p><p>Finish coordination saves the latest accepted configuration, including unresolved questions. Your private readiness and experience answers are locked before any arena results. Use the chat to ask the robot about the game.</p><p>If a message is interrupted, check its saved result. Do not send a new copy while its result is uncertain. You can always finish or withdraw.</p><form method="dialog"><button>Close study help</button></form></dialog>
+<dialog id="help-dialog"><h2>Study help</h2><h3>Prepare a game with Valerian</h3><p>Work out a familiar-item guessing game with a digital robot, then try it yourself as the player. You can take part on your own. No healthcare knowledge is needed.</p>
+<p>You will answer a short private questionnaire before any optional simulation results. The app uses typed conversation and optional camera observations. It never uses a microphone or plays speech.</p>
+<h3>Prepare · Try · Reflect</h3><p>The study guide and private forms are separate from the robot conversation. You can explore, agree, try and revise in any useful order. A successful guess or revision is not required to finish.</p><p>Finish coordination saves the latest accepted configuration, including unresolved questions. Your private readiness and experience answers are locked before any arena results. Use the chat to ask the robot about the game.</p><p>If a message is interrupted, check its saved result. Do not send a new copy while its result is uncertain. You can always finish or withdraw.</p><form method="dialog"><button>Close study help</button></form></dialog>
 <dialog id="finish-dialog"><h2>Finish coordination</h2><p>The latest accepted configuration will be saved for your private readiness assessment. A newer unaccepted draft will not replace it.</p><form id="finish-form"><label for="finish-reason">How are you finishing?</label><select id="finish-reason"><option value="ACTIVITY_ENDED">I have finished trying the game</option><option value="UNRESOLVED">I still have unresolved questions</option><option value="NO_AGREEMENT">We did not reach an agreement</option><option value="TECHNICAL">A technical problem prevented progress</option><option value="TIMEOUT">I ran out of time</option></select><div class="tools"><button>Save and continue privately</button><button id="keep-working" type="button">Keep working</button></div></form></dialog>
 <dialog id="withdraw-dialog"><h2>Withdraw from this session?</h2><p>Further coordination and optional arena work will stop. Your session will be recorded as withdrawn.</p><div class="tools"><button id="confirm-withdraw" type="button">Withdraw from session</button><button id="stay" type="button">Stay in session</button></div></dialog>
 </body></html>

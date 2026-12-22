@@ -1,30 +1,32 @@
 (() => {
   const themeKey = 'coordination-study.theme';
   const root = document.documentElement;
+  function applyTheme(theme) {
+    root.dataset.theme = root.dataset.bsTheme = theme;
+    const dark = theme === 'dark';
+    for (const button of document.querySelectorAll('.theme-toggle')) {
+      button.title = dark ? 'Switch to light mode' : 'Switch to dark mode';
+      button.setAttribute('aria-label', button.title);
+      button.querySelector('i').className = dark ? 'bi bi-sun' : 'bi bi-moon-stars';
+    }
+  }
+
+  // Set the theme before styles load. Only the display preference is persisted.
   try {
-    if (localStorage.getItem(themeKey) === 'light') root.dataset.theme = 'light';
+    applyTheme(localStorage.getItem(themeKey) === 'dark' ? 'dark' : 'light');
   } catch {
-    // The controls also work when the browser blocks storage.
+    applyTheme('light');
   }
 
   function addThemeControl(nav) {
     const button = document.createElement('button');
     button.type = 'button';
-    button.className = 'utility theme-toggle';
-    button.innerHTML = '<svg aria-hidden="true" viewBox="0 0 24 24">' +
-      '<use class="sun" href="study-icons.svg#sun"></use>' +
-      '<use class="moon" href="study-icons.svg#moon"></use></svg>';
-    function label() {
-      const dark = root.dataset.theme === 'dark';
-      button.title = dark ? 'Use light mode' : 'Use dark mode';
-      button.setAttribute('aria-label', button.title);
-    }
+    button.className = 'utility theme-toggle toolbar-button';
+    button.innerHTML = '<i aria-hidden="true"></i>';
     button.addEventListener('click', () => {
-      root.dataset.theme = root.dataset.theme === 'dark' ? 'light' : 'dark';
-      label();
+      applyTheme(root.dataset.theme === 'dark' ? 'light' : 'dark');
       try { localStorage.setItem(themeKey, root.dataset.theme); } catch { /* Page-only preference. */ }
     });
-    label();
     nav.prepend(button);
   }
 
@@ -68,7 +70,8 @@
   }
 
   document.addEventListener('DOMContentLoaded', () => {
-    addThemeControl(document.querySelector('.header-actions'));
+    document.querySelectorAll('.header-actions').forEach(addThemeControl);
+    applyTheme(root.dataset.theme);
     const privacy = document.querySelector('.privacy-link');
     if (privacy && typeof HTMLDialogElement !== 'undefined') addPrivacyDialog(privacy);
   }, { once: true });

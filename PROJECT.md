@@ -75,6 +75,11 @@ and regulation diagnostics remain future work.
 
 ### Current milestone state
 
+- 22 December 2026. The Experiment V2 browser uses Valerian's compact
+  invitation card, light and dark themes and responsive cockpit. Study
+  assets stay local. The guide, prediction and typed conversation retain
+  separate roles. See [visual checks](.agents/EXPERIMENTV2_RESULTS.md).
+
 - 22 December 2026. Heroku `coordination` v49 runs `35972037`. Camera
   timestamps now use server time. All 32 V2 tables matched across deployment.
   The revised L1–L3 journeys passed with real Luna text inference. Four

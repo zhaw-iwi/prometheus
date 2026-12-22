@@ -12,7 +12,7 @@ Include time, help given, reproducible steps and who will resolve any issue.
 
 | Check | What to observe |
 | --- | --- |
-| Start unaided | Can the reader explain the fictional player, task and what is optional? Can they find Privacy and enter the invitation by keyboard? |
+| Start unaided | Can the reader find About the study and Privacy, enter the invitation by keyboard and choose a readable theme? Can they explain the fictional player, task and what is optional? |
 | Private intention | Can the reader tell who sees the form? Can they leave a preference undecided, save and get back after a reload? |
 | Discovery | Can they ask about a capability, see a demonstration, distinguish it from playing and identify an unaccepted draft? |
 | Camera | Check even and poor lighting, permission, denial, stopping and resuming. Record false detections and whether typing remains available. Keep only one person in view. |

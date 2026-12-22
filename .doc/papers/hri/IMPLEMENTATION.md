@@ -27,7 +27,13 @@ The server uses a token digest. The browser tab retains the invitation
 and drafts for recovery. The operator must save a new invitation when issued.
 
 The reduced Valerian cockpit uses text only, a browser [camera](CAMERA.md)
-and Robot or Details. The browser timestamps observations from the latest
+and Robot or Details. The study serves Space Grotesk, Spline Sans Mono
+and Bootstrap Icons locally. Its theme control stores only a light or dark
+preference under `coordination-study.theme`. The invitation card links to
+the study introduction and privacy statement. In the three-column layout
+the private prediction appears above Sensing. The robot appears above
+the written preview so that a long reply cannot push it out of view.
+The browser timestamps observations from the latest
 server page time and monotonic elapsed time. The server checks freshness
 on receipt. Delivery receipts track rendering separately from
 the action plan. One Spring process owns admission and in-memory execution.

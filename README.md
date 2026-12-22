@@ -2119,7 +2119,10 @@ the questionnaire. The robot-secret CARE_GAME executor is implemented through th
 It preserves progress across pause and accepted rule changes, answers from
 curated facts, bounds clues and guesses, and fences pending output on stop.
 The study and ordinary Valerian now mount the same camera-preview, text-conversation
-and behaviour-board components. Study mode fixes Text input and starts in Robot
+and behaviour-board components. The centered Valerian access card takes a
+session invitation. **About the study** and **Privacy** are available before
+entry. The moon or sun button switches between light and dark presentation.
+The cockpit uses locally served fonts and icons. Study mode fixes Text input and starts in Robot
 view, with Details as a fallback. Private task/guide/form controls stay separate
 from the robot conversation. Pending submissions retain their identity across
 reload; recovery checks receipts without repeating inference or animation.

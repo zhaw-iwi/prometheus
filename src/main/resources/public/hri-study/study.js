@@ -6,6 +6,14 @@ import {StudyArenaView} from './arena.js';
 
 const $=id=>document.getElementById(id);
 const chat=document.querySelector('valerian-text-conversation');
+// Keep the same follow policy for new messages and changes in panel size.
+// Save the user's position before wrapping or a shorter viewport changes it.
+const atLatest=()=>chat.messages.scrollHeight-chat.messages.scrollTop-chat.messages.clientHeight<60;
+let followResize=true;
+chat.messages.addEventListener('scroll',()=>{followResize=atLatest();});
+new ResizeObserver(()=>{
+  if(followResize)chat.messages.scrollTop=chat.messages.scrollHeight;
+}).observe(chat.messages);
 const preview=document.querySelector('valerian-camera-preview');
 const board=document.querySelector('valerian-behaviour-board');
 const interactive=new Set(['COORDINATION','REVISION','TRIAL']);
@@ -115,7 +123,7 @@ function renderEvent(event,{fresh=false}={}){
   if(!['obs.user_utterance','resp.behaviour_plan'].includes(event.type))return;
   const assistant=event.type==='resp.behaviour_plan',plan=assistant?parse(event.payload):null;
   if(assistant&&!plan?.speech&&!plan?.nonVerbal)return;
-  const follow=chat.messages.scrollHeight-chat.messages.scrollTop-chat.messages.clientHeight<60;
+  const follow=atLatest();
   const added=chat.appendMessage(assistant?'assistant':'user',assistant?plan?.speech??'':event.payload,event.id,assistant?'Valerian':'You',{follow});
   const outbox=state.outbox;
   if(assistant&&plan&&(added||fresh&&!state.rendered.has(event.id))){
@@ -291,6 +299,7 @@ chat.addEventListener('valerian-send',()=>void sendText(chat.input.value).catch(
 $('agent-help').addEventListener('click',()=>void sendText('Help me').catch(errorNotice));$('stop-game').addEventListener('click',()=>void sendText('Stop playing').catch(errorNotice));
 $('check-pending').addEventListener('click',()=>void checkPending());$('retry-original').addEventListener('click',()=>{if(state.pending)void sendRequest(state.pending);});
 $('discard-pending').addEventListener('click',async()=>{try{await api('turns/'+state.pending.requestId+'/cancel',{});setPending(null);await refresh();}catch(error){errorNotice(error);}});
+$('entry-help').addEventListener('click',()=>$('help-dialog').showModal());
 $('study-help').addEventListener('click',()=>{$('help-dialog').showModal();report('HELP','study');});
 $('finish').addEventListener('click',()=>$('finish-dialog').showModal());$('keep-working').addEventListener('click',()=>$('finish-dialog').close());
 $('finish-form').addEventListener('submit',async event=>{event.preventDefault();fenceOutput();state.ending=true;camera.stop();pendingView();try{await api('finish',{reason:$('finish-reason').value});setPending(null);$('finish-dialog').close();await refresh();}catch(error){state.ending=false;errorNotice(error);await refresh();}});

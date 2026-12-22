@@ -1,0 +1,31 @@
+/* Bootstrap Icons 1.11.3, pinned in package-lock.json. See fonts/LICENSE-bootstrap-icons.txt. */
+@font-face {
+  font-family: "bootstrap-icons";
+  src: url("fonts/bootstrap-icons.woff2") format("woff2");
+}
+.bi::before {
+  display: inline-block;
+  font: normal normal 1em/1 "bootstrap-icons";
+  vertical-align: -.125em;
+  -webkit-font-smoothing: antialiased;
+}
+.bi-key::before { content: "\f44f"; }
+.bi-box-arrow-in-right::before { content: "\f1be"; }
+.bi-moon-stars::before { content: "\f496"; }
+.bi-sun::before { content: "\f5a2"; }
+.bi-radar::before { content: "\f8cf"; }
+.bi-chat-dots::before { content: "\f24a"; }
+.bi-send-fill::before { content: "\f6b9"; }
+.bi-keyboard::before { content: "\f451"; }
+.bi-chat-quote::before { content: "\f255"; }
+.bi-hand-index-thumb::before { content: "\f402"; }
+.bi-emoji-smile::before { content: "\f327"; }
+.bi-eye::before { content: "\f341"; }
+.bi-activity::before { content: "\f66b"; }
+.bi-window::before { content: "\f620"; }
+.bi-dash-lg::before { content: "\f63b"; }
+.bi-question-circle::before { content: "\f505"; }
+.bi-shield-check::before { content: "\f52f"; }
+.bi-box-arrow-right::before { content: "\f1c3"; }
+.bi-person-lock::before { content: "\f8a8"; }
+.bi-sliders::before { content: "\f56b"; }

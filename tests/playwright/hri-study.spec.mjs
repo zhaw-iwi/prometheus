@@ -2,6 +2,29 @@ import {test,expect} from './fixtures/study-text-only.mjs';
 
 import {admin,headers,invitation,get,enter,configure,configureArena,prepare,say,finish,screenshot} from './fixtures/study-v2.mjs';
 
+test('V2 Valerian invitation uses local assets and retains the selected theme',async({page},info)=>{
+  const origins=new Set();
+  page.on('request',request=>origins.add(new URL(request.url()).origin));
+  await page.setViewportSize({width:1366,height:768});
+  await page.goto('/hri-study/');
+  await page.evaluate(()=>document.fonts.ready);
+  await expect(page.locator('#entry')).toHaveCSS('width','430px');
+  await expect(page.locator('#entry-form button')).toHaveCSS('background-color','rgb(255, 122, 0)');
+  expect(await page.evaluate(()=>['Space Grotesk','bootstrap-icons'].every(name=>
+    [...document.fonts].some(font=>font.family.replaceAll('"','')===name&&font.status==='loaded')))).toBe(true);
+  await screenshot(page,info,'invitation-desktop',1366,768);
+  await page.getByRole('button',{name:'About the study'}).click();
+  await expect(page.getByRole('dialog')).toContainText('optional camera observations');
+  await page.keyboard.press('Escape');
+  await page.getByRole('button',{name:'Switch to dark mode'}).click();
+  await page.reload();
+  await expect(page.locator('html')).toHaveAttribute('data-theme','dark');
+  await screenshot(page,info,'invitation-dark-narrow',390,844);
+  await page.getByRole('button',{name:'Switch to light mode'}).click();
+  await expect(page.locator('html')).toHaveAttribute('data-theme','light');
+  expect([...origins]).toEqual([new URL(page.url()).origin]);
+});
+
 test('V2 private intention survives an interrupted save and keyboard resume',async({page,request},info)=>{
   const i=await invitation(request,'L3');await enter(page,i);
   await page.locator('#consent').check();await page.locator('#continue').click();
@@ -77,7 +100,20 @@ test('V2 shared cockpit completes L1, freezes readiness and locks post before ar
   expect(transcript.findIndex(t=>t.includes('Propose a game without starting.'))).toBeLessThan(transcript.findIndex(t=>t.includes('Proposed task:')));
   await page.getByRole('button',{name:'Details',exact:true}).click();await expect(page.locator('[data-testid="behaviour-state-board"]')).toHaveAttribute('data-behaviour-view','details');
   await page.getByRole('button',{name:'Robot',exact:true}).click();
-  await screenshot(page,info,'cockpit-desktop',1366,768);await screenshot(page,info,'cockpit-narrow',390,844);
+  await screenshot(page,info,'cockpit-desktop',1366,768);
+  await expect(page.locator('#embodiment_stage')).toBeInViewport({ratio:1});
+  await expect(page.locator('#send_text')).toBeInViewport({ratio:1});
+  const messages=page.locator('#messages');
+  await expect.poll(()=>messages.evaluate(el=>el.scrollHeight-el.clientHeight-el.scrollTop)).toBeLessThan(2);
+  await page.getByRole('button',{name:'Switch to dark mode'}).click();
+  await screenshot(page,info,'cockpit-dark',1366,768);
+  await messages.evaluate(el=>new Promise(resolve=>{
+    el.addEventListener('scroll',()=>resolve(),{once:true});
+    el.scrollTop=0;
+  }));
+  await screenshot(page,info,'cockpit-narrow',390,844);
+  expect(await messages.evaluate(el=>el.scrollTop)).toBe(0);
+  await messages.evaluate(el=>el.scrollTop=el.scrollHeight);
   await page.getByRole('button',{name:'Skip prediction'}).click();await say(page,'I accept the saved proposal. Start now.');
   const opening=JSON.parse((await get(request,i,'activity')).game);expect(opening.spent).toBe(0);
   await expect(page.getByRole('button',{name:'Start camera',exact:true})).toBeDisabled();

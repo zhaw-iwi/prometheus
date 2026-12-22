@@ -7,6 +7,45 @@ Clean-slate study replacement is authorized; legacy study compatibility is not
 required. Archived participant evidence and unrelated framework functionality
 remain outside the replacement scope. The M7 $100 cap was fully reserved.
 
+## Valerian presentation · 22 December 2026
+
+Compared the [Valerian reference](https://valerian-e613edef27a0.herokuapp.com/valerian)
+with the study invitation in Chromium at 1366 × 768. The reference inline
+CSS matched the repository cockpit. The access card, header, theme button,
+input and submit button matched in position, dimensions, background, font
+family, size and corner radius in light and dark mode. The study keeps its
+invitation label, About the study and Privacy. The reference comparison
+used its public access page and the stored dark preference.
+
+The participant, private forms, arena, operator and privacy pages use the
+local Space Grotesk and Spline Sans Mono fonts and the pinned Bootstrap
+Icons 1.11.3 font. The guide and prediction remain separate from chat.
+The three-column layout puts the robot above the variable-length written
+preview. Resizing the conversation keeps the latest message in view when
+following and allows a reader to stay earlier in the conversation.
+
+- `8a702df20d` passed StudyCockpitBoundaryTest. The first browser run
+  passed 14/15. Only 70% of the robot stage fit with the long proposal.
+  After adjusting the layout, `f879558d93` passed the focused rerun.
+- `a630d35dfb` passed all ten camera and offline text journeys. The L3 sign,
+  visible movement, revision and new cue were exercised. These checks use
+  generated video. They preceded the conversation resize fix.
+- `aa61f779f0` passed all 15 study journeys after the resize fix, including
+  the full-stage, Send, scroll, theme, keyboard, recovery, exposure,
+  three-level arena and operator checks. Reviewed 1366 × 768 and 390 × 844
+  screenshots. Both full suites ran without skips or retries on disposable
+  loopback MySQL. Final card color and spacing adjustments were checked
+  against the reference separately.
+- On the final files, `98a47d60e3` passed the packaged journey, simulation,
+  restart, recovery and analysis with the loopback stub. All 23 packaged
+  study files matched their sources byte for byte. The invitation and
+  shared cockpit rerun `b7fb92d195` passed both checks. The L3 camera,
+  movement and revision rerun `cabe1b2bf8` also passed.
+
+The ordinary Valerian application, backend study protocol, invitations
+and collection settings are unchanged. No live provider or participant
+sessions were used for this visual work.
+
 ## R7 live text and M8 hosted checks · 22 December 2026
 
 **The software passed one four-client wave on Heroku v49. Human
