@@ -29,9 +29,12 @@ tested backup immediately before the reset. Preserve the new V2 schema on
 future releases. The pre-reset deployment history remains available at
 b2dee9f8:.agents/handoff_experimentv2.txt.
 
-Heroku v49 runs 35972037 with one web process and 32 validated tables.
+Heroku v50 runs 170621e0 with one web process and 32 validated tables.
 https://coordination-04ee437b1a57.herokuapp.com/actuator/health returned UP.
-Only SYNTHETIC invitations were open. PILOT and MAIN creation returned 409.
+Only SYNTHETIC invitations were open. The v50 Valerian release preserved
+all 32 table fingerprints. The public invitation screenshots matched the
+tested desktop and narrow views. No new study invitations or paid calls
+were made during deployment.
 The v49 camera fix uses the server clock and preserved all eight v48 attempts.
 The final export reconciled 13 synthetic attempts, 52 cases and 39 scorecards.
 The failed v48 camera check remains in the data. Preserve it for diagnosis.

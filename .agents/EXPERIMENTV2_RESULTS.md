@@ -9,6 +9,23 @@ remain outside the replacement scope. The M7 $100 cap was fully reserved.
 
 ## Valerian presentation · 22 December 2026
 
+**Deployed to Heroku `coordination` v50** from clean commit
+`170621e094eff329543b6664cabd75b030e6cac6` via Heroku Git with owner approval.
+One Eco web process was up. Health, root redirect, generic page denial
+and unauthenticated export denial passed. Only SYNTHETIC was open.
+All 32 table fingerprints matched across the release, including 13 complete
+synthetic attempts, 52 cases and 1,057 receipts. The arena queue was empty.
+
+All 23 study assets and three shared assets matched the local release JAR
+after text line-ending normalization. Read-only Chromium checks passed for
+entry, local fonts, help, dark mode across reload, privacy, operator login
+page and idle worker. Desktop light and narrow dark invitation screenshots
+matched local PNGs byte for byte. The hosted dialogue and capacity checks
+below apply to earlier releases. No new invitations or provider calls.
+
+- Heroku JAR SHA-256 · `1cf999bb5d4c5357a162a843739849ceec71c53f84969cefa9710c1c146b695f`
+- Local test JAR SHA-256 · `44e48567b9b8255aa16ecae663260c4fd648bd56343ccca477935f9cd27f0e18`
+
 Compared the [Valerian reference](https://valerian-e613edef27a0.herokuapp.com/valerian)
 with the study invitation in Chromium at 1366 × 768. The reference inline
 CSS matched the repository cockpit. The access card, header, theme button,

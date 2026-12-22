@@ -291,10 +291,11 @@ the synthetic comparison private. Use `hri-cockpit-v2`, `care-game-cases-v2`
 and restricted `hri-dataset-v3`. No legacy schema upgrades. One process,
 scheduled ticks off, dedicated web boundary, fresh schema. Use only disposable
 loopback MySQL with `tests/gptlive/run_acceptance.py`. Text defaults to
-`gpt-6-luna` with effort `none`. Heroku `coordination` v49 runs V2 from
-`35972037` as of 22 December 2026. The predecessor archive passed restore
+`gpt-6-luna` with effort `none`. Heroku `coordination` v50 runs V2 from
+`170621e0` as of 22 December 2026. The predecessor archive passed restore
 checks. Preserve the current V2 schema and synthetic records. Live text
-journeys and a four-client hosted wave passed with generated cameras.
+journeys and a four-client hosted wave passed with generated cameras before
+the visual update. The v50 hosted checks covered the public UI and data.
 Human collection stays disabled. SYNTHETIC invitations are available.
 The M7 and 22 December Luna allocations are closed.
 Read `.doc/papers/hri/README.md`, `.agents/EXPERIMENTV2_RESULTS.md` and

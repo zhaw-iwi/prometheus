@@ -75,7 +75,8 @@ and regulation diagnostics remain future work.
 
 ### Current milestone state
 
-- 22 December 2026. The Experiment V2 browser uses Valerian's compact
+- 22 December 2026. Heroku `coordination` v50 serves `170621e0`. All 32
+  table fingerprints matched across deployment. The Experiment V2 browser uses Valerian's compact
   invitation card, light and dark themes and responsive cockpit. Study
   assets stay local. The guide, prediction and typed conversation retain
   separate roles. See [visual checks](.agents/EXPERIMENTV2_RESULTS.md).

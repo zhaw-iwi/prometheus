@@ -1,11 +1,12 @@
 # Experiment V2 operator runbook
 
-**Use SYNTHETIC with invented information.** Heroku `coordination` v49
+**Use SYNTHETIC with invented information.** Heroku `coordination` v50
 serves the [study](https://coordination-04ee437b1a57.herokuapp.com/hri-study/)
 and [operator page](https://coordination-04ee437b1a57.herokuapp.com/hri-study/operator.html)
-from `35972037`. On 22 December 2026, the owner authorised replacing the
+from `170621e0`. On 22 December 2026, the owner authorised replacing the
 archived predecessor with a fresh V2 schema on v48. The [camera fix](CAMERA.md)
-on v49 preserved the V2 records. See the [release checks](../../../.agents/EXPERIMENTV2_RESULTS.md)
+on v49 and Valerian layout on v50 preserved the V2 records.
+See the [release checks](../../../.agents/EXPERIMENTV2_RESULTS.md)
 and [hosted measurements](CAPACITY.md). Human collection stays disabled.
 Hosted dialogue and arena inference can incur charges even with synthetic
 invitations. Additional paid calls require a fresh allocation.
