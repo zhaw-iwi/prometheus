@@ -32,6 +32,28 @@ async function release(page,request,i){
 }
 async function show(page,cue){await page.evaluate(value=>{window.cue=value;window.handPresent=true;},cue);}
 async function game(request,i){return JSON.parse((await get(request,i,'activity')).game);}
+for(const skew of [4500,-30000])test('V2 camera clock skew '+skew+' ms preserves fresh evidence',async({page,request})=>{
+  const i=await invitation(request,'L2');
+  await pipeline(page);
+  await page.addInitScript(offset=>{
+    const RealDate=Date;
+    window.Date=class extends RealDate{
+      constructor(...args){super(...(args.length?args:[RealDate.now()+offset]));}
+      static now(){return RealDate.now()+offset;}
+    };
+  },skew);
+  await prepare(page,i);
+  const observation=page.waitForResponse(r=>r.url().endsWith('/api/study/vision'));
+  await page.getByRole('button',{name:'Start camera',exact:true}).click();
+  const saved=await observation;
+  expect(saved.status()).toBe(200);
+  const receipt=await saved.json();
+  expect(receipt.status).toBe('COMMITTED');
+  const frameAge=Date.parse(receipt.receivedAt)-Date.parse(saved.request().postDataJSON().observedAt);
+  expect(frameAge).toBeGreaterThanOrEqual(-2000);
+  expect(frameAge).toBeLessThanOrEqual(15000);
+  await page.getByRole('button',{name:'Stop camera',exact:true}).click();
+});
 for(const level of ['L2','L3'])test(`V2 ${level} camera edge gives one clue, recovers and keeps the same round`,async({page,request},info)=>{
   const errors=[];page.on('pageerror',e=>errors.push(e.message));const i=await invitation(request,level);await script(request,level);await pipeline(page);await prepare(page,i);
   if(level==='L2'){

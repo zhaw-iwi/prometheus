@@ -18,6 +18,13 @@ The server checks context, freshness, round and accepted revision. Ordinary
 observations refresh around ten seconds apart with separate release and
 sign submissions. The interaction has a 400 visual receipt bound.
 
+Each participant page refresh anchors camera timestamps to the server time
+returned with the page. The browser measures elapsed time from receipt with
+its monotonic clock. It timestamps a frame before running the detectors,
+so processing and network delays still count toward the server's freshness
+checks. This applies to observations and hand signs. The server still rejects
+observations over 15 seconds old or more than two seconds in the future.
+
 A background observation leaves the text field available. A submitted
 message waits for the current save before obtaining a fresh turn version.
 Stop can interrupt the wait. Leaving invalidates the queued send.
