@@ -1,6 +1,6 @@
 Continue PROMETHEUS Experiment V2 on experiment/hri-2027-coordination.
 
-21 DECEMBER 2026 — GPT-6 LUNA CONFIGURATION CHECKPOINT
+22 DECEMBER 2026 - HOSTED EXPERIMENT V2
 
 Read .agents/CODEX.md, .agents/CONTEXT.MD and PROJECT.md through Current
 milestone state. Check branch and worktree. See .agents/PLAN_EXPERIMENTV2.md,
@@ -14,48 +14,33 @@ A missing local ledger grants no budget. Obtain a fresh priced allocation
 before real OpenAI text journeys. No GPT-Live or voice testing is in scope.
 
 M8 local software checks and draft pilot materials are recorded in the
-results log. The deployment, archive and recruitment gates remain closed.
+results log. The archive and deployment are complete. Recruitment stays closed.
 Do not run bare Maven integration tests or the default Playwright server.
 The default database is remote. Use the isolated loopback commands in
 .doc/papers/hri/ACCEPTANCE.md. Keep exports and test credentials out of Git.
 
-UNFORESEEN DEPLOYMENT / DATA DECISION
-The existing .github/workflows/coordination.yml deployed every branch push to
-Heroku app coordination. This was discovered while inspecting the M8 release
-runbook after pushing M7. Public GitHub Actions metadata confirms success for:
-- M6B 66e36c5ae01c32e64be29b60c07045c6a0dac33b:
-  https://github.com/zhaw-iwi/prometheus/actions/runs/48606051919
-- M7 ab483432d1f3c826432724e32b82f14c25cac7f6:
-  https://github.com/zhaw-iwi/prometheus/actions/runs/48612175958
-The public endpoint
-https://coordination-04ee437b1a57.herokuapp.com/actuator/health
-returned HTTP 503 both before and after the authorised model update.
-Heroku CLI confirmed that coordination v45 runs the same M7 code ab483432
-as v44 with OPENAI_MODEL=gpt-6-luna and OPENAI_REASONINGEFFORT=none pinned.
-Both local and hosted keys could read the model metadata. No paid generation.
-The web dyno crashes on validation of missing table study_arena_case.
-The hosted collection flag is true. Do not restore service for human use.
-Verify a closed collection setting before any recovery. No hosted key,
-attachment or collection setting was changed. Hosted data remains uninspected.
+HOSTED RELEASE
 
-Commit fd89a87a removed the automatic push trigger. Manual dispatch remains.
-This did not undo earlier deployments. Choose the V2 destination and archive
-handling before any release. Options include a new deployment plus fresh
-schema, or the existing app with a fresh schema after
-explicitly preserving its old database. Also decide whether/how to restore the
-existing host. The default application database is REMOTE: never use it for tests.
-Do not dispatch a release, reset/convert a populated schema, or reopen human
-collection merely because previous versions were deployed. V2 is clean-slate;
-historical cohorts stay outside the active application. Ask for the owner's
-decision if not already supplied. Authenticated read-only diagnosis can inform it.
+The owner authorised a reset of coordination after preservation of the
+December study. The restricted research export and the full JawsDB recovery
+archive were verified from GitHub. The 29 previous tables matched the
+tested backup immediately before the reset. Preserve the new V2 schema on
+future releases. The pre-reset deployment history remains available at
+b2dee9f8:.agents/handoff_experimentv2.txt.
+
+Heroku v48 runs b2dee9f8 with one web process and 32 validated tables.
+https://coordination-04ee437b1a57.herokuapp.com/actuator/health returned UP.
+The study and operator pages loaded in Chromium. Only SYNTHETIC invitations
+were open. PILOT and MAIN creation returned 409 and all tables stayed empty.
+The hosted route uses gpt-6-luna with effort none. Synthetic sessions can
+use the real provider. No new paid calls or human data collection approved.
 
 NEXT DECISIONS
 
-Resolve destination and archive preservation before release work. The manual
-workflow still targets the old coordination host. Record any approved changes
-and confirm the destination before dispatch. Do not treat a Git push as a
-release request. Only the hosted text model configuration was authorised.
-No new paid allocation or human collection was approved.
+The manual deployment workflow targets coordination. A branch push alone
+does not deploy. Check health and the effective collection setting before
+any new hosted work. For a hosted arena run, plan the separate renderer
+described in the runbook. Hosted capacity and provider checks are outstanding.
 
 Read .doc/papers/hri/RUNBOOK.md, PARTICIPANT_V2.md and REHEARSAL.md. Review
 hardware, target capacity, both reader groups, consent, study approval, data

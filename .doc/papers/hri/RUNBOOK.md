@@ -1,14 +1,13 @@
 # Experiment V2 operator runbook
 
-**Review build only. Use SYNTHETIC with invented information.** No release,
-human data collection or additional paid text calls have been approved.
-On 21 December 2026 the authorised Heroku config update pinned Luna on
-`coordination` v45. The deployed M7 build still returns HTTP 503 because
-schema validation reports missing table `study_arena_case`. The hosted
-collection flag is set to true. Verify it is disabled before any recovery.
-Stored data remains uninspected. The manual workflow still targets that host.
-Do not dispatch it while these [decisions](../../../.agents/handoff_experimentv2.txt)
-are open.
+**Use SYNTHETIC with invented information.** Heroku `coordination` v48
+serves the [study](https://coordination-04ee437b1a57.herokuapp.com/hri-study/)
+and [operator page](https://coordination-04ee437b1a57.herokuapp.com/hri-study/operator.html)
+from `b2dee9f8`. On 22 December 2026, the owner authorised replacing the
+archived predecessor with a fresh V2 schema. [Release checks](../../../.agents/EXPERIMENTV2_RESULTS.md)
+passed. Human collection stays disabled. Hosted dialogue and arena
+inference can incur charges even with synthetic invitations. Additional
+paid calls require a fresh allocation.
 
 ## Reproduce the candidate locally
 
@@ -26,24 +25,27 @@ Starting the JAR separately requires explicit configuration and could incur
 provider charges. Do not distribute the run directory. It includes credentials
 for the disposable session, screenshots and restricted evidence.
 
-## Deployment and data decision
+## Future releases and recovery
 
-1. Confirm the V2 destination and ownership. Prefer a separate destination
-   with a fresh database. Decide independently whether to investigate or
-   restore the old host. Preserve the previous application revision, database,
-   restricted exports, keys and access controls under the approved data plan.
-   Verify that the backup can actually be restored in isolation.
+The 22 December reset was a one-time operation. Preserve V2 data on
+subsequent releases. Check the target and schema before dispatching the
+manual workflow. A branch push alone leaves the running release unchanged.
+
+1. Confirm the release destination and ownership. Preserve the previous
+   revision, database, restricted exports, keys and access controls under
+   the approved data plan. Test the backup by restoring it in isolation.
 2. Never point V2 at a populated predecessor. The historical guide, cohort and
    workflow SQL files apply only to retired versions. There is no V2 conversion.
    A new cohort on the old schema is insufficient.
 3. For an approved destination, record the reviewed commit and JAR hash,
    public defaults hash, provider settings, database identity, rollout window
-   and rollback owner. Establish an empty, dedicated MySQL schema. The runner
+   and rollback owner. For a new installation, use an empty, dedicated
+   MySQL schema. The runner
    uses Hibernate update only on its own disposable database. Review the
    generated DDL against a fresh database before provisioning a release.
    Start the operational account with schema validation and only required
    application privileges. Never use create-drop on a retained database.
-4. Keep the old host and archive isolated. Roll back to a matched application
+4. Keep predecessor archives isolated. Roll back to a matched application
    and database snapshot. Stop the worker and admissions first and reconcile
    submissions made after the backup. Never roll an old binary over a V2 schema.
 
@@ -57,10 +59,10 @@ for the disposable session, screenshots and restricted evidence.
 | `prometheus.study.collection-enabled` | `false`. Leave information version and text unset during software checks. Verify PILOT and MAIN reject invitations. |
 | `prometheus.runtime.tick.enabled`, `prometheus.live.enabled` | Both false. Run one application process. |
 | `prometheus.study.max-turns`, `interaction-minutes` | 60 and 30. The camera has a separate 400-receipt limit. |
-| `prometheus.study.max-active`, `presence-seconds` | Local candidate 4 and 120. Pool maximum 10 in local tests. Review [capacity](CAPACITY.md) before choosing any hosted values. |
+| `prometheus.study.max-active`, `presence-seconds` | Review settings of 4 sessions and 120 seconds, pool maximum 10. Hosted throughput remains untested. Review [capacity](CAPACITY.md) before planning a wave. |
 | `prometheus.study.source-revision`, `source-dirty` | Exact build commit and actual dirty state. A release must be reproducible from a clean revision. |
 | `prometheus.admin.token` | Private operator secret, separate from invitation codes. Use HTTPS on any approved host. |
-| `openai.openaivsazureopenai`, `url`, `key`, `model`, `reasoning-effort` | The test connects to a loopback stub with an invented key. Model defaults are `gpt-6-luna` and `none`. Verify every effective route. Real text qualification needs a new allocation. |
+| `openai.openaivsazureopenai`, `url`, `key`, `model`, `reasoning-effort` | Local package tests use a loopback stub. Heroku pins `gpt-6-luna` and `none` with real provider credentials. Real text qualification needs a new allocation. |
 
 ## Operator session
 

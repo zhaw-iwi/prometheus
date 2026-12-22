@@ -75,6 +75,14 @@ and regulation diagnostics remain future work.
 
 ### Current milestone state
 
+- 22 December 2026. Heroku `coordination` v48 runs Experiment V2 from
+  `b2dee9f8`. The verified archive matched all 29 predecessor tables before
+  reset. All 32 new tables were empty after hosted smoke tests. Health was
+  UP, SYNTHETIC was open and PILOT and MAIN rejected invitations. This
+  resolves the earlier hosting and archive decisions below. Live text,
+  hosted load and participant qualification remain outstanding. See
+  [.agents/EXPERIMENTV2_RESULTS.md](.agents/EXPERIMENTV2_RESULTS.md).
+
 - 21 December 2026. Text defaults to `gpt-6-luna` with effort `none` locally,
   in production and in the study JAR. Heroku `coordination` v45 pins the same
   route on M7. Startup still fails validation for missing `study_arena_case`.

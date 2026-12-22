@@ -7,6 +7,38 @@ Clean-slate study replacement is authorized; legacy study compatibility is not
 required. Archived participant evidence and unrelated framework functionality
 remain outside the replacement scope. The M7 $100 cap was fully reserved.
 
+## Hosted V2 release · 22 December 2026
+
+The owner authorised reuse of the Heroku `coordination` app and its JawsDB
+attachment after preservation of the 2 December study. The recovery archive
+downloaded from private storage was restored on isolated MySQL. All 29 table
+counts and row contents matched across 36,825 rows. The separate research
+export reconciled with all published cohort counts. The original partial
+router log sample had expired. No participant files belong in this checkout.
+
+During the 08:33–08:39 UTC rollout the app was put into maintenance and
+scaled down. Collection was disabled and the old information text and
+version were removed. The study-release build succeeded before reset.
+With the app stopped, the source still matched the verified recovery copy.
+Only the predecessor tables were cleared. The 32 V2 definitions generated
+on empty loopback MySQL were tested in a second empty schema and compared
+with the hosted definitions. The app started with Hibernate validation.
+
+| Check | Result |
+| --- | --- |
+| Build | Heroku v48 from clean `b2dee9f83a817f56402141af5240a68b48e59062`, deployed directly through Heroku Git. One Eco web process. |
+| Settings | Dedicated web, tick and live disabled, collection false, four active sessions, pool maximum ten and minimum idle one. Text route set to `gpt-6-luna` with effort `none`. |
+| Local package | `--study-package` run `fd69a4055d` passed the scripted browser journey, arena, restart, recovery and analysis. |
+| Hosted smoke | Health UP, root redirect, nine static assets matched after line-ending normalisation, five out-of-scope paths returned 404 and unauthenticated export returned 401. Playwright loaded participant, operator and privacy pages without errors. |
+| Admission | Authenticated listings showed SYNTHETIC open and PILOT and MAIN closed. Both human invitation requests returned 409. All 32 tables still contained zero rows. |
+| Outstanding | No hosted dialogue, paid provider calls, hosted arena worker run, capacity trial, physical rehearsal or human collection. Retain the separate approval and funding decisions in the runbook. |
+
+SHA-256 fingerprints for this revision
+
+- Heroku JAR · `247db04679723d0961572ad42e04392fddd78c173655b31210491979835095f1`
+- Local test JAR · `29df4aeac4a01905295a6f76e2adc61742908ba29837e72c65da52f94d4687d7`
+- Shared public defaults · `9174f6e8ce0726be8cfff751cf85d8a8b253bc522bcfcd86e90a92a43242721f`
+
 ## R1 · Protocol and evidence freeze, 21 December 2026
 
 Base fd89a87a. The revised implementation contract, coding manual and arena
