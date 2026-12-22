@@ -3065,6 +3065,9 @@ For Experiment V2, see the [study implementation](.doc/papers/hri/IMPLEMENTATION
 `/hri-study/operator.html` supports balanced cohorts, linked replacements,
 assistance notes, evidence review, JSON and CSV exports and permanent deletion.
 Use SYNTHETIC only. PILOT and MAIN remain closed. A branch push does not deploy.
+See the [live text journeys](.doc/papers/hri/PROVIDER_MATRIX.md) and
+[hosted simulation and capacity checks](.doc/papers/hri/CAPACITY.md) for
+the measured behavior of the December release with scripted participants.
 
 Use [the focused acceptance commands](.doc/papers/hri/ACCEPTANCE.md) with
 a private loopback MySQL administrator file. The `--study-package` selection

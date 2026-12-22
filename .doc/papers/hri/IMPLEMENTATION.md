@@ -27,7 +27,9 @@ The server uses a token digest. The browser tab retains the invitation
 and drafts for recovery. The operator must save a new invitation when issued.
 
 The reduced Valerian cockpit uses text only, a browser [camera](CAMERA.md)
-and Robot or Details. Delivery receipts track rendering separately from
+and Robot or Details. The browser timestamps observations from the latest
+server page time and monotonic elapsed time. The server checks freshness
+on receipt. Delivery receipts track rendering separately from
 the action plan. One Spring process owns admission and in-memory execution.
 Use a new database for V2. Persist the runtime journal, attempts, operator
 records, forms, receipts, evidence and arena tables together.

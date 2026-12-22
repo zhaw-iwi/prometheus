@@ -75,6 +75,16 @@ and regulation diagnostics remain future work.
 
 ### Current milestone state
 
+- 22 December 2026. Heroku `coordination` v49 runs `35972037`. Camera
+  timestamps now use server time. All 32 V2 tables matched across deployment.
+  The revised L1–L3 journeys passed with real Luna text inference. Four
+  simultaneous scripted clients completed 16 cases in the hosted wave.
+  The final export reconciled all 13 synthetic attempts across both releases.
+  The $10 allocation is closed. Physical rehearsal and human review remain
+  open. PILOT and MAIN remain disabled. See the
+  [results](.agents/EXPERIMENTV2_RESULTS.md) and
+  [capacity limits](.doc/papers/hri/CAPACITY.md).
+
 - 22 December 2026. Heroku `coordination` v48 runs Experiment V2 from
   `b2dee9f8`. The verified archive matched all 29 predecessor tables before
   reset. All 32 new tables were empty after hosted smoke tests. Health was

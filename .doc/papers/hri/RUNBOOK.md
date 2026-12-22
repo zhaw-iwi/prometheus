@@ -1,13 +1,14 @@
 # Experiment V2 operator runbook
 
-**Use SYNTHETIC with invented information.** Heroku `coordination` v48
+**Use SYNTHETIC with invented information.** Heroku `coordination` v49
 serves the [study](https://coordination-04ee437b1a57.herokuapp.com/hri-study/)
 and [operator page](https://coordination-04ee437b1a57.herokuapp.com/hri-study/operator.html)
-from `b2dee9f8`. On 22 December 2026, the owner authorised replacing the
-archived predecessor with a fresh V2 schema. [Release checks](../../../.agents/EXPERIMENTV2_RESULTS.md)
-passed. Human collection stays disabled. Hosted dialogue and arena
-inference can incur charges even with synthetic invitations. Additional
-paid calls require a fresh allocation.
+from `35972037`. On 22 December 2026, the owner authorised replacing the
+archived predecessor with a fresh V2 schema on v48. The [camera fix](CAMERA.md)
+on v49 preserved the V2 records. See the [release checks](../../../.agents/EXPERIMENTV2_RESULTS.md)
+and [hosted measurements](CAPACITY.md). Human collection stays disabled.
+Hosted dialogue and arena inference can incur charges even with synthetic
+invitations. Additional paid calls require a fresh allocation.
 
 ## Reproduce the candidate locally
 
@@ -59,10 +60,10 @@ manual workflow. A branch push alone leaves the running release unchanged.
 | `prometheus.study.collection-enabled` | `false`. Leave information version and text unset during software checks. Verify PILOT and MAIN reject invitations. |
 | `prometheus.runtime.tick.enabled`, `prometheus.live.enabled` | Both false. Run one application process. |
 | `prometheus.study.max-turns`, `interaction-minutes` | 60 and 30. The camera has a separate 400-receipt limit. |
-| `prometheus.study.max-active`, `presence-seconds` | Review settings of 4 sessions and 120 seconds, pool maximum 10. Hosted throughput remains untested. Review [capacity](CAPACITY.md) before planning a wave. |
+| `prometheus.study.max-active`, `presence-seconds` | Four active places, 120-second lease, pool maximum ten. Review [measured delays and limits](CAPACITY.md) before planning a wave. |
 | `prometheus.study.source-revision`, `source-dirty` | Exact build commit and actual dirty state. A release must be reproducible from a clean revision. |
 | `prometheus.admin.token` | Private operator secret, separate from invitation codes. Use HTTPS on any approved host. |
-| `openai.openaivsazureopenai`, `url`, `key`, `model`, `reasoning-effort` | Local package tests use a loopback stub. Heroku pins `gpt-6-luna` and `none` with real provider credentials. Real text qualification needs a new allocation. |
+| `openai.openaivsazureopenai`, `url`, `key`, `model`, `reasoning-effort` | Local package tests use a loopback stub. Heroku pins `gpt-6-luna` and `none` with real provider credentials. See [text journeys and spending limits](PROVIDER_MATRIX.md). |
 
 ## Operator session
 

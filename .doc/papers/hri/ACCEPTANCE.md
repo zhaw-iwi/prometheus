@@ -55,21 +55,40 @@ with `--browser-grep` supports focused reruns. Such runs do not claim full cover
 The arena browser journeys execute all three encounters per selected level;
 pure scorer/resident tests exercise individual encounters and alternate branches.
 
-The following historical invocation is disabled for R7 until a new budget is
-approved and priced for the revised materials and `gpt-6-luna` route.
-The runner uses the release model and effort, then checks for a matching
-funded plan. No paid inference calls were run for R7.
+## Paid tests
+
+The 22 December qualification used the release route and a separate
+owner-approved $10 ceiling. The [provider matrix](PROVIDER_MATRIX.md)
+records outcomes. The following example documents the local selection.
+The command requires an active allocation and its existing ledger.
 
 ```powershell
 python tests/gptlive/run_acceptance.py --study --study-camera --study-level L1 --paid-core coordination-text --java-tests none --database-properties $db
 ```
 
-See [the paid matrix](PROVIDER_MATRIX.md) and `tests/hri/paid-plan.json` before
-billing. The previous $100 allocation is fully reserved. No current paid
-authorization has been recorded. Local credentials are read without
-copying them into the package. A persistent `target/experimentv2-paid-budget.json`
-reserves $10 per attempt including failures; never delete it to reset an allocation.
-Model/effort overrides inconsistent with the priced plan fail before billing.
+The M7 plan and historical ledger remain closed. The Luna runner checks
+`HRI_PAID_ALLOCATION` against the [dated plan](../../../tests/hri/paid-plan-luna-20261222.json)
+and `target/experimentv2-luna-20261222-budget.json`. Missing, closed or
+unreconciled records block billing. Keep failed reservations. A copy of
+the plan alone grants no spending authority. For a subsequent campaign
+obtain a new allocation, dated prices and a separate ledger.
+
+The separate hosted runner in `tests/gptlive/hosted_study.py` checks the
+app, build, operator credential, model and closed collection setting before
+reserving a scenario. It takes `--allow-paid-hosted` with `arena`, `diagnostic`
+or `wave` and a new restricted output directory outside Git. It requires the
+Heroku CLI, `PROMETHEUS_BASE_URL` and `PROMETHEUS_ADMIN_TOKEN`. Run against an
+empty work queue and check the active release first. It uses live inference
+and the normal renderer. The local provider interceptor is absent. The
+hosted limits count browser actions and elapsed time. Reconcile actual
+usage from server inference records. Preserve all earlier failures separately.
+Only the v48 baseline used `HRI_SYNC_TEST_BROWSER=1` to align synthetic
+browser clocks with the server for the diagnostic and wave. The v49 checks
+require this variable to be unset. Keep each `reservation.json`, `result.json`,
+invitation file, export and screenshot in the restricted directory. Check
+the final queue, committed receipts, recording completeness and scorecards
+against a fresh SYNTHETIC export. See [capacity](CAPACITY.md) for the database
+and application log measurements taken separately from the browser tests.
 
 Artifacts are under the printed `target/gptlive-acceptance-<id>/`: source and
 selection manifest, test reports, canonical journey/export, provider calls and

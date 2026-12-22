@@ -22,6 +22,7 @@ import zipfile
 import xml.etree.ElementTree as ET
 import pymysql
 from paid_budget import reserve
+from study_budget import study_allocation
 import commanding_preflight
 from process_guard import run_owned
 
@@ -150,14 +151,12 @@ def main():
         if args.study:
             study_defaults = dict(line.split('=', 1) for line in study_defaults_file.read_text().splitlines()
                                   if line.strip() and not line.lstrip().startswith('#'))
-            study_plan=json.loads((root/'tests/hri/paid-plan.json').read_text(encoding='utf-8'))
             model = os.environ.get('OPENAI_MODEL') or study_defaults['openai.model']
             effort = os.environ.get('OPENAI_REASONING_EFFORT') or study_defaults['openai.reasoning-effort']
             if (model, effort) != (study_defaults['openai.model'], study_defaults['openai.reasoning-effort']):
                 raise SystemExit('Study model/effort differs from the study release; no billing permitted.')
             if not args.study_level: parser.error('Paid V2 requires --study-level L1, L2 or L3')
-            if study_plan.get('materialsVersion') != 'hri-cockpit-v2':
-                raise SystemExit('M7 allocation closed. A fresh priced allocation for hri-cockpit-v2 is required.')
+            study_plan, study_ledger = study_allocation(root, os.environ.get('HRI_PAID_ALLOCATION'))
             if (model, effort) != (study_plan['model'], study_plan['reasoningEffort']):
                 raise SystemExit('Study model/effort differs from the priced paid plan; no billing permitted.')
         else:
@@ -193,7 +192,8 @@ def main():
     if args.study:
         sources=[p for directory in ('src/main','src/test','tests/hri','tests/playwright') for p in (root/directory).rglob('*')
                  if p.is_file() and p.suffix in ('.java','.js','.mjs','.json','.html','.css')]
-        sources += [study_defaults_file,root/'pom.xml',root/'tests/gptlive/run_acceptance.py',root/'playwright.config.mjs']
+        sources += [study_defaults_file,root/'pom.xml',root/'tests/gptlive/run_acceptance.py',root/'playwright.config.mjs',
+                    root/'tests/gptlive/study_budget.py',root/'tests/gptlive/paid_budget.py']
         manifest={'schema':'hri-acceptance-v1','sourceRevision':subprocess.check_output(['git','rev-parse','HEAD'],text=True).strip(),
                   'dirty':bool(subprocess.check_output(['git','status','--porcelain'],text=True).strip()),
                   'selection':{'java':args.java_tests,'browser':args.browser,'scenario':args.study_level,'paid':bool(args.paid_core),'camera':args.study_camera,'realModels':args.study_models,'integrated':args.study_acceptance,'package':args.study_package or args.study_acceptance,'capacitySeconds':args.study_capacity,'capacityWave':args.study_wave if args.study_capacity else None},
@@ -425,7 +425,7 @@ def main():
                 if commanding: env['PROMETHEUS_COMMANDING_PAID_PLAN'] = str(artifacts/'paid-plan.json')
                 print('Paid '+('commanding' if commanding else 'repair')+' cumulative reserved ceiling: $' + str(reservation['reservedUsd']), flush=True)
             if args.study:
-                reservation=reserve(root/'target/experimentv2-paid-budget.json',study_plan,args.study_level,artifacts)
+                reservation=reserve(study_ledger,study_plan,args.study_level,artifacts)
                 (artifacts/'paid-plan.json').write_text(json.dumps(study_plan,indent=2),encoding='utf-8')
                 print('Study cumulative reserved ceiling: $'+str(reservation['reservedUsd']),flush=True)
             with socket.socket() as port_socket:
@@ -561,7 +561,7 @@ def main():
             (artifacts/'study-provider.json').write_text(json.dumps(dict(model=model,effort=effort,calls=len(calls),usage=usage,
                 failedCalls=sum('failureType' in c for c in calls),uncachedCostEstimateUsd=cost,
                 usageMissingCalls=sum(not any(s.get('promptTokens') for s in c.get('timing',{}).get('spans',[])) for c in calls),
-                reservedUsd=10,routes=spans),indent=2),encoding='utf-8')
+                reservedUsd=study_plan['reserveUsdPerAttempt'],routes=spans),indent=2),encoding='utf-8')
         if args.study or args.embodiment or commanding:
             final_hashes = {str(p.relative_to(root)).replace('\\','/'): hashlib.sha256(p.read_bytes()).hexdigest() for p in sources if p.exists()}
             manifest['filesAtEnd'] = final_hashes

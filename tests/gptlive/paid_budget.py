@@ -1,4 +1,4 @@
-"""Local cumulative reservations for the explicitly authorized repair smoke tests."""
+"""Cumulative local reservations for explicitly authorized provider tests."""
 from pathlib import Path
 import json
 import os
@@ -12,6 +12,12 @@ def reserve(ledger: Path, plan: dict, mode: str, artifact: Path):
     try:
         history = json.loads(ledger.read_text(encoding='utf-8')) if ledger.exists() else {'attempts': []}
         attempts = history['attempts']
+        # Repeat the preflight inside the reservation lock. Never recreate a
+        # missing study ledger or accept a closure during the build.
+        if 'allocation' in plan and (history.get('allocation') != plan['allocation']
+                or history.get('closed') is not False
+                or history.get('reservedUsd') != sum(entry['reservedUsd'] for entry in attempts)):
+            raise ValueError('Study allocation closed or unreconciled')
         by_mode = plan.get('maximumAttemptsByMode')
         if by_mode is not None and (mode not in by_mode or sum(a['mode'] == mode for a in attempts) >= by_mode[mode]):
             raise ValueError('Paid mode attempt budget exhausted; no provider call is permitted')

@@ -8,10 +8,11 @@ milestone state. Check branch and worktree. See .agents/PLAN_EXPERIMENTV2.md,
 Use the latest results for actual passes and limits. The historical M7 handoff
 is available at e18594b0:.agents/handoff_experimentv2.txt.
 
-R1 through R6 are pushed. R7 offline journeys and detector checks are pushed.
-No real calls for the revised materials. M7 fully reserved all ten attempts.
-A missing local ledger grants no budget. Obtain a fresh priced allocation
-before real OpenAI text journeys. No GPT-Live or voice testing is in scope.
+R1 through R6 are pushed. R7 offline, detector and real OpenAI text journeys
+passed on invented sessions. L3 included a prompted demonstration and an
+explicitly accepted change from three to four turns after rehearsal.
+M7 and the separate 22 December $10 allocation are closed. A missing local
+ledger grants no budget. No GPT-Live or voice testing is in scope.
 
 M8 local software checks and draft pilot materials are recorded in the
 results log. The archive and deployment are complete. Recruitment stays closed.
@@ -28,10 +29,12 @@ tested backup immediately before the reset. Preserve the new V2 schema on
 future releases. The pre-reset deployment history remains available at
 b2dee9f8:.agents/handoff_experimentv2.txt.
 
-Heroku v48 runs b2dee9f8 with one web process and 32 validated tables.
+Heroku v49 runs 35972037 with one web process and 32 validated tables.
 https://coordination-04ee437b1a57.herokuapp.com/actuator/health returned UP.
-The study and operator pages loaded in Chromium. Only SYNTHETIC invitations
-were open. PILOT and MAIN creation returned 409 and all tables stayed empty.
+Only SYNTHETIC invitations were open. PILOT and MAIN creation returned 409.
+The v49 camera fix uses the server clock and preserved all eight v48 attempts.
+The final export reconciled 13 synthetic attempts, 52 cases and 39 scorecards.
+The failed v48 camera check remains in the data. Preserve it for diagnosis.
 The hosted route uses gpt-6-luna with effort none. Synthetic sessions can
 use the real provider. No new paid calls or human data collection approved.
 
@@ -39,8 +42,10 @@ NEXT DECISIONS
 
 The manual deployment workflow targets coordination. A branch push alone
 does not deploy. Check health and the effective collection setting before
-any new hosted work. For a hosted arena run, plan the separate renderer
-described in the runbook. Hosted capacity and provider checks are outstanding.
+any new hosted work. One 30-minute wave with four scripted clients and a
+separate renderer passed on v49. Resolved results took 83-131 seconds from
+entry. Read .doc/papers/hri/CAPACITY.md and PROVIDER_MATRIX.md before
+planning more work. Larger groups and repeated waves remain untested.
 
 Read .doc/papers/hri/RUNBOOK.md, PARTICIPANT_V2.md and REHEARSAL.md. Review
 hardware, target capacity, both reader groups, consent, study approval, data

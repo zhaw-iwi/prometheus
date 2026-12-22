@@ -7,6 +7,41 @@ Clean-slate study replacement is authorized; legacy study compatibility is not
 required. Archived participant evidence and unrelated framework functionality
 remain outside the replacement scope. The M7 $100 cap was fully reserved.
 
+## R7 live text and M8 hosted checks · 22 December 2026
+
+**The software passed one four-client wave on Heroku v49. Human
+collection remains closed.** See the [text journey matrix](../.doc/papers/hri/PROVIDER_MATRIX.md)
+and [capacity measurements](../.doc/papers/hri/CAPACITY.md) for per-run
+evidence, delays, budgets and limits.
+
+| Check | Result |
+| --- | --- |
+| Live text on isolated MySQL | L1 `a8f47d804c`, L2 `d908298b25`, L3 `dd88a6819e` passed on `gpt-6-luna`, effort `none`. Codex reviewed the synthetic exchanges, agreements and execution. L3 needed a prompt to demonstrate the nod. The scripted participant explicitly accepted a change from three to four turns in the same rehearsal round. The resulting robot earned 12/12 across four new cases. |
+| Hosted v48 | Initial L3 failed despite 12/12. Two camera requests returned HTTP 400 with a laptop clock about four seconds fast. A three-client diagnostic and four-client baseline passed with adjusted test clocks. |
+| Clock regression | Both +4.5 s and −30 s failed before the fix in `1b222a55ac`. An intermediate test in `ce589fe815` included client wait time. Using server receipt time, all 10 camera tests passed in `4dcd25c8fa`. Server freshness limits are unchanged. |
+| Package | `f23f44c57f` passed the packaged journey, simulated play, restart, recovery and analysis on disposable MySQL. |
+| Deployment | The owner approved Heroku v49 from `359720378a9b1ba4bfc21e0e69cfaad7da3f01a1`. Only the participant script changed at runtime. All 32 table fingerprints matched across deployment, including eight completed synthetic attempts. Health UP, PILOT and MAIN invitations returned HTTP 409. |
+| Hosted v49 | No test clock adjustment. L3 saved both observations and earned 12/12. The 30-minute wave with four clients committed 184 repair messages and 321 camera observations. All 16 cases completed, all 38 resident criteria passed and 64 separate agreement checks were fulfilled. Another 20 checks were inapplicable and 12 had no opportunity to test the reveal policy. |
+| Visual check | An L3 screenshot still showed provisional points just after API completion. The runner now checks actual points. Reopening all five v49 sessions with writes blocked confirmed all 15 final scorecards on open and reload. The strengthened check ran on saved results only. Time to automatic on-screen resolution was not measured. |
+| Restricted replay | The MySQL inventory and `hri-dataset-v3` agreed on 13 synthetic sessions and 52 complete cases. All first entries matched their frozen acceptance, revision and post lock. No unresolved requests or queued work. The two client errors belonged to the initial v48 L3 check. Replaying `hri-analysis-v3` reproduced all denominators and 39 scorecards across L1/L2/L3 counts of 5/3/5. |
+| Spending | The separate $10 ledger closed with all eight reservations retained ($9.875). The 542 reported calls cost an estimated $0.044681 at uncached rates. Eleven expected baseline usage records were missing. No further calls authorised. |
+| Runner | 29 Python budget and acceptance tests and the Node pacing test passed. No GPT-Live, voice or physical webcam trials. |
+
+SHA-256 fingerprints for v49 and the restricted replay
+
+- Heroku JAR · `30dd2817fab77f254951bfcdba57de6170656d21be1ae6671deabf5e005706b8`
+- Local test JAR · `d0998343c975aef73e9a027c958f81790a5152444aeccbf6ff0c280cd3084eab`
+- Shared public defaults · `9174f6e8ce0726be8cfff751cf85d8a8b253bc522bcfcd86e90a92a43242721f`
+- Export bytes · `5711f6b85985d81cb759aac9eef90578c0ec36b014fcddd74812b2f632e2fe9f`
+- Parsed dataset using `paper.mjs` · `dcadf7295c64419fc6cc8192efa9616c853401c3c9630e2d8b53059d09064dac`
+
+The scripted hosted requests specified the rules and the scripted local
+revision supplied the desired change. Perfect resident scores occurred
+even when camera evidence was missing. Evaluate independent discovery,
+unprompted revision, physical recognition, score ceilings and delay
+tolerance during pilot review. Pool waits, repeat waves and larger groups
+remain unverified. M8 remains open for the laptop and human review steps.
+
 ## Hosted V2 release · 22 December 2026
 
 The owner authorised reuse of the Heroku `coordination` app and its JawsDB

@@ -1,0 +1,21 @@
+{
+  "authorization": "Experiment V2 owner approval for this run only, including hosted tests, failures and retries",
+  "allocation": "luna-20261222",
+  "materialsVersion": "hri-cockpit-v2",
+  "model": "gpt-6-luna",
+  "reasoningEffort": "none",
+  "maximumAttempts": 16,
+  "maximumReservedUsd": 10,
+  "reserveUsdPerAttempt": 0.125,
+  "reserveUsdByMode": {"hosted-arena": 1.5, "hosted-wave": 4, "clock-smoke": 0.5, "clock-wave": 2},
+  "maximumAttemptsByMode": {"L1": 4, "L2": 4, "L3": 4, "hosted-arena": 3, "hosted-wave": 1, "clock-smoke": 1, "clock-wave": 1},
+  "maximumCalls": 32,
+  "maximumTokens": 120000,
+  "maximumSeconds": 600,
+  "maximumOutputTokensPerCall": 2048,
+  "inputUsdPerMillion": 0.10,
+  "outputUsdPerMillion": 0.50,
+  "pricingChecked": "2026-12-22",
+  "pricingSource": "https://developers.openai.com/api/docs/pricing",
+  "allocationNote": "Call, token and time limits apply to each loopback provider journey. Hosted reservations cover the whole selected scenario. Of $2.625 remaining after v48, $2.50 covers the corrected release smoke and wave. All prior reservations and the shared $10 ceiling remain in force."
+}
