@@ -79,7 +79,7 @@ and regulation diagnostics remain future work.
   V2 baseline. M1 adds versioned consent, one briefing, explicit launch,
   private surveys, a responsive Valerian briefing and chat acceptance without prediction forms. Use a
   fresh schema. Ordered history links accepted terms to use and delivery.
-  V3 has four common rounds and a sign round in L2/L3. Submission queues evaluation. Viewing is optional. M6 adds restricted replay, coding and analysis. M7 exercises restart, recovery and changed first versions on loopback. Independent review remains open. Keep human
+  V3 has four common rounds and a sign round in L2/L3. Submission queues evaluation. Viewing is optional. M6 adds restricted replay, coding and analysis. M7 exercises restart, recovery and changed first versions on loopback. M8 passed the three revised live text paths. Independent review remains open. Keep human
   collection off. See [verification](doc/papers/2027/RESULTS.md).
 
 - 22 December 2026. Heroku `coordination` v50 serves `170621e0`. All 32

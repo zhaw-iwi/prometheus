@@ -295,6 +295,7 @@ synthetic renderer tests four common rounds and the L2/L3 sign round. Use a fres
 MySQL schema through `tests/gptlive/run_acceptance.py` for offline checks.
 See `LOCAL.md` in the 2027 directory for study-only acceptance, one web process and one controlled worker.
 
+Use `QUALIFICATION.md` for the V3 provider ledger and checks. Never reopen V2 budgets.
 Heroku `coordination` v50 from `170621e0` is the recorded V2 deployment.
 Preserve its schema, synthetic records and archives. See
 `.doc/papers/hri/README.md` and `.agents/EXPERIMENTV2_RESULTS.md` for V2.

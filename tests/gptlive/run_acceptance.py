@@ -157,6 +157,8 @@ def main():
                 raise SystemExit('Study model/effort differs from the study release; no billing permitted.')
             if not args.study_level: parser.error('Paid V3 requires --study-level L1, L2 or L3')
             study_plan, study_ledger = study_allocation(root, os.environ.get('HRI_PAID_ALLOCATION'))
+            if not os.environ.get('OPENAI_API_KEY'):
+                parser.error('Study qualification requires OPENAI_API_KEY in this process')
             if (model, effort) != (study_plan['model'], study_plan['reasoningEffort']):
                 raise SystemExit('Study model/effort differs from the priced paid plan; no billing permitted.')
         else:
@@ -201,7 +203,7 @@ def main():
                   'dirty':bool(subprocess.check_output(['git','status','--porcelain'],text=True).strip()),
                   'selection':{'java':args.java_tests,'browser':args.browser,'scenario':args.study_level,'paid':bool(args.paid_core),'camera':args.study_camera,'realModels':args.study_models,'integrated':args.study_acceptance,'package':args.study_package or args.study_acceptance,'capacitySeconds':args.study_capacity,'capacityWave':args.study_wave if args.study_capacity else None},
                   'files':{str(p.relative_to(root)).replace('\\','/'):hashlib.sha256(p.read_bytes()).hexdigest() for p in sources},
-                  'limits':{'dbPool':10,'scheduledTicks':False,'providerCalls':32 if args.paid_core else 0,'providerTokens':120000 if args.paid_core else 0}}
+                  'limits':{'dbPool':10,'scheduledTicks':False,'providerCalls':study_plan['maximumCalls'] if args.paid_core else 0,'providerTokens':study_plan['maximumTokens'] if args.paid_core else 0}}
         levels = [args.study_level] if args.study_level else ['L1','L2','L3']
         if args.study_package:levels=['L1']
         if args.study_capacity and not args.study_level:levels=[levels[i%3] for i in range(args.study_wave)]
@@ -271,7 +273,7 @@ def main():
 
     def run(command, name, child_env=None):
         with (artifacts / (name + '.log')).open('w', encoding='utf-8') as log:
-            timeout = (600 if args.study else 390 if commanding else 420) if name == 'paid-journey' else (args.study_capacity + 600 if name == 'capacity' else 1800)
+            timeout = (study_plan['maximumSeconds'] if args.study else 390 if commanding else 420) if name == 'paid-journey' else (args.study_capacity + 600 if name == 'capacity' else 1800)
             code = run_owned(command, child_env if child_env is not None else env, log, timeout)
         print(f'{name}: exit {code}', flush=True)
         if code:
@@ -383,8 +385,8 @@ def main():
                 PROMETHEUS_LIVE_SESSIONS_URL='https://api.openai.com/v1/live/sessions',
                 PROMETHEUS_LIVE_ENABLED='true', PROMETHEUS_LIVE_REQUEST_TIMEOUT_MS='30000')
             if args.study:
-                env.update(PROMETHEUS_LIVE_ENABLED='false', PROMETHEUS_PROVIDER_MAX_REQUESTS='32',
-                    PROMETHEUS_PROVIDER_MAX_TOKENS='120000', PROMETHEUS_PROVIDER_MAX_SESSIONS='0',
+                env.update(PROMETHEUS_LIVE_ENABLED='false', PROMETHEUS_PROVIDER_MAX_REQUESTS=str(study_plan['maximumCalls']),
+                    PROMETHEUS_PROVIDER_MAX_TOKENS=str(study_plan['maximumTokens']), PROMETHEUS_PROVIDER_MAX_SESSIONS='0',
                     OPENAI_MAX_COMPLETION_TOKENS='2048', OPENAI_REQUEST_TIMEOUT_MS='30000')
                 env['OPENAI_REASONINGEFFORT'] = effort
                 env['PROMETHEUS_PROVIDER_STUDY_BOUNDED']='true'
@@ -437,6 +439,10 @@ def main():
             if args.study:
                 reservation=reserve(study_ledger,study_plan,args.study_level,artifacts)
                 (artifacts/'paid-plan.json').write_text(json.dumps(study_plan,indent=2),encoding='utf-8')
+                env['HRI_PAID_ALLOCATION']=study_plan['allocation']
+                (artifacts/'reservation.json').write_text(json.dumps(dict(allocation=study_plan['allocation'],
+                    mode=args.study_level, materials=study_plan['materialsVersion'],
+                    remainingSeconds=study_plan['maximumSeconds'], reservedUsd=reservation['attempts'][-1]['reservedUsd'])),encoding='utf-8')
                 print('Study cumulative reserved ceiling: $'+str(reservation['reservedUsd']),flush=True)
             with socket.socket() as port_socket:
                 port_socket.bind(('127.0.0.1', 0))
@@ -471,9 +477,16 @@ def main():
                     if not trace or any('failureType' in c or 'PRIVATE_' in json.dumps(c) for c in trace):
                         raise RuntimeError('Study provider evidence missing, failed or contains private markers')
                     spans=[span for c in trace for span in c['timing']['spans'] if span.get('promptTokens')]
-                    if not spans: raise RuntimeError('No real provider usage')
+                    result=json.loads((artifacts/'journey.json').read_text(encoding='utf-8'))
+                    if not result['passed'] or result['completedCases'] != manifest['expectedCases'] or result['audioViolations']:
+                        raise RuntimeError('Incomplete study journey')
+                    if (not spans or len(trace)>study_plan['maximumCalls'] or trace[-1]['cumulativeTokens']>study_plan['maximumTokens']
+                            or any(not any(s.get('promptTokens') for s in c['timing']['spans']) for c in trace)
+                            or any(s.get('model')!=model or s.get('effort')!=effort for s in spans)):
+                        raise RuntimeError('Incomplete or unexpected provider use. Reconcile before continuing.')
+                    if (artifacts/'speech-provider.jsonl').exists():raise RuntimeError('Speech disabled for study qualification')
                     cost=sum(s.get('promptTokens',0)*study_plan['inputUsdPerMillion']+s.get('completionTokens',0)*study_plan['outputUsdPerMillion'] for s in spans)/1000000
-                    (artifacts/'study-provider.json').write_text(json.dumps(dict(model=model,effort=effort,calls=len(trace),tokens=trace[-1]['cumulativeTokens'],uncachedCostUpperEstimateUsd=cost,routes=spans),indent=2),encoding='utf-8')
+                    if cost>study_plan['reserveUsdPerAttempt']:raise RuntimeError('Usage exceeded the reservation')
                 stop()
         if args.browser or args.study_capacity:
             run([*maven, '-q', '-DskipTests', 'test-compile', 'dependency:build-classpath',

@@ -43,7 +43,11 @@ public class StudyCoordinationUpdateAction extends CoordinationUpdateAction {
             Do not claim a hand is currently visible without a fresh observation. Recognition can be imperfect.
             acknowledgement is null or ACKNOWLEDGE, POLITE, and requires a sign. It accompanies the clue;
             ACKNOWLEDGE is the supported digital nod. The shared Robot view can render it alongside the written clue.
-            before/after timing and arbitrary movements are unsupported: clarify an alternative before proposing.
+            When someone asks how they would know you noticed a signal, explain the available feedback:
+            a recognised agreed sign gives a written clue and can also show a digital nod in Robot view.
+            Treat this as a capability question even when the camera is off. Ask which feedback they want.
+            Do not enable a movement or start a game from a question. Before/after timing and arbitrary
+            movements are unsupported. Clarify an alternative before proposing.
             A player may decline clues or continue typing without changing the accepted rules or the round.
             A correct final guess wins before exhaustion. Stop ends the round with no further game action.
             Help, demonstrations and open-question repair spend zero turns. Pause/resume preserves the same secret.

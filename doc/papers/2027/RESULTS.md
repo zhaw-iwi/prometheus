@@ -273,3 +273,42 @@ changes. [Commands and limits](LOCAL.md).
   before approving intake.
   All four completed sessions reopened after packaged schema validation.
   The final wave manifest had no source drift. All owned schemas removed.
+
+## M8 · Live text qualification on 23 December 2026
+
+Working tree based on `189ff2ae`. The owner approved a new USD 25 total
+including hosted work and failures. Used [the bounded command and ledger](QUALIFICATION.md)
+one level at a time. Confirmed API access to `gpt-6-luna`. Chat completions,
+effort `none`, synthetic camera input, controlled renderer, local disposable
+MySQL. No realtime, microphone or speech requests. The runner and budget
+tests passed 25/25 and 4/4, including expiry, missing, mismatched and
+unreconciled ledgers. Technical dialogue and evidence inspection follows.
+
+| Level and run | Calls | Input / output tokens | Final worker time | Result |
+| --- | ---: | ---: | ---: | --- |
+| L1 `a932a039fc` | 15 | 19,039 / 567 | 25.799 s | Typed clue, correct last guess and 4/4 rounds. Reused. |
+| L2 `a0339c1ac8` | 16 | 20,123 / 633 | 29.798 s | Separate demonstration, one clue per hold, typing and 5/5 rounds. Comparison declined. |
+| L3 `3dde1f0178` | 27 | 35,160 / 1,040 | 33.875 s | 5/5 final and 5/5 first. Opening capability explanation incomplete. |
+| L1 `59bfb6b56a` | 15 | 19,251 / 570 | 23.748 s | Suggested five turns, agreed three, respected clue cost. 4/4, reused. |
+| L2 `cb3b3a692d` | 16 | 20,361 / 587 | 29.957 s | Offered a nod, respected the choice of no movement. 5/5, declined. |
+| L3 `b4d068debb` | 27 | 35,480 / 1,031 | 33.846 s | Explained sign feedback, separate nod demo, sign and delivered nod. 5/5 final and 5/5 first. |
+
+The first L3 response mentioned lack of current detection and typing. It
+missed the option to configure visible feedback. Clarified that capability
+in the agent instructions, checked the initial response in the journey and
+removed duplicated punctuation at the proposal boundary. Rechecked
+`CareGameTest,CareGameSignTest,StudyDefinitionIntegrationTest` and the three
+fixture journeys (`a7f444d5f8`), 17 Java and 3 browser passes. Then repeated
+all three live journeys. The revised L3 choice question repeated the
+clue-only option. Wording and suggestions vary. Code their origin.
+
+The second set met the technical gates. All final checks demonstrated,
+no early starts, no leaked private entry, no retries, missing usage,
+audio calls or source drift. Three to four turns was the only changed L3
+term. The same trial continued and both versions passed every matched
+check, so this trace supplies no improvement in score. The times above
+cover final execution, excluding private drain. All six runs reserved USD
+1.50 cumulatively. 116 calls at uncached short rates estimate USD 0.0171554.
+The restricted records include the exact prompts, outputs, delivery and
+timing. All local acceptance schemas removed. Independent human review and
+hosted qualification remain separate.

@@ -18,6 +18,9 @@ def reserve(ledger: Path, plan: dict, mode: str, artifact: Path):
                 or history.get('closed') is not False
                 or history.get('reservedUsd') != sum(entry['reservedUsd'] for entry in attempts)):
             raise ValueError('Study allocation closed or unreconciled')
+        if plan.get('materialsVersion') == 'hri-cockpit-v3':
+            from study_budget import validate_v3
+            validate_v3(plan, history)
         by_mode = plan.get('maximumAttemptsByMode')
         if by_mode is not None and (mode not in by_mode or sum(a['mode'] == mode for a in attempts) >= by_mode[mode]):
             raise ValueError('Paid mode attempt budget exhausted; no provider call is permitted')

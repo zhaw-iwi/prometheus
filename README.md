@@ -2168,7 +2168,8 @@ Run focused checks against an owned disposable **local** MySQL schema through
 `tests/gptlive/run_acceptance.py --study --database-properties <local-admin.properties>`.
 Select the current procedure suite with
 `--java-tests StudyMaterialsTest,StudyCohortsIntegrationTest,StudyOperationsIntegrationTest,StudyV3ProcedureIntegrationTest,StudyRestartIntegrationTest`.
-Do not use the ordinary application datasource for acceptance. The M7 paid allowance is closed. Revised text journeys need a new allocation.
+Do not use the ordinary application datasource for acceptance. See the [V3 qualification and spending rules](doc/papers/2027/QUALIFICATION.md).
+Historical V2 allocations stay closed.
 Use the [local package, restart and capacity runbook](doc/papers/2027/LOCAL.md)
 before any release review.
 

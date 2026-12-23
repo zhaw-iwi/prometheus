@@ -49,7 +49,7 @@ public final class CoordinationMemory {
     }
     public static String proposalPrompt(Storage storage) {
         var draft = agreement(storage, DRAFT);
-        if (draft.activity()!=null && draft.complete()) return "Proposed task: "+draft.goal()+". "
+        if (draft.activity()!=null && draft.complete()) return "Proposed task: "+draft.goal().stripTrailing().replaceFirst("[.]+$", "")+". "
                 +switch(draft.activity().get("kind").getAsString()) {
                     case "CARE_GAME" -> CareGameContract.parse(draft.activity()).review();
                     default -> throw new IllegalArgumentException("Unknown activity");

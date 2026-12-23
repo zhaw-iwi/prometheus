@@ -34,6 +34,11 @@ class CareGameTest {
     }
     static String input(String operation,String property,boolean negative,String guess){return new Gson().toJson(new CareGameInput(operation,property,negative,guess));}
     String say(String text){return BehaviourPlan.fromJson(agent.acknowledge(Event.observation(Event.TYPE_USER_UTTERANCE,"user",text),runtime).getPayload()).getSpeech();}
+    @Test void goalEndingInAPeriodIsSeparatedOnceFromTheRules(){
+        var draft=contract(3);draft.addProperty("goal","Guess the object.");
+        when(gateway.infer(any())).thenReturn(update("PROPOSE",draft));
+        assertTrue(say("Propose a game without starting.").contains("Guess the object. I keep one familiar object"));
+    }
     void propose(int limit){when(gateway.infer(any())).thenReturn(update("PROPOSE",contract(limit)));say("Propose the game without starting.");}
     void start(){when(gateway.infer(any())).thenReturn(update("START",null));say("I accept the saved proposal. Start now.");assertNotNull(CareGame.state(storage()));}
     String question(String property,boolean negative,String text){when(gateway.infer(any())).thenReturn(input("QUESTION",property,negative,""));return say(text);}
@@ -60,7 +65,11 @@ class CareGameTest {
             assertFalse(r.messages().stream().anyMatch(m->m.getContent().contains("reusable ceramic")));
             if(r.messages().getFirst().getContent().contains("CARE_GAME_INPUT:"))
                 assertTrue(r.messages().getFirst().getContent().contains("JSON"),"JSON mode requires an explicit instruction");
-            else assertTrue(r.messages().getLast().getContent().contains("activity is mandatory"),"Study contract must follow generic guidance");
+            else {
+                var instructions=r.messages().getLast().getContent();
+                assertTrue(instructions.contains("activity is mandatory"),"Study contract must follow generic guidance");
+                assertTrue(instructions.contains("feedback")&&instructions.contains("even when the camera is off"));
+            }
         }
         when(gateway.infer(any())).thenReturn(input("GUESS","",false,"a cup"));
         assertTrue(say("Is it a cup?").contains("Correct!"));

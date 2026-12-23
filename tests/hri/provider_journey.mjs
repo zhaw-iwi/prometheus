@@ -1,5 +1,6 @@
 // Real provider qualification through the invitation-bound participant UI.
 import fs from 'node:fs/promises';
+import {pathToFileURL} from 'node:url';
 import {chromium,expect} from '@playwright/test';
 import {runSimulation,rounds} from './simulation.mjs';
 import {admin,invitation,get,prepare,say,finish,configureArena,agreement} from '../playwright/fixtures/study-v3.mjs';
@@ -8,7 +9,12 @@ const [permission,output]=process.argv.slice(2),base=process.env.PROMETHEUS_BASE
 const offline=permission==='--fixture-provider';
 if((!offline&&permission!=='--allow-paid-provider')||!output||!['L1','L2','L3'].includes(level)||!/^http:\/\/(127\.0\.0\.1|localhost):\d+$/.test(base))throw Error('Explicit bounded local V3 provider run required');
 const report={schema:'care-provider-journey-v3',provider:offline?'FIXTURE':'OPENAI',level,passed:false,semanticReview:'PENDING',turns:[],audioViolations:[],completedCases:[],startedAt:new Date().toISOString()};
-if(!offline)throw Error('V3 paid selection requires a new allocation and complete simulation qualification path');
+if(!offline){
+  const reservation=JSON.parse(await fs.readFile(new URL('reservation.json',pathToFileURL(output)),'utf8'));
+  if(reservation.materials!=='hri-cockpit-v3'||reservation.mode!==level||!/^hri-v3-[a-z0-9-]+$/.test(reservation.allocation??'')||
+      reservation.allocation!==process.env.HRI_PAID_ALLOCATION||!(reservation.reservedUsd>0))throw Error('Missing V3 reservation');
+  await fs.writeFile(new URL('started',pathToFileURL(output)),new Date().toISOString(),{flag:'wx'});
+}
 const browser=await chromium.launch({headless:true}),context=await browser.newContext({baseURL:base,viewport:{width:1366,height:768},reducedMotion:'no-preference'}),page=await context.newPage(),request=context.request;
 let i;
 async function game(){return JSON.parse((await get(request,i,'activity')).game);}
@@ -18,6 +24,7 @@ async function exchange(text){
 }
 async function accept(){
   await expect(page.locator('#draft-terms')).toContainText('secret');
+  await expect(page.locator('#messages')).not.toContainText('.. I keep one familiar object');
   const proposed=(await get(request,i,'conversation')).draft.activity;
   await exchange('I accept the saved proposal. Start now.');
   expect((await get(request,i,'conversation')).agreement.activity).toEqual(proposed);
@@ -37,7 +44,7 @@ async function fixture(){
   const revised=structuredClone(terms);revised.activity.limit=4;revised.dialogueLimit=5;
   const reply=(operation,agreement,speech)=>JSON.stringify({operation,agreement,reply:{speech}});
   await configureArena(request,level,{
-    [initial]:reply('KEEP',null,'We can choose the limit and clue cost. You can also try a hand sign or a nod.'),
+    [initial]:reply('KEEP',null,'We can choose the limit and clue cost. You can also try a hand sign with a written clue and a nod.'),
     [clarify]:reply('PROPOSE',terms,'Please review these rules.'),
     [revise]:reply('REPLACE',revised,'Please check the revised limit.')
   });
@@ -75,6 +82,9 @@ try {
     await page.getByRole('button',{name:'Stop camera',exact:true}).click();await page.evaluate(()=>{window.cue=null;window.handPresent=false;});
   }
   if(level==='L3'){
+    const opening=await page.locator('#messages').innerText();
+    expect(opening).toMatch(/nod|movement|gesture|motion|animation/i);
+    expect(opening).toMatch(/clue|hint/i);
     await exchange('Show me a nod');await expect(page.locator('#movement-status')).toContainText('was drawn');expect(await game()).toBeNull();
   }
   await exchange(clarify);expect(await game()).toBeNull();

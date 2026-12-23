@@ -7,36 +7,63 @@ from study_budget import study_allocation
 
 
 class PaidBudgetTest(unittest.TestCase):
-    def test_luna_requires_reconciled_open_ledger_and_shares_hosted_limit(self):
+    def test_v3_rejects_closed_missing_stale_mismatched_or_unreconciled_funds(self):
+        from study_budget import digest
         with tempfile.TemporaryDirectory() as directory:
             root = Path(directory)
-            plan_file = root / 'tests/hri/paid-plan-luna-20261222.json'
-            plan_file.parent.mkdir(parents=True)
-            plan_file.write_bytes((Path(__file__).parents[1] / 'hri' / plan_file.name).read_bytes())
-            allocation = 'luna-20261222'
-            with self.assertRaisesRegex(SystemExit, 'Missing'):
+            allocation = 'hri-v3-invented'
+            data = root / 'target/hri-2027'
+            data.mkdir(parents=True)
+            ledger = data / (allocation + '-budget.json')
+            price = data / (allocation + '-plan.json')
+            for invalid in [None, 'luna-20261222', 'hri-v3-../outside', allocation]:
+                with self.assertRaises(SystemExit):
+                    study_allocation(root, invalid)
+            plan = dict(authorization='Invented fixture only', allocation=allocation,
+                        model='gpt-6-luna', reasoningEffort='none', maximumOutputTokensPerCall=2048,
+                        materialsVersion='hri-cockpit-v3', pricingSource='https://example.invalid',
+                        pricingChecked='2026-01-01', expiresAt='2099-01-01T00:00:00Z',
+                        inputUsdPerMillion=1, outputUsdPerMillion=2,
+                        maximumCalls=64, maximumTokens=300000, maximumSeconds=600, maximumAttempts=5,
+                        reserveUsdPerAttempt=1, maximumReservedUsd=3,
+                        maximumAttemptsByMode={'L1':1, 'L2':1, 'L3':1, 'hosted-arena':1},
+                        reserveUsdByMode={'hosted-arena':2})
+            empty = dict(allocation=allocation, closed=False, attempts=[], reservedUsd=0,
+                         planSha256=digest(plan), reconciledThrough=0)
+            for changes in [dict(expiresAt='2001-01-01T00:00:00Z'), dict(maximumTokens=999999),
+                            dict(reserveUsdPerAttempt=.01), dict(model='wrong'), dict(maximumSeconds=-1)]:
+                changed = {**plan, **changes}
+                price.write_text(json.dumps(changed))
+                ledger.write_text(json.dumps({**empty, 'planSha256':digest(changed)}))
+                with self.assertRaises(SystemExit):
+                    study_allocation(root, allocation)
+            price.write_text(json.dumps(plan))
+            for changes in [dict(reservedUsd=1), dict(closed=True), dict(planSha256='wrong'), dict(reconciledThrough=1)]:
+                ledger.write_text(json.dumps({**empty, **changes}))
+                with self.assertRaises(SystemExit):
+                    study_allocation(root, allocation)
+                with self.assertRaises(ValueError):
+                    reserve(ledger, plan, 'L1', root/'x')
+            ledger.write_text(json.dumps(empty))
+            actual, path = study_allocation(root, allocation)
+            first = reserve(path, actual, 'L1', root/'first')
+            with self.assertRaises(SystemExit):
                 study_allocation(root, allocation)
-            ledger = root / 'target/experimentv2-luna-20261222-budget.json'
-            ledger.parent.mkdir()
-            for closed, total in [(True, 0), (False, 1), (False, 0)]:
-                ledger.write_text(json.dumps(dict(allocation=allocation, closed=closed,
-                                                  reservedUsd=total, attempts=[])), encoding='utf-8')
-                if closed or total:
-                    with self.assertRaisesRegex(SystemExit, 'closed or unreconciled'):
-                        study_allocation(root, allocation)
-            plan, path = study_allocation(root, allocation)
-            self.assertEqual(path, ledger)
-            for mode in ['L1', 'L2', 'L3', 'hosted-arena', 'hosted-arena', 'hosted-wave',
-                         'clock-smoke', 'clock-wave']:
-                result = reserve(path, plan, mode, root / mode)
-            self.assertEqual(result['reservedUsd'], 9.875)
-            result = reserve(path, plan, 'L1', root / 'last')
-            self.assertEqual(result['reservedUsd'], 10)
             with self.assertRaises(ValueError):
-                reserve(path, plan, 'L2', root / 'extra')
+                reserve(path, actual, 'L2', root/'pending')
+            ledger.write_text(json.dumps({**first, 'reconciledThrough':1}))
+            with self.assertRaises(ValueError):
+                reserve(path, actual, 'L1', root/'repeat')
+            full = reserve(path, actual, 'hosted-arena', root/'second')
+            self.assertEqual(full['reservedUsd'],3)
+            ledger.write_text(json.dumps({**full, 'reconciledThrough':2}))
+            with self.assertRaises(SystemExit):
+                study_allocation(root, allocation)
+            with self.assertRaises(ValueError):
+                reserve(path, actual, 'L3', root/'excess')
             path.unlink()
-            with self.assertRaisesRegex(ValueError, 'closed or unreconciled'):
-                reserve(path, plan, 'L1', root / 'missing')
+            with self.assertRaises(ValueError):
+                reserve(path, actual, 'L3', root/'missing')
             self.assertFalse(path.exists())
 
     def test_v2_cap_includes_all_failed_reservations(self):

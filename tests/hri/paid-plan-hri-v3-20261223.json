@@ -1,0 +1,32 @@
+{
+  "allocation": "hri-v3-20261223",
+  "authorization": "Owner approval on 2026-12-23 for V3 local and hosted text tests including all failures and retries",
+  "materialsVersion": "hri-cockpit-v3",
+  "model": "gpt-6-luna",
+  "reasoningEffort": "none",
+  "maximumOutputTokensPerCall": 2048,
+  "maximumAttempts": 24,
+  "maximumReservedUsd": 25,
+  "reserveUsdPerAttempt": 0.25,
+  "maximumAttemptsByMode": {
+    "L1": 5,
+    "L2": 5,
+    "L3": 5,
+    "hosted-arena": 3,
+    "hosted-diagnostic": 3,
+    "hosted-wave": 3
+  },
+  "reserveUsdByMode": {
+    "hosted-arena": 1,
+    "hosted-diagnostic": 2,
+    "hosted-wave": 5
+  },
+  "maximumCalls": 64,
+  "maximumTokens": 300000,
+  "maximumSeconds": 600,
+  "inputUsdPerMillion": 0.1,
+  "outputUsdPerMillion": 0.5,
+  "pricingSource": "https://developers.openai.com/api/docs/pricing",
+  "pricingChecked": "2026-12-23",
+  "expiresAt": "2026-12-26T00:00:00Z"
+}
