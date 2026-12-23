@@ -57,12 +57,12 @@ class StudyV3ProcedureIntegrationTest {
         assertEquals(StudyAttempt.Stage.COMPLETE,complete.stage());assertNotNull(complete.postLockId());assertNotNull(complete.postLockedAt());
         assertEquals(complete,sessions.form(token,"post",post));assertFalse(arena.eligibility(token).eligible());
         post.put("E1","6");assertThrows(ResponseStatusException.class,()->sessions.form(token,"post",post));
-        var freeze=records.findById(complete.primaryFreezeId()).orElseThrow();
+        var freeze=records.findByIdIs(complete.primaryFreezeId()).orElseThrow();
         assertTrue(json.readTree(freeze.payload).at("/configuration/accepted").isNull());
         assertEquals(1,records.countByAttemptIdAndKind(i.session().id(),"PRIMARY_FREEZE"));
         assertThrows(ResponseStatusException.class,()->turns.submit(token,new StudyTurns.Request(UUID.randomUUID(),0,"Start")));
         sessions.withdraw(token);assertThrows(ResponseStatusException.class,()->arena.eligibility(token));
-        assertEquals(freeze.payload,records.findById(complete.primaryFreezeId()).orElseThrow().payload);
+        assertEquals(freeze.payload,records.findByIdIs(complete.primaryFreezeId()).orElseThrow().payload);
         verifyNoInteractions(gateway);
     }
     @Test void acceptedSnapshotAndNewerDraftAreFrozenWhilePrivateMarkersNeverReachAgent() throws Exception {
@@ -81,7 +81,7 @@ class StudyV3ProcedureIntegrationTest {
         when(gateway.infer(any())).thenReturn(proposal.replace("PROPOSE","REPLACE").replace("Greeting","Changed game"));
         turns.submit(token,new StudyTurns.Request(UUID.randomUUID(),2,"Change the rules. Do not start."));
         assertNotEquals(firstRevision,procedure.view(token).revision());
-        finish(i);var freezeId=sessions.get(token).primaryFreezeId();var freeze=json.readTree(records.findById(freezeId).orElseThrow().payload);
+        finish(i);var freezeId=sessions.get(token).primaryFreezeId();var freeze=json.readTree(records.findByIdIs(freezeId).orElseThrow().payload);
         assertEquals(procedure.view(token).revision(),freeze.at("/configuration/draftRevision").asText());
         assertEquals(accepted,freeze.at("/configuration/accepted"));assertTrue(freeze.at("/configuration/newerDraft").asBoolean());
         assertFalse(evidence.participantEvents(token).toString().contains("PRIVATE_"));

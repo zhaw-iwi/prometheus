@@ -2112,6 +2112,12 @@ without losing a chat draft. Reload restores private drafts in this tab.
 Leaving with the exit button clears unsent questionnaire answers. The
 operator view shows consent choices and disables closed invitation modes.
 
+Each restricted export preserves append order within an attempt, even
+for equal timestamps. The history links typed instruction candidates,
+proposals, acceptances, changed terms, first use, response events and
+rendering receipts. A reviewer identifies the first substantive instruction
+and any correction. The order column is new and requires a fresh schema.
+
 The shared Coordination graph owns the robot-held game. It preserves progress
 on pause and accepted edits, answers from curated facts and bounds guesses
 and clues. Private responses stay outside the agent's instructions.

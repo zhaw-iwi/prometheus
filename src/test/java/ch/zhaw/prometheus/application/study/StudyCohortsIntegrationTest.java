@@ -60,7 +60,7 @@ class StudyCohortsIntegrationTest {
             UUID id=i.session().id();
             assertThrows(ResponseStatusException.class,()->sessions.page(i.token()));
             assertThrows(ResponseStatusException.class,()->evidence.export(id));
-            assertTrue(records.findByAttemptIdOrderByRecordedAt(id).isEmpty());
+            assertTrue(records.findByAttemptIdOrderByAppendOrder(id).isEmpty());
             assertTrue(forms.findByAttemptIdOrderByCreatedAt(id).isEmpty());
             assertEquals(0,turns.countByAttemptId(id));
         }

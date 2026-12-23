@@ -52,6 +52,18 @@ class CareGameIntegrationTest {
     void propose(String token,int limit) throws Exception {when(gateway.infer(any())).thenReturn(update("PROPOSE",contract(limit)));say(token,"Propose a game without starting.");}
     void accept(String token) throws Exception {when(gateway.infer(any())).thenReturn(update("START",null));assertEquals(StudyTurn.Status.COMMITTED,say(token,"I accept the saved proposal. Start now.").status());}
     JsonNode state(String token) throws Exception {return json.readTree(procedure.view(token).game());}
+    @Test void helpAndAnAmbiguousQuestionCannotStartAnAcceptedGame() throws Exception {
+        var i=ready();String token=i.token();propose(token,3);
+        say(token,"Help me");
+        when(gateway.infer(any())).thenReturn(update("START",null));
+        say(token,"Should I start now?");
+        assertNull(procedure.view(token).game());
+        var history=evidence.export(i.session().id()).at("/assessment/research/history");
+        assertTrue(history.path("commitments").isEmpty());
+        assertEquals(history.path("firstProposalId"),history.path("pendingProposalId"));
+        assertEquals(3,history.path("instructionCandidates").size());
+        assertTrue(history.path("observations").toString().contains("STUDY_GUIDANCE"));
+    }
     @Test void scopedHttpNegotiatesCorrectsRevisesAndWinsOnLastTurnWithPrivateEvidence() throws Exception {
         var i=ready();String token=i.token();propose(token,3);
         when(gateway.infer(any())).thenReturn(update("REPLACE",contract(5)));say(token,"Change the limit to five before starting.");
@@ -69,6 +81,13 @@ class CareGameIntegrationTest {
         var exported=evidence.export(i.session().id());assertEquals(2,exported.path("agreements").size());
         var history=exported.at("/assessment/research/history");
         assertEquals(3,history.path("proposals").size());
+        assertEquals(history.at("/proposals/0/recordId"),history.path("firstProposalId"));
+        assertTrue(history.path("pendingProposalId").isNull());
+        for(var commitment:history.path("commitments")){
+            var use=commitment.path("firstUseId");assertTrue(use.isTextual());
+            assertTrue(java.util.stream.StreamSupport.stream(history.path("observations").spliterator(),false).anyMatch(row->
+                    use.equals(row.path("recordId")) && row.path("acceptanceId").equals(commitment.path("acceptanceId"))));
+        }
         assertTrue(history.at("/proposals/0/acceptanceId").isNull());
         assertFalse(history.at("/proposals/0").has("predictionFormId"));
         assertEquals(history.at("/proposals/1/recordId"),history.at("/commitments/0/proposalId"));

@@ -16,6 +16,8 @@ public final class StudyReplay {
         var result=JSON.createObjectNode();result.put("schema","hri-replay-v3");result.put("evidenceRule",StudyResearchContract.VERSION);
         var session=exported.path("session");String level=session.path("scenario").asText();
         var records=new ArrayList<JsonNode>();exported.path("records").forEach(records::add);
+        if(records.stream().allMatch(r->r.path("sequence").isIntegralNumber()))
+            records.sort(Comparator.comparingLong(r->r.path("sequence").asLong()));
         var byId=new HashMap<String,JsonNode>();var displays=new HashMap<String,JsonNode>();var movements=new HashMap<String,JsonNode>();
         for(var r:records){byId.put(r.path("id").asText(),r);if(r.path("kind").asText().equals("DISPLAY"))displays.put(r.at("/data/eventId").asText(),r);
             if(r.path("kind").asText().equals("MOVEMENT"))movements.put(r.at("/data/eventId").asText(),r);}
@@ -74,7 +76,7 @@ public final class StudyReplay {
         fidelity.set("rehearsal",StudyFidelity.rehearsal(records,freeze,displays,movements));
         fidelity.set("arena",ArenaScoring.fidelity(records));
         var arena=ArenaScoring.replay(records);result.set("arena",arena);
-        var history=StudyHistory.reconstruct(records,exported.path("forms"),freeze);
+        var history=StudyHistory.reconstruct(records,freeze);
         result.set("history",history);
         result.set("transfer",StudyTransfer.compare(records,freeze,session,arena,history));
         var ambiguousTargets=new HashSet<String>();
@@ -115,7 +117,10 @@ public final class StudyReplay {
         var row=list.addObject();row.put("id",id);row.put("status",status);row.put("reason",reason);var refs=row.putArray("evidenceIds");
         if(evidence.has("evidenceIds"))refs.addAll((ArrayNode)evidence.path("evidenceIds"));else if(evidence.has("id"))refs.add(evidence.path("id"));
     }
-    static boolean before(JsonNode record,JsonNode freeze){if(freeze.isNull())return true;try{return !Instant.parse(record.path("serverRecordedAt").asText()).isAfter(Instant.parse(freeze.path("serverRecordedAt").asText()));}catch(RuntimeException invalid){return false;}}
+    static boolean before(JsonNode record,JsonNode freeze){if(freeze.isNull())return true;
+        if(record.path("sequence").isIntegralNumber()&&freeze.path("sequence").isIntegralNumber())
+            return record.path("sequence").asLong()<=freeze.path("sequence").asLong();
+        try{return !Instant.parse(record.path("serverRecordedAt").asText()).isAfter(Instant.parse(freeze.path("serverRecordedAt").asText()));}catch(RuntimeException invalid){return false;}}
     private static boolean operation(JsonNode turn,String operation){for(var row:turn.at("/data/journal"))if(row.path("operation").asText().equals(operation))return true;return false;}
     private static ObjectNode behaviour(ArrayNode list,String name,List<JsonNode> turns,String op,Map<String,JsonNode> displays,String ending){
         var result=list.addObject();result.put("behaviour",name);result.put("state","NOT_TRIED");var ids=result.putArray("evidenceIds");
@@ -176,7 +181,7 @@ public final class StudyReplay {
     }
     private static void timeline(ObjectNode result,List<JsonNode> records,JsonNode requests){
         var timeline=result.putArray("timeline");for(var r:records){String kind=r.path("kind").asText();var item=timeline.addObject();
-            item.set("recordId",r.path("id"));item.put("kind",kind);item.set("at",r.path("serverRecordedAt"));item.set("requestId",r.at("/data/requestId"));item.set("eventId",r.at("/data/eventId"));
+            item.set("sequence",r.path("sequence"));item.set("recordId",r.path("id"));item.put("kind",kind);item.set("at",r.path("serverRecordedAt"));item.set("requestId",r.at("/data/requestId"));item.set("eventId",r.at("/data/eventId"));
             item.put("actor",switch(kind){case "ASSISTANCE","ARENA_REVIEW"->"OPERATOR";case "DISPLAY","MOVEMENT","CLIENT","ARENA_FEEDBACK"->"BROWSER_REPORT";
                 case "ARENA_DELIVERY"->"ARENA_RENDERER";case "ARENA_STEP"->"SIMULATED_RESIDENT_AND_ROBOT";case "ARENA_ENTRY","ARENA_RANKING"->"PARTICIPANT_REQUEST";case "TURN","ACCEPTANCE"->"COMMITTED_AGENT_OPERATION";default->"STUDY_PROCEDURE";});
             for(String key:List.of("entryId","caseId","stepId","stepNumber"))if(r.path("data").has(key))item.set(key,r.path("data").path(key));

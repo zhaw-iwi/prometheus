@@ -88,7 +88,7 @@ public class StudyRecorder {
             for(String key:List.of(CoordinationMemory.AGREEMENT,CoordinationMemory.RUN,CoordinationMemory.OUTCOME,TaskMemory.REVISION))
                 if(storage.containsKey(key))value.set(key,parse(storage.get(key).toString()));
         }
-        var accepted=records.findByAttemptIdAndKindOrderByRecordedAt(attempt.id,"ACCEPTANCE");
+        var accepted=records.findByAttemptIdAndKindOrderByAppendOrder(attempt.id,"ACCEPTANCE");
         if(accepted.isEmpty()){value.putNull("accepted");value.putNull("acceptanceId");}
         else {var last=accepted.getLast();value.set("accepted",parse(last.payload));value.put("acceptanceId",last.id.toString());}
         if(attempt.agentId!=null){var storage=agents.findStorageById(attempt.agentId).orElseThrow();
@@ -109,7 +109,7 @@ public class StudyRecorder {
     public void turn(StudyAttempt attempt,StudyTurn receipt,Agent agent,long sourcePosition) {
         var storage=((TaskPolicy)agent.getCurrentState().ownPolicy()).storage();
         var record=json.createObjectNode(); record.put("requestId",receipt.requestId.toString());
-        record.put("inputEventId",receipt.inputEventId.toString()); record.put("turn",attempt.turnVersion);
+        record.put("inputType",receipt.inputType);record.put("inputEventId",receipt.inputEventId.toString()); record.put("turn",attempt.turnVersion);
         if(Event.TYPE_USER_UTTERANCE.equals(receipt.inputType)){
             record.put("entryRoute",receipt.entryRoute==null?"UNREPORTED":receipt.entryRoute);
         }

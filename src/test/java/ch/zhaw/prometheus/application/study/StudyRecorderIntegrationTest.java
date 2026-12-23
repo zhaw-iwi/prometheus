@@ -124,8 +124,8 @@ class StudyRecorderIntegrationTest {
     }
     @Test void missingRecordCannotProduceACompleteExport() {
         var invitation=ready(); accept(invitation,"Greeting");
-        var lost=records.findByAttemptIdOrderByRecordedAt(invitation.session().id()).stream().filter(r -> r.kind.equals("TURN")).findFirst().orElseThrow();
-        records.deleteById(lost.id); records.flush();
+        var lost=records.findByAttemptIdOrderByAppendOrder(invitation.session().id()).stream().filter(r -> r.kind.equals("TURN")).findFirst().orElseThrow();
+        records.delete(lost); records.flush();
         var exported=evidence.export(invitation.session().id());
         assertFalse(exported.path("manifest").path("recordingComplete").asBoolean());
         assertTrue(exported.path("manifest").path("issues").toString().contains("turn_record_mismatch"));

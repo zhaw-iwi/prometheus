@@ -98,7 +98,10 @@ public class StudyCoordinationUpdateAction extends CoordinationUpdateAction {
             CoordinationMemory.record(storage,"MOVEMENT_DEMONSTRATION",CoordinationMemory.stage(storage),event,java.time.Instant.now());return;
         }
         String guidance=StudyGuidance.answer(storage,event.getPayload());
-        if(guidance!=null){reply(guidance);return;}
+        if(guidance!=null){
+            CoordinationMemory.record(storage,"STUDY_GUIDANCE",CoordinationMemory.stage(storage),event,java.time.Instant.now());
+            reply(guidance);return;
+        }
         if(CareGame.task(CoordinationMemory.agreement(storage,CoordinationMemory.AGREEMENT)) && TaskMemory.active(storage)
                 && CareGame.unfinished(CareGame.state(storage)) && !storage.containsKey(CoordinationMemory.DRAFT)
                 && explicitControl(event.getPayload())==null && !words.contains("conversation") && !replacementRequested(event.getPayload())){

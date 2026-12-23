@@ -24,7 +24,7 @@ public class StudyEvidence {
     public void movement(String token,Movement report){
         var attempt=sessions.require(token,true);deliveryOpen(attempt);
         validateMovement(report);
-        var event=events(records.findByAttemptIdOrderByRecordedAt(attempt.id)).get(report.eventId().toString());
+        var event=events(records.findByAttemptIdOrderByAppendOrder(attempt.id)).get(report.eventId().toString());
         if(event==null || !Event.TYPE_ASSISTANT_BEHAVIOUR_PLAN.equals(event.path("type").asText()))
             throw failure(HttpStatus.NOT_FOUND,"Unknown generated study response");
         var plan=recorder.parse(event.path("payload").asText());
@@ -69,7 +69,7 @@ public class StudyEvidence {
         if (display==null || display.eventId()==null) throw failure(HttpStatus.BAD_REQUEST,"Event ID required");
         clientTime(display.clientTime()); String key="display:"+display.eventId();
         if (records.findByAttemptIdAndRecordKey(attempt.id,key).isPresent()) return;
-        var evidence=records.findByAttemptIdOrderByRecordedAt(attempt.id);
+        var evidence=records.findByAttemptIdOrderByAppendOrder(attempt.id);
         var events=events(evidence);
         var event=events.get(display.eventId().toString());
         if (event==null || !Event.TYPE_ASSISTANT_BEHAVIOUR_PLAN.equals(event.path("type").asText()))
@@ -98,14 +98,14 @@ public class StudyEvidence {
     @Transactional(readOnly=true)
     public List<JsonNode> participantEvents(String token) {
         var attempt=sessions.require(token,false);
-        return events(records.findByAttemptIdOrderByRecordedAt(attempt.id)).values().stream()
+        return events(records.findByAttemptIdOrderByAppendOrder(attempt.id)).values().stream()
                 .sorted(Comparator.comparingLong(e -> e.path("position").asLong())).toList();
     }
     /** Authorized analysis includes private forms; callers must enforce the operator boundary. */
     @Transactional
     public ObjectNode export(UUID id) {
         var attempt=attempts.lockById(id).orElseThrow(() -> failure(HttpStatus.NOT_FOUND,"Unknown attempt"));
-        var evidence=records.findByAttemptIdOrderByRecordedAt(id); var receipts=turns.findByAttemptIdOrderByReceivedAt(id);
+        var evidence=records.findByAttemptIdOrderByAppendOrder(id); var receipts=turns.findByAttemptIdOrderByReceivedAt(id);
         var privateForms=forms.findByAttemptIdOrderByCreatedAt(id);
         var result=json.createObjectNode(); result.put("schema",StudyRecorder.SCHEMA); result.put("exportedAt",Instant.now().toString());
         result.set("session",json.valueToTree(view(attempt)));
@@ -117,7 +117,7 @@ public class StudyEvidence {
         boolean metadata=false, configurationComplete=false;
         for (var record:evidence) {
             var data=recorder.parse(record.payload); var row=list.addObject(); row.put("id",record.id.toString());
-            row.put("kind",record.kind); row.put("serverRecordedAt",record.recordedAt.toString()); row.set("data",data);
+            row.put("sequence",list.size());row.put("kind",record.kind); row.put("serverRecordedAt",record.recordedAt.toString()); row.set("data",data);
             row.put("key",record.recordKey);
             if (record.recordKey.startsWith("procedure:form:")) recordedForms.add(record.recordKey.substring("procedure:form:".length()));
             switch(record.kind) {

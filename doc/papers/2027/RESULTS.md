@@ -115,3 +115,23 @@ Artifact IDs below refer to ignored `target/gptlive-acceptance-<id>` directories
   gate, no agreement, WebGL unavailable, keyboard and required-field checks,
   interrupted form recovery, invitation change and duplicate submission.
   No skips or retries within the selections. Disposable schemas removed.
+
+## M3 · Agreement and observation history on 23 December 2026
+
+Local changes on `fd9ead7f`. Same disposable loopback MySQL, tools and
+synthetic browser setup. The database now orders records by an insertion
+key. Restricted exports number each attempt locally and retain UUID links.
+Reviewers choose the substantive instruction from ordered candidate turns.
+A proposal, use and reported exposure are separate observations.
+
+- An initial compile (`9022002509`) found a duplicate local variable. After
+  renaming it, `--study --java-tests "CareGameTest,CareGameIntegrationTest,CareGameSignTest,CareGameCameraIntegrationTest,StudyTurnsIntegrationTest,StudyReplayTest,StudyRecorderIntegrationTest,StudyV3ProcedureIntegrationTest"`
+  passed 48/48 (`21b0f77b7f`). Includes ambiguous start despite a scripted
+  START, a pending change, revised limit preserving progress, movement
+  linked to a sign, unused revisions and an equal-time freeze boundary.
+- `--study --study-camera --browser --java-tests none --browser-grep qualification`
+  passed 3/3 (`fd3e9a7228`). L1 incomplete request, L2 sign, L3 acknowledgement
+  and accepted revision all linked to delivered events and the saved Finish.
+  No skips, paid calls, deployment or human data. The runner removed the
+  databases. These paths use fixture replies. Human intent coding remains
+  independent and live text still requires later qualification.

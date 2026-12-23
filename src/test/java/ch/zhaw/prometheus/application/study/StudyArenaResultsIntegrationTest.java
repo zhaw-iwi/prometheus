@@ -66,7 +66,7 @@ class StudyArenaResultsIntegrationTest {
         var review=new StudyArenaResults.Review(UUID.randomUUID(),"AS_AGREED.clue",criterion.path("basisHash").asText(),"FAIL","Too generic to distinguish the item.",refs);
         var first=results.review(p.entry.id(),review);assertEquals(first,results.review(p.entry.id(),review));assertEquals("COMPLETE",first.get(0).path("status").asText());
         results.review(p.entry.id(),new StudyArenaResults.Review(UUID.randomUUID(),review.criterionId(),review.basisHash(),"PASS","Second reviewer resolved the contextual interpretation using the same captured exchange.",refs));
-        assertEquals(2,records.findByAttemptIdAndKindOrderByRecordedAt(p.invitation.session().id(),"ARENA_REVIEW").size());
+        assertEquals(2,records.findByAttemptIdAndKindOrderByAppendOrder(p.invitation.session().id(),"ARENA_REVIEW").size());
         results.ranking(token,p.entry.id(),new StudyArenaResults.Ranking(UUID.randomUUID(),true));assertEquals(1,results.board(token,p.entry.id(),"AS_AGREED").path("rows").size());
     }
     @Test void oneExploratoryEntryKeepsPrimaryAndPostLockedAndAddsNoQuestionnaire() throws Exception {

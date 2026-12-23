@@ -8,7 +8,9 @@ import jakarta.persistence.*;
 @Entity
 @Table(name="study_record",uniqueConstraints=@UniqueConstraint(columnNames={"attempt_id","record_key"}))
 public class StudyRecord {
-    @Id @GeneratedValue UUID id;
+    // Append order survives equal timestamps and clock adjustments. Public evidence links use the UUID.
+    @Id @GeneratedValue(strategy=GenerationType.IDENTITY) Long appendOrder;
+    @Column(nullable=false,unique=true,updatable=false) UUID id=UUID.randomUUID();
     @Column(name="attempt_id",nullable=false,updatable=false) UUID attemptId;
     @Column(name="record_key",nullable=false,updatable=false,length=100) String recordKey;
     @Column(nullable=false,updatable=false,length=24) String kind;

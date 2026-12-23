@@ -19,7 +19,7 @@ public class StudyArenaResults {
     public StudyArenaResults(StudySessions sessions,StudyAttemptRepository attempts,StudyArenaEntryRepository entries,StudyRecordRepository records,StudyRecorder recorder,ObjectMapper json){
         this.sessions=sessions;this.attempts=attempts;this.entries=entries;this.records=records;this.recorder=recorder;this.json=json;
     }
-    List<JsonNode> evidence(UUID attempt){return records.findByAttemptIdOrderByRecordedAt(attempt).stream().map(r->{var node=json.createObjectNode();node.put("id",r.id.toString());node.put("kind",r.kind);node.put("serverRecordedAt",r.recordedAt.toString());node.set("data",recorder.parse(r.payload));return (JsonNode)node;}).toList();}
+    List<JsonNode> evidence(UUID attempt){return records.findByAttemptIdOrderByAppendOrder(attempt).stream().map(r->{var node=json.createObjectNode();node.put("id",r.id.toString());node.put("kind",r.kind);node.put("serverRecordedAt",r.recordedAt.toString());node.set("data",recorder.parse(r.payload));return (JsonNode)node;}).toList();}
     @Transactional public ArrayNode results(String token){var attempt=sessions.require(token,true);StudyArenaAccess.requireLocked(attempt);return calculate(attempt.id,true);}
     void recordResults(UUID attempt){calculate(attempt,true);}
     private ArrayNode calculate(UUID attempt,boolean persist){

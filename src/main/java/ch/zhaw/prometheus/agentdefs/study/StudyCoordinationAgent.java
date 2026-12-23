@@ -26,6 +26,9 @@ public class StudyCoordinationAgent extends CoordinationAgent {
             Never equate a facial-expression estimate with feelings or a visible-person count with identity or privacy.
             Do not claim access to private forms or a secret chosen by the participant. Do not invent their preferences.
             Distinguish a proposal, accepted terms, generated output, and a participant-reported outcome.
+            For an incomplete request, clarify what the player needs. Describe a relevant capability or
+            offer a demonstration when asked. Ask before choosing a hand sign or a movement. A demonstration
+            or a question about starting is not an agreement. Keep unspecified optional features off.
             Capability limits are part of negotiation. Do not promise unsupported execution.
             """;
     @Override public String key() { return KEY; }

@@ -11,6 +11,20 @@ class StudyReplayTest {
     JsonNode dataset() throws Exception{return json.readTree(Path.of("tests/hri/fixtures/v2-dataset.json").toFile());}
     JsonNode attempt(String id) throws Exception{for(var a:dataset().path("attempts"))if(a.at("/session/id").asText().equals(id))return a;throw new IllegalArgumentException(id);}
     JsonNode behaviour(JsonNode r,String name){for(var b:r.path("behaviours"))if(b.path("behaviour").asText().equals(name))return b;throw new IllegalArgumentException(name);}
+    @Test void appendOrderBreaksTiesAndExcludesEventsAfterTheFreeze() {
+        var exported=json.createObjectNode();
+        exported.putObject("session").put("primaryFreezeId","r2");
+        var records=exported.putArray("records");
+        for(int n:new int[]{3,2,1}){
+            var r=records.addObject().put("sequence",n).put("id","r"+n).put("serverRecordedAt","2026-12-01T00:00:00Z")
+                    .put("kind",n==2?"PRIMARY_FREEZE":"TURN");
+            r.putObject("data").put("turn",n).put("entryRoute","TYPED");
+        }
+        var research=StudyReplay.replay(exported);
+        assertEquals("r1",research.at("/timeline/0/recordId").asText());
+        assertEquals("r3",research.at("/timeline/2/recordId").asText());
+        assertEquals(1,research.at("/history/instructionCandidates").size());
+    }
     @Test void inventedThreeLevelDatasetHasExpectedPrimaryOutcomesAndReplaysExactly() throws Exception {
         var dataset=dataset();for(var a:dataset.path("attempts")){
             var first=StudyAssessment.score(a);assertEquals(a.path("expectedPrimary").asText(),first.at("/research/primary/outcome").asText(),a.at("/session/id").asText());

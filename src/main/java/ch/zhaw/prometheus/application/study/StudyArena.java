@@ -56,7 +56,7 @@ public class StudyArena {
         }
         var previous=entries.participantEntries(attempt.id);
         if(previous.size()>=2||!previous.isEmpty()&&attempt.explorationFinishedAt==null)throw failure(HttpStatus.CONFLICT,"Finish the one optional exploratory interaction before a revised entry");
-        var freeze=records.findById(attempt.primaryFreezeId).orElseThrow();var frozen=previous.isEmpty()?recorder.parse(freeze.payload).path("configuration")
+        var freeze=records.findByIdIs(attempt.primaryFreezeId).orElseThrow();var frozen=previous.isEmpty()?recorder.parse(freeze.payload).path("configuration")
             :recorder.parse(records.findByAttemptIdAndRecordKey(attempt.id,"exploratory-final").orElseThrow().payload);
         if(!frozen.hasNonNull("accepted"))throw failure(HttpStatus.CONFLICT,"There is no accepted configuration to enter");
         if(!previous.isEmpty()&&frozen.path("acceptanceId").asText().equals(previous.getFirst().acceptanceId.toString()))throw failure(HttpStatus.CONFLICT,"Accept changed terms before entering a revised version");
@@ -73,7 +73,7 @@ public class StudyArena {
                 .orElseThrow(()->failure(HttpStatus.CONFLICT,"Submit the measured version first"));
         var prior=entries.findByAttemptIdAndOrdinal(attempt.id,0);
         if(prior.isPresent())return view(prior.get());
-        var first=records.findByAttemptIdAndKindOrderByRecordedAt(attempt.id,"ACCEPTANCE").stream()
+        var first=records.findByAttemptIdAndKindOrderByAppendOrder(attempt.id,"ACCEPTANCE").stream()
                 .filter(r->recorder.parse(r.payload).path("ordinal").asInt()==1&&r.recordedAt.isBefore(attempt.postLockedAt))
                 .findFirst().orElseThrow(()->failure(HttpStatus.CONFLICT,"No measured acceptance"));
         var snapshot=recorder.parse(first.payload);
@@ -105,7 +105,7 @@ public class StudyArena {
     public StudySessions.View explore(String token){return tx.execute(status->{
         var attempt=sessions.require(token,true);StudyArenaAccess.requireLocked(attempt);var submitted=entries.participantEntries(attempt.id);
         if(submitted.size()!=1||view(submitted.getFirst()).status().equals("RUNNING"))throw failure(HttpStatus.CONFLICT,"Finish the first arena run before optional exploration");
-        boolean feedback=records.findByAttemptIdAndKindOrderByRecordedAt(attempt.id,"ARENA_FEEDBACK").stream().anyMatch(r->{var d=recorder.parse(r.payload);return d.path("entryId").asText().equals(submitted.getFirst().id.toString())&&d.path("surface").asText().equals("RESULTS");});
+        boolean feedback=records.findByAttemptIdAndKindOrderByAppendOrder(attempt.id,"ARENA_FEEDBACK").stream().anyMatch(r->{var d=recorder.parse(r.payload);return d.path("entryId").asText().equals(submitted.getFirst().id.toString())&&d.path("surface").asText().equals("RESULTS");});
         if(!feedback)throw failure(HttpStatus.CONFLICT,"View the first results before optional exploration");
         var storage=agentRepository.findStorageById(attempt.agentId).orElseThrow();
         storage.put(ch.zhaw.prometheus.model.coordination.CoordinationMemory.ACCEPTANCE_INVITATION,new JsonPrimitive("Review the proposal. If you agree, tell me in the conversation that you accept. This optional revision is separate from your first entry."));

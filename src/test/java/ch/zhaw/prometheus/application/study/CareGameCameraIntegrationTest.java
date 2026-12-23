@@ -58,7 +58,11 @@ class CareGameCameraIntegrationTest {
         UUID event=UUID.fromString(receipt.path("responseEventId").asText());Instant now=Instant.now();
         var report=new StudyEvidence.Movement(event,"RENDERED","ACKNOWLEDGE","valerian-movement-v1",now.minusMillis(300).toString(),now.toString(),4,1366,768);
         postApi(token,"movement",report);postApi(token,"movement",report);
-        assertTrue(evidence.export(i.session().id()).toString().contains("MOVEMENT"));
+        var research=evidence.export(i.session().id()).at("/assessment/research/history");
+        var signed=java.util.stream.StreamSupport.stream(research.path("observations").spliterator(),false)
+                .filter(row->row.path("operations").toString().contains("SIGN_CLUE")).findFirst().orElseThrow();
+        assertEquals(1,signed.path("receiptIds").size());
+        assertEquals(research.at("/commitments/0/acceptanceId"),signed.path("acceptanceId"));
         var foreign=ready("L3");http.perform(post("/api/study/movement").header("X-Prometheus-Study-Token",foreign.token()).contentType("application/json").content(json.writeValueAsString(report))).andExpect(status().isNotFound());
         postApi(token,"sign",sign(token,release(token)));assertEquals(2,game(token).path("cluesUsed").asInt());
         say(token,"Continue typing");assertNull(procedure.view(token).signScope());assertEquals(round,game(token).path("roundId"));

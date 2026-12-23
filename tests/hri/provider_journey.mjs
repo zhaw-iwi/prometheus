@@ -106,7 +106,13 @@ try {
   report.export=await (await request.get('/admin/study/attempts/'+i.session.id+'/export',{headers:admin})).json();
   const research=report.export.assessment.research;
   expect(research.primary.outcome).toBe('SUCCESS');
-  expect(research.history.commitments.every(c=>!!c.proposalId)).toBeTruthy();
+  const history=research.history;
+  expect(history.commitments.every(c=>!!c.proposalId)).toBeTruthy();
+  expect(history.instructionCandidates.length).toBeGreaterThan(1);
+  expect(history.firstProposalId).toBe(history.proposals[0].recordId);
+  expect(history.finishId).toBeTruthy();
+  expect(history.finalAcceptanceId).toBe(history.commitments.at(-1).acceptanceId);
+  expect(history.observations.some(row=>row.receiptIds.length&&row.acceptanceId)).toBe(true);
   expect(report.export.answers.some(a=>a.item==='prediction')).toBe(false);
   expect(report.export.answers.filter(a=>a.form==='post')).toHaveLength(18);
   expect(research.fidelity.rehearsal.at(-1).checks.clueCost.status).toBe('FULFILLED');

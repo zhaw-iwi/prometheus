@@ -62,7 +62,7 @@ class StudyResearchIntegrationTest {
         var replayFile=java.nio.file.Path.of("target/experimentv2/research-db-dataset.json");java.nio.file.Files.createDirectories(replayFile.getParent());
         json.writerWithDefaultPrettyPrinter().writeValue(replayFile.toFile(),dataset);
         String csv=StudyOperations.csv(dataset);assertTrue(csv.contains("primary_outcome"));assertFalse(csv.contains("workflow_condition"));assertTrue(csv.contains("SUCCESS"));
-        assertEquals(locked,sessions.get(token));erasure.session(i.session().id());assertTrue(records.findByAttemptIdOrderByRecordedAt(i.session().id()).isEmpty());
+        assertEquals(locked,sessions.get(token));erasure.session(i.session().id());assertTrue(records.findByAttemptIdOrderByAppendOrder(i.session().id()).isEmpty());
         assertThrows(ResponseStatusException.class,()->evidence.display(token,new StudyEvidence.Display(clue.responseEventId(),now.toString())));
         assertThrows(ResponseStatusException.class,()->evidence.export(i.session().id()));
     }
