@@ -2,7 +2,7 @@
 import fs from 'node:fs/promises';
 import path from 'node:path';
 import {chromium, expect} from '@playwright/test';
-import {admin, invitation, get, prepare, say, finish} from '../playwright/fixtures/study-v2.mjs';
+import {admin, invitation, get, prepare, say, finish} from '../playwright/fixtures/study-v3.mjs';
 import {schedule} from './pacing.mjs';
 
 const [mode, directory] = process.argv.slice(2);

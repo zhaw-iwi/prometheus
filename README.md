@@ -2107,7 +2107,10 @@ Participants review and explicitly accept proposals in English text, with no
 private prediction gate. Finish preserves the last acceptance, or its absence,
 and flags an unaccepted draft. Four self-assessment items precede 18
 experience questions. Submission locks the private forms once. Early Finish
-remains possible without an agreement or trial.
+remains possible without an agreement or trial. The task can be reopened
+without losing a chat draft. Reload restores private drafts in this tab.
+Leaving with the exit button clears unsent questionnaire answers. The
+operator view shows consent choices and disables closed invitation modes.
 
 The shared Coordination graph owns the robot-held game. It preserves progress
 on pause and accepted edits, answers from curated facts and bounds guesses

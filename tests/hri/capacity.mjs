@@ -3,7 +3,7 @@ import fs from 'node:fs/promises';
 import path from 'node:path';
 import {chromium,expect} from '@playwright/test';
 import {schedule} from './pacing.mjs';
-import {invitation,get,configureArena,prepare,say,finish} from '../playwright/fixtures/study-v2.mjs';
+import {invitation,get,configureArena,prepare,say,finish} from '../playwright/fixtures/study-v3.mjs';
 const [directory,duration]=process.argv.slice(2),base=process.env.PROMETHEUS_BASE_URL;
 if(!/^http:\/\/(127\.0\.0\.1|localhost):\d+$/.test(base))throw Error('Owned loopback app required');
 const browser=await chromium.launch({headless:true}),context=await browser.newContext({baseURL:base,viewport:{width:1366,height:768}}),request=context.request;

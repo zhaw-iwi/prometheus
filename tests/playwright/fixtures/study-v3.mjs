@@ -63,6 +63,8 @@ export async function finish(page,level="L1"){
   await page.getByRole('button',{name:'Submit and finish'}).click();await expect(page.locator('#completion')).toBeVisible();
 }
 export async function screenshot(page,info,name,width,height){
-  await page.setViewportSize({width,height});expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth)).toBe(true);
-  await page.screenshot({path:info.outputPath(name+'.png'),fullPage:true});
+  await page.setViewportSize({width,height});
+  await page.evaluate(()=>document.fonts.ready);
+  expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth)).toBe(true);
+  await page.screenshot({path:info.outputPath(name+'.png'),fullPage:true,animations:'disabled',mask:[page.locator('#access-codes'),page.locator('#attempt-rows td:first-child')]});
 }

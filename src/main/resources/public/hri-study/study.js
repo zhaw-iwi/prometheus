@@ -38,7 +38,7 @@ async function api(route,body,{method,signal,token=state.token}={}){
 function report(type,code){if(state.token)void api('client-events',{id:crypto.randomUUID(),type,code,clientTime:new Date().toISOString()}).catch(()=>{});}
 function errorNotice(error){notice(error.message);if(error.status===401)leave();}
 function clearSurvey(){for(const stage of privateStages)storage.set(key('form.'+stage),null);}
-function leave(){clearSurvey();fenceOutput();state.epoch++;state.outbox?.close();state.busy=false;state.observation=null;state.ending=false;state.pending=null;exposure.disconnect();stopStream();camera.stop();state.token=null;storage.set('hri-v3-session',null);$('workspace').hidden=true;$('entry').hidden=false;$('exit').hidden=true;chat.clear();state.rendered.clear();state.displayed.clear();globalThis.ValerianEmbodiment.clear();}
+function leave(){clearSurvey();fenceOutput();state.epoch++;state.outbox?.close();state.busy=false;state.observation=null;state.ending=false;state.pending=null;exposure.disconnect();stopStream();camera.stop();state.token=null;state.page=null;$('fields').replaceChildren();$('continue').disabled=false;storage.set('hri-v3-session',null);$('workspace').hidden=true;$('entry').hidden=false;$('exit').hidden=true;chat.clear();state.rendered.clear();state.displayed.clear();globalThis.ValerianEmbodiment.clear();}
 function terms(agreement){
   if(!agreement)return 'None saved.';
   const t=agreement.activity;if(!t)return agreement.goal;
@@ -49,8 +49,15 @@ function terms(agreement){
     (t.revealAtEnd?'Reveal after exhaustion or giving up. ':'No reveal after exhaustion or giving up. ')+
     'A correct final guess wins. Stop ends the round; pause and agreed revisions preserve progress.';
 }
+function progress(){
+  const fields=[...$('fields').querySelectorAll('select')],completed=fields.filter(item=>item.value).length;
+  $('form-progress').hidden=!fields.length;
+  $('form-progress').textContent=fields.length?completed+' of '+fields.length+' responses selected': '';
+}
 function formView(page){
   const stage=page.session.stage;$('fields').replaceChildren();
+  $('private-form').dataset.stage=stage;
+  $('rating-key').hidden=!['ASSESSMENT','POST'].includes(stage);
   $('form-heading').textContent=({INFORMATION:'Before you begin',PRE:'A little background',BRIEFING:'Welcome to the experiment',ASSESSMENT:'Your game',POST:'Your experience'})[stage];
   $('private-form').querySelector('.metric-label').hidden=stage==='BRIEFING';
   $('form-copy').textContent=({INFORMATION:page.information+'\n\n'+page.evaluation,
@@ -67,14 +74,21 @@ function formView(page){
     $('fields').append(node('h3','Your task'),node('p',page.brief),node('blockquote',page.task),node('p',page.start));
     observePrompt($('fields'),'TASK_'+page.session.scenario);
   }else for(const item of page.fields){
+    const section={U:'Using Valerian',P:'Usefulness',I:'Future use',G:'Working together',E:'Effort',O:'Optional comments'};
+    if(section[item.section]&&item.id.endsWith('1')){
+      $('fields').append(node('h3',section[item.section]));
+      if(item.section==='O')$('fields').append(node('p','Please leave out names and personal or patient information.'));
+    }
     const wrap=node('div'),label=node('label',item.prompt),field=node(['choice','rating7'].includes(item.kind)?'select':'textarea');
     label.htmlFor='field-'+item.id;field.id=label.htmlFor;field.name=item.id;field.required=item.kind!=='text'||!item.optional;
     if(item.kind==='text'){field.maxLength=2000;field.rows=3;}else{
       const values=item.kind==='choice'?item.choices:['1','2','3','4','5','6','7','SKIP',...(['A','G','E'].includes(item.section)?['NOT_APPLICABLE']:[])];
-      field.append(new Option('Choose a response',''),...values.map(value=>new Option(labels[value]??value,value)));
+      field.append(new Option('Choose a response',''),...values.map(value=>new Option(value==='SKIP'&&item.kind==='rating7'?'Skip':labels[value]??value,value)));
     }
+    if(item.kind==='rating7')field.setAttribute('aria-describedby','rating-key');
     field.value=saved[item.id]??'';wrap.append(label,field);if(item.optional&&item.kind==='text')wrap.append(node('small','Optional. You can leave this blank.'));$('fields').append(wrap);
   }
+  progress();
   $('continue').textContent=stage==='INFORMATION'?'Continue with '+(page.session.mode==='SYNTHETIC'?'synthetic test':'participation'):stage==='BRIEFING'?'Start configuring Valerian':stage==='ASSESSMENT'?'Continue to questionnaire':stage==='POST'?'Submit and finish':'Save and continue';
 }
 function guide(page){
@@ -85,11 +99,11 @@ function guide(page){
   $('guide-copy').textContent=page.workflow?.introduction??'';observePrompt($('guide-copy'),'GUIDE_INTRO');
 }
 function pageView(page){
-  const previous=state.page?.session.stage;state.page=page;const s=page.session,live=active(),assessment=['ASSESSMENT','POST'].includes(s.stage);
+  const previous=state.page?.session.stage;state.page=page;const s=page.session,live=active();
   $('entry').hidden=true;$('workspace').hidden=false;$('exit').hidden=false;$('mode').textContent=s.mode==='SYNTHETIC'?'Synthetic test':s.mode==='PILOT'?'Pilot study':'Study';
   $('heading').textContent=page.title;$('heading').dataset.session=s.id;
   $('finish-dialog').querySelector('p').textContent='We will save the last rules you accepted. Any changes you have not accepted will be left out.';
-  $('study-guide').hidden=!live;$('cockpit').hidden=!live&&!assessment;
+  $('study-guide').hidden=!live;$('cockpit').hidden=!live;
   $('private-form').hidden=s.stage!=='INFORMATION'&&!privateStages.has(s.stage);
   $('completion').hidden=s.stage!=='COMPLETE';$('closed').hidden=!['WITHDRAWN','REVOKED','REPLACED'].includes(s.stage);
   $('closed-copy').textContent=s.stage==='WITHDRAWN'?'You have withdrawn. Further coordination and simulation are blocked.':'This invitation is closed. Your saved record has been retained.';
@@ -103,9 +117,11 @@ function pageView(page){
     if(['COMPLETE','WITHDRAWN','REVOKED','REPLACED'].includes(s.stage))clearSurvey();
   }
   if(live){guide(page);void stream();}else{globalThis.ValerianEmbodiment.settle();stopStream();camera.stop('Camera off while completing private study steps.');}
-  chat.hidden=!live&& !assessment;chat.querySelector('.input-row').hidden=!live;$('agent-controls').hidden=!live;
+  chat.hidden=!live;chat.querySelector('.input-row').hidden=!live;$('agent-controls').hidden=!live;
   if(s.stage==='COMPLETE')$('completion-copy').textContent=page.debrief;
-  if(previous!==s.stage){report('STAGE_VIEW',s.stage);if(!live)$('form-heading').focus();}
+  if(previous!==s.stage){report('STAGE_VIEW',s.stage);if(!$('private-form').hidden){
+    $('form-heading').focus({preventScroll:true});window.scrollTo(0,0);
+  }else if(live){window.scrollTo(0,0);}else if(s.stage==='COMPLETE')$('completion-title').focus();}
   pendingView();
 }
 function activityView(conversation,activity){
@@ -289,9 +305,13 @@ async function saveObservation(frame,scope,release,outputScope){
   finally{if(outputScope.epoch===state.epoch)await refresh().catch(errorNotice);}
 }
 $('entry-form').addEventListener('submit',async event=>{event.preventDefault();state.token=$('credential').value.trim();state.ending=false;state.epoch++;try{await refresh();storage.set('hri-v3-session',state.token);$('credential').value='';if(state.pending)await checkPending();}catch(error){errorNotice(error);}});
+$('step-form').addEventListener('input',progress);
 $('step-form').addEventListener('input',()=>privateStages.has(state.page.session.stage)&&storage.set(key('form.'+state.page.session.stage),JSON.stringify(Object.fromEntries(new FormData($('step-form'))))));
-$('step-form').addEventListener('submit',async event=>{event.preventDefault();const stage=state.page.session.stage;$('continue').disabled=true;
-  try{if(stage==='INFORMATION')await api('consent',{version:state.page.informationVersion,finalEvaluation:$('consent').checked,compareFirst:$('compare-first').checked});else if(stage==='BRIEFING')await api('start',{});else await api('forms/'+state.page.formKind,Object.fromEntries(new FormData(event.target)));storage.set(key('form.'+stage),null);await refresh();notice();}catch(error){errorNotice(error);}finally{$('continue').disabled=false;}});
+$('step-form').addEventListener('submit',async event=>{event.preventDefault();if($('continue').disabled)return;
+  const stage=state.page.session.stage,epoch=state.epoch,formKey=key('form.'+stage);$('continue').disabled=true;
+  try{if(stage==='INFORMATION')await api('consent',{version:state.page.informationVersion,finalEvaluation:$('consent').checked,compareFirst:$('compare-first').checked});else if(stage==='BRIEFING')await api('start',{});else await api('forms/'+state.page.formKind,Object.fromEntries(new FormData(event.target)));if(epoch!==state.epoch)return;storage.set(formKey,null);await refresh();notice();}
+  catch(error){if(epoch===state.epoch)errorNotice(error);}
+  finally{if(epoch===state.epoch)$('continue').disabled=false;}});
 chat.addEventListener('valerian-send',()=>void sendText(chat.input.value).catch(errorNotice));chat.input.addEventListener('input',()=>storage.set(key('draft'),chat.input.value));
 $('agent-help').addEventListener('click',()=>void sendText('Help me').catch(errorNotice));$('stop-game').addEventListener('click',()=>void sendText('Stop playing').catch(errorNotice));
 $('check-pending').addEventListener('click',()=>void checkPending());$('retry-original').addEventListener('click',()=>{if(state.pending)void sendRequest(state.pending);});

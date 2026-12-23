@@ -1,7 +1,7 @@
 // Real provider qualification through the invitation-bound participant UI.
 import fs from 'node:fs/promises';
 import {chromium,expect} from '@playwright/test';
-import {admin,invitation,get,prepare,say,finish,configureArena,agreement} from '../playwright/fixtures/study-v2.mjs';
+import {admin,invitation,get,prepare,say,finish,configureArena,agreement} from '../playwright/fixtures/study-v3.mjs';
 
 const [permission,output]=process.argv.slice(2),base=process.env.PROMETHEUS_BASE_URL,level=process.env.PROMETHEUS_STUDY_LEVEL;
 const offline=permission==='--fixture-provider';

@@ -5,6 +5,7 @@
     root.dataset.theme = root.dataset.bsTheme = theme;
     const dark = theme === 'dark';
     for (const button of document.querySelectorAll('.theme-toggle')) {
+      button.setAttribute('aria-pressed',String(dark));
       button.title = dark ? 'Switch to light mode' : 'Switch to dark mode';
       button.setAttribute('aria-label', button.title);
       button.querySelector('i').className = dark ? 'bi bi-sun' : 'bi bi-moon-stars';

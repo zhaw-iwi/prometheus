@@ -4,7 +4,7 @@ import path from 'node:path';
 import http from 'node:http';
 import {once} from 'node:events';
 import {chromium,expect} from '@playwright/test';
-import {admin,headers,invitation,get,prepare,say,finish,arenaReplies,move} from '../playwright/fixtures/study-v2.mjs';
+import {admin,headers,invitation,get,prepare,say,finish,arenaReplies,move} from '../playwright/fixtures/study-v3.mjs';
 
 const [directory,mode]=process.argv.slice(2);
 const base=process.env.PROMETHEUS_BASE_URL,endpoint=new URL(process.env.OPENAI_URL);

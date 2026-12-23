@@ -85,3 +85,33 @@ with synthetic data. They confer no V3 qualification.
   `9f7434f783` then passed all 12. All disposable databases were removed.
   No paid calls or hosted changes. M2 will improve the briefing fold and
   verify the remaining viewport, recovery and camera paths.
+
+## M2 · Participant and operator interfaces on 23 December 2026
+
+On `23f59a43` with the interface, tests and documentation edited locally.
+Same loopback tools as M0. No provider requests, deployment or collection.
+Artifact IDs below refer to ignored `target/gptlive-acceptance-<id>` directories.
+
+- `--study --browser --java-tests "StudyCockpitBoundaryTest,StudyTextBoundaryIntegrationTest"`
+  stopped at compile on a test quote escape (`0bc2d9b0c7`). After correction
+  `3946ac2424` passed 3 Java tests and 12/13 Playwright cases. Fixed an
+  unbound mode in cohort creation. `db57ddbbc7` passed that operator case.
+  Its dark reference differed on the toolbar while the theme was changing.
+  I inspected the 676 changed pixels and the settled image before adopting
+  that reference. Screenshot capture now disables transitions.
+- `--study --study-camera --browser --java-tests none` (`222607a1da`)
+  passed 10/10 with generated frames, including denial, reduced motion,
+  both clock offsets and L1–L3 text fixture journeys. Operator and briefing
+  tests were being updated separately. No real hands or live model calls.
+- Chromium 149.0.7827.55. Waited for local fonts. Reviewed the full L3
+  briefing at 1366 × 768 light and 390 × 844 dark. The start action fits
+  on desktop. On a phone, scroll or tab to the button. Reviewed the narrow
+  private assessment and visible robot acknowledgement. Kept synthetic
+  briefing references for Windows Chromium. Other systems retain geometry
+  and interaction assertions. No participant data in reference images.
+  Reader comprehension and actual camera performance await human review.
+- Final `--study --browser --java-tests none --browser-grep "V3.[bon]"`
+  (`fe2fb1e127`) passed 3/3 with both reviewed snapshots, the closed MAIN
+  gate, no agreement, WebGL unavailable, keyboard and required-field checks,
+  interrupted form recovery, invitation change and duplicate submission.
+  No skips or retries within the selections. Disposable schemas removed.

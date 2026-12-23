@@ -430,3 +430,21 @@ td button { margin:.15rem }
 }
 #form-copy, #task-card {white-space:pre-line}
 #fields input[type=checkbox] {margin-right:.5rem}
+
+#private-form[data-stage=BRIEFING] { max-width:1100px }
+#form-heading:focus { outline:none }
+#fields blockquote {
+  margin:1rem 0; padding:.85rem 1rem; border-left:3px solid var(--link);
+  background:var(--tint); border-radius:0 .55rem .55rem 0; font-weight:500;
+}
+#fields h3 { margin:1.5rem 0 .85rem; font-size:1.15rem; color:var(--link) }
+#fields h3:first-child { margin-top:0 }
+#rating-key { display:flex; flex-wrap:wrap; gap:.15rem 1rem; padding:.7rem .85rem; background:var(--tint); border-radius:.65rem }
+#form-progress { font-size:.9rem; color:var(--muted) }
+#private-form[data-stage=INFORMATION] #fields label { display:block; margin:1rem 0 }
+@media(min-width:960px) {
+  #private-form[data-stage=BRIEFING] .card-body {
+    display:grid; grid-template-columns:1fr 1.05fr; gap:2rem; padding:1.5rem 2rem;
+  }
+  #private-form[data-stage=BRIEFING] #step-form { border-left:1px solid var(--line); padding-left:2rem }
+}

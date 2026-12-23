@@ -77,7 +77,7 @@ and regulation diagnostics remain future work.
 
 - 23 December 2026. [HRI 2027](doc/papers/2027/PLAN.md) M0 captured the
   V2 baseline. M1 adds versioned consent, one briefing, explicit launch,
-  private surveys and chat acceptance without prediction forms. Use a
+  private surveys, a responsive Valerian briefing and chat acceptance without prediction forms. Use a
   fresh schema. V3 simulation and analysis are pending. Keep human
   collection off. See [verification](doc/papers/2027/RESULTS.md).
 

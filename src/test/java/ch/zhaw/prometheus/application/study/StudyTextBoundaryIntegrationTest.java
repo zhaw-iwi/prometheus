@@ -37,6 +37,13 @@ class StudyTextBoundaryIntegrationTest {
     @Test void everyLevelStaysPrivateAndTextOnlyWithGeneralLiveEnabled() throws Exception {
         for(String level:List.of("L1","L2","L3")){
             var i=ready(level);UUID id=attempts.findById(i.session().id()).orElseThrow().agentId;
+            var page=http.perform(get("/api/study/page").header("X-Prometheus-Study-Token",i.token()))
+                    .andExpect(status().isOk()).andExpect(jsonPath("$.session.scenario").value(level))
+                    .andExpect(jsonPath("$.fields").isEmpty()).andReturn().getResponse().getContentAsString();
+            assertEquals(!level.equals("L1"),page.contains("one hand"));
+            assertEquals(level.equals("L3"),page.contains("see Valerian move"));
+            for(String hidden:List.of("PRIVATE_MARKER","arenaCriteria","Plays as agreed","\"G1\"","\"B4\""))
+                assertFalse(page.contains(hidden),hidden);
             assertFalse(agents.findById(id).orElseThrow().getInteractionProfile().isExternalRealtimeSpeech());
             for(String path:List.of("/demo/agents/"+id+"/live/capabilities","/demo/agents/"+id+"/transcription/capabilities",
                     "/demo/agents/"+id+"/behaviours/latest/speech","/agent/"+id+"/eventhistory"))http.perform(get(path)).andExpect(status().isNotFound());

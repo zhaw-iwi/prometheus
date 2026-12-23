@@ -601,7 +601,7 @@ python tests/gptlive/run_acceptance.py --study-package --database-properties $db
 
 Run all four selections plus the Node checks for study-only acceptance.
 Keep ordinary GPT-Live scenarios out of the selection. Update
-`tests/playwright/fixtures/study-v2.mjs` and its imports for the new flow.
+`tests/playwright/fixtures/study-v3.mjs` and its imports for the new flow.
 Use stable fabricated data, a controlled clock, stubbed model and generated
 video. Keep permission-denied, interrupted and fallback journeys. A separate
 optional detector asset check uses `--study --study-camera --study-models

@@ -33,14 +33,21 @@ async function refresh(preferred=$('cohort-select').value){
   const listing=await api('attempts?'+query);
   if(seq!==refreshId)return;
   $('attempt-rows').replaceChildren();
+  $('provision').disabled=!listing.invitationsOpen;
+  $('new-cohort').hidden=!listing.invitationsOpen;
+  $('human-blocks').hidden=mode==='SYNTHETIC';
+  for(const field of document.querySelectorAll('[name=task]')){
+    field.disabled=mode!=='SYNTHETIC';if(field.disabled)field.checked=true;
+  }
   $('listing-count').textContent=`${mode} invitations are ${listing.invitationsOpen?'open':'closed'}. ${listing.total} attempt(s). Page ${page+1}. Replacements retain participant identity and task.`;
   $('previous-page').disabled=page===0;$('next-page').disabled=(page+1)*50>=listing.total;
   for(const row of listing.attempts){const session=row.session,tr=element('tr');
     const cohortName=cohorts.find(c=>c.id===session.cohortId)?.name??"—";
-    for(const value of [session.id,cohortName,session.scenario,session.stage,session.finishReason??'—',row.agreements,row.unresolved,row.assistance])tr.append(element('td',String(value)));
+    for(const value of [session.id,cohortName,session.mode!=='SYNTHETIC'&&['INFORMATION','PRE'].includes(session.stage)?'Concealed':session.scenario,session.stage,session.finishReason??'—',
+      !session.finalEvaluation?'Pending':session.compareFirst?'Final and private first':'Final only',row.agreements,row.unresolved,row.assistance])tr.append(element('td',String(value)));
     const actions=element('td'),assist=element('button','Record help'),replace=element('button','Replace attempt'),revoke=element('button','Revoke');
     for(const b of [assist,replace,revoke]){b.className='secondary';b.type='button';actions.append(b);}assist.addEventListener('click',()=>{selected=session;pendingAssistance=null;$('selected-attempt').textContent=session.id;$('assistance-panel').hidden=false;$('assistance-note').focus();});
-    replace.disabled=session.stage==='REPLACED';replace.addEventListener('click',async()=>{if(busy)return;busy=true;try{showInvitations([await api('attempts',{mode:session.mode,predecessor:session.id})]);notice('Replacement created with the same participant identity and task. Save its invitation.');await refresh();}catch(error){notice(error.message);}finally{busy=false;}});
+    replace.disabled=!listing.invitationsOpen||session.stage==='REPLACED';replace.addEventListener('click',async()=>{if(busy)return;busy=true;try{showInvitations([await api('attempts',{mode:session.mode,predecessor:session.id})]);notice('Replacement created with the same participant identity and task. Save its invitation.');await refresh();}catch(error){notice(error.message);}finally{busy=false;}});
     revoke.disabled=['COMPLETE','WITHDRAWN','REPLACED','REVOKED'].includes(session.stage);revoke.addEventListener('click',async()=>{try{await api(`attempts/${session.id}/revoke`,{});notice('Attempt revoked. Its record is retained.');await refresh();}catch(error){notice(error.message);}});
     const remove=element('button','Delete session');
     const review=element('button','Review arena');review.type='button';actions.append(review);review.addEventListener('click',()=>reviewArena(session.id).catch(error=>notice(error.message)));
@@ -90,6 +97,7 @@ $('operator-logout').addEventListener('click',()=>{
 window.addEventListener('pageshow',event=>{if(event.persisted&&credential)location.reload();});
 $('batch-form').addEventListener('submit',event=>{event.preventDefault();void provision();});$('retry-batch').addEventListener('click',()=>void provision(true));
 function switchScope(preferred){
+  $('provision').disabled=true;$('new-cohort').hidden=true;showInvitations([]);
   page=0;lastBatch=null;$('retry-batch').hidden=true;$('attempt-rows').replaceChildren();
   selected=null;$('assistance-panel').hidden=true;
   void refresh(preferred).catch(error=>notice(error.message));
@@ -118,7 +126,8 @@ $('assistance-form').addEventListener('submit',async event=>{event.preventDefaul
 $('cohort-form').addEventListener('submit',async event=>{
   event.preventDefault();
   if(busy)return;
-  const definition={mode:$('dataset-mode').value,name:$('cohort-name').value.trim(),materialsVersion:$('cohort-materials').value || null,tasks:new FormData(event.target).getAll('task')};
+  const mode=$('dataset-mode').value;
+  const definition={mode,name:$('cohort-name').value.trim(),materialsVersion:$('cohort-materials').value || null,tasks:mode==='SYNTHETIC'?new FormData(event.target).getAll('task'):Object.keys(taskNames)};
   if(!definition.name || !definition.tasks.length){notice('Enter a cohort name and choose at least one task.');return;}
   if(!cohortRequest || JSON.stringify(definition)!==JSON.stringify(cohortRequest.definition))
     cohortRequest={id:crypto.randomUUID(),definition};

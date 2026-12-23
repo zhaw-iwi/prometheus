@@ -47,7 +47,7 @@
         <div class="header-actions">
           <a class="utility toolbar-button" href="privacy.html" target="_blank" rel="noopener" title="Privacy" aria-label="Privacy"><i class="bi bi-shield-check" aria-hidden="true"></i></a>
           <button id="study-help" class="toolbar-button" type="button" title="Study help" aria-label="Study help"><i class="bi bi-question-circle" aria-hidden="true"></i></button>
-          <button id="exit" class="toolbar-button" type="button" title="Leave this tab" aria-label="Leave this tab" hidden><i class="bi bi-box-arrow-right" aria-hidden="true"></i></button>
+          <button id="exit" class="toolbar-button" type="button" title="Leave and resume with your invitation" aria-label="Leave and resume with your invitation" hidden><i class="bi bi-box-arrow-right" aria-hidden="true"></i></button>
         </div>
         <button id="withdraw" type="button">Withdraw</button>
       </nav>
@@ -72,6 +72,8 @@
       <div class="card-body">
         <p class="metric-label">Private · Not sent to the robot</p>
         <p id="form-copy"></p>
+        <p id="rating-key" hidden><span>1 · Strongly disagree</span> <span>4 · Neither agree nor disagree</span> <span>7 · Strongly agree</span></p>
+        <p id="form-progress" role="status" hidden></p>
         <form id="step-form"><div id="fields"></div><button id="continue" type="submit">Save and continue</button></form>
       </div>
     </section>
@@ -126,8 +128,8 @@
 <section id="closed" class="card private" hidden><h2>Session closed</h2><p id="closed-copy"></p></section></div>
 </main>
 <dialog id="help-dialog"><h2>Study help</h2><h3>Prepare a game with Valerian</h3><p>Work out a familiar-item guessing game with a digital robot, then try it yourself as the player. You can take part on your own. No healthcare knowledge is needed.</p>
-<p>You will answer a short private questionnaire before any optional simulation results. The app uses typed conversation and optional camera observations. It never uses a microphone or plays speech.</p>
-<h3>Prepare · Try · Reflect</h3><p>The study guide and private forms are separate from the robot conversation. You can explore, agree, try and revise in any useful order. A successful guess or revision is not required to finish.</p><p>Finish coordination saves the latest accepted configuration, including unresolved questions. Your private readiness and experience answers are locked before simulation feedback. Use the chat to ask the robot about the game.</p><p>If a message is interrupted, check its saved result. Do not send a new copy while its result is uncertain. You can always finish or withdraw.</p><form method="dialog"><button>Close study help</button></form></dialog>
+<p>After the private questionnaire a simulated player will try your agreed game. You can choose whether to view the results. The app uses typed conversation and optional camera observations. It never uses a microphone or plays speech.</p>
+<h3>Prepare · Try · Reflect</h3><p>The study guide and private forms are separate from the robot conversation. You can explore, agree, try and revise in any useful order. A successful guess or revision is not required to finish.</p><p>Finish coordination saves the latest accepted configuration, including unresolved questions. Your private answers about the game and your experience are locked before simulation feedback. Stop game ends a round. You can keep talking afterwards. Leave and resume lets you return with your invitation but clears unsent questionnaire answers. Withdraw ends participation.</p><p>If a message is interrupted, check its saved result. Do not send a new copy while its result is uncertain. You can always finish or withdraw.</p><form method="dialog"><button>Close study help</button></form></dialog>
 <dialog id="finish-dialog"><h2>Finish coordination</h2><p>The latest accepted configuration will be saved for your private readiness assessment. A newer unaccepted draft will not replace it.</p><form id="finish-form"><label for="finish-reason">How are you finishing?</label><select id="finish-reason"><option value="ACTIVITY_ENDED">I have finished trying the game</option><option value="UNRESOLVED">I still have unresolved questions</option><option value="NO_AGREEMENT">We did not reach an agreement</option><option value="TECHNICAL">A technical problem prevented progress</option><option value="TIMEOUT">I ran out of time</option></select><div class="tools"><button>Save and continue privately</button><button id="keep-working" type="button">Keep working</button></div></form></dialog>
 <dialog id="withdraw-dialog"><h2>Withdraw from this session?</h2><p>Further coordination and simulation will stop. Your session will be recorded as withdrawn.</p><div class="tools"><button id="confirm-withdraw" type="button">Withdraw from session</button><button id="stay" type="button">Stay in session</button></div></dialog>
 </body></html>

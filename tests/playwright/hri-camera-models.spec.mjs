@@ -1,6 +1,6 @@
 import {test,expect} from './fixtures/offline-ui-assets.mjs';
 import fs from 'node:fs/promises';
-import {invitation,get,prepare} from './fixtures/study-v2.mjs';
+import {invitation,get,prepare} from './fixtures/study-v3.mjs';
 // Opt-in network smoke: actual detector bundles/weights, generated frames, no physical webcam.
 test('real detector assets process generated V2 camera frames without uploading media',async({page,request},info)=>{
   test.setTimeout(180000);const i=await invitation(request,'L1');

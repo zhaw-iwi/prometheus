@@ -1,6 +1,6 @@
 import {test,expect} from './fixtures/study-text-only.mjs';
 
-import {admin,headers,invitation,get,enter,configure,configureArena,prepare,say,finish,screenshot} from './fixtures/study-v2.mjs';
+import {admin,headers,invitation,get,enter,configure,configureArena,prepare,say,finish,screenshot} from './fixtures/study-v3.mjs';
 
 test('V3 Valerian invitation uses local assets and retains the selected theme',async({page},info)=>{
   const origins=new Set();
@@ -27,11 +27,14 @@ test('V3 Valerian invitation uses local assets and retains the selected theme',a
 
 test('V3 briefing follows a recoverable private questionnaire and opt-in consent',async({page,request},info)=>{
   const i=await invitation(request,'L3');await enter(page,i);
+  console.log('Study browser',page.context().browser().version());
   await expect(page.locator('#compare-first')).not.toBeChecked();
+  await screenshot(page,info,'information-desktop',1366,768);await screenshot(page,info,'information-narrow',390,844);
   await page.locator('#consent').check();await page.locator('#compare-first').check();
   await page.locator('#continue').click();
   await expect(page.locator('#fields select')).toHaveCount(6);
   for(const field of await page.locator('#fields select').all())await field.selectOption('SKIP');
+  await screenshot(page,info,'background-desktop',1366,768);await screenshot(page,info,'background-narrow',390,844);
   await page.locator('[name=B4]').selectOption('WEEKLY');
   await page.route('**/forms/pre',r=>r.abort(),{times:1});
   await page.locator('#continue').click();await expect(page.locator('#continue')).toBeEnabled();
@@ -41,8 +44,15 @@ test('V3 briefing follows a recoverable private questionnaire and opt-in consent
   await expect(page.locator('#fields')).toContainText('see Valerian move');
   await expect(page.locator('#arena-criteria,#prediction-form,[name=intention]')).toHaveCount(0);
   expect((await get(request,i,'session')).compareFirst).toBe(true);
-  await screenshot(page,info,'briefing-desktop',1366,768);await screenshot(page,info,'briefing-narrow',390,844);
-  await page.getByRole('button',{name:'Start configuring Valerian'}).click();
+  await screenshot(page,info,'briefing-desktop',1366,768);await expect(page.locator('#continue')).toBeInViewport({ratio:1});
+  // Reviewed Chromium references use Windows font rasterisation. Geometry checks run on all platforms.
+  if(process.platform==='win32')await expect(page).toHaveScreenshot('briefing-desktop.png',{fullPage:true});
+  await page.getByRole('button',{name:'Switch to dark mode'}).click();
+  await screenshot(page,info,'briefing-narrow',390,844);
+  if(process.platform==='win32')await expect(page).toHaveScreenshot('briefing-narrow.png',{fullPage:true});
+  await page.locator('#form-heading').focus();await page.keyboard.press('Tab');
+  await expect(page.getByRole('button',{name:'Start configuring Valerian'})).toBeFocused();
+  await page.keyboard.press('Enter');
   await expect(page.getByRole('button',{name:'Send message',exact:true})).toBeEnabled();
 });
 
@@ -201,8 +211,50 @@ test('V3 operations balances three levels and keeps erasure behind the operator 
   await expect(page.locator('#attempt-rows tr')).toHaveCount(3);
   expect(await page.locator('#attempt-rows tr td:nth-child(3)').allTextContents()).toEqual(expect.arrayContaining(['L1','L2','L3']));
   expect((await request.delete('/admin/study/cohorts/'+cohort)).status()).toBe(401);
+  await expect(page.locator('#attempt-rows tr td:nth-child(6)').first()).toHaveText('Pending');
   await screenshot(page,info,'operator-desktop',1366,768);await screenshot(page,info,'operator-narrow',390,844);
   page.once('dialog',dialog=>dialog.accept());await page.getByRole('button',{name:'Delete cohort',exact:true}).click();
   await expect(page.locator('#cohort-select')).toHaveValue('');
+  await page.locator('#dataset-mode').selectOption('MAIN');await expect(page.locator('#listing-count')).toContainText('MAIN invitations are closed');
+  await expect(page.locator('#provision')).toBeDisabled();
   await page.setViewportSize({width:390,height:844});expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth)).toBe(true);
+});
+
+test('V3 no agreement, keyboard recovery, private drafts and repeated submit',async({page,request},info)=>{
+  await page.addInitScript(()=>{
+    const original=HTMLCanvasElement.prototype.getContext;
+    HTMLCanvasElement.prototype.getContext=function(type,...args){
+      return type.startsWith('webgl')?null:original.call(this,type,...args);
+    };
+  });
+  const i=await invitation(request);await prepare(page,i);
+  const input=page.getByLabel('Message to the robot',{exact:true});await input.fill('An unfinished idea');
+  await page.locator('#task-details summary').click();await expect(page.locator('#task-card')).toContainText('Valerian chooses');
+  await expect(page.locator('#task-card')).not.toContainText('one hand');
+  await page.locator('#task-details summary').click();await expect(input).toHaveValue('An unfinished idea');
+  await page.getByRole('button',{name:'Details',exact:true}).click();await expect(input).toBeEnabled();
+  await page.locator('#finish').click();await page.locator('#finish-reason').selectOption('NO_AGREEMENT');
+  await page.getByRole('button',{name:'Save and continue privately'}).click();
+  await expect(page.locator('#form-copy')).toContainText('without an agreement');
+  await expect(page.locator('#rating-key')).toContainText('Strongly disagree');
+  await page.locator('#continue').click();await expect(page.locator('[name=A1]')).toBeFocused();
+  for(const field of await page.locator('#fields select').all())await field.selectOption('NOT_APPLICABLE');
+  await expect(page.locator('#form-progress')).toHaveText('4 of 4 responses selected');
+  await page.locator('#continue').click();await expect(page.locator('[name=U1]')).toHaveValue('');
+  await expect(page.locator('[name=U1] [value=NOT_APPLICABLE]')).toHaveCount(0);
+  await expect(page.locator('#fields select')).toHaveCount(16);
+  await screenshot(page,info,'post-desktop',1366,768);
+  await page.locator('[name=O1]').fill('PRIVATE_MARKER');await page.reload();
+  await expect(page.locator('[name=O1]')).toHaveValue('PRIVATE_MARKER');
+  await page.locator('#exit').click();
+  expect(await page.evaluate(()=>JSON.stringify(sessionStorage))).not.toContain('PRIVATE_MARKER');
+  await enter(page,await invitation(request));await expect(page.locator('#consent')).not.toBeChecked();
+  await expect(page.locator('body')).not.toContainText('PRIVATE_MARKER');await page.locator('#exit').click();
+  await enter(page,i);await expect(page.locator('[name=O1]')).toHaveValue('');
+  for(const field of await page.locator('#fields select').all())await field.selectOption('SKIP');
+  let submissions=0;page.on('request',r=>{if(r.url().endsWith('/forms/post'))submissions++;});
+  await page.locator('#step-form').evaluate(form=>{form.requestSubmit();form.requestSubmit();});
+  await expect(page.locator('#completion')).toBeVisible();expect(submissions).toBe(1);
+  await screenshot(page,info,'no-game-desktop',1366,768);await screenshot(page,info,'no-game-narrow',390,844);
+  expect((await get(request,i,'session')).postLockId).toBeTruthy();
 });

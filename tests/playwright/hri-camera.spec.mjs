@@ -2,7 +2,7 @@ import {execFile} from 'node:child_process';
 import {promisify} from 'node:util';
 import fs from 'node:fs/promises';
 import {test,expect} from './fixtures/study-text-only.mjs';
-import {admin,headers,agreement,move,invitation,get,prepare,say,finish,screenshot} from './fixtures/study-v2.mjs';
+import {admin,headers,agreement,move,invitation,get,prepare,say,finish,screenshot} from './fixtures/study-v3.mjs';
 
 async function pipeline(page){
   await page.route('**/hri-study/camera-models.js',route=>route.fulfill({contentType:'application/javascript',body:`export async function loadVisualModels(){return {async sample(){return {humanCount:1,emotion:'neutral',confidence:.9,gesture:window.cue??null,gestureConfidence:window.cueConfidence??.9,handPresent:window.handPresent??!!window.cue};},close(){}};}`}));
@@ -32,7 +32,7 @@ async function release(page,request,i){
 }
 async function show(page,cue){await page.evaluate(value=>{window.cue=value;window.handPresent=true;},cue);}
 async function game(request,i){return JSON.parse((await get(request,i,'activity')).game);}
-for(const skew of [4500,-30000])test('V2 camera clock skew '+skew+' ms preserves fresh evidence',async({page,request})=>{
+for(const skew of [4500,-30000])test('V3 camera clock skew '+skew+' ms preserves fresh evidence',async({page,request})=>{
   const i=await invitation(request,'L2');
   await pipeline(page);
   await page.addInitScript(offset=>{
@@ -54,7 +54,7 @@ for(const skew of [4500,-30000])test('V2 camera clock skew '+skew+' ms preserves
   expect(frameAge).toBeLessThanOrEqual(15000);
   await page.getByRole('button',{name:'Stop camera',exact:true}).click();
 });
-for(const level of ['L2','L3'])test(`V2 ${level} camera edge gives one clue, recovers and keeps the same round`,async({page,request},info)=>{
+for(const level of ['L2','L3'])test(`V3 ${level} camera edge gives one clue, recovers and keeps the same round`,async({page,request},info)=>{
   const errors=[];page.on('pageerror',e=>errors.push(e.message));const i=await invitation(request,level);await script(request,level);await pipeline(page);await prepare(page,i);
   if(level==='L2'){
     await page.getByRole('button',{name:'Start camera',exact:true}).click();await expect(page.locator('#camera-status')).toContainText('all three detectors');
@@ -95,7 +95,7 @@ for(const level of ['L2','L3'])test(`V2 ${level} camera edge gives one clue, rec
   await say(page,'Is it a cup?');expect((await game(request,i)).outcome).toBe('SOLVED');await finish(page,level);expect(errors).toEqual([]);
 });
 
-test('V2 movement demonstration and accessibility fallback do not start a game',async({page,request},info)=>{
+test('V3 movement demonstration and accessibility fallback do not start a game',async({page,request},info)=>{
   const i=await invitation(request,'L3');await script(request,'L3');await prepare(page,i);await page.emulateMedia({reducedMotion:'reduce'});
   await say(page,'Show me a nod');await expect(page.locator('#movement-status')).toContainText('Reduced motion');
   expect((await get(request,i,'activity')).game).toBeNull();
@@ -104,7 +104,7 @@ test('V2 movement demonstration and accessibility fallback do not start a game',
   await expect(page.locator('#movement-status')).toContainText('Details view');expect((await get(request,i,'activity')).game).toBeNull();
 });
 
-test('V2 typing and Send survive an overlapping camera save exactly once',async({page,request})=>{
+test('V3 typing and Send survive an overlapping camera save exactly once',async({page,request})=>{
   const i=await invitation(request,'L2');await script(request,'L2');await pipeline(page);await prepare(page,i);
   const chat=page.getByLabel('Message to the robot',{exact:true});
   const text='Propose a game without starting.';
@@ -129,7 +129,7 @@ test('V2 typing and Send survive an overlapping camera save exactly once',async(
   expect((await get(request,i,'conversation')).draft.activity.limit).toBe(3);
 });
 
-test('V2 camera denial keeps keyboard chat and early exit available',async({page,request},info)=>{
+test('V3 camera denial keeps keyboard chat and early exit available',async({page,request},info)=>{
   await page.addInitScript(()=>{navigator.mediaDevices.getUserMedia=async()=>{throw new DOMException('Denied','NotAllowedError');};});
   const i=await invitation(request,'L2');await prepare(page,i);
   await page.getByRole('button',{name:'Start camera',exact:true}).click();
@@ -139,7 +139,7 @@ test('V2 camera denial keeps keyboard chat and early exit available',async({page
   await finish(page,'L2');expect((await get(request,i,'arena/eligibility')).eligible).toBe(false);
 });
 
-for(const level of ['L1','L2','L3'])test('V2 text qualification driver with fixture replies '+level,async({},info)=>{
+for(const level of ['L1','L2','L3'])test('V3 text qualification driver with fixture replies '+level,async({},info)=>{
   test.setTimeout(210000);
   const output=info.outputPath('journey.json');
   await fs.mkdir(info.outputDir,{recursive:true});
