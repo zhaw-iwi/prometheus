@@ -1,5 +1,9 @@
 # HRI 2027 paper workspace
 
+For the next study use the [2027 protocol](../../../doc/papers/2027/EXPERIMENT.md)
+and [milestone plan](../../../doc/papers/2027/PLAN.md). This directory
+describes the preceding V2 release.
+
 Experiment V2 studies how intentions become explicit commitments and whether
 the digital robot follows them with a different player. The evidence so far
 comes from invented sessions. Human collection is closed.

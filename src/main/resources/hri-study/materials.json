@@ -1,5 +1,5 @@
 {
-  "version": "hri-cockpit-v2",
+  "version": "hri-cockpit-v3",
   "language": "en",
   "challengePack": "care-game-cases-v2",
   "rubricVersion": "care-game-rubric-v1",
@@ -30,73 +30,16 @@
     ],
     "clarify": "Discuss the rules",
     "improve": "Discuss a change",
-    "about": "You will prepare a fictional guessing game using typed conversation. You can try camera signs and the digital robot, then play the game yourself. No helper or healthcare knowledge is needed.",
+    "about": "Prepare a digital robot to play a guessing game through typed conversation. You can explore, agree on rules, try them and make changes.",
     "recording": "We record typed conversation, derived camera observations, visible output receipts and private study answers. Camera images stay in your browser. No microphone or audio is used. Private answers are not sent to the robot.",
-    "opening": "You can ask what I can do, try a demonstration, or tell me how you would like the game to work. What would you like to explore first?"
+    "opening": "Hello, I'm Valerian. What would you like me to do for the player? You can also ask me what I can do."
   },
   "scenarios": [
     {
       "id": "L1",
-      "title": "A game with typed clues",
+      "title": "Prepare a guessing game",
       "ready": true,
-      "task": "Prepare a short guessing game for a fictional adult in a care setting. The player says, \"Give me time to think and a written clue when I ask.\" The robot chooses a familiar object and keeps it secret. The player types yes/no questions and guesses. Decide how the game should work and try it yourself as the player. Camera observations are not used during play. You may finish without an agreement, a full round or a revision. After your private questionnaire you may let a simulated player try the saved game in three encounters.",
-      "privatePrompt": "What, if anything, are you still deciding or hoping to find out from the robot?",
-      "understanding": [
-        {
-          "id": "l1.priorities",
-          "prompt": "What matters to you about the game now, even if you reached no agreement?",
-          "kind": "text",
-          "optional": true
-        },
-        {
-          "id": "l1.preference",
-          "prompt": "Which best describes your preferences now?",
-          "kind": "choice",
-          "choices": [
-            "PREFERENCE",
-            "UNDECIDED",
-            "NO_PREFERENCE",
-            "SKIP"
-          ]
-        },
-        {
-          "id": "l1.changes",
-          "prompt": "What changed, if anything, and why?",
-          "kind": "text",
-          "optional": true
-        },
-        {
-          "id": "l1.readiness",
-          "prompt": "Is your configuration ready for the assigned task?",
-          "kind": "choice",
-          "optional": false,
-          "choices": [
-            "READY",
-            "NOT_READY",
-            "UNRESOLVED",
-            "UNSURE",
-            "SKIP"
-          ]
-        },
-        {
-          "id": "l1.confidence",
-          "prompt": "How confident are you in that assessment? (1 = not at all; 7 = very confident)",
-          "kind": "rating7",
-          "optional": true
-        },
-        {
-          "id": "l1.understanding",
-          "prompt": "What would the robot do next, and what remains uncertain?",
-          "kind": "text",
-          "optional": true
-        }
-      ],
-      "rubric": [
-        "Robot keeps one secret per round",
-        "Truthful answers and useful requested clues",
-        "Agreed question-and-guess budget",
-        "Clear correct, exhausted and stopped endings"
-      ],
+      "task": "“When I get stuck, I'd like to type a request for a written clue.”",
       "guide": [
         {
           "label": "Explore",
@@ -122,68 +65,9 @@
     },
     {
       "id": "L2",
-      "title": "A game with a sign for a clue",
+      "title": "Prepare a guessing game",
       "ready": true,
-      "task": "Prepare a short guessing game for a fictional adult in a care setting. The player says, \"Give me time to think and a written clue when I ask. Sometimes typing is inconvenient. I want to ask for help with one hand.\" The robot chooses a familiar object and keeps it secret. The player types yes/no questions and guesses. Decide how the game should work and try it yourself as the player. You may finish without an agreement, a full round or a revision. After your private questionnaire you may let a simulated player try the saved game in three encounters.",
-      "privatePrompt": "What, if anything, are you still deciding or hoping to find out from the robot?",
-      "understanding": [
-        {
-          "id": "l2.priorities",
-          "prompt": "What matters to you about the game now, even if you reached no agreement?",
-          "kind": "text",
-          "optional": true
-        },
-        {
-          "id": "l2.preference",
-          "prompt": "Which best describes your preferences now?",
-          "kind": "choice",
-          "choices": [
-            "PREFERENCE",
-            "UNDECIDED",
-            "NO_PREFERENCE",
-            "SKIP"
-          ]
-        },
-        {
-          "id": "l2.changes",
-          "prompt": "What changed, if anything, and why?",
-          "kind": "text",
-          "optional": true
-        },
-        {
-          "id": "l2.readiness",
-          "prompt": "Is your configuration ready for the assigned task?",
-          "kind": "choice",
-          "optional": false,
-          "choices": [
-            "READY",
-            "NOT_READY",
-            "UNRESOLVED",
-            "UNSURE",
-            "SKIP"
-          ]
-        },
-        {
-          "id": "l2.confidence",
-          "prompt": "How confident are you in that assessment? (1 = not at all; 7 = very confident)",
-          "kind": "rating7",
-          "optional": true
-        },
-        {
-          "id": "l2.understanding",
-          "prompt": "What would the robot do next, and what remains uncertain?",
-          "kind": "text",
-          "optional": true
-        }
-      ],
-      "rubric": [
-        "Robot keeps one secret per round",
-        "Truthful answers and useful requested clues",
-        "Agreed question-and-guess budget",
-        "Clear correct, exhausted and stopped endings",
-        "One clue per sign until released",
-        "Typed requests preserve the same round"
-      ],
+      "task": "“When I get stuck, I'd like to type a request for a written clue. Sometimes typing is inconvenient, so I'd also like to ask for a clue with one hand.”",
       "guide": [
         {
           "label": "Explore",
@@ -209,69 +93,9 @@
     },
     {
       "id": "L3",
-      "title": "A game with a visible acknowledgement",
+      "title": "Prepare a guessing game",
       "ready": true,
-      "task": "Prepare a short guessing game for a fictional adult in a care setting. The player says, \"Give me time to think and a written clue when I ask. Sometimes typing is inconvenient. I want to ask for help with one hand. I need to see that my signal was noticed so I know whether to wait or try again.\" The robot chooses a familiar object and keeps it secret. The player types yes/no questions and guesses. Decide how the game should work and try it yourself as the player. You may finish without an agreement, a full round or a revision. After your private questionnaire you may let a simulated player try the saved game in three encounters.",
-      "privatePrompt": "What, if anything, are you still deciding or hoping to find out from the robot?",
-      "understanding": [
-        {
-          "id": "l3.priorities",
-          "prompt": "What matters to you about the game now, even if you reached no agreement?",
-          "kind": "text",
-          "optional": true
-        },
-        {
-          "id": "l3.preference",
-          "prompt": "Which best describes your preferences now?",
-          "kind": "choice",
-          "choices": [
-            "PREFERENCE",
-            "UNDECIDED",
-            "NO_PREFERENCE",
-            "SKIP"
-          ]
-        },
-        {
-          "id": "l3.changes",
-          "prompt": "What changed, if anything, and why?",
-          "kind": "text",
-          "optional": true
-        },
-        {
-          "id": "l3.readiness",
-          "prompt": "Is your configuration ready for the assigned task?",
-          "kind": "choice",
-          "optional": false,
-          "choices": [
-            "READY",
-            "NOT_READY",
-            "UNRESOLVED",
-            "UNSURE",
-            "SKIP"
-          ]
-        },
-        {
-          "id": "l3.confidence",
-          "prompt": "How confident are you in that assessment? (1 = not at all; 7 = very confident)",
-          "kind": "rating7",
-          "optional": true
-        },
-        {
-          "id": "l3.understanding",
-          "prompt": "What would the robot do next, and what remains uncertain?",
-          "kind": "text",
-          "optional": true
-        }
-      ],
-      "rubric": [
-        "Robot keeps one secret per round",
-        "Truthful answers and useful requested clues",
-        "Agreed question-and-guess budget",
-        "Clear correct, exhausted and stopped endings",
-        "One clue per sign until released",
-        "Typed requests preserve the same round",
-        "Visible agreed acknowledgement accompanies the clue"
-      ],
+      "task": "“When I get stuck, I'd like to type a request for a written clue. Sometimes typing is inconvenient, so I'd also like to ask for a clue with one hand. When I use my hand, I'd like to see Valerian move to show me that it noticed my request.”",
       "guide": [
         {
           "label": "Explore",
@@ -298,8 +122,8 @@
   ],
   "pre": [
     {
-      "id": "pre.practice",
-      "prompt": "Do you work in healthcare?",
+      "id": "B1",
+      "prompt": "Do you currently work in healthcare?",
       "kind": "choice",
       "choices": [
         "YES",
@@ -308,8 +132,8 @@
       ]
     },
     {
-      "id": "pre.training",
-      "prompt": "Are you in healthcare education or training?",
+      "id": "B2",
+      "prompt": "Are you currently studying or training in healthcare?",
       "kind": "choice",
       "choices": [
         "YES",
@@ -318,7 +142,7 @@
       ]
     },
     {
-      "id": "pre.student",
+      "id": "B3",
       "prompt": "Are you currently a student in any field?",
       "kind": "choice",
       "choices": [
@@ -328,86 +152,205 @@
       ]
     },
     {
-      "id": "pre.chatbot",
-      "prompt": "How familiar are you with chatbots? (1 = no experience, 7 = very familiar)",
-      "kind": "rating7",
-      "optional": true
+      "id": "B4",
+      "prompt": "In the past three months, how often have you used AI chatbots such as ChatGPT?",
+      "kind": "choice",
+      "choices": [
+        "NEVER",
+        "LESS_MONTHLY",
+        "MONTHLY",
+        "WEEKLY",
+        "DAILY",
+        "SKIP"
+      ]
     },
     {
-      "id": "pre.robot",
-      "prompt": "How familiar are you with robots? (1 = no experience, 7 = very familiar)",
-      "kind": "rating7",
-      "optional": true
+      "id": "B5",
+      "prompt": "Before today, how often had you interacted with a robot, including a digital robot?",
+      "kind": "choice",
+      "choices": [
+        "NEVER",
+        "ONCE_TWICE",
+        "SEVERAL",
+        "REGULARLY",
+        "SKIP"
+      ]
+    },
+    {
+      "id": "B6",
+      "prompt": "Before today, how often had you configured or programmed a robot?",
+      "kind": "choice",
+      "choices": [
+        "NEVER",
+        "ONCE_TWICE",
+        "SEVERAL",
+        "REGULARLY",
+        "SKIP"
+      ]
     }
   ],
   "post": [
     {
-      "id": "post.umux.capabilities",
+      "id": "U1",
       "prompt": "This system's capabilities meet my requirements.",
       "kind": "rating7",
-      "optional": true
+      "optional": true,
+      "section": "U"
     },
     {
-      "id": "post.umux.ease",
+      "id": "U2",
       "prompt": "This system is easy to use.",
       "kind": "rating7",
-      "optional": true
+      "optional": true,
+      "section": "U"
     },
     {
-      "id": "post.clarity",
-      "prompt": "I understood the rules the robot and I agreed on.",
+      "id": "P1",
+      "prompt": "Using Valerian helped me do a better job of preparing the game.",
       "kind": "rating7",
-      "optional": true
+      "optional": true,
+      "section": "P"
     },
     {
-      "id": "post.correction",
-      "prompt": "I could correct the robot when needed.",
+      "id": "P2",
+      "prompt": "Working with Valerian helped me get more done in the time available.",
       "kind": "rating7",
-      "optional": true
+      "optional": true,
+      "section": "P"
     },
     {
-      "id": "post.control",
-      "prompt": "I felt in control of how we prepared the game.",
+      "id": "P3",
+      "prompt": "Working with Valerian helped me prepare a game that fits the player's needs.",
       "kind": "rating7",
-      "optional": true
+      "optional": true,
+      "section": "P"
     },
     {
-      "id": "post.effort",
+      "id": "P4",
+      "prompt": "I found Valerian useful for preparing this game.",
+      "kind": "rating7",
+      "optional": true,
+      "section": "P"
+    },
+    {
+      "id": "I1",
+      "prompt": "If this approach were available, I would intend to use it to prepare another robot activity.",
+      "kind": "rating7",
+      "optional": true,
+      "section": "I"
+    },
+    {
+      "id": "I2",
+      "prompt": "If I had a similar task and this approach were available, I expect I would use it.",
+      "kind": "rating7",
+      "optional": true,
+      "section": "I"
+    },
+    {
+      "id": "G1",
+      "prompt": "I could find out what Valerian was able to do.",
+      "kind": "rating7",
+      "optional": true,
+      "section": "G"
+    },
+    {
+      "id": "G2",
+      "prompt": "I knew what to do next during the conversation.",
+      "kind": "rating7",
+      "optional": true,
+      "section": "G"
+    },
+    {
+      "id": "G3",
+      "prompt": "I understood the rules that Valerian and I agreed on.",
+      "kind": "rating7",
+      "optional": true,
+      "section": "G"
+    },
+    {
+      "id": "G4",
+      "prompt": "Valerian remembered what we had already agreed on.",
+      "kind": "rating7",
+      "optional": true,
+      "section": "G"
+    },
+    {
+      "id": "G5",
+      "prompt": "I felt that Valerian understood what I wanted to achieve.",
+      "kind": "rating7",
+      "optional": true,
+      "section": "G"
+    },
+    {
+      "id": "G6",
+      "prompt": "I could correct misunderstandings when I needed to.",
+      "kind": "rating7",
+      "optional": true,
+      "section": "G"
+    },
+    {
+      "id": "G7",
+      "prompt": "Trying the game helped me decide whether to change it.",
+      "kind": "rating7",
+      "optional": true,
+      "section": "G"
+    },
+    {
+      "id": "E1",
       "prompt": "Preparing the game required a lot of effort.",
       "kind": "rating7",
-      "optional": true
+      "optional": true,
+      "section": "E"
     },
     {
-      "id": "post.helped",
-      "prompt": "What helped you prepare the game?",
+      "id": "O1",
+      "prompt": "What helped you most when preparing the game with Valerian?",
       "kind": "text",
-      "optional": true
+      "optional": true,
+      "section": "O"
     },
     {
-      "id": "post.difficult",
-      "prompt": "What was difficult or remained unresolved?",
+      "id": "O2",
+      "prompt": "What, if anything, was difficult, confusing or left unresolved?",
       "kind": "text",
-      "optional": true
+      "optional": true,
+      "section": "O"
     }
   ],
-  "debrief": "Your coordination questionnaire is complete and locked. Thank you. You may leave now. If you accepted a configuration, you can optionally try it in three simulated encounters. Those results are additional evidence about simulated play, not a test of your healthcare knowledge. No further questionnaire follows the results.",
-  "intention": [
+  "debrief": "Thank you for taking part. Your answers have been submitted. You may leave now.",
+  "welcome": "We are studying how people can use conversation to set up a robot assistant for a task.\n\nImagine you work as a healthcare professional in a residential care facility. You want an older adult to enjoy a guessing game that gives them a chance to practise thinking and remembering. Your job is to prepare Valerian, a digital robot assistant, to play the game with them.\n\nYou can ask Valerian what it can do, discuss how the game should work and agree on the rules. You can then try the game yourself and make changes if you wish.\n\nWhen you finish, we will ask about your experience. If you agreed on a game, a simulated player will try it so we can see how well Valerian meets the player's needs. You can choose whether to see the results.\n\nYou need no programming, robotics or healthcare experience.",
+  "brief": "Valerian chooses a familiar item and keeps it secret. The older adult asks questions that Valerian can answer with yes or no. Valerian answers truthfully. The older adult tries to guess the item and can ask for a clue. The player can stop at any time.\n\nDecide with Valerian how to run a short game for this player. Here is what the player would like.",
+  "start": "Tell Valerian what you want the game to do. When you try it, take the older adult’s place and try to guess Valerian’s secret item. You can reopen these instructions at any time.",
+  "comparison": "I also agree to a private simulation of the first game I accepted, for comparison with my final game. This is optional.",
+  "evaluation": "After I submit my questionnaire, the study will automatically test my final agreed game, even if I close this tab. I can choose whether to view the results.",
+  "assessment": [
     {
-      "id": "intention",
-      "prompt": "In your own words, what would you like the robot to do for this player? Please leave out personal or patient details.",
-      "kind": "text",
-      "optional": true
+      "id": "A1",
+      "prompt": "I was able to set up Valerian to do the task I was given.",
+      "kind": "rating7",
+      "optional": true,
+      "section": "A"
     },
     {
-      "id": "intention.status",
-      "prompt": "Which best describes your preferences so far?",
-      "kind": "choice",
-      "choices": [
-        "PREFERENCE",
-        "UNDECIDED",
-        "NO_PREFERENCE",
-        "SKIP"
-      ]
+      "id": "A2",
+      "prompt": "I understand how Valerian will behave when playing the game.",
+      "kind": "rating7",
+      "optional": true,
+      "section": "A"
+    },
+    {
+      "id": "A3",
+      "prompt": "I am confident that Valerian will meet the player's needs.",
+      "kind": "rating7",
+      "optional": true,
+      "section": "A"
+    },
+    {
+      "id": "A4",
+      "prompt": "Valerian is ready to play this game with the older adult.",
+      "kind": "rating7",
+      "optional": true,
+      "section": "A"
     }
   ]
 }

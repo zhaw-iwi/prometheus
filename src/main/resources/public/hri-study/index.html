@@ -54,11 +54,8 @@
     </header>
     <div class="briefing">
       <details id="task-details" class="card assigned-task" hidden>
-        <summary>Your assigned task</summary>
-        <p id="task-card"></p>
-        <h3>How the optional arena is scored</h3>
-        <ul id="arena-criteria"></ul>
-        <p>Each criterion is one point. Missing evidence or an unresolved judgment keeps a result provisional. Different supported signs and movements can earn the same points.</p>
+        <summary>Your task</summary>
+        <div id="task-card"></div>
       </details>
       <section id="study-guide" class="card guide" hidden aria-label="Private study guide">
         <div class="guide-tools">
@@ -67,7 +64,7 @@
           <button id="finish" type="button">Finish coordination</button>
         </div>
         <p id="guide-copy"></p>
-        <p class="hint">Private study controls. No completed game or revision is required.</p>
+        <p class="hint">You can finish at any time.</p>
       </section>
     </div>
     <section id="private-form" class="card private" hidden>
@@ -79,19 +76,6 @@
       </div>
     </section>
     <section id="cockpit" class="cockpit-grid" hidden aria-label="Valerian cockpit">
-      <form id="prediction-form" class="card" hidden>
-        <h2 class="card-header"><i class="bi bi-person-lock" aria-hidden="true"></i>Private prediction</h2>
-        <div class="card-body">
-          <label for="prediction">What do you expect the robot to do next if you accept this proposal?</label>
-          <textarea id="prediction" maxlength="2000" rows="2"></textarea>
-          <div class="tools">
-            <button type="submit">Save prediction</button>
-            <button type="submit" class="secondary" name="missing" value="UNSURE">Unsure</button>
-            <button type="submit" class="secondary" name="missing" value="SKIP">Skip prediction</button>
-          </div>
-          <p class="hint">This answer is not shown to the robot. Accept the reviewed proposal in chat when you agree.</p>
-        </div>
-      </form>
       <aside class="card perception">
         <h2 class="card-header"><i class="bi bi-radar" aria-hidden="true"></i>Sensing</h2>
         <div class="card-body">
@@ -143,7 +127,7 @@
 </main>
 <dialog id="help-dialog"><h2>Study help</h2><h3>Prepare a game with Valerian</h3><p>Work out a familiar-item guessing game with a digital robot, then try it yourself as the player. You can take part on your own. No healthcare knowledge is needed.</p>
 <p>You will answer a short private questionnaire before any optional simulation results. The app uses typed conversation and optional camera observations. It never uses a microphone or plays speech.</p>
-<h3>Prepare · Try · Reflect</h3><p>The study guide and private forms are separate from the robot conversation. You can explore, agree, try and revise in any useful order. A successful guess or revision is not required to finish.</p><p>Finish coordination saves the latest accepted configuration, including unresolved questions. Your private readiness and experience answers are locked before any arena results. Use the chat to ask the robot about the game.</p><p>If a message is interrupted, check its saved result. Do not send a new copy while its result is uncertain. You can always finish or withdraw.</p><form method="dialog"><button>Close study help</button></form></dialog>
+<h3>Prepare · Try · Reflect</h3><p>The study guide and private forms are separate from the robot conversation. You can explore, agree, try and revise in any useful order. A successful guess or revision is not required to finish.</p><p>Finish coordination saves the latest accepted configuration, including unresolved questions. Your private readiness and experience answers are locked before simulation feedback. Use the chat to ask the robot about the game.</p><p>If a message is interrupted, check its saved result. Do not send a new copy while its result is uncertain. You can always finish or withdraw.</p><form method="dialog"><button>Close study help</button></form></dialog>
 <dialog id="finish-dialog"><h2>Finish coordination</h2><p>The latest accepted configuration will be saved for your private readiness assessment. A newer unaccepted draft will not replace it.</p><form id="finish-form"><label for="finish-reason">How are you finishing?</label><select id="finish-reason"><option value="ACTIVITY_ENDED">I have finished trying the game</option><option value="UNRESOLVED">I still have unresolved questions</option><option value="NO_AGREEMENT">We did not reach an agreement</option><option value="TECHNICAL">A technical problem prevented progress</option><option value="TIMEOUT">I ran out of time</option></select><div class="tools"><button>Save and continue privately</button><button id="keep-working" type="button">Keep working</button></div></form></dialog>
-<dialog id="withdraw-dialog"><h2>Withdraw from this session?</h2><p>Further coordination and optional arena work will stop. Your session will be recorded as withdrawn.</p><div class="tools"><button id="confirm-withdraw" type="button">Withdraw from session</button><button id="stay" type="button">Stay in session</button></div></dialog>
+<dialog id="withdraw-dialog"><h2>Withdraw from this session?</h2><p>Further coordination and simulation will stop. Your session will be recorded as withdrawn.</p><div class="tools"><button id="confirm-withdraw" type="button">Withdraw from session</button><button id="stay" type="button">Stay in session</button></div></dialog>
 </body></html>

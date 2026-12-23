@@ -8,7 +8,7 @@ import com.google.gson.Gson;
 /** The sole active protocol. Issuance stores a complete immutable copy for each attempt. */
 @Component
 public class StudyMaterials {
-    public static final String VERSION = "hri-cockpit-v2";
+    public static final String VERSION = "hri-cockpit-v3";
     public static final String CHALLENGE_PACK = "care-game-cases-v2";
     public static final String RUBRIC = "care-game-rubric-v1";
     public static final Set<String> LEVELS = Set.of("L1", "L2", "L3");
@@ -17,9 +17,8 @@ public class StudyMaterials {
         public Item(String id,String prompt,String kind){this(id,prompt,kind,false,null,List.of());}
         public Item(String id,String prompt,String kind,boolean optional,String section){this(id,prompt,kind,optional,section,List.of());}
     }
-    public record Scenario(String id,String title,boolean ready,String task,String privatePrompt,
-            List<Item> understanding,List<String> rubric,List<WorkflowStep> guide) {
-        public Scenario { understanding=List.copyOf(understanding);rubric=List.copyOf(rubric);guide=List.copyOf(guide); }
+    public record Scenario(String id,String title,boolean ready,String task,List<WorkflowStep> guide) {
+        public Scenario { guide=List.copyOf(guide); }
     }
     public record WorkflowStep(String label,String prompt) {}
     public record Workflow(String title,String introduction,List<WorkflowStep> steps,String clarify,
@@ -27,8 +26,12 @@ public class StudyMaterials {
         public Workflow { steps=List.copyOf(steps); }
     }
     public record Manifest(String version,String language,String challengePack,String rubricVersion,
-            Workflow workflow,List<Scenario> scenarios,List<Item> pre,List<Item> intention,List<Item> post,String debrief) {
-        public Manifest { scenarios=List.copyOf(scenarios);pre=List.copyOf(pre);intention=List.copyOf(intention);post=List.copyOf(post); }
+            Workflow workflow,String welcome,String brief,String start,String evaluation,String comparison,
+            List<Scenario> scenarios,List<Item> pre,List<Item> assessment,List<Item> post,String debrief) {
+        public Manifest {
+            scenarios=List.copyOf(scenarios);pre=List.copyOf(pre);
+            assessment=List.copyOf(assessment);post=List.copyOf(post);
+        }
     }
     private final Manifest manifest;
     public StudyMaterials() {
@@ -53,21 +56,31 @@ public class StudyMaterials {
             var ids=new HashSet<String>();var levels=new HashSet<String>();
             for(var scenario:value.scenarios()){
                 require(LEVELS.contains(scenario.id()) && levels.add(scenario.id()) && scenario.ready());
-                require(nonempty(scenario.title()) && nonempty(scenario.task()) && nonempty(scenario.privatePrompt()));
-                steps(scenario.guide());require(!scenario.understanding().isEmpty() && !scenario.rubric().isEmpty());
-                scenario.understanding().forEach(i->item(i,ids));scenario.rubric().forEach(r->require(nonempty(r)));
+                require(nonempty(scenario.title()) && nonempty(scenario.task()));
+                steps(scenario.guide());
             }
-            require(levels.equals(LEVELS) && !value.pre().isEmpty() && value.post().size()==8 && nonempty(value.debrief()));
-            require(value.intention().size()==2);
-            value.intention().forEach(i->item(i,ids));
-            value.pre().forEach(i->item(i,ids));value.post().forEach(i->item(i,ids));return value;
+            require(levels.equals(LEVELS) && List.of(value.welcome(),value.brief(),value.start(),
+                    value.evaluation(),value.comparison(),value.debrief()).stream().allMatch(StudyMaterials::nonempty));
+            check(value.pre(),"B1 B2 B3 B4 B5 B6",ids);
+            check(value.assessment(),"A1 A2 A3 A4",ids);
+            check(value.post(),"U1 U2 P1 P2 P3 P4 I1 I2 G1 G2 G3 G4 G5 G6 G7 E1 O1 O2",ids);
+            return value;
         } catch(RuntimeException invalid){throw new IllegalArgumentException("Invalid study materials",invalid);}
     }
     private static void steps(List<WorkflowStep> steps){require(steps.size()==5 && steps.stream().allMatch(s->nonempty(s.label()) && nonempty(s.prompt())));}
-    private static void item(Item item,Set<String> ids){
-        require(item!=null && item.id()!=null && item.id().matches("[a-z][a-z0-9_.-]{1,79}") && ids.add(item.id()));
-        require(nonempty(item.prompt()) && Set.of("text","rating7","choice").contains(item.kind()));
-        require(item.kind().equals("choice")?!item.choices().isEmpty() && item.choices().stream().allMatch(StudyMaterials::nonempty):item.choices().isEmpty());
+    private static void check(List<Item> fields,String order,Set<String> ids){
+        require(fields.stream().map(Item::id).toList().equals(List.of(order.split(" "))));
+        for(var item:fields){
+            require(ids.add(item.id()) && nonempty(item.prompt()));
+            if(item.id().startsWith("B")){
+                require("choice".equals(item.kind()) && item.choices().contains("SKIP")
+                        && item.choices().size()>=3 && new HashSet<>(item.choices()).size()==item.choices().size()
+                        && item.choices().stream().allMatch(StudyMaterials::nonempty));
+            } else {
+                require(item.optional() && item.choices().isEmpty() && item.id().substring(0,1).equals(item.section()));
+                require((item.id().startsWith("O")?"text":"rating7").equals(item.kind()));
+            }
+        }
     }
     private static boolean nonempty(String value){return value!=null && !value.isBlank() && value.length()<=2000;}
     private static void require(boolean condition){if(!condition)throw new IllegalArgumentException();}

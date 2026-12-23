@@ -15,7 +15,7 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.*;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.*;
 
-@SpringBootTest(properties = {"prometheus.study.sensing=camera", "prometheus.study.collection-enabled=true",
+@SpringBootTest(properties = {"prometheus.study.sensing=camera", "prometheus.study.collection-enabled=true","prometheus.study.collection-mode=PILOT",
         "prometheus.study.max-active=4", "prometheus.study.information-version=participant-fixture",
         "prometheus.study.information-text=Please tick “I have read the participant information and agree to participate.”",
         "prometheus.runtime.tick.enabled=false", "prometheus.admin.token=local-test-operator"})
@@ -41,8 +41,14 @@ class StudyHumanInvitationsIntegrationTest {
         assertEquals(damaged, attempts.findById(attempt.id).orElseThrow().informationText);
     }
 
+    @Test void pilotAuthorityDoesNotOpenMain() {
+        assertEquals(false,sessions.invitationsOpen(StudyAttempt.Mode.MAIN));
+        org.junit.jupiter.api.Assertions.assertThrows(org.springframework.web.server.ResponseStatusException.class,
+                ()->sessions.invite(StudyAttempt.Mode.MAIN,null,null));
+    }
+
     @ParameterizedTest
-    @ValueSource(strings = {"PILOT", "MAIN"})
+    @ValueSource(strings = {"PILOT"})
     void operatorCanIssueBalancedCodesThatStartAtExplicitConsent(String mode) throws Exception {
         String admin = "X-Prometheus-Admin-Token";
         http.perform(get("/admin/study/attempts").param("mode", mode).header(admin, "local-test-operator"))
@@ -63,7 +69,7 @@ class StudyHumanInvitationsIntegrationTest {
                     .andExpect(jsonPath("$.information").value("Please tick “" + LABEL + "”"))
                     .andExpect(jsonPath("$.camera").value(true));
             http.perform(post("/api/study/consent").header("X-Prometheus-Study-Token", token)
-                            .contentType("application/json").content("{\"version\":\"participant-fixture\"}"))
+                            .contentType("application/json").content("{\"version\":\"participant-fixture\",\"finalEvaluation\":true}"))
                     .andExpect(status().isOk()).andExpect(jsonPath("$.stage").value("PRE"));
         }
         assertEquals(Set.of("L1", "L2", "L3"), scenarios);

@@ -28,11 +28,11 @@ class StudyTextBoundaryIntegrationTest {
     @MockitoBean LanguageModelGateway gateway;
     Map<String,String> answers(List<StudyMaterials.Item> fields){
         var result=new LinkedHashMap<String,String>();
-        for(var f:fields)result.put(f.id(),f.kind().equals("choice")?"SKIP":f.kind().equals("rating7")?"UNSURE":"PRIVATE_MARKER");return result;
+        for(var f:fields)result.put(f.id(),f.kind().equals("choice")?"SKIP":f.kind().equals("rating7")?"SKIP":"PRIVATE_MARKER");return result;
     }
     StudySessions.Invitation ready(String level){
-        var i=sessions.invite(StudyAttempt.Mode.SYNTHETIC,level,null);sessions.consent(i.token(),StudySessions.SYNTHETIC_CONSENT);
-        for(String form:List.of("pre","intention","private"))sessions.form(i.token(),form,answers(sessions.page(i.token()).fields()));return i;
+        var i=sessions.invite(StudyAttempt.Mode.SYNTHETIC,level,null);sessions.consent(i.token(),StudySessions.SYNTHETIC_CONSENT,true,false);
+        sessions.form(i.token(),"pre",answers(sessions.page(i.token()).fields()));sessions.start(i.token());return i;
     }
     @Test void everyLevelStaysPrivateAndTextOnlyWithGeneralLiveEnabled() throws Exception {
         for(String level:List.of("L1","L2","L3")){

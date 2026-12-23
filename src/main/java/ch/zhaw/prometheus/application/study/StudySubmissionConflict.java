@@ -8,7 +8,6 @@ public final class StudySubmissionConflict extends ResponseStatusException {
     public enum Reason {
         STALE_TURN("The conversation changed before delivery. Review the latest reply, then send your saved message."),
         STALE_CAMERA("The camera needs a fresh observation. Check the preview or start the camera, then send your saved message."),
-        PREDICTION_REQUIRED("Save your private prediction before accepting the proposal, then send your message."),
         PENDING_REQUEST("Another submission is pending. Check its saved result, then send your draft."),
         SIGN_SCOPE("That sign could not be applied to this question. Lower your hand and show a fresh sign for the displayed question.");
         final String message;

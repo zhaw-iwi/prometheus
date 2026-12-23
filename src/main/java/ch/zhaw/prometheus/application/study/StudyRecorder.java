@@ -92,7 +92,9 @@ public class StudyRecorder {
         if(accepted.isEmpty()){value.putNull("accepted");value.putNull("acceptanceId");}
         else {var last=accepted.getLast();value.set("accepted",parse(last.payload));value.put("acceptanceId",last.id.toString());}
         if(attempt.agentId!=null){var storage=agents.findStorageById(attempt.agentId).orElseThrow();
-            value.put("newerDraft",storage.containsKey(CoordinationMemory.DRAFT));
+            boolean pending=storage.containsKey(CoordinationMemory.DRAFT);
+            value.put("newerDraft",pending);
+            if(pending)value.put("draftRevision",StudyProcedure.revision(storage));
         }
         return value;
     }

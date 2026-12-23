@@ -21,7 +21,7 @@ public class StudyController {
     private final StudyCohorts cohorts;
     private final StudyErasure erasure;
     public record Invite(StudyAttempt.Mode mode, String scenario, UUID predecessor) {}
-    public record Consent(String version) {}
+    public record Consent(String version,boolean finalEvaluation,boolean compareFirst) {}
     public record Finish(String reason) {}
     public StudyController(StudySessions sessions, StudyTurns turns, StudyEvidence evidence, StudyProcedure procedure,StudyOperations operations,StudyCohorts cohorts,StudyErasure erasure,@Value("${prometheus.admin.token:}") String adminToken) {
         this.sessions=sessions; this.turns=turns; this.evidence=evidence; this.procedure=procedure;this.adminToken=adminToken;
@@ -82,8 +82,10 @@ public class StudyController {
     public ResponseEntity<Void> movement(@RequestHeader(name=TOKEN_HEADER,required=false) String token,@RequestBody StudyEvidence.Movement report) {
         evidence.movement(token,report);return ResponseEntity.noContent().build();
     }
-    @PostMapping("/api/study/predictions")
-    public StudyProcedure.Activity prediction(@RequestHeader(name=TOKEN_HEADER,required=false) String token,@RequestBody Map<String,String> answer) { return procedure.predict(token,answer); }
+    @PostMapping("/api/study/start")
+    public StudySessions.View start(@RequestHeader(name=TOKEN_HEADER,required=false) String token) {
+        return sessions.start(token);
+    }
     @GetMapping(path="/api/study/stream",produces=MediaType.TEXT_EVENT_STREAM_VALUE)
     public org.springframework.web.servlet.mvc.method.annotation.SseEmitter stream(@RequestHeader(name=TOKEN_HEADER,required=false) String token,
             @RequestHeader(name="Last-Event-ID",required=false) String cursor) { return sessions.stream(token,cursor); }
@@ -95,7 +97,7 @@ public class StudyController {
             @RequestBody Finish request) { return sessions.finishPage(token,request.reason()); }
     @PostMapping("/api/study/consent")
     public StudySessions.View consent(@RequestHeader(name=TOKEN_HEADER,required=false) String token,
-            @RequestBody Consent consent) { return sessions.consent(token,consent.version()); }
+            @RequestBody Consent consent) { return sessions.consent(token,consent.version(),consent.finalEvaluation(),consent.compareFirst()); }
     @PostMapping("/api/study/forms/{kind}")
     public StudySessions.View form(@RequestHeader(name=TOKEN_HEADER,required=false) String token,
             @PathVariable String kind, @RequestBody Map<String,String> answers) { return sessions.form(token,kind,answers); }

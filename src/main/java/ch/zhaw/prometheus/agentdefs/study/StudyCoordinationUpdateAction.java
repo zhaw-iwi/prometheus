@@ -57,7 +57,6 @@ public class StudyCoordinationUpdateAction extends CoordinationUpdateAction {
             Use only CARE_GAME for study proposals. No medical assessment, diagnosis or human-secret game.
             Include questions for unresolved terms. Suggested defaults require the participant's agreement.
             PROPOSE or REPLACE only; never PROPOSE_AND_START. A separate reviewed proposal and chat acceptance are required.
-            Private predictions are outside your context; the service owns that checkpoint. Do not ask to see them.
             For START return reply:{}; the executor supplies the opening, without naming the secret.
             For a rule change use REPLACE and copy unchanged terms, especially the roles. Do not change the secret or reset spent turns.
             Do not use STEP or COMPLETE for game play; the executor owns contributions and outcomes.
@@ -128,7 +127,7 @@ public class StudyCoordinationUpdateAction extends CoordinationUpdateAction {
         var candidate=operation.equals("START")?draft:operation.equals("RESTART")?accepted:proposed;
         if(candidate!=null && storage.containsKey(REQUIRED_ACTIVITY) && !CareGame.task(candidate))throw new IllegalArgumentException("Only the care game is executable here");
         if(CareGame.task(candidate)){
-            if(operation.equals("PROPOSE_AND_START"))throw new IllegalArgumentException("Review and prediction precede acceptance");
+            if(operation.equals("PROPOSE_AND_START"))throw new IllegalArgumentException("Review precedes acceptance");
             var terms=CareGameContract.parse(candidate.activity());
             if(CareGame.task(accepted) && CareGame.unfinished(CareGame.state(storage))){
                 if(operation.equals("RESTART"))throw new IllegalArgumentException("End this round before requesting a new one");

@@ -53,3 +53,35 @@ initial viewport. M1–M2 replace this procedure. Synthetic browser input
 cannot establish human comprehension, independent discovery or physical
 camera accuracy. Independent human interpretation of the invented
 reference cases is still pending. This does not prevent engineering work.
+
+## M1 · Procedure and consent on 23 December 2026
+
+V3 has one background form, an assigned briefing and an explicit start.
+The stage transition provisions the game exactly once. A stored choice
+for private comparison is independent of consent to final evaluation.
+A candidate release requires a fresh schema. The old prediction and
+preparation stages and the participant's manual simulation, ranking and
+exploration actions have been removed. Human collection remains off.
+The new evaluation worker path and paper tables are later milestones.
+The previous simulation checks still exercise the internal V2 case logic
+with synthetic data. They confer no V3 qualification.
+
+- The first local `--study` run (`6ecdb20ef0`) exposed six assertions
+  tied to prediction gating, the retired private form, early disclosure
+  of the level or V2 response IDs. The revised tests check draft authority,
+  hidden assignment, actual private background evidence, rejected old forms
+  and absent rather than invented V3 answers on an old fixture.
+- `python tests/gptlive/run_acceptance.py --study --browser --database-properties $db`
+  ran on disposable loopback MySQL. The Java selection in `5ea7f11542`
+  passed 127 tests, zero skips. This includes concurrent starts, rollback,
+  restart, consent retries, PILOT/MAIN separation, allocation, replacements,
+  questionnaire locking, omitted agreement, private answers and later drafts.
+  The separate provider journey driver was edited during the run. It was
+  outside this Java and non-camera browser selection.
+- Browser run `5ea7f11542` passed 10 of 12. Restored the missing revision
+  fixture import and corrected the operator materials value. The Windows
+  command wrapper treated a focused regex pipe as shell syntax (`9ddeb894a0`,
+  no tests executed). The full `--study --browser --java-tests none` rerun
+  `9f7434f783` then passed all 12. All disposable databases were removed.
+  No paid calls or hosted changes. M2 will improve the briefing fold and
+  verify the remaining viewport, recovery and camera paths.

@@ -17,9 +17,9 @@ class StudyRestartIntegrationTest {
         }
         try(var second=new SpringApplicationBuilder(PrometheusApplication.class).web(WebApplicationType.NONE).run()){
             var view=second.getBean(StudySessions.class).page(invitation.token()).session();
-            assertEquals(invitation.session().id(),view.id());assertEquals(invitation.session().scenario(),view.scenario());
+            assertEquals(invitation.session().id(),view.id());assertNull(view.scenario());
             assertEquals(StudyMaterials.CHALLENGE_PACK,view.challengePack());assertEquals(StudyMaterials.RUBRIC,view.rubricVersion());
-            var levels=new HashSet<String>();levels.add(view.scenario());
+            var levels=new HashSet<String>();levels.add(second.getBean(StudySessions.class).inspect(view.id()).scenario());
             second.getBean(StudyOperations.class).provision(new StudyOperations.BatchRequest(UUID.randomUUID(),StudyAttempt.Mode.SYNTHETIC,2,cohort)).invitations().forEach(i->levels.add(i.session().scenario()));
             assertEquals(StudyMaterials.LEVELS,levels);
         }
@@ -36,7 +36,6 @@ class StudyRestartIntegrationTest {
             org.mockito.Mockito.when(gateway.infer(org.mockito.Mockito.any())).thenReturn(
                     CareGameTest.update("REPLACE",CareGameTest.contract(5)),CareGameTest.update("START",null));
             f.say(token,"Change the limit to five, without starting.");
-            f.procedure.predict(token,Map.of("revision",f.procedure.view(token).revision(),"prediction","SKIP"));
             f.say(token,"I accept the saved proposal. Start now.");
             before=first.getBean(StudyEvidence.class).export(id).at("/assessment/research/history");
             assertEquals(2,before.path("commitments").size());
@@ -68,12 +67,12 @@ class StudyRestartIntegrationTest {
             var sessions=first.getBean(StudySessions.class);
             var invitation=sessions.invite(StudyAttempt.Mode.SYNTHETIC,"L3",null);
             version=invitation.session().materialsVersion();token=invitation.token(); id=invitation.session().id();
-            sessions.consent(token,StudySessions.SYNTHETIC_CONSENT);
+            sessions.consent(token,StudySessions.SYNTHETIC_CONSENT,true,false);
             var answers=new HashMap<String,String>();
             first.getBean(StudyMaterials.class).manifest().pre().forEach(i -> answers.put(i.id(),i.kind().equals("rating7")?"4":i.kind().equals("choice")?"SKIP":"None"));
             sessions.form(token,"pre",answers);
-            sessions.form(token,"intention",Map.of("intention","Negotiate simple signs","intention.status","PREFERENCE"));
-            sessions.form(token,"private",Map.of("private","Open palm means wait"));
+
+            sessions.start(token);
             agent=first.getBean(StudyAttemptRepository.class).findById(id).orElseThrow().agentId;
             var turns=first.getBean(StudyTurns.class);
             long cursor=0;
@@ -90,7 +89,7 @@ class StudyRestartIntegrationTest {
             assertEquals(StudyAttempt.Stage.COORDINATION,session.stage());
             assertEquals(agent,restarted.getBean(StudyAttemptRepository.class).findById(id).orElseThrow().agentId);
             assertTrue(restarted.getBean(StudyAgentRegistry.class).contains(agent));
-            assertEquals(3,restarted.getBean(StudyFormRepository.class).findByAttemptIdOrderByCreatedAt(id).size());
+            assertEquals(1,restarted.getBean(StudyFormRepository.class).findByAttemptIdOrderByCreatedAt(id).size());
             var repeated=restarted.getBean(StudyTurns.class).submit(token,request);
             assertEquals(StudyTurn.Status.COMMITTED,repeated.status()); assertEquals(responseId,repeated.responseEventId());
             assertEquals(receiptCount,restarted.getBean(StudyTurnRepository.class).findByAttemptIdOrderByReceivedAt(id).size());

@@ -2089,35 +2089,29 @@ prototype-oriented.
 
 ### Coordination Agent
 
-The HRI Experiment V2 work on `experiment/hri-2027-coordination` uses the
-shared Coordination graph for preparing a familiar-object game through English
-typed dialogue. The [pilot contract](.doc/papers/hri/EXPERIMENTV2.md),
-[roadmap](.agents/PLAN_EXPERIMENTV2.md) and
-[current verification](.agents/EXPERIMENTV2_RESULTS.md) define the active version.
-Human collection remains disabled. This is an incremental implementation, not
-an authorization to recruit or a qualified deployed release.
+On `experiment/hri-2027-coordination` the [2027 protocol](doc/papers/2027/EXPERIMENT.md),
+[plan](doc/papers/2027/PLAN.md) and [verification log](doc/papers/2027/RESULTS.md)
+describe the next study. The branch uses `hri-cockpit-v3`. Use a fresh study
+schema. The [deployed V2 record](.doc/papers/hri/README.md) remains separate.
+Use synthetic invitations only. Keep `prometheus.study.collection-enabled=false`
+and `prometheus.study.collection-mode=CLOSED` in the dedicated release.
+In an authorised test fixture both the global gate and the exact PILOT or
+MAIN mode must match, with participant information configured.
 
-The sole active material is `hri-cockpit-v2`, with L1 (typed clues), L2 (a sign
-for a clue), and L3 (an accompanying visible acknowledgement). Cohorts balance
-assigned levels; replacement attempts retain their participant, level and frozen
-materials. SYNTHETIC, PILOT and MAIN remain separate datasets. Historical material
-selectors and MAP/CONTROL allocation are removed. Use a fresh study schema;
-archived cohorts are outside this application.
+`/hri-study/` uses a private invitation. Consent to final evaluation and
+optional first-version comparison are recorded separately. Six background
+questions precede one briefing. `POST /api/study/start` acquires the chat
+place and starts the interaction clock once. The script presents L1 written
+clues, L2 additional one-hand requests or L3 additional visible movement.
+Participants review and explicitly accept proposals in English text, with no
+private prediction gate. Finish preserves the last acceptance, or its absence,
+and flags an unaccepted draft. Four self-assessment items precede 18
+experience questions. Submission locks the private forms once. Early Finish
+remains possible without an agreement or trial.
 
-`/hri-study/` requires an operator-issued invitation. Consent, background, the
-assigned brief, an initial intention and private preparation precede chat.
-Each prediction refers to a particular proposal. Each accepted agreement
-can be traced to its proposal and first use. People describe their priorities
-again at readiness, including what changed and why. Ending coordination snapshots
-the latest acceptance, explicitly records its absence when none exists, and
-flags an unaccepted newer draft. The private readiness form creates the immutable
-primary freeze before opening post. Post submission locks answers and completes
-the measured phase. `/api/study/arena/eligibility` rejects access before that lock
-or after withdrawal/revocation/replacement. An accepted configuration may be
-eligible for optional arena work after completion; no agreement can still finish
-the questionnaire. The robot-secret CARE_GAME executor is implemented through the shared graph.
-It preserves progress across pause and accepted rule changes, answers from
-curated facts, bounds clues and guesses, and fences pending output on stop.
+The shared Coordination graph owns the robot-held game. It preserves progress
+on pause and accepted edits, answers from curated facts and bounds guesses
+and clues. Private responses stay outside the agent's instructions.
 The study and ordinary Valerian now mount the same camera-preview, text-conversation
 and behaviour-board components. The centered Valerian access card takes a
 session invitation. **About the study** and **Privacy** are available before
@@ -2135,35 +2129,12 @@ Camera-to-clue grounding is implemented: a fresh released/stable sign under the
 accepted round and revision can deliver one clue, with its agreed digital
 acknowledgement. Typed route switching preserves the round. Rendering reports
 separate visible movement from hidden/Details/reduced-motion/graphics fallback.
-The restricted `hri-dataset-v3` export replays frozen configuration, rehearsal, readiness,
-private post and delivery evidence. Its participant-level analysis retains
-no-agreement, missing-evidence and replacement paths; see the
-[research coding rules](.doc/papers/hri/CODING_EXPERIMENTV2.md).
-After post, participants can enter the exact frozen acceptance. Four isolated
-case rounds implement three resident encounters (the as-agreed encounter has
-success and limit cases). Durable steps resume by identity; interrupted cases
-have separately linked infrastructure reruns. Simulated signs have explicit
-arena provenance and cannot enter the participant camera stream.
-An operator runs `node tests/hri/arena-worker.mjs` with `PROMETHEUS_BASE_URL`
-and `PROMETHEUS_ADMIN_TOKEN` for the intended study host. It uses a controlled
-1366 × 768 browser and the shared renderer, retaining real movement receipts.
-Changed provider/model settings block new steps until the frozen settings are
-restored. A lost capture is retained without replaying movement. Three separate
-scorecards link points to captured exchanges, with explicit provisional results
-and operator review of ambiguous captured judgments. Optional pseudonymous
-boards compare matching levels/settings and preserve ties. One optional
-exploratory return/re-entry keeps the first configuration and questionnaire
-locked and adds no further private form. See the
-[arena criteria and evidence rules](.doc/papers/hri/ARENA_EXPERIMENTV2.md).
-No questionnaire follows arena feedback.
-The resident scores and per-term execution checks are separate. A good score
-can coexist with a broken rule. Only synthetic attempts can run the restricted
-comparison between first and final acceptances on matched cases.
+V3 evaluation is under construction. The V2 manual entry, exploration
+and ranking actions are unavailable. Do not interpret interim rehearsal
+exports as the new study endpoint. The simulation and paper outputs
+will be qualified separately in M4–M6.
 
-Private answers and predictions remain separate from agent instructions. A
-prediction or explicit unsure/skip is bound to each reviewed draft before chat
-acceptance. No assigned revision, helper, completed game or correct guess is
-required to finish. Text ingress retains durable request identities, ownership
+Text ingress retains durable request identities, ownership
 fences and atomic research recording. Study-owned agents remain unavailable
 through ordinary workbench routes. Keep scheduled ticks disabled and use one
 study application process. The default interaction bound is 60 participant
@@ -2174,9 +2145,9 @@ qualification are tracked separately from the procedure checks.
 Run focused checks against an owned disposable **local** MySQL schema through
 `tests/gptlive/run_acceptance.py --study --database-properties <local-admin.properties>`.
 Select the current procedure suite with
-`--java-tests StudyMaterialsTest,StudyCohortsIntegrationTest,StudyOperationsIntegrationTest,StudyV2ProcedureIntegrationTest,StudyRestartIntegrationTest`.
+`--java-tests StudyMaterialsTest,StudyCohortsIntegrationTest,StudyOperationsIntegrationTest,StudyV3ProcedureIntegrationTest,StudyRestartIntegrationTest`.
 Do not use the ordinary application datasource for acceptance. The M7 paid allowance is closed. Revised text journeys need a new allocation.
-Use the [local package and recovery checks](.doc/papers/hri/ACCEPTANCE.md)
+Use the [local package and recovery checks](doc/papers/2027/PLAN.md#playwright-and-package)
 before any release review.
 
 The recorded scissors interaction has a repeatable acceptance script in
@@ -3062,7 +3033,7 @@ future opt-in browser-local recording paired with this event trace. It is planne
 not implemented; current telemetry contains no audio recording. The plan retains
 its original Gala trial evidence and references to files on the `agents` branch.
 
-For Experiment V2, see the [study implementation](.doc/papers/hri/IMPLEMENTATION.md),
+For the earlier Experiment V2 deployment, see the [study implementation](.doc/papers/hri/IMPLEMENTATION.md),
 [coding protocol](.doc/papers/hri/CODING_EXPERIMENTV2.md) and
 [operator runbook](.doc/papers/hri/RUNBOOK.md). The operator page at
 `/hri-study/operator.html` supports balanced cohorts, linked replacements,

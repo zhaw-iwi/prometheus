@@ -150,7 +150,7 @@ public class StudyEvidence {
         boolean agentMissing=attempt.agentId!=null && canonicalAgent.isEmpty();
         canonicalAgent.ifPresent(agent->agent.getEventHistory().toList().forEach(e->actualEvents.add(e.getId().toString())));
         var formKinds=new HashSet<>(privateForms.stream().map(f -> f.kind).toList());
-        boolean formsComplete=recordedForms.equals(formKinds) && (attempt.agentId==null || formKinds.containsAll(Set.of("pre","intention","private")))
+        boolean formsComplete=recordedForms.equals(formKinds) && (attempt.agentId==null || formKinds.contains("pre"))
                 && (attempt.stage!=StudyAttempt.Stage.COMPLETE || formKinds.containsAll(Set.of("readiness","post")));
         boolean assessmentReference=attempt.finishReason==null || evidence.stream().anyMatch(r->r.kind.equals("ASSESSMENT_REFERENCE"));
         boolean complete=metadata && !agentMissing && assessmentReference && committed.equals(recordedRequests) && expectedAcceptances.equals(acceptedRequests)

@@ -26,12 +26,11 @@ class StudyArenaIntegrationTest {
     StudyTurns.View say(String token,String text){return turns.submit(token,new StudyTurns.Request(UUID.randomUUID(),sessions.get(token).turnVersion(),text,"TYPED"));}
     StudySessions.Invitation prepared(String level,boolean newerDraft){
         reset(gateway);
-        var i=sessions.invite(StudyAttempt.Mode.SYNTHETIC,level,null);String token=i.token();sessions.consent(token,StudySessions.SYNTHETIC_CONSENT);
-        for(String form:List.of("pre","intention","private"))sessions.form(token,form,answers(sessions.page(token).fields()));
+        var i=sessions.invite(StudyAttempt.Mode.SYNTHETIC,level,null);String token=i.token();sessions.consent(token,StudySessions.SYNTHETIC_CONSENT,true,false);
+        sessions.form(token,"pre",answers(sessions.page(token).fields()));sessions.start(token);
         var contract=CareGameTest.contract(3);if(!level.equals("L1"))contract.getAsJsonObject("activity").addProperty("clueSign","THUMBS_UP");
         if(level.equals("L3"))contract.getAsJsonObject("activity").addProperty("acknowledgement","ACKNOWLEDGE");
         when(gateway.infer(any())).thenReturn(CareGameTest.update("PROPOSE",contract));say(token,"Propose a game without starting.");
-        procedure.predict(token,Map.of("revision",procedure.view(token).revision(),"prediction","SKIP"));
         when(gateway.infer(any())).thenReturn(CareGameTest.update("START",null));say(token,"I accept the saved proposal. Start now.");
         if(newerDraft){contract.getAsJsonObject("activity").addProperty("limit",5);contract.addProperty("dialogueLimit",6);when(gateway.infer(any())).thenReturn(CareGameTest.update("REPLACE",contract));say(token,"Change the limit to five, without starting.");}
         return i;
@@ -63,7 +62,6 @@ class StudyArenaIntegrationTest {
     @Test void changedFirstAcceptanceIsPrivateAndCannotReplaceTheMeasuredResult(){
         var i=prepared("L1",true);String token=i.token();UUID id=i.session().id();
         assertThrows(ResponseStatusException.class,()->arena.compareSynthetic(id));
-        procedure.predict(token,Map.of("revision",procedure.view(token).revision(),"prediction","SKIP"));
         when(gateway.infer(any())).thenReturn(CareGameTest.update("START",null));
         say(token,"I accept the saved proposal. Start now.");lockPost(token);
         assertThrows(ResponseStatusException.class,()->arena.compareSynthetic(id));

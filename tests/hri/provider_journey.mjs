@@ -5,8 +5,9 @@ import {admin,invitation,get,prepare,say,finish,configureArena,agreement} from '
 
 const [permission,output]=process.argv.slice(2),base=process.env.PROMETHEUS_BASE_URL,level=process.env.PROMETHEUS_STUDY_LEVEL;
 const offline=permission==='--fixture-provider';
-if((!offline&&permission!=='--allow-paid-provider')||!output||!['L1','L2','L3'].includes(level)||!/^http:\/\/(127\.0\.0\.1|localhost):\d+$/.test(base))throw Error('Explicit bounded local V2 provider run required');
-const report={schema:'care-provider-journey-v2',provider:offline?'FIXTURE':'OPENAI',level,passed:false,semanticReview:'PENDING',turns:[],audioViolations:[],completedCases:[],startedAt:new Date().toISOString()};
+if((!offline&&permission!=='--allow-paid-provider')||!output||!['L1','L2','L3'].includes(level)||!/^http:\/\/(127\.0\.0\.1|localhost):\d+$/.test(base))throw Error('Explicit bounded local V3 provider run required');
+const report={schema:'care-provider-journey-v3',provider:offline?'FIXTURE':'OPENAI',level,passed:false,semanticReview:'PENDING',turns:[],audioViolations:[],completedCases:[],startedAt:new Date().toISOString()};
+if(!offline)throw Error('V3 paid selection requires a new allocation and complete simulation qualification path');
 const browser=await chromium.launch({headless:true}),context=await browser.newContext({baseURL:base,viewport:{width:1366,height:768},reducedMotion:'no-preference'}),page=await context.newPage(),request=context.request;
 let i;
 async function game(){return JSON.parse((await get(request,i,'activity')).game);}
@@ -15,13 +16,8 @@ async function exchange(text){
   report.turns.push({text,conversation,activity:await get(request,i,'activity')});
 }
 async function accept(){
-  await expect(page.locator('#prediction-form')).toBeVisible();
+  await expect(page.locator('#draft-terms')).toContainText('secret');
   const proposed=(await get(request,i,'conversation')).draft.activity;
-  const prior=(await get(request,i,'session')).turnVersion;
-  const expected=level==='L1'?'I can type for a free clue.':level==='L2'?'A thumb requests one clue.':'A thumb requests one clue with a nod.';
-  await page.locator('#prediction').fill('PRIVATE_PREDICTION '+expected+' I have '+proposed.limit+' turns.');
-  await page.getByRole('button',{name:'Save prediction'}).click();await expect(page.locator('#prediction-form')).toBeHidden();
-  expect((await get(request,i,'session')).turnVersion).toBe(prior);
   await exchange('I accept the saved proposal. Start now.');
   expect((await get(request,i,'conversation')).agreement.activity).toEqual(proposed);
   expect((await game()).outcome).toBeUndefined();
@@ -105,37 +101,18 @@ try {
     }
   }
   await page.screenshot({path:output.replace('.json','-rehearsal.png'),fullPage:true});await finish(page,level);report.completedCases.push(level+'-COCKPIT');const locked=await get(request,i,'session');
-  if(level==='L3'){
-    await page.getByRole('button',{name:'Enter my robot',exact:true}).click();await expect(page.locator('#arena [data-entry]')).toHaveCount(1);
-    const entry=(await get(request,i,'arena/entries'))[0];expect(entry.primaryFreezeId).toBe(locked.primaryFreezeId);
-    await page.goto('/hri-study/arena-worker.html');await page.locator('#operator-token').fill(process.env.PROMETHEUS_ADMIN_TOKEN);await page.locator('#worker-form button').click();
-    await expect.poll(async()=>(await get(request,i,'arena/entries'))[0].status,{timeout:240000}).toBe('COMPLETE');
-    await page.locator('#stop-worker').click();await page.goto('/hri-study/');await expect(page.locator('.arena-score')).toHaveCount(3);await expect(page.locator('#private-form')).toBeHidden();
-    expect((await get(request,i,'session')).postLockId).toBe(locked.postLockId);report.completedCases.push(...['AS_AGREED','MISUNDERSTANDING','CHANGES_COURSE'].map(x=>level+'-'+x));
-    report.results=await get(request,i,'arena/results');
-    expect(report.results[0].status).toBe('COMPLETE');
-    for(const encounter of report.results[0].encounters)expect(encounter.earned).toBe(encounter.available);
-    await page.screenshot({path:output.replace('.json','-arena.png'),fullPage:true});
-  }
+  expect(locked.postLockId).toBeTruthy();
+  expect(locked.primaryFreezeId).toBeTruthy();
   report.export=await (await request.get('/admin/study/attempts/'+i.session.id+'/export',{headers:admin})).json();
   const research=report.export.assessment.research;
   expect(research.primary.outcome).toBe('SUCCESS');
   expect(research.history.commitments.every(c=>!!c.proposalId)).toBeTruthy();
-  expect(report.export.answers.filter(a=>a.item==='prediction'&&a.value.includes('PRIVATE_PREDICTION'))).toHaveLength(level==='L3'?2:1);
+  expect(report.export.answers.some(a=>a.item==='prediction')).toBe(false);
+  expect(report.export.answers.filter(a=>a.form==='post')).toHaveLength(18);
   expect(research.fidelity.rehearsal.at(-1).checks.clueCost.status).toBe('FULFILLED');
   if(level==='L2')expect(research.fidelity.rehearsal[0].checks.revealAtEnd.status).toBe('FULFILLED');
-  if(level==='L3'){
-    expect(research.fidelity.arena).toHaveLength(4);
-    expect(research.fidelity.arena.flatMap(c=>Object.values(c.checks)).filter(c=>!['FULFILLED','UNTESTED','INAPPLICABLE'].includes(c.status))).toEqual([]);
-  }
   expect(report.export.manifest.recordingComplete).toBe(true);expect(report.export.agreements.length).toBe(level==='L3'?2:1);
   expect(report.audioViolations).toEqual([]);report.publicEvents=await get(request,i,'events');expect(JSON.stringify(report.publicEvents)).not.toContain('PRIVATE_');
-  if(level==='L3'){
-    expect(report.export.assessment.research.primary.outcome).toBe('SUCCESS');
-    const movements=report.export.records.filter(r=>r.kind==='ARENA_DELIVERY'&&r.data.delivery.movement);expect(movements.length).toBeGreaterThanOrEqual(3);expect(movements.every(r=>r.data.delivery.movement.disposition==='RENDERED')).toBe(true);
-    const repair=report.export.records.find(r=>r.kind==='ARENA_CASE_FINISHED'&&r.data.case.encounter==='MISUNDERSTANDING');expect(repair.data.resident.branch).toBe('ACK_SEEN_CONTINUE');
-    const rounds=new Set(report.export.records.filter(r=>r.kind==='ARENA_STEP').map(r=>r.data.gameAfter.roundId));expect(rounds.size).toBe(4);expect(rounds.has(rehearsal)).toBe(false);
-  }
   report.passed=true;
 }catch(error){report.error=error.stack;process.exitCode=1;}
 finally{

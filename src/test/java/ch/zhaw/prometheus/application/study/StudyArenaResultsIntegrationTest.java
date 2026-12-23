@@ -73,8 +73,7 @@ class StudyArenaResultsIntegrationTest {
         var p=captured("L3",false);String token=p.invitation.token();var original=evidence.export(p.invitation.session().id());var firstScore=results.results(token).get(0).deepCopy();
         assertThrows(ResponseStatusException.class,()->arena.explore(token));results.exposed(token,new StudyArenaResults.Exposure(UUID.randomUUID(),p.entry.id(),"RESULTS"));arena.explore(token);
         var f=helper();var changed=CareGameTest.contract(5);changed.getAsJsonObject("activity").addProperty("clueSign","OPEN_PALM");changed.getAsJsonObject("activity").addProperty("acknowledgement","POLITE");
-        doReturn(CareGameTest.update("REPLACE",changed)).when(gateway).infer(any());f.say(token,"Change to five turns and open palm with a polite movement.");assertFalse(f.procedure.view(token).predictionRequired());
-        assertThrows(ResponseStatusException.class,()->f.procedure.predict(token,Map.of("revision",f.procedure.view(token).revision(),"prediction","SKIP")));
+        doReturn(CareGameTest.update("REPLACE",changed)).when(gateway).infer(any());f.say(token,"Change to five turns and open palm with a polite movement.");
         doReturn(CareGameTest.update("START",null)).when(gateway).infer(any());f.say(token,"I accept these revised rules.");sessions.finish(token,"ACTIVITY_ENDED");
         var second=arena.enter(token,UUID.randomUUID());assertEquals(2,second.ordinal());assertEquals(p.entry.id(),second.predecessorId());assertNotEquals(p.entry.acceptanceId(),second.acceptanceId());
         assertEquals(p.entry.primaryFreezeId(),second.primaryFreezeId());assertEquals(p.entry.postLockId(),second.postLockId());assertEquals(5,second.specification().at("/activity/limit").asInt());

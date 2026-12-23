@@ -36,13 +36,13 @@ class StudySessionsIntegrationTest {
     StudySessions.Invitation invite() { return sessions.invite(Mode.SYNTHETIC,"L1",null); }
     Map<String,String> pre() {
         var answers=new HashMap<String,String>();
-        materials.manifest().pre().forEach(i -> answers.put(i.id(),i.kind().equals("rating7")?"4":"NO"));
+        materials.manifest().pre().forEach(i -> answers.put(i.id(),i.kind().equals("rating7")?"4":"SKIP"));
         return answers;
     }
     void prepare(StudySessions.Invitation invite) {
-        sessions.consent(invite.token(),StudySessions.SYNTHETIC_CONSENT);
+        sessions.consent(invite.token(),StudySessions.SYNTHETIC_CONSENT,true,false);
         sessions.form(invite.token(),"pre",pre());
-        sessions.form(invite.token(),"intention",Map.of("intention","I want a short game","intention.status","PREFERENCE"));
+
     }
     UUID agentId(StudySessions.Invitation invite) { return attempts.findById(invite.session().id()).orElseThrow().agentId; }
     @Test void ownershipFencesBeforeCommitAndRemovesRolledBackProvisioning(){
@@ -53,14 +53,14 @@ class StudySessionsIntegrationTest {
     }
     @Test void consentAndFormsAreDurableAndPrivate() {
         var first=invite(); var second=invite(); prepare(first);
-        assertEquals(Stage.COORDINATION,sessions.form(first.token(),"private",Map.of("private","secret-umbrella")).stage());
+        assertEquals(Stage.COORDINATION,sessions.start(first.token()).stage());
         assertEquals(Stage.INFORMATION,sessions.get(second.token()).stage());
         var reloaded=attempts.findById(first.session().id()).orElseThrow();
         assertEquals(first.session().scenario(),reloaded.scenario);
         assertNotEquals(first.token(),reloaded.tokenHash);
         assertFalse(first.toString().contains(first.token()));
-        assertEquals(3,forms.findByAttemptIdOrderByCreatedAt(reloaded.id).size());
-        assertTrue(forms.findByAttemptIdAndKind(reloaded.id,"private").orElseThrow().answers.contains("secret-umbrella"));
+        assertEquals(1,forms.findByAttemptIdOrderByCreatedAt(reloaded.id).size());
+        assertTrue(forms.findByAttemptIdAndKind(reloaded.id,"pre").orElseThrow().answers.contains("SKIP"));
         var agent=agents.findById(reloaded.agentId).orElseThrow();
         assertTrue(agent.getEventHistory().toList().stream().noneMatch(e -> e.getPayload()!=null && e.getPayload().contains("secret-umbrella")));
         assertFalse(agent.getCurrentState().getTotalPolicy().contains("secret-umbrella"));
@@ -71,27 +71,27 @@ class StudySessionsIntegrationTest {
         var invitation=invite(); prepare(invitation); long before=agents.count();
         try (var pool=Executors.newFixedThreadPool(2)) {
             var barrier=new CyclicBarrier(2);
-            Callable<StudySessions.View> action=() -> { barrier.await(); return sessions.form(invitation.token(),"private",Map.of("private","secret")); };
+            Callable<StudySessions.View> action=() -> { barrier.await(); return sessions.start(invitation.token()); };
             var a=pool.submit(action); var b=pool.submit(action);
             assertEquals(a.get(30,TimeUnit.SECONDS).id(),b.get(30,TimeUnit.SECONDS).id());
         }
         assertEquals(before+1,agents.count());
         assertNotNull(agentId(invitation));
-        assertEquals(3,forms.findByAttemptIdOrderByCreatedAt(invitation.session().id()).size());
+        assertEquals(1,forms.findByAttemptIdOrderByCreatedAt(invitation.session().id()).size());
         assertThrows(ResponseStatusException.class,() -> sessions.form(invitation.token(),"private",Map.of("private","different")));
     }
     @Test void provisioningFailureRollsBackAgentFormAndStage() {
         var invitation=invite(); prepare(invitation); long before=agents.count();
         doAnswer(call -> { call.callRealMethod(); throw new IllegalStateException("Injected after agent save"); })
                 .when(agentService).persistCreatedAgent(any());
-        assertThrows(IllegalStateException.class,() -> sessions.form(invitation.token(),"private",Map.of("private","secret")));
+        assertThrows(IllegalStateException.class,() -> sessions.start(invitation.token()));
         assertEquals(before,agents.count()); assertNull(agentId(invitation));
-        assertEquals(Stage.PRIVATE,sessions.get(invitation.token()).stage());
+        assertEquals(Stage.BRIEFING,sessions.get(invitation.token()).stage());
         assertTrue(forms.findByAttemptIdAndKind(invitation.session().id(),"private").isEmpty());
     }
     @Test void revokedWithdrawnAndReplacedAttemptsCannotAdvance() {
         var withdrawn=invite(); sessions.withdraw(withdrawn.token());
-        assertThrows(ResponseStatusException.class,() -> sessions.consent(withdrawn.token(),StudySessions.SYNTHETIC_CONSENT));
+        assertThrows(ResponseStatusException.class,() -> sessions.consent(withdrawn.token(),StudySessions.SYNTHETIC_CONSENT,true,false));
         var revoked=invite(); sessions.revoke(revoked.session().id());
         assertThrows(ResponseStatusException.class,() -> sessions.form(revoked.token(),"pre",pre()));
         var original=invite(); var replacement=sessions.invite(Mode.SYNTHETIC,"L1",original.session().id());
@@ -105,8 +105,8 @@ class StudySessionsIntegrationTest {
         assertThrows(ResponseStatusException.class,() -> sessions.invite(Mode.MAIN,"L2",null));
         var invitation=invite();
         assertThrows(ResponseStatusException.class,() -> sessions.form(invitation.token(),"pre",pre()));
-        assertThrows(ResponseStatusException.class,() -> sessions.consent(invitation.token(),"wrong"));
-        sessions.consent(invitation.token(),StudySessions.SYNTHETIC_CONSENT);
+        assertThrows(ResponseStatusException.class,() -> sessions.consent(invitation.token(),"wrong",true,false));
+        sessions.consent(invitation.token(),StudySessions.SYNTHETIC_CONSENT,true,false);
         var answers=pre(); answers.put("unexpected","private");
         assertThrows(ResponseStatusException.class,() -> sessions.form(invitation.token(),"pre",answers));
         assertEquals(Stage.PRE,sessions.get(invitation.token()).stage());
@@ -119,7 +119,9 @@ class StudySessionsIntegrationTest {
                 .andExpect(jsonPath("$.tokenHash").doesNotExist()).andExpect(jsonPath("$.agentId").doesNotExist())
                 .andExpect(header().string("Cache-Control","no-store"));
         http.perform(post("/api/study/forms/private").header(StudyController.TOKEN_HEADER,first.token())
-                .contentType("application/json").content("{\"private\":\"secret\"}")).andExpect(status().isConflict());
+                .contentType("application/json").content("{\"private\":\"secret\"}")).andExpect(status().isBadRequest());
+        http.perform(post("/api/study/start").header(StudyController.TOKEN_HEADER,first.token()))
+                .andExpect(status().isConflict());
         http.perform(get("/admin/study/attempts/"+second.session().id()).header(StudyController.TOKEN_HEADER,first.token()))
                 .andExpect(status().isUnauthorized());
         http.perform(get("/admin/study/attempts/"+second.session().id()+"/export").header(StudyController.TOKEN_HEADER,first.token()))
@@ -132,7 +134,7 @@ class StudySessionsIntegrationTest {
         assertEquals(Stage.INFORMATION,sessions.get(second.token()).stage());
     }
     @Test void legacyRoutesCannotReadOrMutateStudyAgents() throws Exception {
-        var invitation=invite(); prepare(invitation); sessions.form(invitation.token(),"private",Map.of("private","secret"));
+        var invitation=invite(); prepare(invitation); sessions.start(invitation.token());
         UUID agent=agentId(invitation);
         for (String route:List.of("/"+agent+"/storage","/"+agent+"/eventhistory","/agent/"+agent,
                 "/agent/"+agent+"/eventhistory","/demo/agents/"+agent+"/info","/"+agent+"/prompt"))
@@ -147,7 +149,7 @@ class StudySessionsIntegrationTest {
         verifyNoInteractions(gateway);
     }
     @Test void httpTurnResultIsScopedAndRecoverable() throws Exception {
-        var first=invite(); prepare(first); sessions.form(first.token(),"private",Map.of("private","secret"));
+        var first=invite(); prepare(first); sessions.start(first.token());
         var second=invite(); UUID request=UUID.randomUUID();
         String payload="{\"requestId\":\""+request+"\",\"expectedTurn\":0,\"text\":\"What is our current state?\"}";
         http.perform(post("/api/study/turns").header(StudyController.TOKEN_HEADER,first.token())
@@ -167,8 +169,8 @@ class StudySessionsIntegrationTest {
     @Test void stagedPageHidesPrivatePromptsAndFinishingDoesNotClaimTaskSuccess() throws Exception {
         var invitation=invite();
         assertNull(sessions.page(invitation.token()).task()); assertTrue(sessions.page(invitation.token()).fields().isEmpty());
-        prepare(invitation); assertEquals("private",sessions.page(invitation.token()).fields().getFirst().id());
-        sessions.form(invitation.token(),"private",Map.of("private","secret"));
+        prepare(invitation); assertTrue(sessions.page(invitation.token()).fields().isEmpty());
+        sessions.start(invitation.token());
         http.perform(get("/api/study/page").header(StudyController.TOKEN_HEADER,invitation.token()))
                 .andExpect(status().isOk()).andExpect(jsonPath("$.rubric").doesNotExist()).andExpect(jsonPath("$.fields").isEmpty());
         assertEquals(StudyAttempt.Stage.ASSESSMENT,sessions.finish(invitation.token(),"NO_AGREEMENT").stage());

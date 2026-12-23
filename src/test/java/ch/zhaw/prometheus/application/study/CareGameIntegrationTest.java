@@ -40,25 +40,23 @@ class CareGameIntegrationTest {
         var response=http.perform(post("/admin/study/attempts").header("X-Prometheus-Admin-Token","study-test-admin")
                 .contentType(MediaType.APPLICATION_JSON).content("{\"mode\":\"SYNTHETIC\",\"scenario\":\"L1\"}")).andExpect(status().isOk()).andReturn();
         var i=json.readValue(response.getResponse().getContentAsString(),StudySessions.Invitation.class);
-        apiPost(i.token(),"consent",Map.of("version",StudySessions.SYNTHETIC_CONSENT));
-        apiPost(i.token(),"forms/pre",Map.of("pre.practice","NO","pre.training","YES","pre.student","YES","pre.robot","3","pre.chatbot","4"));
-        apiPost(i.token(),"forms/intention",Map.of("intention","PRIVATE_INTENTION","intention.status","PREFERENCE"));
-        apiPost(i.token(),"forms/private",Map.of("private","PRIVATE_PREPARATION"));return i;
+        apiPost(i.token(),"consent",Map.of("version",StudySessions.SYNTHETIC_CONSENT,"finalEvaluation",true));
+        apiPost(i.token(),"forms/pre",Map.of("B1","NO","B2","YES","B3","YES","B4","WEEKLY","B5","NEVER","B6","NEVER"));
+        apiPost(i.token(),"start",Map.of());return i;
     }
     StudyTurns.View say(String token,String text) throws Exception {
         var request=new StudyTurns.Request(UUID.randomUUID(),sessions.get(token).turnVersion(),text);
         var first=json.treeToValue(apiPost(token,"turns",request),StudyTurns.View.class);
         assertEquals(first,json.treeToValue(apiPost(token,"turns",request),StudyTurns.View.class));return first;
     }
-    void predict(String token) throws Exception {apiPost(token,"predictions",Map.of("revision",procedure.view(token).revision(),"prediction","SKIP"));}
     void propose(String token,int limit) throws Exception {when(gateway.infer(any())).thenReturn(update("PROPOSE",contract(limit)));say(token,"Propose a game without starting.");}
-    void accept(String token) throws Exception {predict(token);when(gateway.infer(any())).thenReturn(update("START",null));assertEquals(StudyTurn.Status.COMMITTED,say(token,"I accept the saved proposal. Start now.").status());}
+    void accept(String token) throws Exception {when(gateway.infer(any())).thenReturn(update("START",null));assertEquals(StudyTurn.Status.COMMITTED,say(token,"I accept the saved proposal. Start now.").status());}
     JsonNode state(String token) throws Exception {return json.readTree(procedure.view(token).game());}
     @Test void scopedHttpNegotiatesCorrectsRevisesAndWinsOnLastTurnWithPrivateEvidence() throws Exception {
-        var i=ready();String token=i.token();propose(token,3);predict(token);
+        var i=ready();String token=i.token();propose(token,3);
         when(gateway.infer(any())).thenReturn(update("REPLACE",contract(5)));say(token,"Change the limit to five before starting.");
-        http.perform(post("/api/study/turns").header("X-Prometheus-Study-Token",token).contentType(MediaType.APPLICATION_JSON)
-                .content(json.writeValueAsString(new StudyTurns.Request(UUID.randomUUID(),sessions.get(token).turnVersion(),"Start now")))).andExpect(status().isConflict());
+        assertNull(procedure.view(token).game());
+        assertTrue(evidence.export(i.session().id()).path("agreements").isEmpty());
         accept(token);var opening=state(token);assertEquals(0,opening.path("spent").asInt());assertFalse(opening.toString().contains("secret"));
         when(gateway.infer(any())).thenReturn(input("QUESTION","animal",false,""));assertTrue(say(token,"Is it an animal?").responsePayload().contains("No."));
         say(token,"Pause the game");assertEquals("PAUSED",turns.conversation(token).phase());
@@ -72,7 +70,7 @@ class CareGameIntegrationTest {
         var history=exported.at("/assessment/research/history");
         assertEquals(3,history.path("proposals").size());
         assertTrue(history.at("/proposals/0/acceptanceId").isNull());
-        assertTrue(history.at("/proposals/0/predictionFormId").isTextual());
+        assertFalse(history.at("/proposals/0").has("predictionFormId"));
         assertEquals(history.at("/proposals/1/recordId"),history.at("/commitments/0/proposalId"));
         assertEquals(2,history.path("commitments").size());
         assertEquals(1,history.at("/commitments/1/changes").size());
@@ -92,7 +90,7 @@ class CareGameIntegrationTest {
         sessions.finish(i.token(),"ACTIVITY_ENDED");assertEquals(StudyAttempt.Stage.ASSESSMENT,sessions.get(i.token()).stage());
     }
     @Test void recorderFailureRollsBackAcceptanceAndAQuestionWithoutDoubleSpending() throws Exception {
-        var i=ready();propose(i.token(),3);predict(i.token());
+        var i=ready();propose(i.token(),3);
         doAnswer(call->{call.callRealMethod();throw new IllegalStateException("Injected recorder failure");}).when(recorder).turn(any(),any(),any(),anyLong());
         when(gateway.infer(any())).thenReturn(update("START",null));var failed=say(i.token(),"I accept the saved proposal. Start now.");
         assertEquals(StudyTurn.Status.UNCERTAIN,failed.status());assertNull(procedure.view(i.token()).game());assertTrue(evidence.export(i.session().id()).path("agreements").isEmpty());

@@ -27,11 +27,10 @@ class StudyResearchIntegrationTest {
         for(var f:fields)result.put(f.id(),f.kind().equals("choice")?"SKIP":f.kind().equals("rating7")?"4":"PRIVATE_RESEARCH_MARKER");return result;}
     StudyTurns.View say(String token,String text){return turns.submit(token,new StudyTurns.Request(UUID.randomUUID(),sessions.get(token).turnVersion(),text,"TYPED"));}
     @Test void actualRecordedSignRehearsalFreezesReplaysExportsAndErasesAsOneScopedObservation() throws Exception {
-        var i=sessions.invite(StudyAttempt.Mode.SYNTHETIC,"L3",null);String token=i.token();sessions.consent(token,StudySessions.SYNTHETIC_CONSENT);
-        for(String form:List.of("pre","intention","private"))sessions.form(token,form,answers(sessions.page(token).fields()));
+        var i=sessions.invite(StudyAttempt.Mode.SYNTHETIC,"L3",null);String token=i.token();sessions.consent(token,StudySessions.SYNTHETIC_CONSENT,true,false);
+        sessions.form(token,"pre",answers(sessions.page(token).fields()));sessions.start(token);
         var contract=CareGameTest.contract(3);contract.getAsJsonObject("activity").addProperty("clueSign","THUMBS_UP");contract.getAsJsonObject("activity").addProperty("acknowledgement","ACKNOWLEDGE");
         when(gateway.infer(any())).thenReturn(CareGameTest.update("PROPOSE",contract));say(token,"Propose a game without starting.");
-        procedure.predict(token,Map.of("revision",procedure.view(token).revision(),"prediction","PRIVATE_RESEARCH_MARKER"));
         when(gateway.infer(any())).thenReturn(CareGameTest.update("START",null));say(token,"I accept the saved proposal. Start now.");
         var scope=json.readTree(procedure.view(token).signScope());
         turns.vision(token,new StudyTurns.VisionRequest(UUID.randomUUID(),procedure.view(token).sceneVersion(),1,"neutral",.9,Instant.now().toString(),false,2,scope.path("context").asText()));
@@ -40,26 +39,26 @@ class StudyResearchIntegrationTest {
         assertEquals(StudyTurn.Status.COMMITTED,clue.status());Instant now=Instant.now();
         evidence.display(token,new StudyEvidence.Display(clue.responseEventId(),now.toString(),"DISPLAY"));
         evidence.movement(token,new StudyEvidence.Movement(clue.responseEventId(),"RENDERED","ACKNOWLEDGE","valerian-movement-v1",now.minusMillis(300).toString(),now.toString(),4,1366,768));
-        sessions.finish(token,"ACTIVITY_ENDED");var readiness=answers(sessions.page(token).fields());readiness.put("l3.readiness","READY");sessions.form(token,"readiness",readiness);
+        sessions.finish(token,"ACTIVITY_ENDED");var readiness=answers(sessions.page(token).fields());readiness.put("A4","7");sessions.form(token,"readiness",readiness);
         sessions.form(token,"post",answers(sessions.page(token).fields()));var locked=sessions.get(token);
         evidence.client(token,new StudyEvidence.ClientEvent(UUID.randomUUID(),"PROMPT_EXPOSURE",now.toString(),"TASK_L3"));
         var exported=evidence.export(i.session().id());var research=exported.at("/assessment/research");
-        assertEquals("SUCCESS",research.at("/primary/outcome").asText());assertEquals("READY",research.path("readiness").asText());
+        assertEquals("SUCCESS",research.at("/primary/outcome").asText());assertEquals("7",research.path("readiness").asText());
         for(String term:List.of("clues","clueSign","clueCost","acknowledgement"))
             assertEquals("FULFILLED",research.at("/fidelity/rehearsal/0/checks/"+term+"/status").asText(),term);
         assertEquals(research,StudyReplay.replay(exported));assertTrue(exported.at("/manifest/recordingComplete").asBoolean());
         var metadata=exported.path("records").get(0).path("data");assertEquals("TEXT",metadata.path("dialogueChannel").asText());
         assertEquals("L3",metadata.at("/assignedScenario/id").asText());assertEquals(64,metadata.path("materialsSha256").asText().length());
         assertTrue(exported.path("answers").toString().contains("PRIVATE_RESEARCH_MARKER"));
-        for(String id:List.of("intention.status","pre.robot","pre.chatbot","l3.priorities","l3.changes","l3.preference"))
+        for(String id:List.of("B4","B5","B6","A3","A4","P2","I1","O2"))
             assertTrue(exported.path("answers").toString().contains(id),id);
         assertFalse(evidence.participantEvents(token).toString().contains("PRIVATE_RESEARCH_MARKER"));assertFalse(turns.conversation(token).toString().contains("PRIVATE_RESEARCH_MARKER"));
         for(var call:mockingDetails(gateway).getInvocations())assertFalse(Arrays.toString(call.getArguments()).contains("PRIVATE_RESEARCH_MARKER"));
         var dataset=operations.dataset(StudyAttempt.Mode.SYNTHETIC);assertEquals("hri-dataset-v3",dataset.path("schema").asText());
         assertFalse(dataset.toString().contains(token));
         assertEquals("hri-replay-v3",research.path("schema").asText());
-        assertEquals("SKIP",research.path("initialPreference").asText());
-        assertEquals("SKIP",research.path("finalPreference").asText());
+        assertFalse(research.has("initialPreference"));
+        assertFalse(research.has("finalPreference"));
         var replayFile=java.nio.file.Path.of("target/experimentv2/research-db-dataset.json");java.nio.file.Files.createDirectories(replayFile.getParent());
         json.writerWithDefaultPrettyPrinter().writeValue(replayFile.toFile(),dataset);
         String csv=StudyOperations.csv(dataset);assertTrue(csv.contains("primary_outcome"));assertFalse(csv.contains("workflow_condition"));assertTrue(csv.contains("SUCCESS"));

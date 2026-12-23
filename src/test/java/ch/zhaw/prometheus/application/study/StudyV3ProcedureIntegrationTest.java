@@ -17,7 +17,7 @@ import ch.zhaw.prometheus.spi.LanguageModelGateway;
 
 @SpringBootTest(properties={"prometheus.runtime.tick.enabled=false"})
 @AutoConfigureMockMvc
-class StudyV2ProcedureIntegrationTest {
+class StudyV3ProcedureIntegrationTest {
     @Autowired StudySessions sessions;
     @Autowired StudyTurns turns;
     @Autowired StudyProcedure procedure;
@@ -31,13 +31,13 @@ class StudyV2ProcedureIntegrationTest {
     @MockitoBean LanguageModelGateway gateway;
     StudySessions.Invitation prepared(){
         var i=sessions.invite(StudyAttempt.Mode.SYNTHETIC,"L1",null);
-        sessions.consent(i.token(),StudySessions.SYNTHETIC_CONSENT);
+        sessions.consent(i.token(),StudySessions.SYNTHETIC_CONSENT,true,false);
         sessions.form(i.token(),"pre",answers(materials.manifest().pre()));
-        sessions.form(i.token(),"intention",Map.of("intention","PRIVATE_INTENTION_MARKER","intention.status","PREFERENCE"));
-        sessions.form(i.token(),"private",Map.of("private","PRIVATE_PREPARATION_MARKER"));return i;
+
+        sessions.start(i.token());return i;
     }
     Map<String,String> answers(List<StudyMaterials.Item> fields){
-        var answers=new LinkedHashMap<String,String>();for(var f:fields)answers.put(f.id(),f.kind().equals("choice")?"SKIP":f.kind().equals("rating7")?"UNSURE":"PRIVATE_RESPONSE_MARKER");return answers;
+        var answers=new LinkedHashMap<String,String>();for(var f:fields)answers.put(f.id(),f.kind().equals("choice")?"SKIP":f.kind().equals("rating7")?"SKIP":"PRIVATE_RESPONSE_MARKER");return answers;
     }
     void finish(StudySessions.Invitation i){
         sessions.finish(i.token(),"UNRESOLVED");
@@ -49,10 +49,14 @@ class StudyV2ProcedureIntegrationTest {
         assertThrows(ResponseStatusException.class,()->sessions.form(token,"post",answers(materials.manifest().post())));
         finish(i);var before=sessions.get(token);assertNotNull(before.primaryFreezeId());assertNull(before.postLockId());
         assertThrows(ResponseStatusException.class,()->arena.eligibility(token));
-        var post=answers(materials.manifest().post());var complete=sessions.form(token,"post",post);
+        var post=answers(materials.manifest().post());
+        post.put("U1","8");assertThrows(ResponseStatusException.class,()->sessions.form(token,"post",post));
+        post.put("U1","NOT_APPLICABLE");assertThrows(ResponseStatusException.class,()->sessions.form(token,"post",post));
+        post.put("U1","SKIP");post.put("O1","");post.put("O2","");
+        var complete=sessions.form(token,"post",post);
         assertEquals(StudyAttempt.Stage.COMPLETE,complete.stage());assertNotNull(complete.postLockId());assertNotNull(complete.postLockedAt());
         assertEquals(complete,sessions.form(token,"post",post));assertFalse(arena.eligibility(token).eligible());
-        post.put("post.effort","6");assertThrows(ResponseStatusException.class,()->sessions.form(token,"post",post));
+        post.put("E1","6");assertThrows(ResponseStatusException.class,()->sessions.form(token,"post",post));
         var freeze=records.findById(complete.primaryFreezeId()).orElseThrow();
         assertTrue(json.readTree(freeze.payload).at("/configuration/accepted").isNull());
         assertEquals(1,records.countByAttemptIdAndKind(i.session().id(),"PRIMARY_FREEZE"));
@@ -71,15 +75,14 @@ class StudyV2ProcedureIntegrationTest {
         when(gateway.infer(any())).thenReturn(proposal);
         assertEquals(StudyTurn.Status.COMMITTED,turns.submit(token,new StudyTurns.Request(UUID.randomUUID(),0,"Propose a greeting.")).status());
         String firstRevision=procedure.view(token).revision();
-        procedure.predict(token,Map.of("revision",firstRevision,"prediction","PRIVATE_PREDICTION"));
         when(gateway.infer(any())).thenReturn("{\"operation\":\"START\",\"agreement\":null,\"reply\":{\"speech\":\"Hello.\"}}");
         assertEquals(StudyTurn.Status.COMMITTED,turns.submit(token,new StudyTurns.Request(UUID.randomUUID(),1,"I accept the proposal. Start now.")).status());
         var accepted=evidence.export(i.session().id()).path("agreements").get(0).deepCopy();
         when(gateway.infer(any())).thenReturn(proposal.replace("PROPOSE","REPLACE").replace("Greeting","Changed game"));
         turns.submit(token,new StudyTurns.Request(UUID.randomUUID(),2,"Change the rules. Do not start."));
         assertNotEquals(firstRevision,procedure.view(token).revision());
-        assertThrows(ResponseStatusException.class,()->procedure.predict(token,Map.of("revision",firstRevision,"prediction","PRIVATE_PREDICTION")));
         finish(i);var freezeId=sessions.get(token).primaryFreezeId();var freeze=json.readTree(records.findById(freezeId).orElseThrow().payload);
+        assertEquals(procedure.view(token).revision(),freeze.at("/configuration/draftRevision").asText());
         assertEquals(accepted,freeze.at("/configuration/accepted"));assertTrue(freeze.at("/configuration/newerDraft").asBoolean());
         assertFalse(evidence.participantEvents(token).toString().contains("PRIVATE_"));
         assertFalse(turns.conversation(token).toString().contains("PRIVATE_"));
@@ -88,20 +91,28 @@ class StudyV2ProcedureIntegrationTest {
         assertEquals(freezeId,arena.eligibility(token).primaryFreezeId());
         sessions.revoke(i.session().id());assertThrows(ResponseStatusException.class,()->arena.eligibility(token));
     }
-    @Test void privatePreparationAcceptsNoPreferenceWithoutInventedText(){
-        var i=sessions.invite(StudyAttempt.Mode.SYNTHETIC,"L2",null);String token=i.token();
-        sessions.consent(token,StudySessions.SYNTHETIC_CONSENT);
-        var pre=answers(materials.manifest().pre());pre.put("pre.training","YES");pre.put("pre.student","YES");
+    @Test void briefingIsIdempotentAndConsentCannotBeChangedByRetry(){
+        var i=sessions.invite(StudyAttempt.Mode.SYNTHETIC,"L3",null);String token=i.token();
+        assertNull(sessions.page(token).session().scenario());
+        assertThrows(ResponseStatusException.class,()->sessions.consent(token,StudySessions.SYNTHETIC_CONSENT,false,true));
+        assertThrows(ResponseStatusException.class,()->sessions.consent(token,"synthetic-test-v1",true,false));
+        var view=sessions.consent(token,StudySessions.SYNTHETIC_CONSENT,true,true);
+        assertTrue(view.finalEvaluation() && view.compareFirst());
+        assertEquals(view,sessions.consent(token,StudySessions.SYNTHETIC_CONSENT,true,true));
+        assertThrows(ResponseStatusException.class,()->sessions.consent(token,StudySessions.SYNTHETIC_CONSENT,true,false));
+        assertThrows(ResponseStatusException.class,()->sessions.start(token));
+        var pre=answers(materials.manifest().pre());pre.put("B2","YES");pre.put("B3","YES");
         sessions.form(token,"pre",pre);
-        assertThrows(ResponseStatusException.class,()->sessions.form(token,"intention",Map.of("intention","")));
-        sessions.form(token,"intention",Map.of("intention","","intention.status","NO_PREFERENCE"));
-        assertEquals(StudyAttempt.Stage.PRIVATE,sessions.page(token).session().stage());
-        assertEquals(0,sessions.form(token,"private",Map.of("private","")).turnVersion());
-        verifyNoInteractions(gateway);
+        assertEquals(StudyAttempt.Stage.BRIEFING,sessions.get(token).stage());
+        assertTrue(sessions.page(token).task().contains("move"));
+        assertNull(sessions.get(token).interactionStartedAt());
+        var started=sessions.start(token);
+        assertEquals(started,sessions.start(token));
+        assertNotNull(started.interactionStartedAt());
     }
     @Test void withdrawnPreparationCannotProvisionOrExposeAnotherInvitation(){
         var i=sessions.invite(StudyAttempt.Mode.SYNTHETIC,"L2",null);
-        sessions.withdraw(i.token());assertThrows(ResponseStatusException.class,()->sessions.consent(i.token(),StudySessions.SYNTHETIC_CONSENT));
+        sessions.withdraw(i.token());assertThrows(ResponseStatusException.class,()->sessions.consent(i.token(),StudySessions.SYNTHETIC_CONSENT,true,false));
         assertNull(attempts.findById(i.session().id()).orElseThrow().agentId);
         assertThrows(ResponseStatusException.class,()->arena.eligibility("x".repeat(43)));
     }

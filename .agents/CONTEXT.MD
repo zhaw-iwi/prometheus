@@ -285,21 +285,18 @@ durable receipts and research records in `application/study`. The reduced
 `/hri-study/` cockpit shares Valerian components, Robot and Details. Camera
 estimates can reach inference. Raw images, audio and private answers stay out.
 
-Follow the last explicit acceptance through readiness freeze, post lock and
-optional entry. Distinguish resident scores, delivery and term fidelity. Keep
-the synthetic comparison private. Use `hri-cockpit-v2`, `care-game-cases-v2`
-and restricted `hri-dataset-v3`. No legacy schema upgrades. One process,
-scheduled ticks off, dedicated web boundary, fresh schema. Use only disposable
-loopback MySQL with `tests/gptlive/run_acceptance.py`. Text defaults to
-`gpt-6-luna` with effort `none`. Heroku `coordination` v50 runs V2 from
-`170621e0` as of 22 December 2026. The predecessor archive passed restore
-checks. Preserve the current V2 schema and synthetic records. Live text
-journeys and a four-client hosted wave passed with generated cameras before
-the visual update. The v50 hosted checks covered the public UI and data.
-Human collection stays disabled. SYNTHETIC invitations are available.
-The M7 and 22 December Luna allocations are closed.
-Read `.doc/papers/hri/README.md`, `.agents/EXPERIMENTV2_RESULTS.md` and
-`.agents/handoff_experimentv2.txt` before continuing.
+Read `doc/papers/2027/EXPERIMENT.md`, `PLAN.md` and `RESULTS.md` in
+that directory for the new procedure. The branch now uses `hri-cockpit-v3`.
+One brief follows consent and background. Explicit agreement is in chat.
+Finish and post lock remain distinct. Keep human collection off. The
+new simulation and export are separate milestones. Use a fresh loopback
+MySQL schema through `tests/gptlive/run_acceptance.py` for offline checks.
+
+Heroku `coordination` v50 from `170621e0` is the recorded V2 deployment.
+Preserve its schema, synthetic records and archives. See
+`.doc/papers/hri/README.md` and `.agents/EXPERIMENTV2_RESULTS.md` for V2.
+The prior spending allocations are closed. Live text, deployment and
+human-use decisions for this version require separate verification.
 
 ## GPT-Live Experiment
 

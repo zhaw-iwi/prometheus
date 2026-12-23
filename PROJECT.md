@@ -75,6 +75,12 @@ and regulation diagnostics remain future work.
 
 ### Current milestone state
 
+- 23 December 2026. [HRI 2027](doc/papers/2027/PLAN.md) M0 captured the
+  V2 baseline. M1 adds versioned consent, one briefing, explicit launch,
+  private surveys and chat acceptance without prediction forms. Use a
+  fresh schema. V3 simulation and analysis are pending. Keep human
+  collection off. See [verification](doc/papers/2027/RESULTS.md).
+
 - 22 December 2026. Heroku `coordination` v50 serves `170621e0`. All 32
   table fingerprints matched across deployment. The Experiment V2 browser uses Valerian's compact
   invitation card, light and dark themes and responsive cockpit. Study

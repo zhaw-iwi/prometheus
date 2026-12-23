@@ -93,13 +93,11 @@ public final class StudyReplay {
             primary.put("basis","FROZEN_CONFIGURATION_REHEARSAL_AND_FIRST_ENTRY");
         }
         String finalOutcome="SUCCESS";for(var c:criteria){if(c.path("status").asText().equals("FAIL")){finalOutcome="NONFULFILLMENT";break;}if(c.path("status").asText().equals("UNKNOWN"))finalOutcome="UNKNOWN";}primary.put("outcome",finalOutcome);
-        result.set("readiness",freeze.at("/data/readiness/"+level.toLowerCase(Locale.ROOT)+".readiness"));
+        result.set("readiness",freeze.at("/data/readiness/A4"));
         var background=result.putObject("background");
-        for(String key:List.of("practice","training","student","chatbot","robot"))
-            background.put(key,answer(exported,"pre."+key,"NOT_SUBMITTED"));
-        result.put("confidence",answer(exported,level.toLowerCase(Locale.ROOT)+".confidence","NOT_SUBMITTED"));
-        result.put("initialPreference",answer(exported,"intention.status","NOT_SUBMITTED"));
-        result.put("finalPreference",answer(exported,level.toLowerCase(Locale.ROOT)+".preference","NOT_SUBMITTED"));
+        for(String key:List.of("B1","B2","B3","B4","B5","B6"))
+            background.put(key,answer(exported,key,"NOT_SUBMITTED"));
+        result.put("confidence",answer(exported,"A3","NOT_SUBMITTED"));
         effort(result,records,session,freeze);timeline(result,records,exported.path("requests"));
         var coding=result.putObject("humanCoding");coding.put("state","PENDING_INDEPENDENT_CODING");coding.put("manual","care-coding-v2");
         coding.put("rule","Compare communicated requirements, explicit alternatives, restatement, accepted snapshots and private understanding separately. An unspoken private preference is not a communicated requirement.");

@@ -7,26 +7,26 @@ import com.fasterxml.jackson.databind.node.ObjectNode;
 
 class StudyAssessmentTest {
     ObjectNode fixture(String first,String second){var value=new ObjectMapper().createObjectNode();var answers=value.putArray("answers");
-        answers.addObject().put("item","post.umux.capabilities").put("value",first);answers.addObject().put("item","post.umux.ease").put("value",second);value.putArray("agreements");return value;}
+        answers.addObject().put("item","U1").put("value",first);answers.addObject().put("item","U2").put("value",second);value.putArray("agreements");return value;}
     @Test void publishedTransformKeepsRawAndAdjustedValuesDistinct(){
-        var high=StudyAssessment.score(fixture("7","7")).path("umuxLite");assertEquals(100,high.path("raw0to100").asDouble());assertEquals(87.9,high.path("regressionAdjusted2013").asDouble(),.00001);
-        var low=StudyAssessment.score(fixture("1","1")).path("umuxLite");assertEquals(0,low.path("raw0to100").asDouble());assertEquals(22.9,low.path("regressionAdjusted2013").asDouble());
+        var high=StudyAssessment.score(fixture("7","7")).path("umuxLite");assertEquals(100,high.path("raw0to100").asDouble());
+        var low=StudyAssessment.score(fixture("1","1")).path("umuxLite");assertEquals(0,low.path("raw0to100").asDouble());
         assertEquals(50,StudyAssessment.score(fixture("4","4")).path("umuxLite").path("raw0to100").asDouble());
     }
     @Test void missingOrInapplicableAnswersAreNotImputedOrCombined(){
-        var fixture=fixture("SKIP","4");fixture.withArray("answers").addObject().put("item","post.effort").put("value","NOT_APPLICABLE");
+        var fixture=fixture("SKIP","4");fixture.withArray("answers").addObject().put("item","E1").put("value","NOT_APPLICABLE");
         var result=StudyAssessment.score(fixture);assertFalse(result.path("umuxLite").path("complete").asBoolean());assertTrue(result.path("umuxLite").path("raw0to100").isNull());
-        assertEquals("SKIP",result.path("missingness").path("post.umux.capabilities").asText());assertEquals("NOT_APPLICABLE",result.path("missingness").path("post.effort").asText());assertFalse(result.path("agreementAssessmentApplicable").asBoolean());
+        assertEquals("SKIP",result.path("missingness").path("U1").asText());assertEquals("NOT_APPLICABLE",result.path("missingness").path("E1").asText());assertFalse(result.path("agreementAssessmentApplicable").asBoolean());
         assertFalse(result.has("coordinationComposite"));
     }
     @Test void privateAccountCoverageDoesNotRevealContentOrConflateBlankAndMissing(){
         var data=fixture("SKIP","SKIP");data.putObject("session").put("scenario","L3");
-        data.withArray("answers").addObject().put("item","intention").put("value","PRIVATE_TEXT");
-        data.withArray("answers").addObject().put("item","l3.changes").put("value","");
+        data.withArray("answers").addObject().put("item","O1").put("value","PRIVATE_TEXT");
+        data.withArray("answers").addObject().put("item","O2").put("value","");
         var coverage=StudyAssessment.score(data).path("accountCoverage");
-        assertEquals("ANSWERED",coverage.path("intention").asText());
-        assertEquals("BLANK",coverage.path("l3.changes").asText());
-        assertEquals("NOT_SUBMITTED",coverage.path("l3.priorities").asText());
+        assertEquals("ANSWERED",coverage.path("O1").asText());
+        assertEquals("BLANK",coverage.path("O2").asText());
+        assertEquals("NOT_SUBMITTED",StudyAssessment.score(fixture("4","4")).at("/accountCoverage/O1").asText());
         assertFalse(coverage.toString().contains("PRIVATE_TEXT"));
     }
     @Test void csvIncludesFailedAttemptsWithoutAnswersAndEscapesSpreadsheetFormulas(){

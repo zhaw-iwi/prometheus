@@ -28,6 +28,8 @@ public class StudyCohorts {
                 .map(StudyMaterials.Scenario::id).toList();
         if (tasks==null || tasks.isEmpty() || tasks.stream().anyMatch(t -> t==null || !available.contains(t)) || new HashSet<>(tasks).size()!=tasks.size())
             throw failure(HttpStatus.BAD_REQUEST,"Choose one or more distinct available tasks");
+        if(definition.mode()!=StudyAttempt.Mode.SYNTHETIC && !Set.copyOf(tasks).equals(StudyMaterials.LEVELS))
+            throw failure(HttpStatus.BAD_REQUEST,"Human cohorts require all three tasks");
         String name=definition.name().strip(), selected=String.join(",",tasks.stream().sorted().toList());
         cohorts.createIfAbsent(id,definition.mode().name(),name,selected,selectedMaterials.version());
         var cohort=cohorts.lock(id).orElseThrow();

@@ -33,7 +33,7 @@ public class StudyTurns {
             String inputType,long expectedTurn,long sceneVersion,String entryRoute) {}
     public record Entry(String input,View receipt) {}
     public record Conversation(long turnVersion,List<Entry> turns,String phase,JsonNode draft,JsonNode agreement,int actions) {}
-    private record Claim(UUID attemptId,UUID agentId,boolean claimed,View view,boolean predicted,long sceneVersion) {}
+    private record Claim(UUID attemptId,UUID agentId,boolean claimed,View view,long sceneVersion) {}
     private final StudySessions sessions;
     private final StudyAttemptRepository attempts;
     private final StudyTurnRepository receipts;
@@ -108,7 +108,7 @@ public class StudyTurns {
                         || !type.equals(receipt.inputType==null?Event.TYPE_USER_UTTERANCE:receipt.inputType))
                     throw failure(HttpStatus.CONFLICT,"Request ID already used for different content");
                 reconcile(attempt,receipt);
-                return new Claim(attempt.id,attempt.agentId,false,view(receipt),false,attempt.sceneVersion);
+                return new Claim(attempt.id,attempt.agentId,false,view(receipt),attempt.sceneVersion);
             }
             open(attempt); interaction(attempt);
             if(request.entryRoute()!=null && (!Event.TYPE_USER_UTTERANCE.equals(type)
@@ -137,15 +137,11 @@ public class StudyTurns {
             if (attempt.pendingRequest!=null) throw new StudySubmissionConflict(StudySubmissionConflict.Reason.PENDING_REQUEST);
             if (!scene && !preempted && request.expectedTurn()!=attempt.turnVersion) throw new StudySubmissionConflict(StudySubmissionConflict.Reason.STALE_TURN);
             if(sign)procedure.validateSign(attempt,com.google.gson.JsonParser.parseString(request.text()).getAsJsonObject());
-            boolean predicted=scene || procedure.permitsStart(attempt);
-            if (!predicted && (ch.zhaw.prometheus.agentdefs.core.CoordinationAcceptance.explicit(request.text())
-                    || ch.zhaw.prometheus.agentdefs.core.CoordinationAcceptance.assent(request.text())))
-                throw new StudySubmissionConflict(StudySubmissionConflict.Reason.PREDICTION_REQUIRED);
             var receipt=new StudyTurn(attempt,request.requestId(),request.expectedTurn(),request.text(),Instant.now());
             receipt.entryRoute=request.entryRoute();receipts.saveAndFlush(receipt);
             receipt.inputType=type;receipt.sceneVersion=attempt.sceneVersion;receipts.saveAndFlush(receipt);
             attempt.pendingRequest=request.requestId(); attempts.saveAndFlush(attempt);
-            return new Claim(attempt.id,attempt.agentId,true,view(receipt),predicted,attempt.sceneVersion);
+            return new Claim(attempt.id,attempt.agentId,true,view(receipt),attempt.sceneVersion);
         });
         if (!claim.claimed()) return claim.view();
         try {
@@ -158,13 +154,6 @@ public class StudyTurns {
                     if (attempt.closed() || attempt.sceneVersion!=claim.sceneVersion() || !request.requestId().equals(attempt.pendingRequest)
                             || receipt.status!=StudyTurn.Status.PENDING || !Instant.now().isBefore(receipt.deadline))
                         throw new IllegalStateException("Study turn authority expired");
-                    var candidateStorage=((TaskPolicy)candidate.getCurrentState().ownPolicy()).storage();
-                    if (!claim.predicted() && candidateStorage.containsKey(CoordinationMemory.LOG))
-                        for (var entry:candidateStorage.get(CoordinationMemory.LOG).getAsJsonArray()) {
-                            var item=entry.getAsJsonObject();
-                            if ("START".equals(item.get("operation").getAsString()) && item.has("sourcePosition")
-                                    && item.get("sourcePosition").getAsLong()>=position) throw new IllegalStateException("Prediction required before acceptance");
-                        }
                     var saved=persist.get(); agentRepository.flush();
                     var events=saved.getEventHistory().toList();
                     receipt.inputEventId=events.stream().filter(e -> Long.valueOf(position).equals(e.sourcePosition()))

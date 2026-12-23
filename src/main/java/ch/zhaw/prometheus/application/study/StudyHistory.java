@@ -18,8 +18,6 @@ final class StudyHistory {
         var proposals=result.putArray("proposals");
         var commitments=result.putArray("commitments");
         var cues=result.putArray("promptIds");
-        var predictions=new HashMap<String,JsonNode>();
-        for(var f:forms)predictions.put(f.path("kind").asText(),f.path("id"));
         var turns=new ArrayList<JsonNode>();
         var accepted=new HashMap<String,JsonNode>();
         for(var record:records){
@@ -47,7 +45,6 @@ final class StudyHistory {
                 identify(pending,turn,data);
                 pending.put("actor","AGENT");
                 pending.set("revision",data.path(TaskMemory.REVISION));
-                pending.set("predictionFormId",predictions.get("prediction."+data.path(TaskMemory.REVISION).asText()));
                 pending.putNull("acceptanceId");
                 changes(pending,lastDraft.path("activity"),draft.path("activity"));
                 lastDraft=draft;

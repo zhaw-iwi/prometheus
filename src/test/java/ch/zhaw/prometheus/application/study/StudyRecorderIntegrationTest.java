@@ -29,12 +29,13 @@ class StudyRecorderIntegrationTest {
     @MockitoBean LanguageModelGateway gateway;
     StudySessions.Invitation ready() {
         var invitation=sessions.invite(StudyAttempt.Mode.SYNTHETIC,"L1",null);
-        sessions.consent(invitation.token(),StudySessions.SYNTHETIC_CONSENT);
+        sessions.consent(invitation.token(),StudySessions.SYNTHETIC_CONSENT,true,false);
         var pre=new HashMap<String,String>();
-        materials.manifest().pre().forEach(i -> pre.put(i.id(),i.kind().equals("rating7")?"4":"NO"));
+        materials.manifest().pre().forEach(i -> pre.put(i.id(),i.kind().equals("rating7")?"4":"SKIP"));
+        pre.put("B4","LESS_MONTHLY");
         sessions.form(invitation.token(),"pre",pre);
-        sessions.form(invitation.token(),"intention",Map.of("intention","A friendly greeting","intention.status","PREFERENCE"));
-        sessions.form(invitation.token(),"private",Map.of("private","private-umbrella")); return invitation;
+
+        sessions.start(invitation.token()); return invitation;
     }
     JsonObject agreement(String goal) {
         var value=JsonParser.parseString("""
@@ -44,7 +45,6 @@ class StudyRecorderIntegrationTest {
             """).getAsJsonObject(); value.addProperty("goal",goal); return value;
     }
     StudyTurns.View turn(StudySessions.Invitation invitation,String text,String operation,JsonObject agreement) {
-        if(operation.equals("START"))procedure.predict(invitation.token(),Map.of("revision",procedure.view(invitation.token()).revision(),"prediction","SKIP"));
         var answer=new JsonObject(); answer.addProperty("operation",operation);
         answer.add("agreement",agreement); answer.add("reply",JsonParser.parseString("{\"speech\":\"Welcome.\"}"));
         when(gateway.infer(any())).thenReturn(answer.toString());
@@ -71,11 +71,11 @@ class StudyRecorderIntegrationTest {
         assertNotEquals(snapshots.get(0).path("run"),snapshots.get(1).path("run"));
         assertTrue(exported.path("manifest").path("recordingComplete").asBoolean());
         assertFalse(exported.path("manifest").path("procedureComplete").asBoolean());
-        assertTrue(exported.path("answers").toString().contains("private-umbrella"));
+        assertTrue(exported.path("answers").toString().contains("LESS_MONTHLY"));
         assertFalse(exported.toString().contains(invitation.token())); assertFalse(exported.toString().contains("tokenHash"));
-        assertFalse(evidence.participantEvents(invitation.token()).toString().contains("private-umbrella"));
+        assertFalse(evidence.participantEvents(invitation.token()).toString().contains("LESS_MONTHLY"));
         for (var call:mockingDetails(gateway).getInvocations())
-            assertFalse(Arrays.toString(call.getArguments()).contains("private-umbrella"));
+            assertFalse(Arrays.toString(call.getArguments()).contains("LESS_MONTHLY"));
     }
     @Test void recorderOutlivesBoundedJournalsAndOutcomes() {
         var invitation=ready();

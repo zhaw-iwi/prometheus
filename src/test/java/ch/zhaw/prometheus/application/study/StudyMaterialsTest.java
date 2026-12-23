@@ -8,26 +8,22 @@ import ch.zhaw.prometheus.model.event.Event;
 class StudyMaterialsTest {
     @Test void soleProtocolHasThreeCumulativeLevelsAndFrozenChallenges(){
         var m=new StudyMaterials();assertEquals(StudyMaterials.LEVELS,m.manifest().scenarios().stream().map(StudyMaterials.Scenario::id).collect(java.util.stream.Collectors.toSet()));
-        assertEquals(StudyMaterials.CHALLENGE_PACK,m.manifest().challengePack());assertEquals(8,m.manifest().post().size());
-        assertTrue(m.scenario("L1").task().contains("Camera observations are not used during play"));
-        assertTrue(m.scenario("L3").rubric().contains("Visible agreed acknowledgement accompanies the clue"));
+        assertEquals(StudyMaterials.CHALLENGE_PACK,m.manifest().challengePack());assertEquals(18,m.manifest().post().size());
+        assertTrue(m.scenario("L1").task().contains("written clue"));
+        assertTrue(m.scenario("L3").task().contains("move"));
         for(String old:java.util.List.of("hri-text-v2-draft","hri-text-v7","hri-text-v8","hri-text-v9"))assertThrows(org.springframework.web.server.ResponseStatusException.class,()->m.select(old));
     }
-    @Test void privateAccountsRemainOpenAndSeparateFromImplementationChoices(){
-        var manifest=new StudyMaterials().manifest();
-        assertEquals("text",manifest.intention().getFirst().kind());
-        assertTrue(manifest.intention().getFirst().optional());
-        assertEquals(java.util.List.of("PREFERENCE","UNDECIDED","NO_PREFERENCE","SKIP"),manifest.intention().getLast().choices());
-        assertEquals(java.util.List.of("pre.practice","pre.training","pre.student","pre.chatbot","pre.robot"),
-                manifest.pre().stream().map(StudyMaterials.Item::id).toList());
-        for(var scenario:manifest.scenarios()){
-            assertFalse(scenario.task().toLowerCase().matches(".*(thumb|palm|nod|bow|three turns).*"));
-            assertEquals("text",scenario.understanding().getFirst().kind());
-        }
+    @Test void oneBriefAndThreePrivateQuestionnaires(){
+        var m=new StudyMaterials().manifest();
+        assertEquals(6,m.pre().size());assertEquals(4,m.assessment().size());
+        assertEquals("B6",m.pre().getLast().id());
+        assertEquals("O2",m.post().getLast().id());
+        assertFalse(m.scenarios().getFirst().task().contains("hand"));
+        assertTrue(m.brief().contains("keeps it secret"));
     }
     @Test void invalidLevelLanguagePackDuplicateItemAndPrematureReadinessFailClosed(){
         String json=new Gson().toJson(new StudyMaterials().manifest());
-        for(String invalid:java.util.List.of(json.replace("hri-cockpit-v2","hri-text-v7"),json.replace("care-game-cases-v2","unknown"),json.replace("\"en\"","\"de\""),json.replace("l1.confidence","l1.readiness"),json.replace("\"L1\"","\"guess\""),json.replace("\"ready\":true","\"ready\":false")))
+        for(String invalid:java.util.List.of(json.replace("hri-cockpit-v3","hri-text-v7"),json.replace("care-game-cases-v2","unknown"),json.replace("\"en\"","\"de\""),json.replace("A3","A4"),json.replace("\"L1\"","\"guess\""),json.replace("\"ready\":true","\"ready\":false")))
             assertThrows(IllegalArgumentException.class,()->StudyMaterials.parse(invalid));
     }
     @Test void studyPresentationReusesControlWithoutCorePersonaOrVoice() {

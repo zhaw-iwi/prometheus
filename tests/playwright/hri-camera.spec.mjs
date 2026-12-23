@@ -63,7 +63,7 @@ for(const level of ['L2','L3'])test(`V2 ${level} camera edge gives one clue, rec
     expect(await page.evaluate(()=>window.testCameraStream.getTracks().every(t=>t.readyState==='ended'))).toBe(true);
     await page.evaluate(()=>{window.cue=null;window.handPresent=false;});
   }
-  await say(page,'Propose a game without starting.');await page.getByRole('button',{name:'Skip prediction'}).click();await say(page,'I accept the saved proposal. Start now.');
+  await say(page,'Propose a game without starting.');await say(page,'I accept the saved proposal. Start now.');
   const round=(await game(request,i)).roundId;await page.getByRole('button',{name:'Start camera',exact:true}).click();
   await expect(page.locator('#camera-status')).toContainText('all three detectors');await release(page,request,i);
   await show(page,'OPEN_PALM'); // Detector vocabulary is distinct from the study sign code.
@@ -79,7 +79,7 @@ for(const level of ['L2','L3'])test(`V2 ${level} camera edge gives one clue, rec
   }
   await page.waitForTimeout(1500);expect((await game(request,i)).cluesUsed).toBe(1);
   if(level==='L3'){
-    await say(page,'Change the limit to four.');await page.getByRole('button',{name:'Skip prediction'}).click();await say(page,'I accept the saved proposal. Start now.');
+    await say(page,'Change the limit to four.');await say(page,'I accept the saved proposal. Start now.');
     await page.waitForTimeout(1200);expect((await game(request,i)).cluesUsed).toBe(1);
     await release(page,request,i);await page.getByTestId('embodiment-stage').scrollIntoViewIfNeeded();await show(page,'Thumb_Up');
     await expect.poll(async()=>(await game(request,i)).cluesUsed,{timeout:15000}).toBe(2);expect((await game(request,i)).roundId).toBe(round);
@@ -123,7 +123,7 @@ test('V2 typing and Send survive an overlapping camera save exactly once',async(
     await expect(chat).toBeDisabled();
     expect(sent).toEqual([]);
   }finally{releaseSave.resolve();}
-  await expect(page.locator('#prediction-form')).toBeVisible();
+  await expect(page.locator('#draft-terms')).toContainText('secret');
   await expect(chat).toHaveValue('');
   expect(sent).toEqual([text]);
   expect((await get(request,i,'conversation')).draft.activity.limit).toBe(3);

@@ -17,6 +17,13 @@ public class StudyAllocator {
     public StudyAllocator(StudyAllocationRepository allocations,StudyMaterials materials,StudyAttemptRepository attempts){this.allocations=allocations;this.materials=materials;this.attempts=attempts;}
     /** Caller holds the cohort row lock through issuance. Erased participants no longer count. */
     List<Assignment> forCohort(StudyCohort cohort,int count) {
+        if(cohort.mode!=StudyAttempt.Mode.SYNTHETIC){
+            if(!Set.copyOf(cohort.scenarios()).equals(StudyMaterials.LEVELS))
+                throw StudySessions.failure(HttpStatus.CONFLICT,"Human cohorts require all three tasks");
+            var assignments=new ArrayList<Assignment>();
+            for(int i=0;i<count;i++)assignments.add(draw("cohort:"+cohort.id,cohort.scenarios()));
+            return assignments;
+        }
         var counts=new LinkedHashMap<String,Long>();
         cohort.scenarios().forEach(task->counts.put(task,0L));
         attempts.taskCounts(cohort.id).forEach(row->counts.put(row.getScenario(),row.getMembers()));
@@ -35,7 +42,10 @@ public class StudyAllocator {
     public Assignment next(StudyAttempt.Mode mode){
         var manifest=materials.manifest();var available=manifest.scenarios().stream().filter(s->mode==StudyAttempt.Mode.SYNTHETIC || s.ready()).map(StudyMaterials.Scenario::id).sorted().toList();
         if(available.size()!=3)throw StudySessions.failure(HttpStatus.CONFLICT,"All three scenarios must be ready for allocation");
-        String key=mode+":"+manifest.version();allocations.ensure(key);var row=allocations.lock(key).orElseThrow();
+        return draw(mode+":"+manifest.version(),available);
+    }
+    private Assignment draw(String key,List<String> available){
+        allocations.ensure(key);var row=allocations.lock(key).orElseThrow();
         if(row.index%3==0){var order=new ArrayList<>(available);Collections.shuffle(order,random);row.blockOrder=String.join(",",order);}
         String assigned=row.blockOrder.split(",")[(int)(row.index%3)];long ordinal=++row.index;allocations.saveAndFlush(row);
         return new Assignment(assigned,ordinal);

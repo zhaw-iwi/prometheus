@@ -40,16 +40,13 @@ export async function enter(page,i){
   await expect(page.locator('#heading')).toHaveAttribute('data-session',i.session.id);
 }
 export async function prepare(page,i){
-  await enter(page,i);await page.getByRole('checkbox').check();await page.getByRole('button',{name:'Continue with synthetic test'}).click();
-  for(const [field,value] of Object.entries({practice:'NO',training:'YES',student:'YES',robot:'2',chatbot:'4'}))
-    await page.locator('[name="pre.'+field+'"]').selectOption(value);
-  await page.getByRole('button',{name:'Save and continue',exact:true}).click();
-  await expect(page.locator('#form-heading')).toHaveText('Your initial intention');
-  await expect(page.locator('#task-card')).toContainText('The robot chooses a familiar object');
-  await page.locator('[name="intention.status"]').selectOption('UNDECIDED');
-  await page.locator('#fields textarea').fill('PRIVATE_INTENTION');await page.getByRole('button',{name:'Save and continue',exact:true}).click();
-  await expect(page.locator('#form-heading')).toHaveText('Your private preparation');
-  await page.locator('#fields textarea').fill('PRIVATE_PREPARATION');await page.getByRole('button',{name:'Begin coordination'}).click();
+  await enter(page,i);await page.locator('#consent').check();await page.getByRole('button',{name:'Continue with synthetic test'}).click();
+  await expect(page.locator('#fields select')).toHaveCount(6);
+  for(const field of await page.locator('#fields select').all())await field.selectOption('SKIP');
+  await page.locator('#continue').click();
+  await expect(page.locator('#form-heading')).toHaveText('Welcome to the experiment');
+  await expect(page.locator('#fields')).toContainText('Valerian chooses a familiar item');
+  await page.getByRole('button',{name:'Start configuring Valerian'}).click();
   await expect(page.getByRole('button',{name:'Send message',exact:true})).toBeEnabled();
 }
 export async function say(page,text,timeout=15000){
@@ -58,16 +55,12 @@ export async function say(page,text,timeout=15000){
 }
 export async function finish(page,level="L1"){
   await page.getByRole('button',{name:'Finish coordination',exact:true}).click();await page.getByRole('button',{name:'Save and continue privately'}).click();
-  await expect(page.locator('#form-heading')).toHaveText('Private readiness and final configuration');
-  const prefix=level.toLowerCase();
-  await page.locator('[name="'+prefix+'.preference"]').selectOption('PREFERENCE');
-  await page.locator('[name="'+prefix+'.priorities"]').fill('PRIVATE_PRIORITIES');
-  await page.locator('[name="'+prefix+'.changes"]').fill('PRIVATE_CHANGES');
-  await page.locator(`[name="${level.toLowerCase()}.readiness"]`).selectOption('READY');await page.locator(`[name="${level.toLowerCase()}.confidence"]`).selectOption('4');
-  await page.getByRole('button',{name:'Save readiness and freeze configuration'}).click();
-  await expect(page.locator('#form-heading')).toHaveText('Your experience before simulation');
+  await expect(page.locator('#form-heading')).toHaveText('Your game');
   for(const field of await page.locator('#fields select').all())await field.selectOption('4');
-  await page.getByRole('button',{name:'Lock questionnaire and finish'}).click();await expect(page.locator('#completion')).toBeVisible();
+  await page.getByRole('button',{name:'Continue to questionnaire'}).click();
+  await expect(page.locator('#form-heading')).toHaveText('Your experience');
+  for(const field of await page.locator('#fields select').all())await field.selectOption('4');
+  await page.getByRole('button',{name:'Submit and finish'}).click();await expect(page.locator('#completion')).toBeVisible();
 }
 export async function screenshot(page,info,name,width,height){
   await page.setViewportSize({width,height});expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth)).toBe(true);

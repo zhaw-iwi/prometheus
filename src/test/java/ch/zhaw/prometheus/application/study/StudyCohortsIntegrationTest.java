@@ -9,7 +9,7 @@ import ch.zhaw.prometheus.repositories.AgentRepository;
 import static org.junit.jupiter.api.Assertions.*;
 import static ch.zhaw.prometheus.application.study.StudyAttempt.Mode.*;
 
-@SpringBootTest(properties={"prometheus.study.sensing=camera","prometheus.study.collection-enabled=true",
+@SpringBootTest(properties={"prometheus.study.sensing=camera","prometheus.study.collection-enabled=true","prometheus.study.collection-mode=PILOT",
         "prometheus.study.max-active=5","prometheus.study.information-version=test","prometheus.study.information-text=Test information",
         "prometheus.runtime.tick.enabled=false"})
 class StudyCohortsIntegrationTest {
@@ -28,25 +28,27 @@ class StudyCohortsIntegrationTest {
     @Autowired StudyBatchRepository batches;
 
     @Test void selectiveAllocationSurvivesBatchesAndDeletionErasesOnlyTheSelectedFamily() {
-        var pair=cohorts.create(UUID.randomUUID(),new StudyCohorts.Definition(PILOT,"Selected levels",List.of("L3","L1")));
-        var helper=cohorts.create(UUID.randomUUID(),new StudyCohorts.Definition(MAIN,"Another dataset",List.of("L2")));
+        var pair=cohorts.create(UUID.randomUUID(),new StudyCohorts.Definition(PILOT,"All levels",List.of("L3","L1","L2")));
+        var helper=cohorts.create(UUID.randomUUID(),new StudyCohorts.Definition(SYNTHETIC,"Another dataset",List.of("L2")));
         var first=ops.provision(new StudyOperations.BatchRequest(UUID.randomUUID(),PILOT,1,pair.id())).invitations().getFirst();
         var request=new StudyOperations.BatchRequest(UUID.randomUUID(),PILOT,3,pair.id());
         var more=ops.provision(request).invitations();
         var before=ops.list(PILOT,0,50,pair.id()).attempts();
         assertEquals(4,before.size());
-        assertEquals(2,before.stream().filter(a->a.session().scenario().equals("L1")).count());
-        assertEquals(2,before.stream().filter(a->a.session().scenario().equals("L3")).count());
-        var external=ops.provision(new StudyOperations.BatchRequest(UUID.randomUUID(),MAIN,2,helper.id())).invitations();
+        assertEquals(StudyMaterials.LEVELS,java.util.stream.Stream.of(first,more.get(0),more.get(1))
+                .map(i->i.session().scenario()).collect(java.util.stream.Collectors.toSet()));
+        assertThrows(ResponseStatusException.class,()->cohorts.create(UUID.randomUUID(),
+                new StudyCohorts.Definition(PILOT,"Subset",List.of("L1"))));
+        var external=ops.provision(new StudyOperations.BatchRequest(UUID.randomUUID(),SYNTHETIC,2,helper.id())).invitations();
         assertTrue(external.stream().allMatch(i->i.session().scenario().equals("L2")));
         assertThrows(ResponseStatusException.class,()->ops.provision(new StudyOperations.BatchRequest(UUID.randomUUID(),MAIN,1,pair.id())));
         var removed=more.getFirst();
-        sessions.consent(removed.token(),"test");
+        sessions.consent(removed.token(),"test",true,false);
         var answers=new HashMap<String,String>();
         materials.manifest().pre().forEach(i->answers.put(i.id(),i.kind().equals("rating7")?"4":i.kind().equals("choice")?"SKIP":"None"));
         sessions.form(removed.token(),"pre",answers);
-        sessions.form(removed.token(),"intention",Map.of("intention","private test intention","intention.status","PREFERENCE"));
-        sessions.form(removed.token(),"private",Map.of("private","private test answer"));
+
+        sessions.start(removed.token());
         var agent=attempts.findById(removed.session().id()).orElseThrow().agentId;
         assertTrue(ownership.contains(agent));
         ops.assist(removed.session().id(),new StudyOperations.Assistance(UUID.randomUUID(),"TECHNICAL","Helped with camera"));
@@ -66,7 +68,7 @@ class StudyCohortsIntegrationTest {
         assertFalse(ownership.contains(agent));
         assertEquals(2,ops.provision(request).invitations().size());
         var refill=ops.provision(new StudyOperations.BatchRequest(UUID.randomUUID(),PILOT,1,pair.id())).invitations().getFirst();
-        assertEquals(removed.session().scenario(),refill.session().scenario());
+        assertEquals(5L,refill.session().allocationOrdinal());
         assertEquals(4,ops.dataset(PILOT,pair.id()).path("attempts").size());
         erase.cohort(pair.id());
         erase.cohort(pair.id());
@@ -74,8 +76,8 @@ class StudyCohortsIntegrationTest {
         assertThrows(ResponseStatusException.class,()->ops.provision(request));
         assertFalse(batches.existsById(request.requestId()));
         assertTrue(cohorts.list(PILOT).stream().noneMatch(c->c.id().equals(pair.id())));
-        assertEquals(2,ops.list(MAIN,0,50,helper.id()).total());
-        assertEquals(MAIN,sessions.get(external.getFirst().token()).mode());
+        assertEquals(2,ops.list(SYNTHETIC,0,50,helper.id()).total());
+        assertEquals(SYNTHETIC,sessions.get(external.getFirst().token()).mode());
     }
     @Test void concurrentBatchesPersistBalancedLevelsAndReplacementsKeepTheFrozenContract() throws Exception {
         var cohort=cohorts.create(UUID.randomUUID(),new StudyCohorts.Definition(SYNTHETIC,"V2 fixtures",List.of("L1","L2","L3")));
@@ -85,7 +87,7 @@ class StudyCohortsIntegrationTest {
             var levels=new HashMap<String,Integer>();
             for(var job:jobs)for(var invitation:job.get().invitations()){
                 var original=invitation.session();var reloaded=sessions.page(invitation.token()).session();
-                assertEquals(original.id(),reloaded.id());assertEquals(original.scenario(),reloaded.scenario());
+                assertEquals(original.id(),reloaded.id());assertNull(reloaded.scenario());assertEquals(original.scenario(),sessions.inspect(original.id()).scenario());
                 levels.merge(original.scenario(),1,Integer::sum);
                 var replacement=sessions.invite(SYNTHETIC,null,original.id()).session();
                 assertEquals(original.participantId(),replacement.participantId());assertEquals(original.scenario(),replacement.scenario());

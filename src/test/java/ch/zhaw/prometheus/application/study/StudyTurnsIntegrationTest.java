@@ -32,12 +32,12 @@ class StudyTurnsIntegrationTest {
     static final String ANSWER="{\"operation\":\"KEEP\",\"agreement\":null,\"reply\":{\"speech\":\"Tell me about your task.\"}}";
     StudySessions.Invitation ready() {
         var invitation=sessions.invite(StudyAttempt.Mode.SYNTHETIC,"L1",null);
-        sessions.consent(invitation.token(),StudySessions.SYNTHETIC_CONSENT);
+        sessions.consent(invitation.token(),StudySessions.SYNTHETIC_CONSENT,true,false);
         var pre=new HashMap<String,String>();
-        materials.manifest().pre().forEach(i -> pre.put(i.id(),i.kind().equals("rating7")?"4":"NO"));
+        materials.manifest().pre().forEach(i -> pre.put(i.id(),i.kind().equals("rating7")?"4":"SKIP"));
         sessions.form(invitation.token(),"pre",pre);
-        sessions.form(invitation.token(),"intention",Map.of("intention","A short activity","intention.status","PREFERENCE"));
-        sessions.form(invitation.token(),"private",Map.of("private","hidden-umbrella")); return invitation;
+
+        sessions.start(invitation.token()); return invitation;
     }
     StudyTurns.Request request() { return new StudyTurns.Request(UUID.randomUUID(),0,"I want to discuss an activity."); }
     int history(StudySessions.Invitation invite) {

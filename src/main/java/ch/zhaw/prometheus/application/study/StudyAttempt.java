@@ -9,7 +9,7 @@ import jakarta.persistence.*;
 @Table(name = "study_attempt", indexes={@Index(name="ix_study_attempt_cohort",columnList="cohort_id"),@Index(name="ix_study_attempt_participant",columnList="participant_id")})
 public class StudyAttempt {
     public enum Mode { SYNTHETIC, PILOT, MAIN }
-    public enum Stage { INFORMATION, PRE, INTENTION, PRIVATE, COORDINATION, REVISION, TRIAL, ASSESSMENT, POST,
+    public enum Stage { INFORMATION, PRE, BRIEFING, COORDINATION, REVISION, TRIAL, ASSESSMENT, POST,
         COMPLETE, WITHDRAWN, REVOKED, REPLACED }
     @Id @GeneratedValue UUID id;
     @Version long version;
@@ -20,6 +20,8 @@ public class StudyAttempt {
     @Column(nullable=false, length=64) String materialsVersion;
     @Column(length=100) String consentVersion;
     Instant consentedAt;
+    boolean finalEvaluation;
+    boolean compareFirst;
     Instant interactionStartedAt;
     Instant explorationStartedAt;
     Instant explorationFinishedAt;

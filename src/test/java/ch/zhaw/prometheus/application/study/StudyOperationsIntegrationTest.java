@@ -23,20 +23,20 @@ class StudyOperationsIntegrationTest {
     @Autowired StudyCohorts cohorts;@Autowired StudySessions sessions;@Autowired StudyOperations operations;@Autowired StudyEvidence evidence;@Autowired StudyProtocol protocol;
     @Autowired StudyAttemptRepository attempts;@Autowired StudyFormRepository forms;@Autowired StudyTurns turns;@Autowired MockMvc http;
     @MockitoSpyBean StudyMaterials materials;@MockitoBean LanguageModelGateway gateway;
-    StudySessions.Invitation ready(){var invitation=sessions.invite(Mode.SYNTHETIC,"L1",null);String token=invitation.token();sessions.consent(token,StudySessions.SYNTHETIC_CONSENT);
+    StudySessions.Invitation ready(){var invitation=sessions.invite(Mode.SYNTHETIC,"L1",null);String token=invitation.token();sessions.consent(token,StudySessions.SYNTHETIC_CONSENT,true,false);
         var answers=new HashMap<String,String>();materials.manifest().pre().forEach(i->answers.put(i.id(),i.kind().equals("rating7")?"4":i.kind().equals("choice")?"SKIP":"None"));sessions.form(token,"pre",answers);
-        sessions.form(token,"intention",Map.of("intention","Private intention","intention.status","PREFERENCE"));sessions.form(token,"private",Map.of("private","Private secret"));return invitation;}
+        sessions.start(token);return invitation;}
     Map<String,String> postAnswers(){var answers=new HashMap<String,String>();materials.manifest().post().forEach(i->answers.put(i.id(),i.kind().equals("rating7")?"4":""));return answers;}
     @Test void finalQuestionnaireCompletesTheAttemptAndLocksItsAnswers(){
         var invite=ready();String token=invite.token();assertThrows(ResponseStatusException.class,()->sessions.form(token,"post",postAnswers()));
         sessions.finish(token,"NO_AGREEMENT");assertNull(sessions.page(token).debrief());
-        var understanding=new HashMap<String,String>();sessions.page(token).fields().forEach(i->understanding.put(i.id(),i.kind().equals("choice")?"SKIP":i.kind().equals("rating7")?"UNSURE":"Not applicable."));
+        var understanding=new HashMap<String,String>();sessions.page(token).fields().forEach(i->understanding.put(i.id(),i.kind().equals("choice")?"SKIP":i.kind().equals("rating7")?"SKIP":"Not applicable."));
         sessions.form(token,"readiness",understanding);assertEquals(Stage.POST,sessions.page(token).session().stage());assertNull(sessions.page(token).debrief());
         sessions.form(token,"readiness",understanding);var changed=new HashMap<>(understanding);changed.put(changed.keySet().iterator().next(),"Changed after submission");assertThrows(ResponseStatusException.class,()->sessions.form(token,"readiness",changed));
-        var post=postAnswers();post.put("post.umux.capabilities","SKIP");post.put("post.effort","NOT_APPLICABLE");
+        var post=postAnswers();post.put("U1","SKIP");post.put("E1","NOT_APPLICABLE");
         var complete=sessions.form(token,"post",post);assertEquals(Stage.COMPLETE,complete.stage());
         assertEquals(complete.version(),sessions.form(token,"post",post).version());
-        post.put("post.effort","5");assertThrows(ResponseStatusException.class,()->sessions.form(token,"post",post));
+        post.put("E1","5");assertThrows(ResponseStatusException.class,()->sessions.form(token,"post",post));
         assertThrows(ResponseStatusException.class,()->turns.submit(token,new StudyTurns.Request(UUID.randomUUID(),0,"Resume")));
         var data=evidence.export(invite.session().id());assertTrue(data.path("manifest").path("procedureComplete").asBoolean());assertTrue(data.path("manifest").path("recordingComplete").asBoolean());
         assertEquals(1,data.path("records").findValuesAsText("key").stream().filter("procedure:complete"::equals).count());

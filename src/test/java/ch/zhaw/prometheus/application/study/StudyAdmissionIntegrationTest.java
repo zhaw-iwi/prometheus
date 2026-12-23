@@ -26,15 +26,15 @@ class StudyAdmissionIntegrationTest {
     @AfterEach void release(){owned.forEach(admission::release);}
     StudySessions.Invitation prepared(){
         var i=sessions.invite(StudyAttempt.Mode.SYNTHETIC,"L1",null);owned.add(i.session().id());
-        sessions.consent(i.token(),StudySessions.SYNTHETIC_CONSENT);
-        var pre=new HashMap<String,String>();materials.manifest().pre().forEach(x->pre.put(x.id(),x.kind().equals("rating7")?"4":"NO"));
-        sessions.form(i.token(),"pre",pre);sessions.form(i.token(),"intention",Map.of("intention","Short activity","intention.status","PREFERENCE"));return i;
+        sessions.consent(i.token(),StudySessions.SYNTHETIC_CONSENT,true,false);
+        var pre=new HashMap<String,String>();materials.manifest().pre().forEach(x->pre.put(x.id(),x.kind().equals("rating7")?"4":"SKIP"));
+        sessions.form(i.token(),"pre",pre);return i;
     }
-    void start(StudySessions.Invitation i){sessions.form(i.token(),"private",Map.of("private","Synthetic private preference"));}
+    void start(StudySessions.Invitation i){sessions.start(i.token());}
     @Test void fullWaveRollsBackProvisioningAndFinishReleasesItsSlot(){
         var a=prepared();start(a);var b=prepared();
         assertEquals(429,assertThrows(ResponseStatusException.class,()->start(b)).getStatusCode().value());
-        assertEquals(StudyAttempt.Stage.PRIVATE,sessions.get(b.token()).stage());
+        assertEquals(StudyAttempt.Stage.BRIEFING,sessions.get(b.token()).stage());
         assertTrue(forms.findByAttemptIdAndKind(b.session().id(),"private").isEmpty());
         assertNull(attempts.findById(b.session().id()).orElseThrow().agentId);
         sessions.finish(a.token(),"TIMEOUT");start(b);assertEquals(1,admission.status().active());

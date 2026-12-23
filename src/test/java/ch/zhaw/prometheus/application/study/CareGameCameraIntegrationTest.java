@@ -32,15 +32,14 @@ class CareGameCameraIntegrationTest {
     }
     StudySessions.Invitation ready(String level) throws Exception {
         var i=sessions.invite(StudyAttempt.Mode.SYNTHETIC,level,null);
-        postApi(i.token(),"consent",Map.of("version",StudySessions.SYNTHETIC_CONSENT));
-        postApi(i.token(),"forms/pre",Map.of("pre.practice","NO","pre.training","YES","pre.student","YES","pre.robot","3","pre.chatbot","4"));
-        postApi(i.token(),"forms/intention",Map.of("intention","Private intention","intention.status","PREFERENCE"));postApi(i.token(),"forms/private",Map.of("private","Private concern"));return i;
+        postApi(i.token(),"consent",Map.of("version",StudySessions.SYNTHETIC_CONSENT,"finalEvaluation",true));
+        postApi(i.token(),"forms/pre",Map.of("B1","NO","B2","YES","B3","YES","B4","WEEKLY","B5","NEVER","B6","NEVER"));
+        postApi(i.token(),"start",Map.of());return i;
     }
     JsonNode say(String token,String text) throws Exception {return postApi(token,"turns",new StudyTurns.Request(UUID.randomUUID(),sessions.get(token).turnVersion(),text));}
     void start(String token) throws Exception {
         var c=CareGameTest.contract(3);c.getAsJsonObject("activity").addProperty("clueSign","THUMBS_UP");c.getAsJsonObject("activity").addProperty("acknowledgement","ACKNOWLEDGE");
         when(gateway.infer(any())).thenReturn(CareGameTest.update("PROPOSE",c));say(token,"Propose a game without starting.");
-        postApi(token,"predictions",Map.of("revision",procedure.view(token).revision(),"prediction","SKIP"));
         when(gateway.infer(any())).thenReturn(CareGameTest.update("START",null));say(token,"I accept the saved proposal. Start now.");
     }
     JsonNode game(String token) throws Exception {return json.readTree(procedure.view(token).game());}
