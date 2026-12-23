@@ -1,5 +1,13 @@
 # HRI 2027 decision log
 
+## 23 December 2026 · M10 preparation
+
+**Hold.** The [human review record](HUMAN_REVIEW.md) is ready for review.
+No institutional decision, reader data, physical device approval, independent
+coding review or human release decision has been recorded here. PILOT and
+MAIN remain closed. See [technical results](RESULTS.md) for the limits of
+the synthetic evidence and the unresolved first-wave restart.
+
 ## 23 December 2026 · M0
 
 The [protocol](EXPERIMENT.md) is the working specification for development.

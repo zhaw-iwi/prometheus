@@ -2174,7 +2174,7 @@ separate V3 schema. Keep human modes closed and model state logging at WARN.
 The V2 and December V3 test allocations are closed. See the
 [hosted capacity and recovery evidence](doc/papers/2027/RESULTS.md).
 Use the [local package, restart and capacity runbook](doc/papers/2027/LOCAL.md)
-before any release review.
+before any release review. Use the [human study decision record](doc/papers/2027/HUMAN_REVIEW.md) for each research phase.
 
 The recorded scissors interaction has a repeatable acceptance script in
 `tests/gptlive/README.md` ("Recorded scissors interaction"). For an unchanged

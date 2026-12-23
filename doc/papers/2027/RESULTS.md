@@ -415,3 +415,17 @@ runs. All 1,056 calls accounted for, including recovery. USD 19.50 reserved
 against USD 25, estimated USD 0.0968819 total at uncached rates. The amount
 is calculated from token counters and is subject to billing reconciliation.
 The closed ledger rejected reuse. No speech or realtime runs.
+
+## M10 · Preparation only on 23 December 2026
+
+[Review materials](HUMAN_REVIEW.md) and the [independent worksheet](REVIEW_CASES.md)
+are available. Verified that the 12 invented cases preserve level, accepted
+versions and observed checks without the expected classifications. All
+11 Node analysis tests passed. Compared the four hypothetical joint power
+estimates and minimum passing count with an independent sum of binomial
+probabilities. Checked the local document links. Removed the three temporary
+local restore schemas and accounts and stopped the owned MySQL instance.
+
+No reader review, physical webcam and staff rehearsal, human coding,
+institutional decision, preregistration, PILOT or MAIN took place. Keep
+the human gates closed. The [decision log](DECISIONS.md) records the hold.

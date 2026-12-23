@@ -83,7 +83,7 @@ and regulation diagnostics remain future work.
   M9 deployed `a7c2978e` to Heroku `coordination` on a separate V3 schema.
   After an interrupted wave on v52, v53 passed two consecutive four-session
   waves. Restores and V2 preservation verified. The test budget is closed.
-  Human collection remains off pending review and approval. See [verification](doc/papers/2027/RESULTS.md).
+  M10 [review materials](doc/papers/2027/HUMAN_REVIEW.md) are ready. Human collection remains off pending review and approval. See [verification](doc/papers/2027/RESULTS.md).
 
 - 22 December 2026. Heroku `coordination` v50 served `170621e0`. All 32
   table fingerprints matched across deployment. The Experiment V2 browser uses Valerian's compact

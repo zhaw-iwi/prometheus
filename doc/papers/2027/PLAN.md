@@ -1,6 +1,6 @@
 # HRI 2027 implementation and verification plan
 
-**Draft 1 · 23 December 2026 · M0–M9 engineering results recorded, human gates open for review**
+**Draft 1 · 23 December 2026 · M0–M9 engineering results recorded, human activity on hold**
 
 The [experiment specification](EXPERIMENT.md) owns the questions, exact
 participant copy, hypotheses, denominators, scoring and analysis. This plan
@@ -473,6 +473,9 @@ unexplained rejection or data loss. Missing host authority or an unapproved
 budget leaves this milestone open. Do not infer capacity from the V2 load test.
 
 ### M10 · Formative review, pilot and main-study decision
+
+Use the [review instruments and decision record](HUMAN_REVIEW.md) and
+[masked cases](REVIEW_CASES.md). Human activities remain on hold.
 
 **Goal.** Establish that people can understand the task and that the study
 can answer its questions. Separate every human collection decision.
