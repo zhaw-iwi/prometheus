@@ -246,13 +246,6 @@ public class LiveSmokeConfiguration {
         private final Provider provider;
         private final com.zaxxer.hikari.HikariDataSource pool;
         FixtureApi(Provider provider, com.zaxxer.hikari.HikariDataSource pool) { this.provider = provider; this.pool = pool; }
-        @org.springframework.beans.factory.annotation.Autowired
-        private ch.zhaw.prometheus.application.study.StudyArena studyArena;
-        // Isolated fixture boundary until the post transaction schedules the work itself.
-        @PostMapping("/__live-fixture/study-evaluate")
-        public Object evaluate(@org.springframework.web.bind.annotation.RequestHeader("X-Prometheus-Study-Token") String token){
-            return studyArena.enter(token,java.util.UUID.randomUUID());
-        }
         public record StudyReply(String response) {}
         public record StudyScript(Map<String,String> replies,int delayMillis){}
         @PostMapping("/__live-fixture/study-script") public Map<String,Boolean> script(@RequestBody StudyScript script){

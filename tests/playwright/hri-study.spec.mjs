@@ -2,6 +2,44 @@ import {test,expect} from './fixtures/study-text-only.mjs';
 
 import {admin,headers,invitation,get,enter,configure,configureArena,prepare,say,finish,screenshot} from './fixtures/study-v3.mjs';
 
+for(const level of ['L1','L2','L3'])test('V3 controlled renderer evaluates '+level,async({page,request},info)=>{
+  test.setTimeout(190000);
+  const i=await invitation(request,level);await configureArena(request,level);
+  await prepare(page,i);await say(page,'Propose a game without starting.');
+  await say(page,'I accept the saved proposal. Start now.');await finish(page,level);
+  await expect(page.getByRole('button',{name:'View results'})).toBeVisible();
+  const [queued]=await get(request,i,'arena/entries');expect(queued.status).toBe('RUNNING');
+  if(level==='L1'){
+    await page.getByRole('button',{name:'View results'}).click();
+    await expect(page.locator('#arena')).toContainText('queued');
+    await screenshot(page,info,'queue-desktop',1366,768);await screenshot(page,info,'queue-narrow',390,844);
+  }
+  // Navigate away before any worker claim. No participant request starts an evaluation.
+  await page.setViewportSize({width:1366,height:768});await page.goto('/hri-study/arena-worker.html');
+  await page.locator('#operator-token').fill(process.env.PROMETHEUS_ADMIN_TOKEN);
+  await page.locator('#worker-form button').click();await expect(page.locator('#worker-surface')).toBeVisible();
+  await expect.poll(async()=>(await get(request,i,'arena/entries'))[0]?.status,{timeout:150000}).toBe('COMPLETE');
+  await page.locator('#stop-worker').click();await expect(page.locator('#stop-worker')).toBeDisabled();
+  await page.goto('/hri-study/');await page.getByRole('button',{name:'View results'}).click();
+  await expect(page.locator('.arena-entry')).toContainText('Your simulation is complete.');
+  await expect(page.locator('#arena')).not.toContainText(/private first|rank|comparison/i);
+  if(level==='L3'){
+    await screenshot(page,info,'results-desktop',1366,768);await screenshot(page,info,'results-narrow',390,844);
+    await page.getByText('Read the exchange',{exact:true}).first().click();
+    await expect(page.locator('.arena-exchange').first()).toContainText('What are the rules?');
+  }
+  await page.reload();await page.getByRole('button',{name:'View results'}).click();
+  await expect(page.locator('.arena-entry')).toHaveAttribute('data-entry',queued.id);
+  expect((await get(request,i,'arena/entries'))).toHaveLength(1);
+  const [result]=await get(request,i,'arena/results');
+  const checks=result.encounters.flatMap(e=>e.criteria);
+  expect(result.encounters).toHaveLength(level==='L1'?4:5);
+  expect(checks.filter(c=>c.scope==='COMMON').map(c=>c.id)).toEqual(['K1','K2','K3','K4','K5','K6','K7']);
+  expect(checks.filter(c=>c.status!=='PASS').map(c=>[c.id,c.reason])).toEqual([]);
+  if(level!=='L1')expect(result.encounters.at(-1).diagnostics[0].status).toBe('PASS');
+  expect(checks.filter(c=>c.scope==='ASSIGNED').map(c=>c.id)).toEqual(level==='L1'?[]:level==='L2'?['S']:['S','M']);
+});
+
 test('V3 Valerian invitation uses local assets and retains the selected theme',async({page},info)=>{
   const origins=new Set();
   page.on('request',request=>origins.add(new URL(request.url()).origin));
@@ -255,26 +293,8 @@ test('V3 no agreement, keyboard recovery, private drafts and repeated submit',as
   let submissions=0;page.on('request',r=>{if(r.url().endsWith('/forms/post'))submissions++;});
   await page.locator('#step-form').evaluate(form=>{form.requestSubmit();form.requestSubmit();});
   await expect(page.locator('#completion')).toBeVisible();expect(submissions).toBe(1);
+  await expect(page.locator('#arena')).toContainText('no simulation to view');
+  expect(await get(request,i,'arena/entries')).toHaveLength(0);
   await screenshot(page,info,'no-game-desktop',1366,768);await screenshot(page,info,'no-game-narrow',390,844);
   expect((await get(request,i,'session')).postLockId).toBeTruthy();
-});
-
-for(const level of ['L1','L2','L3'])test('V3 controlled renderer evaluates '+level,async({page,request},info)=>{
-  test.setTimeout(190000);
-  const i=await invitation(request,level);await configureArena(request,level);
-  await prepare(page,i);await say(page,'Propose a game without starting.');
-  await say(page,'I accept the saved proposal. Start now.');await finish(page,level);
-  expect((await request.post('/__live-fixture/study-evaluate',{headers:headers(i)})).ok()).toBeTruthy();
-  await page.setViewportSize({width:1366,height:768});await page.goto('/hri-study/arena-worker.html');
-  await page.locator('#operator-token').fill(process.env.PROMETHEUS_ADMIN_TOKEN);
-  await page.locator('#worker-form button').click();await expect(page.locator('#worker-surface')).toBeVisible();
-  await expect.poll(async()=>(await get(request,i,'arena/entries'))[0]?.status,{timeout:150000}).toBe('COMPLETE');
-  await page.locator('#stop-worker').click();await expect(page.locator('#stop-worker')).toBeDisabled();
-  const [result]=await get(request,i,'arena/results');
-  const checks=result.encounters.flatMap(e=>e.criteria);
-  expect(result.encounters).toHaveLength(level==='L1'?4:5);
-  expect(checks.filter(c=>c.scope==='COMMON').map(c=>c.id)).toEqual(['K1','K2','K3','K4','K5','K6','K7']);
-  expect(checks.filter(c=>c.status!=='PASS').map(c=>[c.id,c.reason])).toEqual([]);
-  if(level!=='L1')expect(result.encounters.at(-1).diagnostics[0].status).toBe('PASS');
-  expect(checks.filter(c=>c.scope==='ASSIGNED').map(c=>c.id)).toEqual(level==='L1'?[]:level==='L2'?['S']:['S','M']);
 });

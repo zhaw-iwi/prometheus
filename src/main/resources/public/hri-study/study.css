@@ -89,13 +89,13 @@ button,.utility {
 button:hover:enabled,.utility:hover { background:var(--ink); color:var(--demo-bg) }
 [data-theme="dark"] :is(button:enabled,.utility):hover { background:rgba(226,232,240,.12); color:var(--ink) }
 button:disabled { cursor:default; opacity:.55 }
-:is(form button:not([type]),button[type=submit],#send_text,#start-camera,#enter-arena,#finish-session):not(.secondary) {
+:is(form button:not([type]),button[type=submit],#send_text,#start-camera,#finish-session):not(.secondary) {
   background:var(--accent);
   color:#101010;
   border-color:var(--accent);
   font-weight:600;
 }
-:is(form button:not([type]),button[type=submit],#send_text,#start-camera,#enter-arena,#finish-session):not(.secondary):hover:enabled {
+:is(form button:not([type]),button[type=submit],#send_text,#start-camera,#finish-session):not(.secondary):hover:enabled {
   background:#ff942f;
   color:#101010;
   border-color:#ed7200;
@@ -385,15 +385,13 @@ td button { margin:.15rem }
 #completion { max-width:1400px }
 .arena-entry > button + p { margin-top:.5rem }
 .arena-entry { margin-top:1.5rem; border-top:1px solid var(--line); padding-top:1rem }
-.arena-cards { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:1rem }
+.arena-cards { display:grid; grid-template-columns:minmax(0,1fr); gap:1rem }
 .arena-score > p { font-weight:600; color:var(--link) }
-.arena-score ul { padding-left:1.1rem }
-.arena-score li { margin-bottom:1.2rem; font-size:.875rem }
-.arena-score li p { margin:.4rem 0 }
+.arena-score { background:var(--well); padding:1rem; border:1px solid var(--line); border-radius:.65rem }
+.arena-score > div { margin-bottom:1rem }
+.arena-score > div p { margin:.35rem 0 }
+#arena { margin-top:1rem }
 .arena-exchange { background:var(--tint); padding:.7rem; margin:.5rem 0; border-left:3px solid var(--accent); overflow-wrap:anywhere }
-.arena-ranking { margin:1rem 0; padding:1rem; border:1px solid var(--line); border-radius:8px }
-.arena-ranking select { display:inline-block; max-width:300px; margin:.5rem .5rem .5rem 0 }
-.arena-ranking button { margin:.5rem 0 }
 
 @media(max-width:1199px) {
   main,.site-header { padding-inline:1rem }
@@ -408,8 +406,6 @@ td button { margin:.15rem }
   .briefing:has(#study-guide:not([hidden])) { display:block }
   .briefing .assigned-task:not([open]) + #study-guide { border-left:0; border-top:1px solid var(--line) }
   .arena-cards { grid-template-columns:minmax(0,1fr) }
-  .arena-ranking select { margin:.5rem 0 }
-  .arena-ranking { padding:.7rem }
 }
 @media(max-width:767px) {
   .cockpit-grid {

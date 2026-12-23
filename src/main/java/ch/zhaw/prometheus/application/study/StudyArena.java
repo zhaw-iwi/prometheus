@@ -47,39 +47,50 @@ public class StudyArena {
         this.sessions=sessions;this.attempts=attempts;this.records=records;this.entries=entries;this.cases=cases;this.steps=steps;this.recorder=recorder;
         this.agents=agents;this.agentRepository=agentRepository;this.definition=definition;this.creation=new AgentCreationContext(prompts,gateway);this.ownership=ownership;this.json=json;this.db=db;this.results=results;tx=new TransactionTemplate(transactions);
     }
-    public EntryView enter(String token,UUID requestId){return tx.execute(status->{
-        if(requestId==null)throw failure(HttpStatus.BAD_REQUEST,"Submission identity required");
-        var attempt=sessions.require(token,true);StudyArenaAccess.requireLocked(attempt);
-        var prior=entries.findByAttemptIdAndRequestId(attempt.id,requestId);if(prior.isPresent()){
-            if(prior.get().ordinal==0)throw failure(HttpStatus.CONFLICT,"Submission identity unavailable");
-            return view(prior.get());
-        }
-        var previous=entries.participantEntries(attempt.id);
-        if(previous.size()>=2||!previous.isEmpty()&&attempt.explorationFinishedAt==null)throw failure(HttpStatus.CONFLICT,"Finish the one optional exploratory interaction before a revised entry");
-        var freeze=records.findByIdIs(attempt.primaryFreezeId).orElseThrow();var frozen=previous.isEmpty()?recorder.parse(freeze.payload).path("configuration")
-            :recorder.parse(records.findByAttemptIdAndRecordKey(attempt.id,"exploratory-final").orElseThrow().payload);
-        if(!frozen.hasNonNull("accepted"))throw failure(HttpStatus.CONFLICT,"There is no accepted configuration to enter");
-        if(!previous.isEmpty()&&frozen.path("acceptanceId").asText().equals(previous.getFirst().acceptanceId.toString()))throw failure(HttpStatus.CONFLICT,"Accept changed terms before entering a revised version");
-        return createEntry(attempt,requestId,previous.size()+1,previous.isEmpty()?null:previous.getLast().id,
-                UUID.fromString(frozen.path("acceptanceId").asText()),frozen.path("accepted"),null);
-    });}
-
-    /** Only an explicit operator request for an invented attempt can run an earlier agreement. */
-    public EntryView compareSynthetic(UUID attemptId){return tx.execute(status->{
-        var attempt=attempts.lockById(attemptId).orElseThrow(()->failure(HttpStatus.NOT_FOUND,"Unknown attempt"));
+    /** Synchronous with the form lock. Cases are durable work. Only workers execute turns. */
+    @org.springframework.context.event.EventListener
+    @org.springframework.transaction.annotation.Transactional(propagation=org.springframework.transaction.annotation.Propagation.MANDATORY)
+    public void schedule(StudySessions.Submitted submitted){
+        var attempt=attempts.lockById(submitted.attemptId()).orElseThrow();
         StudyArenaAccess.requireLocked(attempt);
-        if(attempt.mode!=StudyAttempt.Mode.SYNTHETIC)throw failure(HttpStatus.FORBIDDEN,"Synthetic attempts only");
-        var measured=entries.findByAttemptIdAndOrdinal(attempt.id,1)
-                .orElseThrow(()->failure(HttpStatus.CONFLICT,"Submit the measured version first"));
-        var prior=entries.findByAttemptIdAndOrdinal(attempt.id,0);
-        if(prior.isPresent())return view(prior.get());
-        var first=records.findByAttemptIdAndKindOrderByAppendOrder(attempt.id,"ACCEPTANCE").stream()
-                .filter(r->recorder.parse(r.payload).path("ordinal").asInt()==1&&r.recordedAt.isBefore(attempt.postLockedAt))
-                .findFirst().orElseThrow(()->failure(HttpStatus.CONFLICT,"No measured acceptance"));
-        var snapshot=recorder.parse(first.payload);
-        if(snapshot.at("/agreement/activity").equals(recorder.parse(measured.specification).path("activity")))
-            return view(measured);
-        return createEntry(attempt,UUID.randomUUID(),0,measured.id,first.id,snapshot,measured.settingsHash);
+        if(records.findByAttemptIdAndRecordKey(attempt.id,"evaluation-decision").isPresent())return;
+        var freeze=records.findByAttemptIdAndRecordKey(attempt.id,"primary-freeze").orElseThrow();
+        if(!freeze.id.equals(attempt.primaryFreezeId))throw failure(HttpStatus.CONFLICT,"Inconsistent evaluation lock");
+        var frozen=recorder.parse(freeze.payload).path("configuration");
+        var decision=json.createObjectNode().put("postLockId",attempt.postLockId.toString())
+                .put("primaryFreezeId",freeze.id.toString()).put("first","NOT_APPLICABLE");
+        if(!frozen.hasNonNull("accepted"))decision.put("final","NO_AGREEMENT");
+        else if(!frozen.at("/accepted/agreement/activity/kind").asText().equals("CARE_GAME"))decision.put("final","UNSUPPORTED_GAME");
+        else{
+            var acceptance=UUID.fromString(frozen.path("acceptanceId").asText());
+            var measured=createEntry(attempt,identity(attempt,"FINAL",acceptance),1,null,acceptance,frozen.path("accepted"),null);
+            decision.put("final","QUEUED").put("finalEntryId",measured.id().toString());
+            if(!attempt.compareFirst)decision.put("first","DECLINED");
+            else{
+                var first=records.findByAttemptIdAndKindOrderByAppendOrder(attempt.id,"ACCEPTANCE").stream()
+                        .filter(r->r.appendOrder<freeze.appendOrder).findFirst().orElseThrow();
+                var snapshot=recorder.parse(first.payload);
+                decision.put("firstAcceptanceId",first.id.toString());
+                if(snapshot.at("/agreement/activity").equals(frozen.at("/accepted/agreement/activity")))
+                    decision.put("first","REUSED");
+                else{
+                    var baseline=createEntry(attempt,identity(attempt,"FIRST",first.id),0,measured.id(),first.id,
+                            snapshot,entries.findById(measured.id()).orElseThrow().settingsHash);
+                    decision.put("first","QUEUED").put("firstEntryId",baseline.id().toString());
+                }
+            }
+        }
+        recorder.append(attempt.id,"evaluation-decision","ARENA_DECISION",decision);
+    }
+    private static UUID identity(StudyAttempt attempt,String role,UUID acceptance){
+        return UUID.nameUUIDFromBytes((attempt.id+":"+attempt.postLockId+":"+role+":"+acceptance).getBytes(StandardCharsets.UTF_8));
+    }
+    EntryView comparison(UUID attemptId){return tx.execute(status->{
+        var attempt=attempts.lockById(attemptId).orElseThrow();
+        StudyArenaAccess.requireLocked(attempt);
+        if(!attempt.compareFirst)throw failure(HttpStatus.FORBIDDEN,"No first-version consent");
+        return view(entries.findByAttemptIdAndOrdinal(attempt.id,0)
+                .orElseGet(()->entries.findByAttemptIdAndOrdinal(attempt.id,1).orElseThrow()));
     });}
 
     private EntryView createEntry(StudyAttempt attempt,UUID requestId,int ordinal,UUID predecessor,UUID acceptanceId,
@@ -110,15 +121,6 @@ public class StudyArena {
         for(int n=0;n<rounds.size();n++)createCase(entry,rounds.get(n),rounds.get(n),rotation+n,null,null);
         return view(entry);
     }
-    public StudySessions.View explore(String token){return tx.execute(status->{
-        var attempt=sessions.require(token,true);StudyArenaAccess.requireLocked(attempt);var submitted=entries.participantEntries(attempt.id);
-        if(submitted.size()!=1||view(submitted.getFirst()).status().equals("RUNNING"))throw failure(HttpStatus.CONFLICT,"Finish the first arena run before optional exploration");
-        boolean feedback=records.findByAttemptIdAndKindOrderByAppendOrder(attempt.id,"ARENA_FEEDBACK").stream().anyMatch(r->{var d=recorder.parse(r.payload);return d.path("entryId").asText().equals(submitted.getFirst().id.toString())&&d.path("surface").asText().equals("RESULTS");});
-        if(!feedback)throw failure(HttpStatus.CONFLICT,"View the first results before optional exploration");
-        var storage=agentRepository.findStorageById(attempt.agentId).orElseThrow();
-        storage.put(ch.zhaw.prometheus.model.coordination.CoordinationMemory.ACCEPTANCE_INVITATION,new JsonPrimitive("Review the proposal. If you agree, tell me in the conversation that you accept. This optional revision is separate from your first entry."));
-        sessions.beginExploration(attempt);return StudySessions.view(attempt);
-    });}
     private StudyArenaCase createCase(StudyArenaEntry entry,String encounter,String name,int seed,StudyArenaCase previous,UUID rerunRequest){
         var run=new StudyArenaCase();run.id=UUID.randomUUID();run.entryId=entry.id;run.encounter=encounter;run.caseName=name;run.seed=seed;
         run.runNumber=previous==null?0:previous.runNumber+1;run.rerunOf=previous==null?null:previous.id;run.rerunRequest=rerunRequest;
@@ -135,7 +137,7 @@ public class StudyArena {
     private StudyArenaEntry lockAuthority(StudyArenaCase run){
         var entry=entries.findById(run.entryId).orElseThrow(()->failure(HttpStatus.NOT_FOUND,"Unknown arena entry"));
         var attempt=attempts.lockById(entry.attemptId).orElseThrow(()->failure(HttpStatus.NOT_FOUND,"Arena invitation was erased"));StudyArenaAccess.requireLocked(attempt);db.refresh(run);
-        if(!entry.primaryFreezeId.equals(attempt.primaryFreezeId)||!entry.postLockId.equals(attempt.postLockId))throw failure(HttpStatus.CONFLICT,"Arena authority changed");return entry;
+        if(entry.ordinal==0&&!attempt.compareFirst||!entry.primaryFreezeId.equals(attempt.primaryFreezeId)||!entry.postLockId.equals(attempt.postLockId))throw failure(HttpStatus.CONFLICT,"Arena authority changed");return entry;
     }
     public StepView advance(UUID caseId,int expectedStep){
         var claim=tx.execute(status->{
@@ -164,7 +166,15 @@ public class StudyArena {
             return new Claim(entry.attemptId,caseId,step.id,run.agentId,true);
         });
         if(claim.execute()){
-            var submitted=steps.findById(claim.stepId()).orElseThrow();
+            // A withdrawal or replacement may have committed since the durable claim.
+            var submitted=tx.execute(status->{
+                var current=cases.findById(caseId).orElseThrow();
+                lockAuthority(current);
+                var step=steps.findById(claim.stepId()).orElseThrow();
+                if(step.status!=StudyArenaStep.Status.PENDING||!Instant.now().isBefore(step.deadline))
+                    throw failure(HttpStatus.CONFLICT,"The pending evaluation changed");
+                return step;
+            });
             try{agents.acknowledge(claim.agentId(),new EventRequest(submitted.inputType,"arena-resident",Event.KIND_OBSERVATION,submitted.inputPayload),OutputProfile.FULL_PLAN,
                     (candidate,position,response,persist)->tx.execute(status->{
                         var run=cases.findById(caseId).orElseThrow();var entry=lockAuthority(run);var step=steps.findById(claim.stepId()).orElseThrow();

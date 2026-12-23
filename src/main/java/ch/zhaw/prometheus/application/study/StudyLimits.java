@@ -17,13 +17,13 @@ public class StudyLimits {
     public record Bounds(int maxTurns,int interactionMinutes){}
     public Bounds bounds(){return new Bounds(turns,minutes);}
     void checkCamera(StudyAttempt attempt){
-        if(receipts.countByAttemptIdAndInputType(attempt.id,ch.zhaw.prometheus.agentdefs.study.StudyVision.EVENT)-attempt.explorationCameraBase>=400
+        if(receipts.countByAttemptIdAndInputType(attempt.id,ch.zhaw.prometheus.agentdefs.study.StudyVision.EVENT)>=400
                 || expired(attempt))
             throw StudySessions.failure(HttpStatus.TOO_MANY_REQUESTS,"This interaction reached its study limit. Finish the interaction to save your assessments, or withdraw.");
     }
     void check(StudyAttempt attempt){
-        if(receipts.countByAttemptId(attempt.id)-attempt.explorationReceiptBase-(StudySessions.camera(attempt)?receipts.countByAttemptIdAndInputType(attempt.id,ch.zhaw.prometheus.agentdefs.study.StudyVision.EVENT)-attempt.explorationCameraBase:0)>=turns || expired(attempt))
+        if(receipts.countByAttemptId(attempt.id)-(StudySessions.camera(attempt)?receipts.countByAttemptIdAndInputType(attempt.id,ch.zhaw.prometheus.agentdefs.study.StudyVision.EVENT):0)>=turns || expired(attempt))
             throw StudySessions.failure(HttpStatus.TOO_MANY_REQUESTS,"This interaction reached its study limit. Finish the interaction to save your assessments, or withdraw.");
     }
-    private boolean expired(StudyAttempt attempt){var start=attempt.explorationStartedAt==null?attempt.interactionStartedAt:attempt.explorationStartedAt;return start!=null&&!Instant.now().isBefore(start.plusSeconds(minutes*60L));}
+    private boolean expired(StudyAttempt attempt){var start=attempt.interactionStartedAt;return start!=null&&!Instant.now().isBefore(start.plusSeconds(minutes*60L));}
 }

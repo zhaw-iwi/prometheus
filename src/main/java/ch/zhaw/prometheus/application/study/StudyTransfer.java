@@ -27,12 +27,13 @@ final class StudyTransfer {
         var changed=result.putArray("changedTerms");
         var terms=freeze.at("/data/configuration/accepted/agreement/activity");
         for(String key:StudyHistory.TERMS)if(!first.path("terms").path(key).equals(terms.path(key)))changed.add(key);
+        if(!session.path("compareFirst").asBoolean())return result.put("status","DECLINED");
         JsonNode baseline=measured;
         if(!changed.isEmpty()){
             var privateEntry=records.stream().filter(r->"ARENA_COMPARISON".equals(r.path("kind").asText())).findFirst();
             if(privateEntry.isEmpty())return result.put("status","NOT_RUN");
             var entry=privateEntry.get().path("data");
-            if(!"SYNTHETIC".equals(session.path("mode").asText())||!entry.path("acceptanceId").equals(first.path("acceptanceId"))
+            if(!session.path("compareFirst").asBoolean()||!entry.path("acceptanceId").equals(first.path("acceptanceId"))
                     ||!entry.at("/specification/activity").equals(first.path("terms"))
                     ||!entry.path("predecessorId").equals(measured.path("entryId")))
                 return result.put("status","UNMATCHED");

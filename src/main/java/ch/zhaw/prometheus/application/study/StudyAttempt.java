@@ -23,10 +23,6 @@ public class StudyAttempt {
     boolean finalEvaluation;
     boolean compareFirst;
     Instant interactionStartedAt;
-    Instant explorationStartedAt;
-    Instant explorationFinishedAt;
-    long explorationReceiptBase;
-    long explorationCameraBase;
     @Column(nullable=false) Instant createdAt;
     @Column(nullable=false) Instant updatedAt;
     UUID primaryFreezeId;

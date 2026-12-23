@@ -23,7 +23,7 @@ public class StudySessions {
     public static final String SYNTHETIC_INFORMATION="This is a synthetic software test, not research participation. Use invented information only. No microphone or audio is used. The optional camera sends derived observations only. Private survey answers are stored for testing and are not sent to the assistant.";
     public record View(UUID id, long version, Mode mode, String scenario, String materialsVersion,
             Stage stage, String consentVersion, Instant consentedAt, Instant createdAt, Instant updatedAt,
-            UUID predecessorId, long turnVersion, UUID pendingRequest, String finishReason,UUID participantId,String allocationKind,Long allocationOrdinal,Instant interactionStartedAt,UUID cohortId,UUID primaryFreezeId,UUID postLockId,Instant postLockedAt,String challengePack,String rubricVersion,Instant explorationStartedAt,Instant explorationFinishedAt,boolean finalEvaluation,boolean compareFirst) {}
+            UUID predecessorId, long turnVersion, UUID pendingRequest, String finishReason,UUID participantId,String allocationKind,Long allocationOrdinal,Instant interactionStartedAt,UUID cohortId,UUID primaryFreezeId,UUID postLockId,Instant postLockedAt,String challengePack,String rubricVersion,boolean finalEvaluation,boolean compareFirst) {}
     public record Invitation(View session, String token) {
         @Override public String toString() { return "StudyInvitation[session="+session.id()+", credential=REDACTED]"; }
     }
@@ -46,12 +46,15 @@ public class StudySessions {
     private final StudyTurnRepository receipts;
     private final StudyAgentRegistry ownership;
     private final StudyAdmission admission;
+    public record Submitted(UUID attemptId) {}
+    private final org.springframework.context.ApplicationEventPublisher events;
     public StudySessions(StudyAttemptRepository attempts, StudyFormRepository forms, StudyMaterials materials,
             StudyCoordinationAgent definition, AgentApplicationService agents, PromptMessageAssembler prompts,
             LanguageModelGateway gateway, @Value("${prometheus.study.collection-enabled:false}") boolean enabled,
             @Value("${prometheus.study.collection-mode:CLOSED}") String collectionMode,
             @Value("${prometheus.study.information-version:}") String informationVersion,
-            @Value("${prometheus.study.information-text:}") String informationText,StudyProtocol protocol,StudyAllocator allocator,StudyRecorder recorder,StudyTurnRepository receipts,StudyAgentRegistry ownership,StudyAdmission admission) {
+            @Value("${prometheus.study.information-text:}") String informationText,StudyProtocol protocol,StudyAllocator allocator,StudyRecorder recorder,StudyTurnRepository receipts,StudyAgentRegistry ownership,StudyAdmission admission,org.springframework.context.ApplicationEventPublisher events) {
+        this.events=events;
         this.attempts=attempts; this.forms=forms; this.materials=materials; this.definition=definition;
         this.agents=agents; creation=new AgentCreationContext(prompts,gateway);
         collectionEnabled=enabled; this.collectionMode=collectionMode; this.informationVersion=informationVersion;
@@ -181,18 +184,8 @@ public class StudySessions {
             }
             attempt.pendingRequest=null; attempt.turnVersion++;
         }
-        if(attempt.postLockId!=null){
-            attempt.explorationFinishedAt=StudyTurn.now();attempt.advance(Stage.COMPLETE);attempts.saveAndFlush(attempt);
-            recorder.exploratoryAssessment(attempt);recorder.procedure(attempt,"exploratory-finish");release(attempt);return attempt;
-        }
         attempt.finishReason=reason; attempt.advance(Stage.ASSESSMENT);
         attempts.saveAndFlush(attempt);recorder.procedure(attempt,"finish");recorder.assessment(attempt);release(attempt);return attempt;
-    }
-    void beginExploration(StudyAttempt attempt){
-        if(attempt.explorationStartedAt!=null)throw failure(HttpStatus.CONFLICT,"The optional exploratory interaction has already been used");
-        admission.acquire(attempt.id);attempt.explorationStartedAt=StudyTurn.now();attempt.explorationReceiptBase=receipts.countByAttemptId(attempt.id);
-        attempt.explorationCameraBase=receipts.countByAttemptIdAndInputType(attempt.id,ch.zhaw.prometheus.agentdefs.study.StudyVision.EVENT);
-        attempt.advance(Stage.COORDINATION);attempts.saveAndFlush(attempt);recorder.procedure(attempt,"exploratory-start");
     }
     @Transactional
     public View consent(String token,String version,boolean finalEvaluation,boolean compareFirst) {
@@ -241,14 +234,21 @@ public class StudySessions {
         });
         var result=saved(attempt);
         recorder.procedure(attempt,"form:"+kind);
-        if (expected==Stage.POST) recorder.procedure(attempt,"complete");
+        if(expected==Stage.POST){
+            recorder.procedure(attempt,"complete");
+            events.publishEvent(new Submitted(attempt.id));
+        }
         return result;
     }
     /** The launch is a distinct action. Reopening the brief does not create a form or a second agent. */
     @Transactional
     public View start(String token) {
         var attempt=require(token,true);open(attempt);
-        if(attempt.agentId!=null)return view(attempt);
+        if(attempt.agentId!=null){
+            if(!Set.of(Stage.COORDINATION,Stage.TRIAL,Stage.REVISION).contains(attempt.stage))
+                throw failure(HttpStatus.CONFLICT,"This interaction is finished");
+            return view(attempt);
+        }
         stage(attempt,Stage.BRIEFING);
         admission.acquire(attempt.id);
         // This definition's starter is deterministic: no provider I/O in this transaction.
@@ -323,7 +323,7 @@ public class StudySessions {
     static View view(StudyAttempt a) {return view(a,false);}
     private static View view(StudyAttempt a,boolean concealed) {
         return new View(a.id,a.version,a.mode,concealed?null:a.scenario,a.materialsVersion,a.stage,a.consentVersion,a.consentedAt,
-                a.createdAt,a.updatedAt,a.predecessorId,a.turnVersion,a.pendingRequest,a.finishReason,a.participantId==null?a.id:a.participantId,a.allocationKind,a.allocationOrdinal,a.interactionStartedAt,a.cohortId,a.primaryFreezeId,a.postLockId,a.postLockedAt,a.challengePack,a.rubricVersion,a.explorationStartedAt,a.explorationFinishedAt,a.finalEvaluation,a.compareFirst);
+                a.createdAt,a.updatedAt,a.predecessorId,a.turnVersion,a.pendingRequest,a.finishReason,a.participantId==null?a.id:a.participantId,a.allocationKind,a.allocationOrdinal,a.interactionStartedAt,a.cohortId,a.primaryFreezeId,a.postLockId,a.postLockedAt,a.challengePack,a.rubricVersion,a.finalEvaluation,a.compareFirst);
     }
     static String hash(String token) {
         if (token==null || !token.matches("[A-Za-z0-9_-]{43}")) throw failure(HttpStatus.UNAUTHORIZED,"Invalid study credential");

@@ -30,7 +30,7 @@ class StudyArenaResultsIntegrationTest {
     StudyArenaIntegrationTest helper(){var f=new StudyArenaIntegrationTest();f.sessions=sessions;f.turns=context.getBean(StudyTurns.class);f.procedure=context.getBean(StudyProcedure.class);f.arena=arena;f.gateway=gateway;return f;}
     record Prepared(StudySessions.Invitation invitation,StudyArena.EntryView entry){}
     Prepared captured(String level,boolean ambiguous) throws Exception {
-        var f=helper();var i=f.prepared(level,false);ownedAttempts.add(i.session().id());f.lockPost(i.token());var entry=arena.enter(i.token(),UUID.randomUUID());
+        var f=helper();var i=f.prepared(level,false);ownedAttempts.add(i.session().id());f.lockPost(i.token());var entry=arena.list(i.token()).getFirst();
         if(!level.equals("L3")){f.gameScript();for(int n=0;n<80;n++){var current=arena.list(i.token()).getFirst();if(current.status().equals("COMPLETE"))break;f.completeStep(current.cases().stream().filter(c->c.status()!=StudyArenaCase.Status.COMPLETE).findFirst().orElseThrow());}return new Prepared(i,entry);}
         var fixture=json.readTree(Files.readString(Path.of("tests/hri/fixtures/2027-rounds.json"),StandardCharsets.UTF_8)).path("records");var mapping=new HashMap<String,String>();
         for(var r:fixture)if(r.path("kind").asText().equals("ARENA_CASE")){var c=r.at("/data/case");var target=entry.cases().stream().filter(run->run.encounter().equals(c.path("encounter").asText())&&run.caseName().equals(c.path("caseName").asText())).findFirst().orElseThrow();mapping.put(c.path("id").asText(),target.id().toString());}
@@ -47,7 +47,7 @@ class StudyArenaResultsIntegrationTest {
     }
     @Test void settingsArePinnedAndNoOtherParticipantCanExposeResults() throws Exception {
         var a=captured("L3",false);
-        assertEquals(a.entry.id(),arena.compareSynthetic(a.invitation.session().id()).id());
+        assertEquals(a.entry.id(),arena.comparison(a.invitation.session().id()).id());
         assertEquals(1,results.results(a.invitation.token()).size());
         var b=captured("L3",false);var otherLevel=captured("L2",false);
         var original=new EnumMap<InferencePurpose,OpenAIProperties.InferenceRoute>(InferencePurpose.class);original.putAll(properties.getRoutes());Prepared otherModel;
@@ -63,25 +63,25 @@ class StudyArenaResultsIntegrationTest {
         assertThrows(ResponseStatusException.class,()->results.results(a.invitation.token()));
         erasure.session(a.invitation.session().id());assertFalse(entries.existsById(a.entry.id()));
     }
-    @Test void pendingReviewKeepsItsHistoryAndCannotPublishUntilResolved() throws Exception {
+    @Test void pendingReviewRetainsOriginalAndBothIndependentDecisions() throws Exception {
         var p=captured("L3",true);String token=p.invitation.token();var score=results.results(token).get(0);assertEquals("PROVISIONAL",score.path("status").asText());
         JsonNode criterion=null;for(var c:score.at("/encounters/0/criteria"))if(c.path("id").asText().equals("K2"))criterion=c;assertNotNull(criterion);
         var refs=new ArrayList<UUID>();criterion.path("evidenceIds").forEach(id->refs.add(UUID.fromString(id.asText())));
         var review=new StudyArenaResults.Review(UUID.randomUUID(),"C1.K2",criterion.path("basisHash").asText(),"FAIL","Too generic to distinguish the item.","R1",refs);
         var first=results.review(p.entry.id(),review);assertEquals(first,results.review(p.entry.id(),review));assertEquals("COMPLETE",first.get(0).path("status").asText());
         results.review(p.entry.id(),new StudyArenaResults.Review(UUID.randomUUID(),review.criterionId(),review.basisHash(),"PASS","Second reviewer resolved the contextual interpretation using the same captured exchange.","R2",refs));
+        assertFalse(results.results(token).toString().contains("Second reviewer resolved"));
         assertEquals(2,records.findByAttemptIdAndKindOrderByAppendOrder(p.invitation.session().id(),"ARENA_REVIEW").size());
     }
-    @Test void oneExploratoryEntryKeepsPrimaryAndPostLockedAndAddsNoQuestionnaire() throws Exception {
-        var p=captured("L3",false);String token=p.invitation.token();var original=evidence.export(p.invitation.session().id());var firstScore=results.results(token).get(0).deepCopy();
-        assertThrows(ResponseStatusException.class,()->arena.explore(token));results.exposed(token,new StudyArenaResults.Exposure(UUID.randomUUID(),p.entry.id(),"RESULTS"));arena.explore(token);
-        var f=helper();var changed=CareGameTest.contract(5);changed.getAsJsonObject("activity").addProperty("clueSign","OPEN_PALM");changed.getAsJsonObject("activity").addProperty("acknowledgement","POLITE");
-        doReturn(CareGameTest.update("REPLACE",changed)).when(gateway).infer(any());f.say(token,"Change to five turns and open palm with a polite movement.");
-        doReturn(CareGameTest.update("START",null)).when(gateway).infer(any());f.say(token,"I accept these revised rules.");sessions.finish(token,"ACTIVITY_ENDED");
-        var second=arena.enter(token,UUID.randomUUID());assertEquals(2,second.ordinal());assertEquals(p.entry.id(),second.predecessorId());assertNotEquals(p.entry.acceptanceId(),second.acceptanceId());
-        assertEquals(p.entry.primaryFreezeId(),second.primaryFreezeId());assertEquals(p.entry.postLockId(),second.postLockId());assertEquals(5,second.specification().at("/activity/limit").asInt());
-        var after=evidence.export(p.invitation.session().id());assertEquals(original.path("answers"),after.path("answers"));assertEquals(original.path("forms"),after.path("forms"));
-        assertEquals(original.at("/assessment/research/primary"),after.at("/assessment/research/primary"));assertEquals(firstScore,results.results(token).get(0));
-        assertThrows(ResponseStatusException.class,()->arena.enter(token,UUID.randomUUID()));assertThrows(ResponseStatusException.class,()->arena.explore(token));
+    @Test void checkingResultsDoesNotCreateAnotherEvaluationOrChangeForms() throws Exception {
+        var p=captured("L3",false);String token=p.invitation.token();
+        var original=evidence.export(p.invitation.session().id());var score=results.results(token);
+        var seen=new StudyArenaResults.Exposure(UUID.randomUUID(),p.entry.id(),"RESULTS");
+        results.exposed(token,seen);results.exposed(token,seen);
+        assertEquals(score,results.results(token));
+        assertEquals(1,arena.list(token).size());
+        assertEquals(1,records.countByAttemptIdAndKind(p.invitation.session().id(),"ARENA_FEEDBACK"));
+        assertEquals(original.path("answers"),evidence.export(p.invitation.session().id()).path("answers"));
+        assertThrows(ResponseStatusException.class,()->sessions.start(token));
     }
 }

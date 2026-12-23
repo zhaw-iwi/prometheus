@@ -167,3 +167,30 @@ provider settings and participant chat.
 - The final `--study --java-tests StudyArenaResultsIntegrationTest` rerun
   (`19909236e3`) passed 3/3, including reviewer history, model/level pinning
   and cross-session denial. No skipped tests. All schemas were removed.
+
+## M5 · Automatic evaluation on 23 December 2026
+
+Local edits from `34478b8f`. The final form transaction writes the decision,
+unique entry identities and durable case rows. The worker performs inference
+and rendering separately. The comparison requires its own permission and
+reuses identical effective terms. No participant submission or ranking route.
+Same offline environment, no spending or public deployment.
+
+- `--study --java-tests "StudyArenaIntegrationTest,StudyArenaRestartIntegrationTest,StudyArenaResultsIntegrationTest,StudyV3ProcedureIntegrationTest,StudyOperationsIntegrationTest"`
+  passed 18/18 (`7e2fbe10d3`). Includes concurrent posts, a real application
+  restart with a pending renderer lease, interrupted retry, withdrawal during
+  inference, scoped results, erasure and no agreement.
+- `--study --browser --java-tests none --browser-grep "V3.[cn]"`
+  (`de09645e6d`) passed 4/4. The three participants left the cockpit before
+  the worker claimed any work. The renderer completed all rounds. Reopening
+  the page, viewing, reading and refreshing preserved the result identity.
+  Also passed a no-agreement exit. Inspected narrow queued and final L3
+  captures. Simplified one technical movement explanation after inspection.
+  Final authority and reviewer redaction tests were added during this run.
+- `--study --java-tests "StudyArenaIntegrationTest,StudyArenaResultsIntegrationTest"`
+  (`4c80524ea5`) passed 10/10 after adding the pre-call authority check,
+  removal of review notes from participant JSON, and a three-acceptance
+  return to the original terms with no redundant first game. All temporary
+  databases removed. No skips. `node --check` passed for the results client.
+  The renderer remains an operator process. No automatic process supervisor
+  or human collection is implied.

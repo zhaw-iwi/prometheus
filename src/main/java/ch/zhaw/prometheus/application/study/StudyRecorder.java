@@ -81,7 +81,6 @@ public class StudyRecorder {
     public void assessment(StudyAttempt attempt){
         append(attempt.id,"assessment","ASSESSMENT_REFERENCE",configuration(attempt));
     }
-    public void exploratoryAssessment(StudyAttempt attempt){append(attempt.id,"exploratory-final","EXPLORATORY_FINAL",configuration(attempt));}
     private ObjectNode configuration(StudyAttempt attempt){
         var value=json.createObjectNode();value.put("materialsVersion",attempt.materialsVersion);value.put("access","OPEN_REFERENCE");value.put("finishReason",attempt.finishReason);
         if(attempt.agentId!=null){var storage=agents.findStorageById(attempt.agentId).orElseThrow();

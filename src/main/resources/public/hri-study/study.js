@@ -1,5 +1,6 @@
 import '/valerian/components/views.js';
 import '/valerian/embodiment/view.js';
+import {StudyArenaView} from './arena.js';
 import {StudyCamera} from './camera.js';
 import {EvidenceOutbox} from './delivery.js';
 
@@ -38,7 +39,8 @@ async function api(route,body,{method,signal,token=state.token}={}){
 function report(type,code){if(state.token)void api('client-events',{id:crypto.randomUUID(),type,code,clientTime:new Date().toISOString()}).catch(()=>{});}
 function errorNotice(error){notice(error.message);if(error.status===401)leave();}
 function clearSurvey(){for(const stage of privateStages)storage.set(key('form.'+stage),null);}
-function leave(){clearSurvey();fenceOutput();state.epoch++;state.outbox?.close();state.busy=false;state.observation=null;state.ending=false;state.pending=null;exposure.disconnect();stopStream();camera.stop();state.token=null;state.page=null;$('fields').replaceChildren();$('continue').disabled=false;storage.set('hri-v3-session',null);$('workspace').hidden=true;$('entry').hidden=false;$('exit').hidden=true;chat.clear();state.rendered.clear();state.displayed.clear();globalThis.ValerianEmbodiment.clear();}
+const arena=new StudyArenaView({root:$('arena'),api,onError:errorNotice});
+function leave(){arena.close();clearSurvey();fenceOutput();state.epoch++;state.outbox?.close();state.busy=false;state.observation=null;state.ending=false;state.pending=null;exposure.disconnect();stopStream();camera.stop();state.token=null;state.page=null;$('fields').replaceChildren();$('continue').disabled=false;storage.set('hri-v3-session',null);$('workspace').hidden=true;$('entry').hidden=false;$('exit').hidden=true;chat.clear();state.rendered.clear();state.displayed.clear();globalThis.ValerianEmbodiment.clear();}
 function terms(agreement){
   if(!agreement)return 'None saved.';
   const t=agreement.activity;if(!t)return agreement.goal;
@@ -118,7 +120,7 @@ function pageView(page){
   }
   if(live){guide(page);void stream();}else{globalThis.ValerianEmbodiment.settle();stopStream();camera.stop('Camera off while completing private study steps.');}
   chat.hidden=!live;chat.querySelector('.input-row').hidden=!live;$('agent-controls').hidden=!live;
-  if(s.stage==='COMPLETE')$('completion-copy').textContent=page.debrief;
+  if(s.stage==='COMPLETE'){$('completion-copy').textContent=page.debrief;arena.open(s.id);}else arena.close();
   if(previous!==s.stage){report('STAGE_VIEW',s.stage);if(!$('private-form').hidden){
     $('form-heading').focus({preventScroll:true});window.scrollTo(0,0);
   }else if(live){window.scrollTo(0,0);}else if(s.stage==='COMPLETE')$('completion-title').focus();}

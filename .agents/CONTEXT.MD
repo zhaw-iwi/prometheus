@@ -288,7 +288,8 @@ estimates can reach inference. Raw images, audio and private answers stay out.
 Read `doc/papers/2027/EXPERIMENT.md`, `PLAN.md` and `RESULTS.md` in
 that directory for the new procedure. The branch now uses `hri-cockpit-v3`.
 One brief follows consent and background. Explicit agreement is in chat.
-Finish and post lock remain distinct. Keep human collection off. The
+Finish and post lock remain distinct. Post lock schedules the final game
+and any eligible private comparison for the controlled renderer. Keep human collection off. The
 synthetic renderer tests four common rounds and the L2/L3 sign round. Use a fresh loopback
 MySQL schema through `tests/gptlive/run_acceptance.py` for offline checks.
 

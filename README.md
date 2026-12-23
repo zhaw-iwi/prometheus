@@ -2144,7 +2144,17 @@ have a fifth round for a hand sign. L3 also checks the visible acknowledgement.
 A separate audit compares behaviour to the accepted terms. The controlled
 renderer runs at 1366 × 768. Restricted reviews preserve the original status,
 evidence, a reviewer code and rationale. Ranking and exploration are closed.
-Automatic scheduling and paper endpoints are pending. Keep collection closed.
+Submitting the final questionnaire records either no eligible game or
+the simulation work in the same transaction as the answer lock. A separate
+opt-in permits testing different first terms privately. Identical terms
+reuse the final execution. A participant may close the tab immediately.
+**View results** displays the final run only and cannot start a new trial.
+An operator must keep the controlled renderer running for work to progress.
+On an isolated fixture host set the test base URL and admin credential in
+the environment and run `node tests/hri/arena-worker.mjs`. Restart the
+worker if it stops. An interrupted inference requires operator reconciliation.
+Never resubmit a successful case for a better score. Paper analysis remains
+pending. Keep human collection closed.
 
 Text ingress retains durable request identities, ownership
 fences and atomic research recording. Study-owned agents remain unavailable
