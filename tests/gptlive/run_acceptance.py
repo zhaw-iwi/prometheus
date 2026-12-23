@@ -16,6 +16,7 @@ import secrets
 import shutil
 import socket
 import subprocess
+import sys
 import time
 import uuid
 import zipfile
@@ -78,7 +79,7 @@ def main():
     if args.study_models and not (args.study_camera and args.study and args.browser) :parser.error('--study-models requires --study --study-camera --browser')
     if args.study_camera and not (args.study or args.study_capacity):parser.error('--study-camera requires --study or --study-capacity')
     if args.study_camera and args.study_acceptance:
-        parser.error('Camera checks run separately from the v2 integrated workload')
+        parser.error('Camera checks run separately from the V3 integrated workload')
     if args.study_wave!=8 and args.study_capacity is None:
         parser.error('--study-wave requires --study-capacity')
     solo_camera = args.study_camera and args.study_capacity is not None and args.study_wave == 1
@@ -93,9 +94,8 @@ def main():
     if args.study_acceptance:
         if args.paid_core or args.classroom_capacity or args.browser_grep or args.study_level or args.java_tests!='LiveCockpitSmokeIntegrationTest':
             parser.error('--study-acceptance owns its complete offline selection')
-        args.study=True;args.browser=True
-        # Dedicated classroom capacity is a separately invoked measurement, not a skipped acceptance case.
-        args.java_tests='*,!ClassroomCapacityIntegrationTest'
+        args.study=True;args.browser=False
+        args.java_tests='Study*Test,CareGame*Test,Arena*Test'
     if args.study_level is not None and not (solo_camera or args.study and (args.paid_core or args.browser)):
         parser.error('--study-level requires --study and --paid-core or --browser')
     if args.study:
@@ -155,7 +155,7 @@ def main():
             effort = os.environ.get('OPENAI_REASONING_EFFORT') or study_defaults['openai.reasoning-effort']
             if (model, effort) != (study_defaults['openai.model'], study_defaults['openai.reasoning-effort']):
                 raise SystemExit('Study model/effort differs from the study release; no billing permitted.')
-            if not args.study_level: parser.error('Paid V2 requires --study-level L1, L2 or L3')
+            if not args.study_level: parser.error('Paid V3 requires --study-level L1, L2 or L3')
             study_plan, study_ledger = study_allocation(root, os.environ.get('HRI_PAID_ALLOCATION'))
             if (model, effort) != (study_plan['model'], study_plan['reasoningEffort']):
                 raise SystemExit('Study model/effort differs from the priced paid plan; no billing permitted.')
@@ -193,15 +193,26 @@ def main():
         sources=[p for directory in ('src/main','src/test','tests/hri','tests/playwright') for p in (root/directory).rglob('*')
                  if p.is_file() and p.suffix in ('.java','.js','.mjs','.json','.html','.css')]
         sources += [study_defaults_file,root/'pom.xml',root/'tests/gptlive/run_acceptance.py',root/'playwright.config.mjs',
-                    root/'tests/gptlive/study_budget.py',root/'tests/gptlive/paid_budget.py']
-        manifest={'schema':'hri-acceptance-v1','sourceRevision':subprocess.check_output(['git','rev-parse','HEAD'],text=True).strip(),
+                    root/'tests/gptlive/study_budget.py',root/'tests/gptlive/paid_budget.py',root/'tests/gptlive/hosted_study.py',
+                    root/'tests/gptlive/process_guard.py',root/'package-lock.json']
+        sources += list((root/'tests/playwright').rglob('hri-*/**/*.png'))
+        sources = [p for p in sources if p.is_file()]
+        manifest={'schema':'hri-acceptance-v3','sourceRevision':subprocess.check_output(['git','rev-parse','HEAD'],text=True).strip(),
                   'dirty':bool(subprocess.check_output(['git','status','--porcelain'],text=True).strip()),
                   'selection':{'java':args.java_tests,'browser':args.browser,'scenario':args.study_level,'paid':bool(args.paid_core),'camera':args.study_camera,'realModels':args.study_models,'integrated':args.study_acceptance,'package':args.study_package or args.study_acceptance,'capacitySeconds':args.study_capacity,'capacityWave':args.study_wave if args.study_capacity else None},
                   'files':{str(p.relative_to(root)).replace('\\','/'):hashlib.sha256(p.read_bytes()).hexdigest() for p in sources},
                   'limits':{'dbPool':10,'scheduledTicks':False,'providerCalls':32 if args.paid_core else 0,'providerTokens':120000 if args.paid_core else 0}}
-        manifest['expectedCases'] = ([args.study_level+'-COCKPIT'] + ([args.study_level+'-'+e for e in ('AS_AGREED','MISUNDERSTANDING','CHANGES_COURSE')] if args.study_level=='L3' else [])) if args.paid_core else [level+'-'+e for level in ([args.study_level] if args.study_level else ['L1','L2','L3']) for e in ('COCKPIT','AS_AGREED','MISUNDERSTANDING','CHANGES_COURSE')]
-        if args.study_package:
-            manifest['expectedCases'] = ['L1-COCKPIT','L1-AS_AGREED','L1-MISUNDERSTANDING','L1-CHANGES_COURSE','L1-RECOVERY']
+        levels = [args.study_level] if args.study_level else ['L1','L2','L3']
+        if args.study_package:levels=['L1']
+        if args.study_capacity and not args.study_level:levels=[levels[i%3] for i in range(args.study_wave)]
+        manifest['expectedCases'] = []
+        if args.study_package or args.study_capacity or args.paid_core or args.browser and not (args.browser_grep or args.study_models):
+            for level in levels:
+                cases=['C1','C2','C3','C4']+([] if level=='L1' else ['S1'])
+                manifest['expectedCases'].extend([level+'-'+e for e in ['COCKPIT',*cases]])
+                if args.study_capacity or (args.study_camera or args.paid_core) and level=='L3':
+                    manifest['expectedCases'].extend([level+'-PRIVATE-'+e for e in cases])
+        if args.study_package:manifest['expectedCases']+=['L1-RESUME','L1-RECOVERY','L1-ERASURE']
         (artifacts/'manifest.json').write_text(json.dumps(manifest,indent=2),encoding='utf-8')
     elif args.embodiment:
         sources = [p for directory in ('src/main', 'src/test', 'tests/playwright', 'tests/js/embodiment')
@@ -216,8 +227,6 @@ def main():
                     'files': {str(p.relative_to(root)).replace('\\','/'): hashlib.sha256(p.read_bytes()).hexdigest() for p in sources},
                     'limits': {'dbPool': 10, 'scheduledTicks': False,
                                'providerCalls': 24 if args.paid_core else 0, 'providerTokens': 200000 if args.paid_core else 0}}
-        if args.study_package:
-            manifest['expectedCases'] = ['L1-COCKPIT','L1-AS_AGREED','L1-MISUNDERSTANDING','L1-CHANGES_COURSE','L1-RECOVERY']
         (artifacts/'manifest.json').write_text(json.dumps(manifest, indent=2), encoding='utf-8')
     if repair or commanding:
         sources = [p for directory in ('src/main/java', 'src/main/resources/public', 'src/test/java', 'tests/gptlive', 'tests/playwright')
@@ -260,10 +269,10 @@ def main():
     maven.append('-Dprometheus.build.directory=' + str(build_dir))
     npm = 'npx.cmd' if os.name == 'nt' else 'npx'
 
-    def run(command, name):
+    def run(command, name, child_env=None):
         with (artifacts / (name + '.log')).open('w', encoding='utf-8') as log:
             timeout = (600 if args.study else 390 if commanding else 420) if name == 'paid-journey' else (args.study_capacity + 600 if name == 'capacity' else 1800)
-            code = run_owned(command, env, log, timeout)
+            code = run_owned(command, child_env if child_env is not None else env, log, timeout)
         print(f'{name}: exit {code}', flush=True)
         if code:
             raise SystemExit(code)
@@ -333,7 +342,7 @@ def main():
             cursor.execute('GRANT ALL PRIVILEGES ON `' + schema + '`.* TO %s@%s', (username, 'localhost'))
         print('Disposable schema: ' + schema + '; artifacts: ' + str(artifacts), flush=True)
         if args.study_acceptance:
-            run(['node','--test',*[str(p) for p in sorted((root/'tests/js').rglob('*.test.mjs'))],str(root/'tests/hri/coding.test.mjs')],'javascript')
+            run(['node','--test',*[str(p) for p in sorted((root/'tests/hri').glob('*.test.mjs'))]],'javascript')
         if args.java_tests != 'none':
             selection = [] if args.java_tests == 'all' else ['-Dtest=' + args.java_tests]
             test_started = time.time()
@@ -348,8 +357,9 @@ def main():
                     for key in totals:
                         totals[key] += int(suite.attrib.get(key, 0))
                     shutil.copy2(report, artifacts / report.name)
-                if args.study_acceptance:
-                    expected={p.stem for p in (root/'src/test/java').rglob('*Test.java')} - {'ClassroomCapacityIntegrationTest'}
+                if args.java_tests=='Study*Test,CareGame*Test,Arena*Test':
+                    expected={p.stem for p in (root/'src/test/java').rglob('*Test.java') if p.stem.startswith(('Study','CareGame','Arena'))}
+                    manifest['javaSuites']=sorted(expected)
                     actual={ET.parse(p).getroot().attrib['name'].split('.')[-1] for p in reports}
                     if actual!=expected:raise SystemExit('Integrated Java selection mismatch: '+str(expected ^ actual))
                 (artifacts / 'study-tests.json').write_text(json.dumps(totals, indent=2), encoding='utf-8')
@@ -531,10 +541,31 @@ def main():
                         *(['--grep', args.browser_grep or args.study_level] if args.browser_grep or args.study_level else [])], 'browser-' + enabled)
                     if args.study:
                         stats = json.loads((artifacts / 'study-browser.json').read_text(encoding='utf-8'))['stats']
+                        manifest['browserCounts']=stats
+                        if not (args.browser_grep or args.study_level or args.study_models):
+                            expected=10 if args.study_camera else 16
+                            if stats['expected']!=expected:raise SystemExit('Unexpected study browser count: '+str(stats))
                         if not stats['expected'] or stats['unexpected'] or stats['skipped'] or stats['flaky']:
                             raise SystemExit('Study browser acceptance requires passing selected cases without skips or retries')
                     stop()
-        if args.study_acceptance or args.study_package:
+        if args.study_acceptance:
+            # Independent schemas prevent Java interruption fixtures from entering browser jobs.
+            run(['node','tests/hri/rehearse-analysis.mjs'],'rehearse-analysis')
+            manifest['children']={}
+            for name, flags in [('cockpit',['--study','--browser','--java-tests','none']),
+                                ('camera',['--study','--study-camera','--browser','--java-tests','none']),
+                                ('release-check',['--study-package'])]:
+                run([sys.executable,__file__,*flags,'--database-properties',str(local)],name,os.environ.copy())
+                child_log=(artifacts/(name+'.log')).read_text(encoding='utf-8',errors='replace')
+                match=re.search(r'Disposable schema: prometheus_gptlive_([0-9a-f]{10});',child_log)
+                if not match or 'disposable schema/account removed' not in child_log:
+                    raise SystemExit('Missing child cleanup evidence for '+name)
+                child=root/'target'/('gptlive-acceptance-'+match[1])
+                proof=json.loads((child/'manifest.json').read_text(encoding='utf-8'))
+                if proof['files']!=manifest['files'] or proof['sourceChangedDuringRun'] or proof['selection']['paid']:
+                    raise SystemExit('Study source or provider selection changed in '+name)
+                manifest['children'][name]=child.name
+        if args.study_package:
             jar, metadata = build_release()
             with socket.socket() as listener, socket.socket() as stub:
                 listener.bind(('127.0.0.1',0))
@@ -543,7 +574,7 @@ def main():
                 env.update(SERVER_ADDRESS='127.0.0.1', SERVER_PORT=port, PROMETHEUS_BASE_URL='http://127.0.0.1:'+port,
                            PROMETHEUS_STUDY_MAX_ACTIVE='4', OPENAI_URL=f'http://127.0.0.1:{stub.getsockname()[1]}/v1/chat/completions')
             with (artifacts/'app-package.log').open('w', encoding='utf-8') as log:
-                for mode in ('journey','recover'):
+                for mode in ('journey','resume','recover'):
                     start_release(jar, log)
                     run(['node','tests/hri/package.mjs',str(artifacts),mode], 'package-'+mode)
                     stop()

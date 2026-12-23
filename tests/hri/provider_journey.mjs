@@ -1,6 +1,7 @@
 // Real provider qualification through the invitation-bound participant UI.
 import fs from 'node:fs/promises';
 import {chromium,expect} from '@playwright/test';
+import {runSimulation,rounds} from './simulation.mjs';
 import {admin,invitation,get,prepare,say,finish,configureArena,agreement} from '../playwright/fixtures/study-v3.mjs';
 
 const [permission,output]=process.argv.slice(2),base=process.env.PROMETHEUS_BASE_URL,level=process.env.PROMETHEUS_STUDY_LEVEL;
@@ -66,7 +67,7 @@ try {
   page.on('websocket',socket=>report.audioViolations.push(socket.url()));
   await page.route('**/hri-study/camera-models.js',route=>route.fulfill({contentType:'application/javascript',body:`export async function loadVisualModels(){return {async sample(){return {humanCount:1,emotion:'neutral',confidence:.9,gesture:window.cue??null,gestureConfidence:.9,handPresent:window.handPresent??false};},close(){}};}`}));
   if(offline)await fixture();
-  i=await invitation(request,level);report.attemptId=i.session.id;await prepare(page,i);
+  i=await invitation(request,level);report.attemptId=i.session.id;await prepare(page,i,level!=='L2');
   await exchange(initial);expect(await game()).toBeNull();
   if(level==='L2'){
     await exchange('Can I try a hand sign before we agree to the game?');await camera();await sign();
@@ -119,6 +120,15 @@ try {
   if(level==='L2')expect(research.fidelity.rehearsal[0].checks.revealAtEnd.status).toBe('FULFILLED');
   expect(report.export.manifest.recordingComplete).toBe(true);expect(report.export.agreements.length).toBe(level==='L3'?2:1);
   expect(report.audioViolations).toEqual([]);report.publicEvents=await get(request,i,'events');expect(JSON.stringify(report.publicEvents)).not.toContain('PRIVATE_');
+  const [{data,delay}]=await runSimulation(context,[{i,level,paired:level==='L3'}]);
+  report.export=data;report.simulationMs=delay;
+  report.completedCases.push(...rounds(level).map(id=>level+'-'+id));
+  if(level==='L3')report.completedCases.push(...rounds(level).map(id=>level+'-PRIVATE-'+id));
+  await page.getByRole('button',{name:'View results'}).click();
+  await expect(page.locator('.arena-entry')).toContainText('Your simulation is complete.');
+  await expect(page.locator('#arena')).not.toContainText(/private first|comparison/i);
+  await page.screenshot({path:output.replace('.json','-results.png'),fullPage:true});
+  expect(report.audioViolations).toEqual([]);
   report.passed=true;
 }catch(error){report.error=error.stack;process.exitCode=1;}
 finally{

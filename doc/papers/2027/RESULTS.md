@@ -216,3 +216,60 @@ Same offline environment, no spending or public deployment.
 - [Guide](ANALYSIS.md). Independent analyst replay, manual evidence
   inspection, coder training, disclosure policy and research approval
   remain open. The code emits restricted results only.
+
+## M7 · Offline release rehearsal on 23 December 2026
+
+Worktree based on `3347014c` with M7 changes. Local software and private
+artifact paths as in M0. Chromium 149.0.7827.55. No OpenAI calls or hosting
+changes. [Commands and limits](LOCAL.md).
+
+- The first 60-second three-person smoke (`45d85062ad`) exposed MySQL error
+  1213 on simultaneous post submissions. The held and requested locks were
+  on the new transition and policy graph rows. The single-process ownership
+  registry now serializes graph creation until transaction completion. An
+  added concurrent database test checks all 28 distinct rounds. Measured
+  entries precede private work in the worker query.
+- The repeat (`68bcc35934`) completed 14 measured and 14 private rounds.
+  Six messages each, p95 6.291 s, slowest result 67.222 s, drain 120.83 s.
+  Admission recovered. Packaged validation recovered all three sessions.
+  Regression compilation and Java tests overlapped, so the MySQL global
+  question count cannot estimate capacity. Test scripts changed during
+  development. Treat this as a functional smoke.
+- Package development run `055e9fc81f` passed the three launches, five
+  stub calls before interruption, nine after resuming and zero on completed
+  recovery. Analysis and deletion of both linked attempts passed.
+- The first real-asset browser smoke (`0811580e87`) displayed zero people.
+  A delayed sample produced a 17-second-old observation rejected by the
+  server. Preserve the closest server-time bound observed in this session
+  and retain capture timestamps before detector work. Added a delayed-page
+  regression alongside positive and negative laptop clock skew. Existing
+  15-second freshness and two-second future limits remain in force.
+
+- Development run `2079bcd153` passed but the first worker also saw
+  outstanding synthetic Java jobs. Separated cockpit, camera and package
+  databases. Final `--study-acceptance` (`f70ce63c40`) passed 11 Node tests,
+  121 Java tests from 26 suites, 16 cockpit tests (`5a26bd6bf6`), 10 camera
+  and fixture-provider tests (`ebbb9fea5a`) and three package launches with
+  recovery and erasure (`e87dfbdedd`). Reproduced the database analysis
+  on 59 attempts, 51 families, 27 eligible records plus the nine L3 checks.
+  No skips, flaky retries or source changes in these manifests. Inspected
+  the dark narrow L3 briefing and confirmed the previously reviewed layout.
+  The runner and budget Python tests passed 25 and 4 respectively.
+- `--study --study-camera --study-models --browser --java-tests none`
+  (`428f699a00`) passed 1/1 with real downloaded detectors and generated
+  video. Confirmed server receipt, no failed observation, no remote media
+  upload and ended tracks. The physical laptop, lighting, hand, permission
+  and withdrawal rehearsal remains a separate decision.
+- `--study-camera --study-capacity 1800 --study-wave 4` (`f162140f2b`)
+  completed 1,800.073 seconds after setup. Four clients, L1/L2/L3/L1,
+  each sent 49 text messages. L2/L3 saved 160/157 camera receipts.
+  288 fixture calls, 18 final and 18 private rounds. Typed p95 6.521 s,
+  maximum 7.203 s. Final delays by client 46.403, 77.098, 61.582 and
+  30.898 s. Drain after last submit 140.862 s. Queue page reached 20.
+  No recorded browser errors or sampled pool waits. Admission recovered.
+  MySQL Questions increased 80,164 including 4,485 setup and 40,597
+  interaction. This exceeds the illustrative historical 36,000 per hour
+  reference. Local limits were unrestricted. Verify actual hosted limits
+  before approving intake.
+  All four completed sessions reopened after packaged schema validation.
+  The final wave manifest had no source drift. All owned schemas removed.

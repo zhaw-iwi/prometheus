@@ -42,7 +42,17 @@ for(const skew of [4500,-30000])test('V3 camera clock skew '+skew+' ms preserves
       static now(){return RealDate.now()+offset;}
     };
   },skew);
+  let delayed=false;
+  if(skew<0)await page.route('**/api/study/page',async route=>{
+    const response=await route.fetch(),json=await response.json();
+    if(json.session.stage==='COORDINATION'){
+      // Simulate an old server sample arriving after a long detector stall.
+      json.serverTime=new Date(Date.parse(json.serverTime)-20000).toISOString();delayed=true;
+    }
+    await route.fulfill({response,json});
+  });
   await prepare(page,i);
+  expect(delayed).toBe(skew<0);
   const observation=page.waitForResponse(r=>r.url().endsWith('/api/study/vision'));
   await page.getByRole('button',{name:'Start camera',exact:true}).click();
   const saved=await observation;

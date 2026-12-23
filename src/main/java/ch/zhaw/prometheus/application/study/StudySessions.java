@@ -256,6 +256,7 @@ public class StudySessions {
         // Agent and ownership binding commit together; no demo credential is issued.
         var guide = protocol.materials(attempt).workflow();
         var instance = guide == null ? definition.createInstance(creation) : definition.createInstance(creation, guide.opening());
+        ownership.beginCreation();
         var agent=agents.persistCreatedAgent(instance);
         ((ch.zhaw.prometheus.model.task.TaskPolicy)agent.getCurrentState().ownPolicy()).storage().put(
                 ch.zhaw.prometheus.agentdefs.study.StudyCoordinationUpdateAction.REQUIRED_ACTIVITY,new com.google.gson.JsonPrimitive(

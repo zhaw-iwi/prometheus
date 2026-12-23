@@ -60,6 +60,35 @@ class StudyArenaIntegrationTest {
             var report=new StudyArena.Delivery(owner,true,"OBSERVED",movement,StudyArena.RENDERING);step=arena.deliver(step.id(),report);assertEquals(step,arena.deliver(step.id(),report));
         }return step;
     }
+    @Test void simultaneousFamiliesQueueAllFinalAndPrivateRoundsOnce() throws Exception {
+        var invitations=new ArrayList<StudySessions.Invitation>();
+        for(String level:List.of("L1","L2","L3")){
+            var i=prepared(level,true);invitations.add(i);
+            when(gateway.infer(any())).thenReturn(CareGameTest.update("START",null));
+            say(i.token(),"I accept the revised proposal. Start now.");
+            sessions.finish(i.token(),"ACTIVITY_ENDED");
+            sessions.form(i.token(),"readiness",answers(sessions.page(i.token()).fields()));
+        }
+        var barrier=new CyclicBarrier(invitations.size());
+        try(var pool=Executors.newFixedThreadPool(invitations.size())){
+            var posts=invitations.stream().map(i->pool.submit(()->{
+                var post=answers(sessions.page(i.token()).fields());
+                barrier.await(10,TimeUnit.SECONDS);
+                return sessions.form(i.token(),"post",post);
+            })).toList();
+            for(var post:posts)assertNotNull(post.get(30,TimeUnit.SECONDS).postLockId());
+        }
+        var ids=new HashSet<UUID>();
+        for(var i:invitations){
+            var list=arena.list(i.token());assertEquals(1,list.size());
+            for(var entry:List.of(list.getFirst(),arena.comparison(i.session().id()))){
+                assertEquals(i.session().scenario().equals("L1")?4:5,entry.cases().size());
+                entry.cases().forEach(run->assertTrue(ids.add(run.id())));
+            }
+            erasure.session(i.session().id());
+        }
+        assertEquals(28,ids.size());
+    }
     @Test void racingSubmissionIssuesOneMeasuredJobAndRespectsDeclinedComparison() throws Exception {
         var i=prepared("L1",true,false);String token=i.token();
         when(gateway.infer(any())).thenReturn(CareGameTest.update("START",null));

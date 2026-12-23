@@ -180,7 +180,7 @@ document.addEventListener('visibilitychange',()=>{for(const el of [$('task-card'
 const exposure=new IntersectionObserver(entries=>{for(const e of entries)if(e.isIntersecting)recordExposure(e.target);});
 document.addEventListener('visibilitychange',()=>{for(const row of chat.messages.querySelectorAll('.assistant[data-event-id]'))recordExposure(row);});
 let refreshing=null,refreshAgain=false,refreshEpoch=null;
-let cameraTimeOrigin=performance.timeOrigin;
+let cameraTimeOrigin=null;
 async function refresh(){
   if(!state.token)return;if(refreshing){
     const differentSession=refreshEpoch!==state.epoch;refreshAgain=true;await refreshing;
@@ -191,11 +191,13 @@ async function refresh(){
   refreshing=(async()=>{do{
     refreshAgain=false;
     const page=await api('page');if(epoch!==state.epoch)return;
-    // Anchor frame capture to server time at receipt. Detector and delivery delays
-    // still count toward freshness even when the laptop clock is wrong.
-    const serverTime=Date.parse(page.serverTime);
-    if(Number.isFinite(serverTime))cameraTimeOrigin=serverTime-performance.now();
     const changed=state.page?.session.id!==page.session.id;
+    if(changed)cameraTimeOrigin=null;
+    // A server timestamp precedes receipt. Retain the tightest lower bound for
+    // this session so a detector blocking the main thread cannot age later frames.
+    // Capture still precedes inference. Slow frames must pass server freshness.
+    const serverTime=Date.parse(page.serverTime);
+    if(Number.isFinite(serverTime))cameraTimeOrigin=Math.max(cameraTimeOrigin??-Infinity,serverTime-performance.now());
     if(changed){state.outbox?.close();exposure.disconnect();state.page=null;state.guideId=null;chat.clear();state.rendered.clear();state.displayed.clear();globalThis.ValerianEmbodiment.clear();}
     pageView(page);
     if(changed){
@@ -279,7 +281,7 @@ async function stream(){
   finally{if(state.stream===controller)state.stream=null;if(!controller.signal.aborted&&active())setTimeout(()=>{void refresh().catch(errorNotice);void stream();},2000);}
 }
 let lastVisionAt=0;
-const camera=new StudyCamera({video:preview.video,clock:()=>new Date(cameraTimeOrigin+performance.now()).toISOString(),scope:()=>{const scope=parse(state.activity?.signScope);return scope?.captureId?scope:null;},
+const camera=new StudyCamera({video:preview.video,clock:()=>new Date((cameraTimeOrigin??performance.timeOrigin)+performance.now()).toISOString(),scope:()=>{const scope=parse(state.activity?.signScope);return scope?.captureId?scope:null;},
   canSubmitSign:()=>active()&&!state.busy&&!state.pending&&!state.observation&&!document.querySelector('dialog[open]'),
   onStatus:(message,running)=>{$('camera-status').textContent=message;$('stop-camera').disabled=!running&&!camera.starting;$('start-camera').disabled=running||camera.starting;
     const code=message.includes('permission was denied')?'CAMERA_PERMISSION_DENIED':message.includes('startup failed')?'CAMERA_START_FAILED':message.includes('detector stopped')?'DETECTOR_INTERRUPTED':message.includes('disconnected')?'CAMERA_DISCONNECTED':null;

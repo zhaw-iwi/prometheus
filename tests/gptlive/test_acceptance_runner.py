@@ -61,7 +61,7 @@ class AcceptanceRunnerTest(unittest.TestCase):
     def test_camera_selections_cannot_claim_legacy_capacity_or_skip_model_smoke(self):
         self.run_rejected(['--study-camera'],{},'requires --study')
         self.run_rejected(['--study-models','--study','--study-camera'],{},'requires --study --study-camera --browser')
-        self.run_rejected(['--study','--study-camera','--study-acceptance'],{},'separately from the v2')
+        self.run_rejected(['--study','--study-camera','--study-acceptance'],{},'separately from the V3')
         self.run_rejected(['--study-camera','--study-capacity','90','--paid-core','coordination-text'],{},'owns its offline selection')
 
     def test_classroom_capacity_cannot_mix_provider_or_browser_traffic(self):

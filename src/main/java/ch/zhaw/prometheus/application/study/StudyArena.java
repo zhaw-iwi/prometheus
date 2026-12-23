@@ -126,6 +126,7 @@ public class StudyArena {
         run.runNumber=previous==null?0:previous.runNumber+1;run.rerunOf=previous==null?null:previous.id;run.rerunRequest=rerunRequest;
         run.createdAt=StudyTurn.now();run.status=StudyArenaCase.Status.READY;run.resident=write(ArenaResident.State.initial(entry.level,encounter,name));
         var instance=ArenaGameInstance.create(definition,creation,JsonParser.parseString(entry.specification).getAsJsonObject(),entry.revision,entry.level,run.id,seed);
+        ownership.beginCreation();
         var agent=agents.persistCreatedAgent(instance);agentRepository.flush();run.agentId=agent.getId();ownership.provision(agent.getId());cases.saveAndFlush(run);
         var record=json.valueToTree(caseView(run));var data=json.createObjectNode();data.set("case",record);data.put("entryId",entry.id.toString());data.put("seed",seed);
         data.put("agentId",agent.getId().toString());data.set("game",recorder.parse(CareGame.state(((TaskPolicy)agent.getCurrentState().ownPolicy()).storage()).toString()));

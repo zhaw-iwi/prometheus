@@ -293,6 +293,7 @@ and any eligible private comparison for the controlled renderer. Keep human coll
 restricted `hri-dataset-v4` export feeds `tests/hri/analyze.mjs`. Read `ANALYSIS.md` before use. The
 synthetic renderer tests four common rounds and the L2/L3 sign round. Use a fresh loopback
 MySQL schema through `tests/gptlive/run_acceptance.py` for offline checks.
+See `LOCAL.md` in the 2027 directory for study-only acceptance, one web process and one controlled worker.
 
 Heroku `coordination` v50 from `170621e0` is the recorded V2 deployment.
 Preserve its schema, synthetic records and archives. See

@@ -2169,7 +2169,7 @@ Run focused checks against an owned disposable **local** MySQL schema through
 Select the current procedure suite with
 `--java-tests StudyMaterialsTest,StudyCohortsIntegrationTest,StudyOperationsIntegrationTest,StudyV3ProcedureIntegrationTest,StudyRestartIntegrationTest`.
 Do not use the ordinary application datasource for acceptance. The M7 paid allowance is closed. Revised text journeys need a new allocation.
-Use the [local package and recovery checks](doc/papers/2027/PLAN.md#playwright-and-package)
+Use the [local package, restart and capacity runbook](doc/papers/2027/LOCAL.md)
 before any release review.
 
 The recorded scissors interaction has a repeatable acceptance script in

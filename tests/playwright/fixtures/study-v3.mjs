@@ -39,8 +39,9 @@ export async function enter(page,i){
   await page.goto('/hri-study/');await page.getByLabel('Session invitation').fill(i.token);await page.getByRole('button',{name:'Start or resume session'}).click();
   await expect(page.locator('#heading')).toHaveAttribute('data-session',i.session.id);
 }
-export async function prepare(page,i){
-  await enter(page,i);await page.locator('#consent').check();await page.getByRole('button',{name:'Continue with synthetic test'}).click();
+export async function prepare(page,i,compareFirst=false){
+  await enter(page,i);await page.locator('#consent').check();if(compareFirst)await page.locator('#compare-first').check();
+  await page.getByRole('button',{name:'Continue with synthetic test'}).click();
   await expect(page.locator('#fields select')).toHaveCount(6);
   for(const field of await page.locator('#fields select').all())await field.selectOption('SKIP');
   await page.locator('#continue').click();
@@ -60,7 +61,7 @@ export async function finish(page,level="L1"){
   await page.getByRole('button',{name:'Continue to questionnaire'}).click();
   await expect(page.locator('#form-heading')).toHaveText('Your experience');
   for(const field of await page.locator('#fields select').all())await field.selectOption('4');
-  await page.getByRole('button',{name:'Submit and finish'}).click();await expect(page.locator('#completion')).toBeVisible();
+  await page.getByRole('button',{name:'Submit and finish'}).click();await expect(page.locator('#completion')).toBeVisible({timeout:30000});
 }
 export async function screenshot(page,info,name,width,height){
   await page.setViewportSize({width,height});
