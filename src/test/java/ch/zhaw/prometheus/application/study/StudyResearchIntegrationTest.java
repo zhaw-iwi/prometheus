@@ -43,7 +43,7 @@ class StudyResearchIntegrationTest {
         sessions.form(token,"post",answers(sessions.page(token).fields()));var locked=sessions.get(token);
         evidence.client(token,new StudyEvidence.ClientEvent(UUID.randomUUID(),"PROMPT_EXPOSURE",now.toString(),"TASK_L3"));
         var exported=evidence.export(i.session().id());var research=exported.at("/assessment/research");
-        assertEquals("SUCCESS",research.at("/primary/outcome").asText());assertEquals("7",research.path("readiness").asText());
+        assertEquals("UNKNOWN",research.at("/primary/outcome").asText());assertEquals("7",research.path("readiness").asText());
         for(String term:List.of("clues","clueSign","clueCost","acknowledgement"))
             assertEquals("FULFILLED",research.at("/fidelity/rehearsal/0/checks/"+term+"/status").asText(),term);
         assertEquals(research,StudyReplay.replay(exported));assertTrue(exported.at("/manifest/recordingComplete").asBoolean());
@@ -54,14 +54,14 @@ class StudyResearchIntegrationTest {
             assertTrue(exported.path("answers").toString().contains(id),id);
         assertFalse(evidence.participantEvents(token).toString().contains("PRIVATE_RESEARCH_MARKER"));assertFalse(turns.conversation(token).toString().contains("PRIVATE_RESEARCH_MARKER"));
         for(var call:mockingDetails(gateway).getInvocations())assertFalse(Arrays.toString(call.getArguments()).contains("PRIVATE_RESEARCH_MARKER"));
-        var dataset=operations.dataset(StudyAttempt.Mode.SYNTHETIC);assertEquals("hri-dataset-v3",dataset.path("schema").asText());
+        var dataset=operations.dataset(StudyAttempt.Mode.SYNTHETIC);assertEquals("hri-dataset-v4",dataset.path("schema").asText());
         assertFalse(dataset.toString().contains(token));
-        assertEquals("hri-replay-v3",research.path("schema").asText());
+        assertEquals("hri-replay-v4",research.path("schema").asText());
         assertFalse(research.has("initialPreference"));
         assertFalse(research.has("finalPreference"));
-        var replayFile=java.nio.file.Path.of("target/experimentv2/research-db-dataset.json");java.nio.file.Files.createDirectories(replayFile.getParent());
+        var replayFile=java.nio.file.Path.of("target/hri-2027/research-db-dataset.json");java.nio.file.Files.createDirectories(replayFile.getParent());
         json.writerWithDefaultPrettyPrinter().writeValue(replayFile.toFile(),dataset);
-        String csv=StudyOperations.csv(dataset);assertTrue(csv.contains("primary_outcome"));assertFalse(csv.contains("workflow_condition"));assertTrue(csv.contains("SUCCESS"));
+        String csv=StudyOperations.csv(dataset);assertTrue(csv.contains("primary_outcome"));assertFalse(csv.contains("workflow_condition"));assertTrue(csv.contains("UNKNOWN"));
         assertEquals(locked,sessions.get(token));erasure.session(i.session().id());assertTrue(records.findByAttemptIdOrderByAppendOrder(i.session().id()).isEmpty());
         assertThrows(ResponseStatusException.class,()->evidence.display(token,new StudyEvidence.Display(clue.responseEventId(),now.toString())));
         assertThrows(ResponseStatusException.class,()->evidence.export(i.session().id()));

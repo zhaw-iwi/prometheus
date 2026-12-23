@@ -105,7 +105,7 @@ try {
   expect(locked.primaryFreezeId).toBeTruthy();
   report.export=await (await request.get('/admin/study/attempts/'+i.session.id+'/export',{headers:admin})).json();
   const research=report.export.assessment.research;
-  expect(research.primary.outcome).toBe('SUCCESS');
+  expect(research.primary.outcome).toBe('UNKNOWN');
   const history=research.history;
   expect(history.commitments.every(c=>!!c.proposalId)).toBeTruthy();
   expect(history.instructionCandidates.length).toBeGreaterThan(1);

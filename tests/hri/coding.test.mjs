@@ -1,91 +1,78 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {summarize} from './analyze.mjs';
-// Independently authored analyst labels; production free text still requires human coding.
-const cases=[
-  {name:'accepted but wrong',communicatedLimit:5,acceptedLimit:3,predictedLimit:3,observedLimit:3,expected:[0,1,1]},
-  {name:'faithful but misunderstood',communicatedLimit:5,acceptedLimit:5,predictedLimit:3,observedLimit:5,expected:[1,0,1]},
-  {name:'faithful but poorly executed',communicatedLimit:5,acceptedLimit:5,predictedLimit:5,observedLimit:6,expected:[1,1,0]},
-  {name:'unspoken preference is not a communicated requirement',communicatedLimit:null,privateLimit:3,acceptedLimit:5,predictedLimit:5,observedLimit:5,expected:[null,1,1]},
-  {name:'no agreement stays in denominator',communicatedLimit:5,acceptedLimit:null,predictedLimit:null,observedLimit:null,expected:[null,null,null]},
-];
-for(const c of cases)test(c.name,()=>{
-  const compare=(a,b)=>a==null||b==null?null:Number(a===b);
-  assert.deepEqual([compare(c.communicatedLimit,c.acceptedLimit),compare(c.predictedLimit,c.acceptedLimit),compare(c.observedLimit,c.acceptedLimit)],c.expected);
-});
-import fs from 'node:fs';
-// Use the production replay emitted by StudyReplayTest when available. Otherwise
-// the independent fixture labels exercise aggregation without duplicating scoring.
-function dataset(){
- const fixture=JSON.parse(fs.readFileSync('tests/hri/fixtures/v2-dataset.json','utf8'));
- for(const a of fixture.attempts){a.assessment={acceptedAgreements:a.agreements.length,umuxLite:{complete:!!a.session.postLockId},research:{schema:'hri-replay-v3',
-   evidenceRule:'care-preparation-evidence-v2',humanCoding:{manual:'care-coding-v2'},
-   history:{proposals:[],commitments:[]},fidelity:{version:'care-fidelity-v1',arena:[],rehearsal:[]},
-   transfer:{status:'NO_ENTRY',encounters:[]},preArenaPrimary:{outcome:a.expectedPrimary},
-   primary:{acceptanceId:a.records.find(r=>r.kind==='PRIMARY_FREEZE')?.data.configuration.acceptanceId,freezeId:a.session.primaryFreezeId,outcome:a.expectedPrimary,criteria:[]},readiness:a.session.primaryFreezeId?'READY':null,
-   background:{student:'YES'},initialPreference:'UNDECIDED',finalPreference:'PREFERENCE',behaviours:[],effort:{firstRehearsal:{recordId:a.records.find(r=>r.kind==='TURN')?.id??null}}}};}
- return fixture;
-}
-test('V2 uses one latest consented person per level and retains failed or absent arena paths',()=>{
- const d=dataset(),r=summarize(d);assert.equal(r.attempts,15);assert.equal(r.participants,14);
- assert.deepEqual(r.levels.L1.primary,{SUCCESS:1,NONFULFILLMENT:2,UNKNOWN:2,denominator:5});
- assert.deepEqual(r.levels.L2.primary,{SUCCESS:2,NONFULFILLMENT:0,UNKNOWN:1,denominator:3});
- assert.deepEqual(r.levels.L3.primary,{SUCCESS:1,NONFULFILLMENT:1,UNKNOWN:2,denominator:4});
- assert.equal(r.levels.L2.assistedParticipants,1);assert.equal(r.levels.L2.linkedTechnicalAttempts,1);
- assert.equal(r.levels.L3.withdrawnOrRevoked,1);assert.equal(r.levels.L3.unconsented,1);
- assert.deepEqual(r.levels.L1.postComplete,{count:4,denominator:5});
-});
-test('broken replacement, duplicate joins and incompatible versions are rejected',()=>{
- for(const corrupt of [d=>d.attempts[8].session.scenario='L1',d=>d.attempts.push(d.attempts[0]),d=>d.attempts[0].session.rubricVersion='other',
-  d=>d.attempts[0].records.push(d.attempts[0].records[0]),d=>d.attempts[0].session.primaryFreezeId='missing']){
-   const d=dataset();corrupt(d);assert.throws(()=>summarize(d));
- }
-});
-test('unconsented replacement does not erase earlier consented observation',()=>{
- const d=dataset();d.attempts[8].session.consentedAt=null;const r=summarize(d);
- assert.ok(r.levels.L2.attemptIds.includes('l2-prior'));assert.equal(r.levels.L2.primary.UNKNOWN,2);
-});
-test('Java replay artifact independently reconciles the same participant denominators', {skip:!fs.existsSync('target/experimentv2/replay-fixture.json')},()=>{
- const d=JSON.parse(fs.readFileSync('target/experimentv2/replay-fixture.json','utf8')),r=summarize(d);
- assert.equal(r.levels.L1.primary.denominator,5);assert.equal(r.levels.L2.primary.SUCCESS,2);assert.equal(r.levels.L3.primary.UNKNOWN,2);
- assert.equal(r.levels.L1.paper.terms.find(t=>t.attemptId==='l1-ready').finalTerms.limit,3);
- assert.equal(r.levels.L1.paper.terms.find(t=>t.attemptId==='l1-no-agreement').last,null);
- assert.equal(r.levels.L1.behaviours.limit_ending.states.NOT_TRIED,3);assert.equal(r.levels.L1.unresolved.count,1);
-});
+import {codingSet,codeFamilies} from './coding.mjs';
+import {fingerprint} from './research.mjs';
 
-test('two independent labels retain disagreement and distinct repair opportunities',()=>{
- const d=dataset(),report=summarize(d),a=d.attempts[0];
- const label={id:'one',term:'limit',change:'CHANGED',source:'PARTICIPANT',prompt:'AMBIGUOUS',
-  communication:'FAITHFUL',repair:'RESOLVED',understanding:'UNKNOWN',use:'OBSERVED',
-  evidenceIds:[a.records[1].id,a.forms[1].id],rationale:'Invented reviewer exercise'};
- const unresolved={...label,id:'two',term:'clueCost',communication:'CONFLICT',repair:'UNRESOLVED'};
- const coding={schema:'care-coding-v2',datasetSha256:report.datasetSha256,attempts:{[a.session.id]:{
-  firstCoder:{reviewer:'A',requirements:[label,unresolved]},
-  secondCoder:{reviewer:'B',requirements:[{...label,repair:'UNKNOWN'},unresolved]},
-  adjudicated:{reviewer:'C',rationale:'Synthetic adjudication',requirements:[label,unresolved]}}}};
- const r=summarize(d,coding);assert.deepEqual(r,summarize(d,coding));
- const c=r.levels.L1.paper.coding;
- assert.equal(c.completed,1);assert.equal(c.pending,4);assert.equal(c.peopleWithOpportunity,1);
- assert.deepEqual(c.agreement.repair,{same:1,compared:2});assert.equal(c.peopleWithResolvedRepair,1);
- assert.equal(c.examples.RESOLVED.term,'limit');assert.equal(c.examples.UNRESOLVED.term,'clueCost');
- assert.ok(!JSON.stringify(r).includes('Invented reviewer exercise'));
- label.evidenceIds=['unknown'];assert.throws(()=>summarize(d,coding));
- assert.throws(()=>summarize(d,{...coding,datasetSha256:'different'}));
+function family(id,level='L2',complete=true){
+  const turn=(id,sequence,operation)=>({id,sequence,kind:'TURN',data:{requestId:id,inputType:'obs.user_utterance',
+    entryRoute:'TYPED',events:[],journal:[{operation}]}});
+  const selected={session:{id,scenario:level,postLockId:complete?'locked':null},
+    requests:[{input:'Give written clues. Typing is inconvenient.',receipt:{requestId:'first'}}],
+    records:[turn('first',1,'PROPOSE'),turn('repair',2,'PROPOSE'),
+      {kind:'ACCEPTANCE',id:'agreed',sequence:3,data:{agreement:{activity:{clues:true,clueSign:'OPEN_PALM'}}}},
+      turn('now',4,'SIGN_CLUE'),{kind:'ASSESSMENT_REFERENCE',id:'finish',sequence:5},
+      turn('later',6,'SECRET_RESULT')],answers:[{value:'SECRET_ANSWER'}],assessment:{outcome:'SECRET_SCORE'}};
+  return {level,selected};
+}
+const flow=[family('one'),{excluded:'WITHDRAWN'}],sha=fingerprint(flow);
+function labels(initial='IMPLICIT'){
+  return {rationale:'Convenience was raised before a sign was chosen.',instructionId:'first',capabilityId:'repair',
+    requirements:{W:{initial:'EXPLICIT',introducedBy:'PARTICIPANT',explicitId:'first'},
+      S:{initial,introducedBy:'VALERIAN',explicitId:'repair'}},
+    opportunity:'OBSERVED',episodes:[{term:'S',kind:'OMISSION',initiator:'VALERIAN',startId:'first',repairId:'repair',
+      acceptanceId:'agreed',useId:'now',outcome:'RESOLVED',rationale:'A palm was proposed and accepted.'}]};
+}
+function bundle(){
+  const {first,second,adjudication}=codingSet(flow,'PILOT',sha);
+  for(const sheet of [first,second,adjudication]){
+    sheet.coder=sheet.role;
+    sheet.assignments[0].labels=labels(sheet===second?'UNCLEAR':'IMPLICIT');
+  }
+  return {first,second,adjudication};
+}
+const code=data=>codeFamilies(flow,'PILOT',sha,data);
+test('blind sheets omit private forms, simulation, outcome, withdrawn and post-finish data',()=>{
+  const sheets=codingSet(flow,'PILOT',sha);
+  assert.equal(sheets.masked.cases.length,1);
+  assert.doesNotMatch(JSON.stringify(sheets),/SECRET|locked|WITHDRAWN/);
+  assert.match(JSON.stringify(sheets.masked),/Typing is inconvenient/);
+  assert.equal(code(null).reliability.coded,0);
+  assert.equal(code(sheetsWithNoLabels()).get('one'),undefined);
+  function sheetsWithNoLabels(){
+    const sheets=bundle();for(const sheet of Object.values(sheets))sheet.assignments[0].labels=null;return sheets;
+  }
 });
-test('duplicate answers, wrong material and a mismatched acceptance fail validation',()=>{
- for(const mutate of [a=>a.answers.push(a.answers[0]),a=>a.assessment.research.evidenceRule='old',
-    a=>a.records.at(-1).data.configuration.accepted.revision=732]){
-   const d=dataset();mutate(d.attempts[0]);assert.throws(()=>summarize(d));
- }
+test('keep disagreement and require independent full evidence before adjudication',()=>{
+  const result=code(bundle());
+  assert.equal(result.get('one').requirements.S.initial,'IMPLICIT');
+  assert.equal(result.reliability.instruction.raw,.5);
+  assert.equal(result.reliability.matchedOutcome.raw,1);
+  assert.equal(result.reliability.matchedOutcome.kappa,null);
+  const data=bundle();data.adjudication.assignments[0].labels=null;
+  assert.equal(code(data).reliability.coded,0);
+  data.first.assignments[0].labels=labels('ABSENT');
+  assert.equal(code(data).reliability.instruction.n,2);
 });
-test('fresh database sign journey preserves paired accounts and primary denominators',
- {skip:!fs.existsSync('target/experimentv2/research-db-dataset.json')},()=>{
- const d=JSON.parse(fs.readFileSync('target/experimentv2/research-db-dataset.json','utf8'));
- const r=summarize(d);assert.deepEqual(r,summarize(d));
- const l=r.levels.L3;assert.ok(l.primary.SUCCESS>=1);assert.ok(l.paper.transitions['SUCCESS|SUCCESS']>=1);
- assert.ok(l.paper.preference['SKIP|SKIP']>=1);
- for(const level of Object.values(r.levels)){
-  assert.equal(level.paper.coding.pending,level.eligible);
-  assert.equal(Object.values(level.paper.pairs).reduce((x,y)=>x+y,0),level.eligible);
- }
+test('reject stale, duplicate, ungrounded, reversed, post-lock and proposal-only resolution claims',()=>{
+  for(const change of [
+    b=>b.first.datasetSha256='different',b=>b.second.coder=b.first.coder,b=>b.second.assignments.pop(),
+    b=>b.second.assignments.push(b.second.assignments[0]),b=>b.adjudication.assignments[0].transcriptSha256='stale',
+    b=>b.second.assignments[0].labels=null,(_,l)=>l.instructionId='agreed',(_,l)=>l.requirements.S.initial='EXPLICIT',
+    (_,l,e)=>e.acceptanceId=null,(_,l,e)=>e.repairId='now',(_,l,e)=>e.useId='later',(_,l,e)=>e.kind='CONTRADICTION',
+    (_,l,e)=>l.episodes.push(e),(_,l,e)=>e.reopens='S:first'
+  ]){
+    const b=bundle(),l=b.first.assignments[0].labels;
+    change(b,l,l.episodes[0]);assert.throws(()=>code(b));
+  }
+});
+test('sample a quarter per level rounded up with completion strata and a fixed draw',()=>{
+  const rows=['L1','L2','L3'].flatMap(l=>Array.from({length:9},(_,i)=>family(l+i,l,i>=2)));
+  const a=codingSet(rows,'MAIN',sha);
+  assert.deepEqual(a,codingSet(rows,'MAIN',sha));
+  assert.equal(a.second.assignments.length,9);
+  const double=new Set(a.second.assignments.map(x=>x.id));
+  for(let i=0;i<27;i+=9){
+    assert.equal(a.masked.cases.slice(i,i+9).filter(c=>double.has(c.id)).length,3);
+    assert.ok(a.masked.cases.slice(i,i+2).some(c=>double.has(c.id)));
+  }
 });

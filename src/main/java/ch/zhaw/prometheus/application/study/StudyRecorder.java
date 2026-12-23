@@ -16,7 +16,7 @@ import ch.zhaw.prometheus.spi.*;
 /** Record at the mutation boundary. Failure aborts the enclosing agent/session commit. */
 @Component
 public class StudyRecorder {
-    public static final String SCHEMA="hri-record-v2";
+    public static final String SCHEMA="hri-record-v3";
     private final StudyRecordRepository records;
     private final ObjectMapper json;
     private final OpenAIProperties inference;

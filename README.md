@@ -2153,8 +2153,8 @@ An operator must keep the controlled renderer running for work to progress.
 On an isolated fixture host set the test base URL and admin credential in
 the environment and run `node tests/hri/arena-worker.mjs`. Restart the
 worker if it stops. An interrupted inference requires operator reconciliation.
-Never resubmit a successful case for a better score. Paper analysis remains
-pending. Keep human collection closed.
+Never resubmit a successful case for a better score. See the [restricted export and coding guide](doc/papers/2027/ANALYSIS.md)
+for final fulfilment, paired comparisons and survey tables. Keep human collection closed.
 
 Text ingress retains durable request identities, ownership
 fences and atomic research recording. Study-owned agents remain unavailable

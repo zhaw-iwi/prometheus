@@ -160,6 +160,8 @@ class StudyArenaIntegrationTest {
                 }
             }
             var exported=evidence.export(i.session().id());assertTrue(exported.toString().contains("ARENA_DELIVERY"));assertTrue(exported.at("/manifest/recordingComplete").asBoolean());
+            assertEquals("DEMONSTRATED",exported.at("/assessment/research/primary/outcome").asText(),
+                    exported.at("/assessment/research/primary").toString());
             assertEquals("REUSED",exported.at("/assessment/research/transfer/status").asText());
             var score=results.results(i.token()).get(0);assertEquals("COMPLETE",score.path("status").asText(),score.toPrettyString());
             var checks=new HashSet<String>();

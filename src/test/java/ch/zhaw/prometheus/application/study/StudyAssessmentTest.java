@@ -6,9 +6,9 @@ import com.fasterxml.jackson.databind.ObjectMapper;
 import com.fasterxml.jackson.databind.node.ObjectNode;
 
 class StudyAssessmentTest {
-    ObjectNode fixture(String first,String second){var value=new ObjectMapper().createObjectNode();var answers=value.putArray("answers");
+    ObjectNode fixture(String first,String second){var value=new ObjectMapper().createObjectNode();value.putObject("session").put("scenario","L1");var answers=value.putArray("answers");
         answers.addObject().put("item","U1").put("value",first);answers.addObject().put("item","U2").put("value",second);value.putArray("agreements");return value;}
-    @Test void publishedTransformKeepsRawAndAdjustedValuesDistinct(){
+    @Test void rawUmuxUsesOnlyBothRatings(){
         var high=StudyAssessment.score(fixture("7","7")).path("umuxLite");assertEquals(100,high.path("raw0to100").asDouble());
         var low=StudyAssessment.score(fixture("1","1")).path("umuxLite");assertEquals(0,low.path("raw0to100").asDouble());
         assertEquals(50,StudyAssessment.score(fixture("4","4")).path("umuxLite").path("raw0to100").asDouble());

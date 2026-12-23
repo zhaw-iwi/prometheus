@@ -194,3 +194,25 @@ Same offline environment, no spending or public deployment.
   databases removed. No skips. `node --check` passed for the results client.
   The renderer remains an operator process. No automatic process supervisor
   or human collection is implied.
+
+## M6 · Restricted replay, coding and analysis
+
+- Focused local MySQL `--study --java-tests "StudyAssessmentTest,StudyReplayTest,StudyResearchIntegrationTest,StudyRecorderIntegrationTest,StudyOperationsIntegrationTest,StudyArenaIntegrationTest"`
+  initially exposed four fixtures without a level (`052e9d82f5`). Added the
+  assignments. Repeated 29/29 (`af6a3c727e`), then 29/29 after fencing
+  replacements of withdrawn or revoked invitations (`f8f3da0cb1`).
+  Zero skipped. The temporary schemas were removed.
+- `node --test tests/hri/*.test.mjs` passed 11/11. The independent
+  classification reproduced 2/3, 3/4 and 1/4 confirmed fulfilment and
+  the ambiguous and adverse variants. The proposed threshold requires
+  45/50 in each equal-sized group and 28/30 at the smaller sample.
+- `node tests/hri/rehearse-analysis.mjs` passed. Two serializations from
+  the fresh synthetic database export matched with 10,000 draws each.
+  26 attempts yielded 25 families and 13 eligible records. A separate
+  completed L3 matched all nine checks with unchanged paired evidence.
+  Tampered records, settings, forms and replacement links were rejected.
+  Exercised CLI analysis and masked sheet creation locally. No records
+  published. These are technical fixtures with no empirical findings.
+- [Guide](ANALYSIS.md). Independent analyst replay, manual evidence
+  inspection, coder training, disclosure policy and research approval
+  remain open. The code emits restricted results only.

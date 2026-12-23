@@ -87,7 +87,8 @@ public class StudySessions {
             if(scenario==null)scenario=previous.scenario;
             cohortId=previous.cohortId;
             selected=protocol.materials(previous);
-            if (previous.stage==Stage.REPLACED) throw failure(HttpStatus.CONFLICT,"Attempt already replaced");
+            if (Set.of(Stage.WITHDRAWN,Stage.REVOKED,Stage.REPLACED).contains(previous.stage))
+                throw failure(HttpStatus.CONFLICT,"Attempt cannot be replaced");
             if(previous.mode!=mode || !previous.scenario.equals(scenario))throw failure(HttpStatus.CONFLICT,"A replacement preserves participant mode and scenario");
             participant=previous.participantId==null?previous.id:previous.participantId;
             previous.advance(Stage.REPLACED);

@@ -63,11 +63,13 @@ class StudyOperationsIntegrationTest {
     }
     @Test void assistanceAndDatasetPreserveDenominatorsAndAuthorization() throws Exception {
         var invite=ready();var note=new StudyOperations.Assistance(UUID.randomUUID(),"TECHNICAL","Explained how to recover a pending submission.");operations.assist(invite.session().id(),note);operations.assist(invite.session().id(),note);
-        sessions.withdraw(invite.token());var data=operations.dataset(Mode.SYNTHETIC);assertEquals(attempts.findByModeOrderByCreatedAt(Mode.SYNTHETIC).size(),data.path("counts").path("attempts").asInt());
+        sessions.withdraw(invite.token());
+        assertThrows(ResponseStatusException.class,()->sessions.invite(Mode.SYNTHETIC,null,invite.session().id()));
+        var data=operations.dataset(Mode.SYNTHETIC);assertEquals(attempts.findByModeOrderByCreatedAt(Mode.SYNTHETIC).size(),data.path("counts").path("attempts").asInt());
         var record=evidence.export(invite.session().id());assertEquals(1,java.util.stream.StreamSupport.stream(record.path("records").spliterator(),false).filter(r->r.path("kind").asText().equals("ASSISTANCE")).count());
         assertTrue(StudyOperations.csv(data).contains("WITHDRAWN"));assertFalse(data.toString().contains(invite.token()));
         http.perform(get("/admin/study/attempts?mode=SYNTHETIC").header("X-Prometheus-Study-Token",invite.token())).andExpect(status().isUnauthorized());
         http.perform(get("/admin/study/assessments.csv?mode=SYNTHETIC")).andExpect(status().isUnauthorized());
-        http.perform(get("/admin/study/export?mode=SYNTHETIC").header("X-Prometheus-Admin-Token","study-test-admin")).andExpect(status().isOk()).andExpect(jsonPath("$.schema").value("hri-dataset-v3"));
+        http.perform(get("/admin/study/export?mode=SYNTHETIC").header("X-Prometheus-Admin-Token","study-test-admin")).andExpect(status().isOk()).andExpect(jsonPath("$.schema").value("hri-dataset-v4"));
     }
 }

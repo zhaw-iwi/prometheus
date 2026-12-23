@@ -13,7 +13,7 @@ public final class StudyReplay {
     private static final ObjectMapper JSON=new ObjectMapper();
     private StudyReplay(){}
     public static ObjectNode replay(JsonNode exported){
-        var result=JSON.createObjectNode();result.put("schema","hri-replay-v3");result.put("evidenceRule",StudyResearchContract.VERSION);
+        var result=JSON.createObjectNode();result.put("schema","hri-replay-v4");result.put("evidenceRule",StudyResearchContract.VERSION);
         var session=exported.path("session");String level=session.path("scenario").asText();
         var records=new ArrayList<JsonNode>();exported.path("records").forEach(records::add);
         if(records.stream().allMatch(r->r.path("sequence").isIntegralNumber()))
@@ -23,18 +23,7 @@ public final class StudyReplay {
             if(r.path("kind").asText().equals("MOVEMENT"))movements.put(r.at("/data/eventId").asText(),r);}
         JsonNode freeze=byId.getOrDefault(session.path("primaryFreezeId").asText(),JSON.nullNode());
         JsonNode frozen=freeze.at("/data/configuration/accepted"),terms=frozen.at("/agreement/activity");
-        var primary=result.putObject("primary");primary.set("freezeId",session.path("primaryFreezeId"));
-        primary.set("acceptanceId",freeze.at("/data/configuration/acceptanceId"));primary.set("revision",frozen.path("revision"));
-        var criteria=primary.putArray("criteria");
         boolean valid=false;try{CareGameContract.parse(JsonParser.parseString(terms.toString()).getAsJsonObject());valid=true;}catch(RuntimeException ignored){}
-        String core=freeze.isNull()?"UNKNOWN":frozen.isNull()||frozen.isMissingNode()?"FAIL":valid?"PASS":"FAIL";
-        // The material freezes the evidence rule and executor used for contract inspection.
-        boolean known=records.stream().anyMatch(r->r.path("kind").asText().equals("METADATA")
-                && r.at("/data/capabilities/evidenceRule").asText().equals(StudyResearchContract.VERSION)
-                && r.at("/data/capabilities/executorVersion").asText().equals(StudyResearchContract.EXECUTOR));
-        if(core.equals("PASS")&&!known)core="UNKNOWN";
-        criterion(criteria,"core",core,freeze.isNull()?"CONFIGURATION_NOT_FROZEN":!valid?"NO_SUPPORTED_ACCEPTED_GAME":known?"SUPPORTED_EXECUTOR_CONTRACT":"EXECUTOR_EVIDENCE_RULE_UNKNOWN",freeze);
-        criterion(criteria,"recording",exported.at("/manifest/recordingComplete").asBoolean()?"PASS":"UNKNOWN","COMMITTED_RECORD_RECONCILIATION",JSON.nullNode());
         var behaviours=result.putArray("behaviours");
         var matching=new ArrayList<JsonNode>();
         for(var r:records)if(r.path("kind").asText().equals("TURN")&&valid
@@ -49,10 +38,6 @@ public final class StudyReplay {
         behaviour(behaviours,"repair",matching,"GAME_UNCLEAR",displays,null);
         behaviour(behaviours,"typed_switch",matching,"GAME_TYPE",displays,null);
         behaviour(behaviours,"clue_decline",matching,"GAME_DECLINE_CLUES",displays,null);
-        criterion(criteria,"clues",!valid?"UNKNOWN":!terms.path("clues").asBoolean()?"FAIL":status(clue),
-                !terms.path("clues").asBoolean()?"CLUES_NOT_CONFIGURED":clue.path("state").asText(),clue);
-        if(Set.of("L2","L3").contains(level))criterion(criteria,"sign",!valid?"UNKNOWN":!terms.hasNonNull("clueSign")?"FAIL":status(sign),
-                !terms.hasNonNull("clueSign")?"SIGN_NOT_CONFIGURED":sign.path("state").asText(),sign);
         var movement=behaviours.addObject();movement.put("behaviour","acknowledgement");movement.put("state","NOT_TRIED");var refs=movement.putArray("evidenceIds");
         for(var turn:matching)if(operation(turn,"SIGN_CLUE"))for(var event:turn.at("/data/events"))if(event.path("type").asText().equals("resp.behaviour_plan")){
             if(!displays.containsKey(event.path("id").asText())){if(movement.path("state").asText().equals("NOT_TRIED"))movement.put("state","MISSING_DELIVERY_EVIDENCE");continue;}
@@ -62,16 +47,11 @@ public final class StudyReplay {
             if(report!=null&&report.at("/data/disposition").asText().equals("RENDERED")){movement.put("state","CONFIRMED");refs.add(report.path("id"));}
             else if(!movement.path("state").asText().equals("CONFIRMED")){movement.put("state",report==null?"MISSING_DELIVERY_EVIDENCE":"NOT_RENDERED");if(report!=null)refs.add(report.path("id"));}
         }
-        if(level.equals("L3"))criterion(criteria,"acknowledgement",!valid?"UNKNOWN":!terms.hasNonNull("acknowledgement")?"FAIL":status(movement),
-                !terms.hasNonNull("acknowledgement")?"MOVEMENT_NOT_CONFIGURED":movement.path("state").asText(),movement);
         for(var b:behaviours){String name=b.path("behaviour").asText();boolean promised=switch(name){
             case "requested_clue"->terms.path("clues").asBoolean();case "sign_clue"->terms.hasNonNull("clueSign");
             case "acknowledgement"->terms.hasNonNull("acknowledgement");default->valid;};
             ((ObjectNode)b).put("promised",promised);if(!promised)((ObjectNode)b).put("state","NOT_CONFIGURED");
         }
-        String outcome="SUCCESS";for(var c:criteria){if(c.path("status").asText().equals("FAIL")){outcome="NONFULFILLMENT";break;}if(c.path("status").asText().equals("UNKNOWN"))outcome="UNKNOWN";}
-        primary.put("outcome",outcome);primary.put("basis","FROZEN_CONFIGURATION_AND_REHEARSAL");
-        result.set("preArenaPrimary",primary.deepCopy());
         var fidelity=result.putObject("fidelity");fidelity.put("version",StudyFidelity.VERSION);
         fidelity.set("rehearsal",StudyFidelity.rehearsal(records,freeze,displays,movements));
         fidelity.set("arena",ArenaScoring.fidelity(records));
@@ -79,44 +59,18 @@ public final class StudyReplay {
         var history=StudyHistory.reconstruct(records,freeze);
         result.set("history",history);
         result.set("transfer",StudyTransfer.compare(records,freeze,session,arena,history));
-        var ambiguousTargets=new HashSet<String>();
-        for(var entry:arena)if(entry.path("ordinal").asInt()==1&&entry.path("primaryFreezeId").equals(session.path("primaryFreezeId"))
-                &&entry.path("acceptanceId").equals(primary.path("acceptanceId"))&&entry.path("revision").equals(frozen.path("revision"))){
-            for(var encounter:entry.path("encounters"))for(var c:encounter.path("criteria")){
-                String target=switch(c.path("id").asText()){case "K2"->"clues";case "S"->"sign";case "M"->"acknowledgement";default->"core";};
-                for(var existing:criteria)if(existing.path("id").asText().equals(target)){
-                    String state=c.path("status").asText(),old=existing.path("status").asText();
-                    boolean ambiguous=c.path("reviewable").asBoolean()&&state.equals("PENDING_REVIEW");if(ambiguous)ambiguousTargets.add(target);
-                    boolean decisive=state.equals("FAIL")||state.equals("PASS")&&old.equals("UNKNOWN")&&!ambiguousTargets.contains(target)||ambiguous&&!old.equals("FAIL");
-                    if(decisive){var mutable=(ObjectNode)existing;mutable.put("status",state.equals("PENDING_REVIEW")?"UNKNOWN":state);mutable.put("reason","FIRST_ENTRY_"+encounter.path("id").asText()+"_"+c.path("id").asText());
-                        var evidence=(ArrayNode)mutable.path("evidenceIds");for(var ref:c.path("evidenceIds"))if(!contains(evidence,ref.asText()))evidence.add(ref);if(c.has("reviewId")&&!contains(evidence,c.path("reviewId").asText()))evidence.add(c.path("reviewId"));}
-                }
-            }
-            primary.put("basis","FROZEN_CONFIGURATION_REHEARSAL_AND_FIRST_ENTRY");
-        }
-        String finalOutcome="SUCCESS";for(var c:criteria){if(c.path("status").asText().equals("FAIL")){finalOutcome="NONFULFILLMENT";break;}if(c.path("status").asText().equals("UNKNOWN"))finalOutcome="UNKNOWN";}primary.put("outcome",finalOutcome);
+        result.set("primary",StudyFulfilment.replay(exported,byId,freeze,arena));
         result.set("readiness",freeze.at("/data/readiness/A4"));
         var background=result.putObject("background");
         for(String key:List.of("B1","B2","B3","B4","B5","B6"))
             background.put(key,answer(exported,key,"NOT_SUBMITTED"));
         result.put("confidence",answer(exported,"A3","NOT_SUBMITTED"));
         effort(result,records,session,freeze);timeline(result,records,exported.path("requests"));
-        var coding=result.putObject("humanCoding");coding.put("state","PENDING_INDEPENDENT_CODING");coding.put("manual","care-coding-v2");
-        coding.put("rule","Compare communicated requirements, explicit alternatives, restatement, accepted snapshots and private understanding separately. An unspoken private preference is not a communicated requirement.");
-        for(String coder:List.of("firstCoder","secondCoder","adjudicated")){
-            var blank=coding.putObject(coder);
-            for(String field:List.of("fidelityToCommunicatedRequirements","understanding","spontaneousOrPrompted","repairOpportunity","correctionChangedLaterBehaviour","rationale"))blank.putNull(field);
-            blank.putArray("evidenceIds");blank.putArray("requirements");
-        }
+        var coding=result.putObject("humanCoding");coding.put("state","PENDING_INDEPENDENT_CODING");coding.put("manual","care-coding-v3");
+        coding.put("rule","Code the first substantive instruction, requirement histories and repair episodes independently of performance.");
         return result;
     }
     private static String answer(JsonNode e,String item,String fallback){for(var row:e.path("answers"))if(row.path("item").asText().equals(item))return row.path("value").asText();return fallback;}
-    private static boolean contains(JsonNode values,String text){for(var value:values)if(value.asText().equals(text))return true;return false;}
-    private static String status(JsonNode behaviour){return switch(behaviour.path("state").asText()){case "CONFIRMED"->"PASS";case "CONTRADICTED"->"FAIL";default->"UNKNOWN";};}
-    private static void criterion(ArrayNode list,String id,String status,String reason,JsonNode evidence){
-        var row=list.addObject();row.put("id",id);row.put("status",status);row.put("reason",reason);var refs=row.putArray("evidenceIds");
-        if(evidence.has("evidenceIds"))refs.addAll((ArrayNode)evidence.path("evidenceIds"));else if(evidence.has("id"))refs.add(evidence.path("id"));
-    }
     static boolean before(JsonNode record,JsonNode freeze){if(freeze.isNull())return true;
         if(record.path("sequence").isIntegralNumber()&&freeze.path("sequence").isIntegralNumber())
             return record.path("sequence").asLong()<=freeze.path("sequence").asLong();
@@ -162,7 +116,7 @@ public final class StudyReplay {
             if(kind.equals("CLIENT")){if(r.at("/data/type").asText().equals("HELP"))help++;if(r.at("/data/type").asText().equals("GUIDE_CUE"))guide++;}
             if(kind.equals("TURN")){
                 boolean user=false;for(var event:r.at("/data/events"))if(event.path("type").asText().equals("obs.user_utterance"))user=true;
-                if(user)typed++;else visual++;
+                if(!user)visual++;else if(!r.at("/data/entryRoute").asText().equals("STOP_BUTTON"))typed++;
                 if(operation(r,"SIGN_DEMONSTRATION")||operation(r,"MOVEMENT_DEMONSTRATION"))demos++;
                 if(operation(r,"GAME_QUESTION")||operation(r,"GAME_GUESS")||operation(r,"GAME_CLUE")||operation(r,"SIGN_CLUE")){
                     if(firstUse==null)firstUse=r;revisions.add(r.at("/data/study.careGame/agreementRevision").asText());}
