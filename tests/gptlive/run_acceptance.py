@@ -196,7 +196,7 @@ def main():
                  if p.is_file() and p.suffix in ('.java','.js','.mjs','.json','.html','.css')]
         sources += [study_defaults_file,root/'pom.xml',root/'tests/gptlive/run_acceptance.py',root/'playwright.config.mjs',
                     root/'tests/gptlive/study_budget.py',root/'tests/gptlive/paid_budget.py',root/'tests/gptlive/hosted_study.py',
-                    root/'tests/gptlive/process_guard.py',root/'package-lock.json']
+                    root/'tests/gptlive/process_guard.py',root/'package-lock.json',root/'bin/study-web',root/'Procfile']
         sources += list((root/'tests/playwright').rglob('hri-*/**/*.png'))
         sources = [p for p in sources if p.is_file()]
         manifest={'schema':'hri-acceptance-v3','sourceRevision':subprocess.check_output(['git','rev-parse','HEAD'],text=True).strip(),
@@ -585,7 +585,7 @@ def main():
                 stub.bind(('127.0.0.1',0))
                 port = str(listener.getsockname()[1])
                 env.update(SERVER_ADDRESS='127.0.0.1', SERVER_PORT=port, PROMETHEUS_BASE_URL='http://127.0.0.1:'+port,
-                           PROMETHEUS_STUDY_MAX_ACTIVE='4', OPENAI_URL=f'http://127.0.0.1:{stub.getsockname()[1]}/v1/chat/completions')
+                           PROMETHEUS_STUDY_QUALIFICATION='true', PROMETHEUS_STUDY_MAX_ACTIVE='4', OPENAI_URL=f'http://127.0.0.1:{stub.getsockname()[1]}/v1/chat/completions')
             with (artifacts/'app-package.log').open('w', encoding='utf-8') as log:
                 for mode in ('journey','resume','recover'):
                     start_release(jar, log)

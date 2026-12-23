@@ -46,6 +46,16 @@ public class OpenAILanguageModelGateway implements LanguageModelGateway {
     private final OpenAIProperties properties;
     private final GuardInferenceExecutor guardExecutor;
 
+    /** Optional process metrics. No prompts, credentials or generated responses. */
+    public interface UsageObserver {
+        void beforeSend(int inputBytes);
+        void completed(boolean success, Integer input, Integer output, java.net.http.HttpHeaders limits);
+    }
+    private UsageObserver observer;
+
+    @org.springframework.beans.factory.annotation.Autowired(required=false)
+    void observe(UsageObserver observer) { this.observer=observer; }
+
     public OpenAILanguageModelGateway(OpenAIProperties properties) {
         this(properties, null);
     }
@@ -103,18 +113,22 @@ public class OpenAILanguageModelGateway implements LanguageModelGateway {
         long start = System.nanoTime();
         boolean success = false;
         int requests = 0;
+        java.net.http.HttpHeaders limits=null;
         Integer promptTokens = null, completionTokens = null;
         try (var activity = ch.zhaw.prometheus.logging.ActivityTrace.stage("thinking")) {
             JsonObject payload = payload(inference, route);
+            String body=GSON.toJson(payload);
+            if(observer!=null)observer.beforeSend(body.getBytes(java.nio.charset.StandardCharsets.UTF_8).length);
             HttpRequest request = HttpRequest.newBuilder()
                     .uri(URI.create(route.url()))
                     .timeout(java.time.Duration.ofMillis(route.timeoutMs()))
                     .header(properties.headerKeyNameForAPIKey(), properties.getKey())
                     .header("Content-Type", "application/json")
-                    .POST(HttpRequest.BodyPublishers.ofString(GSON.toJson(payload)))
+                    .POST(HttpRequest.BodyPublishers.ofString(body))
                     .build();
             requests++;
             HttpResponse<String> response = HTTP_CLIENT.send(request, HttpResponse.BodyHandlers.ofString());
+            if(observer!=null)limits=response.headers();
             if (response.statusCode() != HttpURLConnection.HTTP_OK) {
                 throw new IllegalStateException("Inference provider returned HTTP " + response.statusCode()
                         + "; check account access, configured route and provider limits");
@@ -140,6 +154,7 @@ public class OpenAILanguageModelGateway implements LanguageModelGateway {
         } catch (java.io.IOException transport) {
             throw new IllegalStateException("Inference provider transport failed");
         } finally {
+            if(observer!=null&&requests>0)observer.completed(success,promptTokens,completionTokens,limits);
             ch.zhaw.prometheus.logging.ActivityTrace.inference(inference.requestId(), inference.purpose().name(),
                     route.model(), route.effort(), promptTokens, completionTokens, requests, success);
             LatencyTrace.record("inference", (System.nanoTime() - start) / 1_000_000.0, success,

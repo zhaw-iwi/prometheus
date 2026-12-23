@@ -9,6 +9,10 @@ authority=${uri#mysql://}
 userinfo=${authority%@*}
 endpoint=${authority##*@}
 endpoint=${endpoint%%\?*}
+# V3 owns an explicitly selected schema. A V2 rollback uses the original attachment.
+schema=${PROMETHEUS_STUDY_SCHEMA:?A separate HRI V3 schema is required}
+[[ $schema == coordination_hri2027_v3 && ${endpoint#*/} != "$schema" ]] || { echo 'Expected the isolated V3 schema' >&2; exit 1; }
+endpoint=${endpoint%%/*}/$schema
 username=${userinfo%%:*}
 printf -v SPRING_DATASOURCE_USERNAME '%b' "${username//%/\\x}"
 password=${userinfo#*:}

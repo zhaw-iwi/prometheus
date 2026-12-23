@@ -27,6 +27,17 @@ public class StudyController {
         this.sessions=sessions; this.turns=turns; this.evidence=evidence; this.procedure=procedure;this.adminToken=adminToken;
         this.operations=operations;this.cohorts=cohorts;this.erasure=erasure;
     }
+    @org.springframework.beans.factory.annotation.Autowired(required=false)
+    private StudyQualification qualification;
+
+    @GetMapping("/admin/study/qualification")
+    public ResponseEntity<StudyQualification.Snapshot> qualification(
+            @RequestHeader(name=AdminAccessCodeController.ADMIN_TOKEN_HEADER,required=false) String token){
+        admin(token);
+        if(qualification==null)throw new ResponseStatusException(HttpStatus.NOT_FOUND);
+        return ResponseEntity.ok().cacheControl(CacheControl.noStore()).body(qualification.snapshot());
+    }
+
     @GetMapping("/admin/study/cohorts")
     public java.util.List<StudyCohorts.View> cohorts(@RequestHeader(name=AdminAccessCodeController.ADMIN_TOKEN_HEADER,required=false) String token,
             @RequestParam StudyAttempt.Mode mode) {

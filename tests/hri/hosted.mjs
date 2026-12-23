@@ -2,16 +2,16 @@
 import fs from 'node:fs/promises';
 import path from 'node:path';
 import {chromium, expect} from '@playwright/test';
-import {admin, invitation, get, prepare, say, finish} from '../playwright/fixtures/study-v3.mjs';
+import {admin, headers, invitation, get, prepare, say, finish} from '../playwright/fixtures/study-v3.mjs';
 import {rounds,runSimulation} from './simulation.mjs';
 import {schedule} from './pacing.mjs';
 
 const [mode, directory] = process.argv.slice(2);
 const base = 'https://coordination-04ee437b1a57.herokuapp.com';
 const profiles = {
-  arena: {seconds:0, levels:['L3'], maxActions:120},
-  diagnostic: {seconds:60, levels:['L1','L2','L3'], maxActions:360},
-  wave: {seconds:1800, levels:['L1','L2','L3','L1'], maxActions:720},
+  arena: {seconds:0, levels:['L3'], maxActions:90},
+  diagnostic: {seconds:60, levels:['L1','L2','L3'], maxActions:200},
+  wave: {seconds:1800, levels:['L1','L2','L3','L1'], maxActions:450},
 };
 if (!Object.hasOwn(profiles,mode) || !directory || !process.env.PROMETHEUS_ADMIN_TOKEN ||
     process.env.PROMETHEUS_BASE_URL !== base || !/^hri-v3-[a-z0-9-]+$/.test(process.env.HRI_PAID_ALLOCATION??'') || process.env.HRI_SYNC_TEST_BROWSER)
@@ -28,7 +28,7 @@ const operator = await browser.newContext(options);
 const api = operator.request;
 const start = Date.now(), since = () => Math.round((Date.now()-start)/100)/10;
 const report = {mode,seconds,levels,startedAt:new Date(start).toISOString(),passed:false,
-  sessions:[], errors:[], timings:[], actions:0};
+  sessions:[], errors:[], timings:[], samples:[], actions:0};
 const clients = [];
 const save = async () => fs.writeFile(file('result.json'),JSON.stringify(report,null,2));
 const wait = ms => new Promise(r=>setTimeout(r,Math.max(ms,0)));
@@ -37,6 +37,26 @@ const check = async route => {
   expect(response.status()).toBe(200);
   return response.json();
 };
+let cycle,ongoing;
+async function measure(){
+  const metrics=await check('qualification');
+  expect(metrics.materials).toBe('hri-cockpit-v3');
+  const before=report.samples[0];
+  if(before)expect(metrics.boot).toBe(before.boot);
+  report.samples.push({...metrics,at:since()});
+}
+async function pressure(){
+  const i=await invitation(api,'L1');
+  const post=(endpoint,data)=>api.post('/api/study/'+endpoint,{headers:headers(i),data,maxRedirects:0});
+  const page=await get(api,i,'page');
+  expect((await post('consent',{version:page.informationVersion,finalEvaluation:true,compareFirst:false})).ok()).toBeTruthy();
+  const pre=await get(api,i,'page');
+  expect((await post('forms/pre',Object.fromEntries(pre.fields.map(f=>[f.id,'SKIP'])))).ok()).toBeTruthy();
+  expect((await post('start',{})).status()).toBe(429);
+  expect((await get(api,i,'session')).stage).toBe('BRIEFING');
+  expect((await post('withdraw',{})).ok()).toBeTruthy();
+  report.admissionRefusedSafely=true;
+}
 async function watch(page) {
   page.on('pageerror',e=>report.errors.push(e.name));
   page.on('response',r=>{if(r.status()>=400) report.errors.push([r.status(),new URL(r.url()).pathname]);});
@@ -143,7 +163,13 @@ try {
     if(m!=='SYNTHETIC')expect(listing.total).toBe(0);
   }
   expect(await check('arena/work')).toEqual([]);
-  for(const [index,level] of levels.entries()) await setup(level,index);
+  await measure();
+  expect(report.samples[0].admission.active).toBe(0);
+  cycle=setInterval(()=>{
+    if(!ongoing)ongoing=measure().catch(()=>report.errors.push('Missing service sample')).finally(()=>{ongoing=null;});
+  },5000);
+  for(const [index,level] of levels.entries())await setup(level,index);
+  if(mode==='wave')await pressure();
   report.setupSeconds=since();const at=Date.now();
   if(seconds) {
     const scheduleInfo=schedule(seconds,at,start);
@@ -159,6 +185,16 @@ try {
   }
   report.activeSeconds=(Date.now()-at)/1000;
   await Promise.all(clients.map(submit));await save();
+  await measure();
+  report.foregroundCalls=report.samples.at(-1).calls-report.samples[0].calls;
+  expect(report.samples.at(-1).admission.active).toBe(0);
+  if(mode==='arena'){
+    const [job]=await check('arena/work');
+    expect(job.entryId).toBe(clients[0].record.entryId);
+    const step=await api.post('/admin/study/arena/cases/'+job.run.id+'/advance',{headers:admin,data:{expectedStep:0}});
+    report.committedBeforeWorker=(await step.json()).id;
+    expect(report.committedBeforeWorker).toBeTruthy();
+  }
   report.queue=[];
   const results=await runSimulation(operator,clients,{exclusive:true,sample:n=>report.queue.push({at:since(),n}),
     onAction:()=>++report.actions<=maxActions});
@@ -169,6 +205,17 @@ try {
   report.maxMs=times.at(-1);report.p95Ms=times[Math.ceil(.95*times.length)-1];
   expect(report.p95Ms).toBeLessThanOrEqual(10000);
   expect(await check('arena/work')).toEqual([]);
+  await measure();
+  const first=report.samples[0],last=report.samples.at(-1);
+  report.usage=Object.fromEntries(['calls','finished','failures','missing','inputTokens','outputTokens'].map(k=>[k,last[k]-first[k]]));
+  expect(report.usage.finished).toBe(report.usage.calls);
+  expect(report.usage.calls).toBeGreaterThan(report.foregroundCalls);
+  expect(report.usage.failures+report.usage.missing).toBe(0);
+  expect(report.usage.calls).toBeLessThanOrEqual(maxActions);
+  if(mode==='arena'){
+    const steps=results[0].data.records.filter(r=>r.data.stepId===report.committedBeforeWorker);
+    for(const kind of ['ARENA_STEP','ARENA_DELIVERY'])expect(steps.filter(r=>r.kind===kind)).toHaveLength(1);
+  }
   report.toResultsSeconds=since();
   await wait(at+seconds*1000-Date.now());
   for(const c of clients){
@@ -180,6 +227,8 @@ try {
 } catch(e) {
   report.failure=e.stack;process.exitCode=1;
 } finally {
+  clearInterval(cycle);await ongoing;
+  if(report.samples.length)await measure().catch(()=>report.errors.push('Missing final sample'));
   report.elapsedSeconds=since();await save();await browser.close();
   console.log(JSON.stringify({passed:report.passed,seconds:report.elapsedSeconds,errors:report.errors.length,actions:report.actions}));
 }

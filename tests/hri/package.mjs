@@ -61,6 +61,10 @@ try{
   for(const mode of ['PILOT','MAIN'])
     expect((await request.post('/admin/study/attempts',{headers:admin,data:{mode}})).status()).toBe(409);
 
+  const metrics='/admin/study/qualification';
+  expect((await request.get(metrics)).status()).toBe(401);
+  const sample=async()=>await (await request.get(metrics,{headers:admin})).json();
+  expect(await sample()).toMatchObject({calls:0,failures:0,waiting:0,maximum:10});
   if(mode==='journey'){
     const original=await invitation(request);
     const replacement=await request.post('/admin/study/attempts',{headers:admin,data:{mode:'SYNTHETIC',predecessor:original.session.id}});
@@ -86,6 +90,7 @@ try{
     const step=await pending.json();expect(step.status).toBe('COMMITTED');
     await save('resume',{i,primaryFreezeId,postLockId,stepId:step.id});
     expect(calls).toBeGreaterThanOrEqual(5);
+    expect(await sample()).toMatchObject({calls,failures:0,missing:calls});
     expect(errors).toEqual([]);await save(mode,{calls,passed:true,errors});
   }else if(mode==='resume'){
     const {i,primaryFreezeId,postLockId,stepId}=JSON.parse(await fs.readFile(file('resume.json'),'utf8'));
