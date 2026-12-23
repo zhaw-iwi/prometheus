@@ -312,3 +312,106 @@ cover final execution, excluding private drain. All six runs reserved USD
 The restricted records include the exact prompts, outputs, delivery and
 timing. All local acceptance schemas removed. Independent human review and
 hosted qualification remain separate.
+
+## M9 · Heroku qualification on 23 December 2026
+
+**Operating decision.** Two consecutive synthetic waves passed at four
+active sessions using one Eco web process and one controlled Chromium
+renderer. Treat four as the tested upper bound for this arrival pattern.
+Keep both human modes closed. A hardware and staff rehearsal, institutional
+decision and review of the first interruption remain outstanding.
+
+### Release and recovery
+
+- Candidate `a7c2978e`. Local `c1ce66a324` passed 13 Java tests across
+  qualification, operations and the gateway. `test_hosted_study.py` passed.
+  `42360a7f5d` passed the packaged browser journey, pending delivery after
+  restart, completed-result reload, analysis and erasure. No source drift.
+- Checked the original v50 slug and commit `170621e0`, Git ancestry,
+  attachment, user quotas and queue. An encrypted transaction-consistent
+  dump restored 31,705 rows across 32 tables into an isolated local account.
+  Rebuilt v50 and started it there with schema validation, 16 synthetic
+  attempts, zero human attempts, no outstanding work and health UP.
+  This tests rollback by restoration and startup. No live rollback was needed.
+- Loaded 32 empty tables into a new schema on the same MySQL 8.4 service.
+  v51 configured isolation while V2 still used its original attachment.
+  v52 deployed the candidate. v53 retained the binary and suppressed
+  INFO-level model state and transition logging. Both releases passed
+  HTTPS health, access restrictions, operator authentication, closed modes,
+  revision and 19 static asset comparisons. No reset, extra dyno or new add-on.
+- A committed L3 step was recovered once by the worker. After results viewing
+  and reload, the export had three additional client and feedback records.
+  A web restart preserved all 209 events, the submission and acceptance
+  references, and the outcome. No repeated inference.
+- Rechecked every V2 table fingerprint after the waves. All matched.
+  Restored the encrypted V3 dump locally, matching 69,419 rows in 32 tables.
+  The packaged candidate on that restore reported UP and no outstanding work.
+  Sessions, histories and primary outcomes for all completed attempts
+  matched the hosted export. Keep encrypted dumps, keys in a separate
+  directory, reports, operator artifacts and ledgers outside Git.
+
+### Live synthetic workload
+
+Normal clocks, generated camera streams and observations, live Luna text,
+ordered entry, repeated open questions every 36 seconds and concurrent
+submission. The 30-minute profile stops conversation 28 minutes after
+the first start to preserve time for submission. Times below are seconds.
+Final delay is the slowest completion from its own submission. Drain time
+starts at the last submission and includes private work and verification.
+
+| Run | Text / camera receipts | Final + private | Reply p95 / max | Last final | Drain | Provider calls | Result |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: | --- |
+| v52 L3 | 5 / 2 | 5 + 5 | 5.438 / 5.438 | 40.971 | 76.946 | 26 | Passed |
+| v52 L1–L3 diagnostic | 18 / 17 | 14 + 14 | 6.139 / 6.139 | 104.693 | 195.499 | 82 | Passed |
+| v52 wave 1 | 196 / 305 | 18 + 18 recovered | See interruption | Unqualified | Unqualified | 280 | Failed |
+| v53 wave 2 | 192 / 308 | 18 + 18 | 7.531 / 9.030 | 132.284 | 245.800 | 276 | Passed |
+| v53 wave 3 | 192 / 305 | 18 + 18 | 7.448 / 9.339 | 132.952 | 244.575 | 276 | Passed |
+
+**Interruption.** The first wave changed process identity about nine minutes
+in. One camera POST returned 400 and subsequent same-process samples failed
+the identity check. The retained platform log started after the event.
+The restart cause and the specific rejected payload remain unresolved.
+All sessions continued. The runner refused to start the renderer on the new
+boot. A separate bounded recovery used only the original four invitations
+and the remaining action allowance. All 36 jobs finished. Reconciled 68
+typed calls on the original process, 128 on the next and 84 worker calls.
+Keep the whole attempt and its reservation. Do not count it as a pass.
+
+**Logging.** During investigation, INFO logs contained synthetic utterances
+and derived vision labels. Set `LOGGING_LEVEL_CH_ZHAW_PROMETHEUS_MODEL=WARN`.
+A 1,041-line sample on v53 covering 24 text and 25 vision requests contained
+no state or transition messages or tested payload markers. This is a sample.
+Inspect all logging, error, processor and retention paths before human use.
+Track process identity separately on future runs. No causal explanation of
+the restart follows from the logging change.
+
+**Capacity.** Each wave admitted four and returned 429 to the fifth at
+Start. The assignment stayed at briefing and was withdrawn. No unexpected
+rejection, missed delivery, unresolved request or stranded work on either
+v53 wave. Submission spans were 6.2 and 6.3 seconds. One renderer drained
+84 provider calls after 192 foreground calls per wave. The operator's
+queue page shows up to 20 cases. The global MySQL Questions deltas were
+81,356 and 81,101 over 1,948 and 1,945 seconds. Queries rose by 84,482 and
+84,265 respectively. One global aborted connection increment in wave 2
+had no matching app failure. The account had no hourly query, update or
+connection cap. Global peak since server startup was 34 of 61 connections.
+The application pool peaked at 4 of 10 with zero observed waiters over 391
+samples per wave. Shorter waits could go unobserved. Reported provider
+limits were 30,000 requests and 180 million tokens. The observed headroom
+exceeded 20% on both. No hourly provider limit was exposed. These
+measurements cover this shared host and workload only.
+
+**Evidence and spend.** The restricted synthetic export holds 16 complete
+sessions and three withdrawn admission probes. Two analysis runs produced
+identical JSON and flows. Generated the masked coding package. Reconciled
+603 text and 937 camera receipts, 16 freezes, 16 post locks, 73 final
+and 73 private rounds, 656 unique steps and 656 matching deliveries
+(620 observed outputs and 36 with no output). The replay classified
+7 L1, 4 L2 and 5 L3 scripted completions as demonstrated. This tests
+software and evidence recovery. It supplies no participant performance data.
+
+The [allocation](QUALIFICATION.md) closed after six local and five hosted
+runs. All 1,056 calls accounted for, including recovery. USD 19.50 reserved
+against USD 25, estimated USD 0.0968819 total at uncached rates. The amount
+is calculated from token counters and is subject to billing reconciliation.
+The closed ledger rejected reuse. No speech or realtime runs.

@@ -79,10 +79,13 @@ and regulation diagnostics remain future work.
   V2 baseline. M1 adds versioned consent, one briefing, explicit launch,
   private surveys, a responsive Valerian briefing and chat acceptance without prediction forms. Use a
   fresh schema. Ordered history links accepted terms to use and delivery.
-  V3 has four common rounds and a sign round in L2/L3. Submission queues evaluation. Viewing is optional. M6 adds restricted replay, coding and analysis. M7 exercises restart, recovery and changed first versions on loopback. M8 passed the three revised live text paths. Independent review remains open. Keep human
-  collection off. See [verification](doc/papers/2027/RESULTS.md).
+  V3 has four common rounds and a sign round in L2/L3. Submission queues evaluation. Viewing is optional. M6 adds restricted replay, coding and analysis. M7 exercises restart, recovery and changed first versions on loopback. M8 passed the three revised live text paths.
+  M9 deployed `a7c2978e` to Heroku `coordination` on a separate V3 schema.
+  After an interrupted wave on v52, v53 passed two consecutive four-session
+  waves. Restores and V2 preservation verified. The test budget is closed.
+  Human collection remains off pending review and approval. See [verification](doc/papers/2027/RESULTS.md).
 
-- 22 December 2026. Heroku `coordination` v50 serves `170621e0`. All 32
+- 22 December 2026. Heroku `coordination` v50 served `170621e0`. All 32
   table fingerprints matched across deployment. The Experiment V2 browser uses Valerian's compact
   invitation card, light and dark themes and responsive cockpit. Study
   assets stay local. The guide, prediction and typed conversation retain

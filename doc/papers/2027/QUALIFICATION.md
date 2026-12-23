@@ -1,5 +1,9 @@
 # V3 text qualification
 
+**Closed on 23 December 2026.** The commands below document the
+completed allocation. A fresh approval and separate dated ledger are
+required for any further live testing. See [results](RESULTS.md).
+
 ## Spending boundary
 
 The study owner approved up to USD 25 for the combined local and hosted
@@ -60,7 +64,8 @@ Keep the original attachment. On the approved coordination app only, load
 the clean candidate's tested empty MySQL DDL into a **new** schema named
 `coordination_hri2027_v3`. Verify 32 empty tables. Set
 `PROMETHEUS_STUDY_SCHEMA` to that name, `PROMETHEUS_STUDY_COLLECTION_MODE`
-to `CLOSED` and `PROMETHEUS_STUDY_QUALIFICATION` to `true`. Keep collection
+to `CLOSED` and `PROMETHEUS_STUDY_QUALIFICATION` to `true`. Set `LOGGING_LEVEL_CH_ZHAW_PROMETHEUS_MODEL=WARN` to prevent model state and
+transition INFO output from logging chat and camera payloads. Keep collection
 disabled, one web process, four active leases and Hibernate validation.
 `bin/study-web` refuses a missing schema or the original attachment path.
 Before switching, preserve and restore-test an encrypted snapshot and

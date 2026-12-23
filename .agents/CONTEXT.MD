@@ -299,8 +299,11 @@ Use `QUALIFICATION.md` for the V3 provider ledger and checks. Never reopen V2 bu
 Heroku `coordination` v50 from `170621e0` is the recorded V2 deployment.
 Preserve its schema, synthetic records and archives. See
 `.doc/papers/hri/README.md` and `.agents/EXPERIMENTV2_RESULTS.md` for V2.
-The prior spending allocations are closed. Live text, deployment and
-human-use decisions for this version require separate verification.
+V3 runs on `coordination` v53 at `a7c2978e` with the separate schema.
+Keep both human modes closed and model state logging at WARN. Two synthetic
+four-session waves passed following one interrupted run. Both V2 and V3
+spending allocations are closed. Read the 2027 release evidence before
+further operations. Human-use and hardware reviews are outstanding.
 
 ## GPT-Live Experiment
 

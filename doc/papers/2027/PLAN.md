@@ -1,6 +1,6 @@
 # HRI 2027 implementation and verification plan
 
-**Draft 1 · 23 December 2026 · All milestones planned**
+**Draft 1 · 23 December 2026 · M0–M9 engineering results recorded, human gates open for review**
 
 The [experiment specification](EXPERIMENT.md) owns the questions, exact
 participant copy, hypotheses, denominators, scoring and analysis. This plan
@@ -11,7 +11,7 @@ The reference checkout is
 `coordination` v50 release uses `170621e0`. Check actual revisions again
 before action. The new study requires its own qualification.
 
-This is a prospective plan. No database reset, external publication, paid
+The following is the prospective plan. No database reset, external publication, paid
 run, deployment, invitation or collection is requested by writing it. Keep
 the old release and its data recoverable. The [V2 paper workspace](../../../.doc/papers/hri/README.md)
 remains the record of the previous procedure.

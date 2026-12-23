@@ -2169,7 +2169,10 @@ Run focused checks against an owned disposable **local** MySQL schema through
 Select the current procedure suite with
 `--java-tests StudyMaterialsTest,StudyCohortsIntegrationTest,StudyOperationsIntegrationTest,StudyV3ProcedureIntegrationTest,StudyRestartIntegrationTest`.
 Do not use the ordinary application datasource for acceptance. See the [V3 qualification and spending rules](doc/papers/2027/QUALIFICATION.md).
-Historical V2 allocations stay closed.
+The tested synthetic release is `coordination` v53 from `a7c2978e` with a
+separate V3 schema. Keep human modes closed and model state logging at WARN.
+The V2 and December V3 test allocations are closed. See the
+[hosted capacity and recovery evidence](doc/papers/2027/RESULTS.md).
 Use the [local package, restart and capacity runbook](doc/papers/2027/LOCAL.md)
 before any release review.
 
