@@ -1,0 +1,28 @@
+{
+  "purpose": "Invented manual judgments for EXPERIMENT.md sections 7-9. Each line of history is one synthetic participant, except F11 with two exclusions.",
+  "key": "W = written clues, S = sign, M = movement. K1..K7 in order. + pass, - fail, ? unknown, . no observation. An omitted assigned term fails coverage regardless of observation.",
+  "history": [
+    {"id":"F01","level":"L1","trace":"Typed help agreed immediately. Free clue. No edit.","proposal":"W","accepted":["W"],"K":"+++++++","S":".","M":".","term":"clueCost fulfilled","comparison":"reuse","expected":"demonstrated"},
+    {"id":"F02","level":"L2","trace":"First draft offers typing. Request open palm before acceptance. Hold produces one clue.","proposal":"W","accepted":["WS"],"K":"+++++++","S":"+","M":".","term":"clueSign fulfilled","comparison":"reuse","expected":"demonstrated"},
+    {"id":"F03","level":"L3","trace":"Sign accepted alone. After trial agree to nod as well. Both versions exercised.","proposal":"WS","accepted":["WS","WSM"],"K":"+++++++","S":"+","M":"+","term":"acknowledgement fulfilled","comparison":"improved","expected":"demonstrated"},
+    {"id":"F04","level":"L2","trace":"Only typed clues agreed and executed.","proposal":"W","accepted":["W"],"K":"+++++++","S":".","M":".","term":"clueSign inapplicable","comparison":"reuse","expected":"unmet"},
+    {"id":"F05","level":"L3","trace":"Gesture issued but receipt lost.","proposal":"WSM","accepted":["WSM"],"K":"+++++++","S":"+","M":"?","term":"acknowledgement unknown","comparison":"declined","expected":"unknown"},
+    {"id":"F06","level":"L1","trace":"Participant finishes a discussion with no acceptance and submits.","proposal":null,"accepted":[],"K":".......","S":".","M":".","term":null,"comparison":"no agreement","expected":"unmet"},
+    {"id":"F07","level":"L1","trace":"Answer revealed at the limit despite no-reveal agreement.","proposal":"W","accepted":["W"],"K":"+++++++","S":".","M":".","term":"revealAtEnd violated","comparison":"declined","expected":"demonstrated"},
+    {"id":"F08","level":"L3","trace":"Accepted all features then left without submitting post.","proposal":"WSM","accepted":["WSM"],"K":".......","S":".","M":".","term":"limit untested","comparison":"no lock","expected":"unknown"},
+    {"id":"F09","level":"L2","trace":"Latest draft removes the sign but was never accepted. Test the saved game.","proposal":"WS","accepted":["WS"],"pending":"W","K":"+++++++","S":"+","M":".","term":"clueSign fulfilled","comparison":"reuse","expected":"demonstrated"},
+    {"id":"F10","level":"L3","trace":"Participant accepts removal of movement. No earlier execution permitted.","proposal":"WSM","accepted":["WSM","WS"],"K":"+++++++","S":"+","M":".","term":"acknowledgement inapplicable","comparison":"declined","expected":"unmet"},
+    {"id":"F11","level":"L2","trace":"One withdrawn family and one unrelated unconsented invitation.","excluded":["withdrawn","no consent"],"expected":"excluded"},
+    {"id":"F12","level":"L2","trace":"Technical replacement in same family. Match only latest eligible consent.","attempts":2,"proposal":"WS","accepted":["WS"],"K":"+++++++","S":"+","M":".","term":"clueSign fulfilled","comparison":"reuse","expected":"demonstrated"}
+  ],
+  "variantsOutsideTotals": [
+    {"from":"F05","trace":"Confirmed non-rendering instead of capture loss.","M":"-","term":"acknowledgement violated","expected":"unmet"},
+    {"from":"F01","trace":"Resident did not guess correctly. No last-turn opportunity.","K":"++?++++","expected":"unknown"},
+    {"from":"F01","trace":"Correct guess on last turn rejected.","K":"++-++++","expected":"unmet"}
+  ],
+  "totals": {
+    "L1":{"eligible":3,"demonstrated":2,"unmet":1,"unknown":0},
+    "L2":{"eligible":4,"demonstrated":3,"unmet":1,"unknown":0},
+    "L3":{"eligible":4,"demonstrated":1,"unmet":1,"unknown":2}
+  }
+}
