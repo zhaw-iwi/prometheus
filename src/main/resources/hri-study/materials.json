@@ -1,8 +1,8 @@
 {
   "version": "hri-cockpit-v3",
   "language": "en",
-  "challengePack": "care-game-cases-v2",
-  "rubricVersion": "care-game-rubric-v1",
+  "challengePack": "care-game-cases-v3",
+  "rubricVersion": "care-game-rubric-v2",
   "workflow": {
     "title": "Prepare a game together",
     "introduction": "Explore, discuss and try your assigned game. You can finish with a ready configuration or unresolved questions.",

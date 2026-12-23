@@ -43,7 +43,7 @@ public class StudyRecorder {
         metadata.put("language","en"); metadata.put("definition",StudyCoordinationAgent.KEY);
         metadata.put("persona",StudyCoordinationAgent.VOICE);
         metadata.put("challengePack",attempt.challengePack);metadata.put("rubricVersion",attempt.rubricVersion);
-        metadata.set("arenaCriteria",json.valueToTree(ArenaScoring.publicRequirements(attempt.scenario)));
+        metadata.set("rounds",json.valueToTree(ArenaResident.rounds(attempt.scenario)));
         if(StudySessions.camera(attempt)) {
             var sensing=metadata.putObject("sensing");sensing.put("mode","BROWSER_CAMERA");sensing.put("rawMediaStored",false);
             sensing.put("face","face-api.js@0.22.2/tinyFaceDetector+faceExpressionNet");sensing.put("people","coco-ssd@2.2.3/lite_mobilenet_v2");

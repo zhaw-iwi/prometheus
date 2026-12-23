@@ -58,16 +58,18 @@ async function refresh(preferred=$('cohort-select').value){
 }
 async function reviewArena(attemptId){
   const exported=await api('attempts/'+attemptId+'/export'),root=$('arena-review-items');root.replaceChildren();$('arena-review').hidden=false;
-  const entries=exported.assessment.research.arena??[];if(!entries.length)root.append(element('p','No submitted arena entry.'));
-  for(const entry of entries){root.append(element('h3',(entry.ordinal===1?'First':'Exploratory')+' entry '+entry.entryId));
+  const entries=exported.assessment.research.arena??[];if(!entries.length)root.append(element('p','No simulation is available.'));
+  for(const entry of entries){root.append(element('h3',(entry.ordinal===1?'Final':'Private first')+' entry '+entry.entryId));
     for(const encounter of entry.encounters)for(const criterion of encounter.criteria){
       const section=element('details');section.append(element('summary',encounter.label+' · '+criterion.label+' · '+criterion.status),element('p',criterion.reason));
       for(const id of criterion.evidenceIds){const record=exported.records.find(r=>r.id===id);if(record)section.append(element('pre',JSON.stringify({id:record.id,kind:record.kind,data:record.data},null,2)));}
       if(criterion.reviewable){const form=element('form'),decision=element('select'),rationale=element('textarea'),submit=element('button','Save reviewed decision');
         decision.setAttribute('aria-label','Reviewed decision');decision.append(new Option('Choose a decision',''),new Option('Pass','PASS'),new Option('Fail','FAIL'));decision.required=true;
         rationale.setAttribute('aria-label','Review rationale');rationale.placeholder='Explain the decision using the linked evidence.';rationale.required=true;rationale.maxLength=2000;
-        form.append(decision,rationale,submit);form.addEventListener('submit',async event=>{event.preventDefault();submit.disabled=true;try{
-          await api('arena/entries/'+entry.entryId+'/review',{requestId:crypto.randomUUID(),criterionId:encounter.id+'.'+criterion.id,basisHash:criterion.basisHash,decision:decision.value,rationale:rationale.value,evidenceIds:criterion.evidenceIds});
+        const reviewer=element('input');reviewer.required=true;reviewer.pattern='[A-Za-z0-9_-]{2,32}';
+        reviewer.placeholder='Reviewer code';reviewer.setAttribute('aria-label','Reviewer code');
+        form.append(reviewer,decision,rationale,submit);form.addEventListener('submit',async event=>{event.preventDefault();submit.disabled=true;try{
+          await api('arena/entries/'+entry.entryId+'/review',{requestId:crypto.randomUUID(),criterionId:encounter.id+'.'+criterion.id,basisHash:criterion.basisHash,decision:decision.value,rationale:rationale.value,reviewer:reviewer.value,evidenceIds:criterion.evidenceIds});
           notice('Review saved with its original provisional evidence.');await reviewArena(attemptId);
         }catch(error){notice(error.message);submit.disabled=false;}});section.append(form);
       }root.append(section);

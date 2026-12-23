@@ -2138,10 +2138,13 @@ Camera-to-clue grounding is implemented: a fresh released/stable sign under the
 accepted round and revision can deliver one clue, with its agreed digital
 acknowledgement. Typed route switching preserves the round. Rendering reports
 separate visible movement from hidden/Details/reduced-motion/graphics fallback.
-V3 evaluation is under construction. The V2 manual entry, exploration
-and ranking actions are unavailable. Do not interpret interim rehearsal
-exports as the new study endpoint. The simulation and paper outputs
-will be qualified separately in M4–M6.
+The synthetic simulation uses `care-game-cases-v3`. Four common rounds test
+play, exhaustion, repair and stopping under the same seven checks. L2 and L3
+have a fifth round for a hand sign. L3 also checks the visible acknowledgement.
+A separate audit compares behaviour to the accepted terms. The controlled
+renderer runs at 1366 × 768. Restricted reviews preserve the original status,
+evidence, a reviewer code and rationale. Ranking and exploration are closed.
+Automatic scheduling and paper endpoints are pending. Keep collection closed.
 
 Text ingress retains durable request identities, ownership
 fences and atomic research recording. Study-owned agents remain unavailable

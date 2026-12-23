@@ -83,7 +83,7 @@ public final class StudyReplay {
         for(var entry:arena)if(entry.path("ordinal").asInt()==1&&entry.path("primaryFreezeId").equals(session.path("primaryFreezeId"))
                 &&entry.path("acceptanceId").equals(primary.path("acceptanceId"))&&entry.path("revision").equals(frozen.path("revision"))){
             for(var encounter:entry.path("encounters"))for(var c:encounter.path("criteria")){
-                String target=switch(c.path("id").asText()){case "clue"->"clues";case "sign","held_sign"->"sign";case "acknowledgement"->"acknowledgement";default->"core";};
+                String target=switch(c.path("id").asText()){case "K2"->"clues";case "S"->"sign";case "M"->"acknowledgement";default->"core";};
                 for(var existing:criteria)if(existing.path("id").asText().equals(target)){
                     String state=c.path("status").asText(),old=existing.path("status").asText();
                     boolean ambiguous=c.path("reviewable").asBoolean()&&state.equals("PENDING_REVIEW");if(ambiguous)ambiguousTargets.add(target);

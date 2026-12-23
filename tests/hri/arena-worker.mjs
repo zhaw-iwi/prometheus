@@ -9,7 +9,11 @@ const browser=await chromium.launch({headless:true});
 const context=await browser.newContext({viewport:{width:1366,height:768},reducedMotion:'no-preference'});
 const page=await context.newPage();
 page.on('pageerror',error=>console.error(error.message));
-await page.goto(target.href);await page.locator('#operator-token').fill(credential);await page.locator('#worker-form button').click();
+await page.goto(target.href);
+await page.evaluate(()=>document.fonts.ready);
+if(!await page.evaluate(()=>innerWidth===1366&&innerHeight===768&&document.visibilityState==='visible'&&!matchMedia('(prefers-reduced-motion: reduce)').matches))
+  throw Error('The controlled renderer needs a visible 1366 × 768 viewport with motion enabled.');
+await page.locator('#operator-token').fill(credential);await page.locator('#worker-form button').click();
 await page.locator('#worker-surface').waitFor({state:'visible'});
 console.log('Controlled text-only arena renderer running at 1366 × 768. Ctrl+C stops after the current report.');
 let stopping=false;

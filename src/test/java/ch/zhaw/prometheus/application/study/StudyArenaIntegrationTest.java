@@ -76,7 +76,6 @@ class StudyArenaIntegrationTest {
         assertEquals(5,measured.specification().at("/activity/limit").asInt());
         assertEquals(1,arena.list(token).size());assertEquals(1,results.results(token).size());
         assertThrows(ResponseStatusException.class,()->arena.replay(token,baseline.cases().getFirst().id()));
-        assertThrows(ResponseStatusException.class,()->results.ranking(token,baseline.id(),new StudyArenaResults.Ranking(UUID.randomUUID(),true)));
         for(int n=0;n<100;n++){
             var current=arena.compareSynthetic(id);assertEquals(baseline.id(),current.id());
             if(current.status().equals("COMPLETE"))break;
@@ -86,7 +85,7 @@ class StudyArenaIntegrationTest {
         var research=exported.at("/assessment/research");
         assertEquals(before,research.path("primary"));assertEquals(1,research.path("arena").size());
         assertEquals("PAIRED",research.at("/transfer/status").asText());
-        assertEquals(3,research.at("/transfer/encounters").size());
+        assertEquals(4,research.at("/transfer/encounters").size());
         for(var encounter:research.at("/transfer/encounters"))assertEquals("UNCHANGED",encounter.path("outcome").asText());
         assertEquals("limit",research.at("/transfer/changedTerms/0").asText());
         assertEquals(1,results.results(token).size());
@@ -103,12 +102,12 @@ class StudyArenaIntegrationTest {
             var participant=attempts.findById(i.session().id()).orElseThrow();String original=agents.findStorageById(participant.agentId).orElseThrow().get(CareGame.KEY).toString();
             UUID request=UUID.randomUUID();var entry=arena.enter(i.token(),request);assertEquals(entry,arena.enter(i.token(),request));assertEquals(3,entry.specification().at("/activity/limit").asInt());
             assertEquals(entry.id(),arena.compareSynthetic(i.session().id()).id());
-            assertEquals(participant.primaryFreezeId,entry.primaryFreezeId());assertEquals(participant.postLockId,entry.postLockId());assertEquals(4,entry.cases().size());
-            assertEquals(Set.of("AS_AGREED","MISUNDERSTANDING","CHANGES_COURSE"),new HashSet<>(entry.cases().stream().map(StudyArena.CaseView::encounter).toList()));
+            assertEquals(participant.primaryFreezeId,entry.primaryFreezeId());assertEquals(participant.postLockId,entry.postLockId());assertEquals(level.equals("L1")?4:5,entry.cases().size());
+            assertEquals(new HashSet<>(ArenaResident.rounds(level)),new HashSet<>(entry.cases().stream().map(StudyArena.CaseView::encounter).toList()));
             var rounds=new HashSet<String>();for(var c:entry.cases()){
                 var run=cases.findById(c.id()).orElseThrow();assertTrue(ownership.contains(run.agentId));var state=CareGame.state(agents.findStorageById(run.agentId).orElseThrow());
                 assertEquals(0,state.get("spent").getAsInt());rounds.add(state.get("roundId").getAsString());assertNotEquals(participant.agentId,run.agentId);
-            }assertEquals(4,rounds.size());gameScript();
+            }assertEquals(entry.cases().size(),rounds.size());gameScript();
             // Durable work identities are queried afresh for each step, as after a worker restart.
             for(int n=0;n<90;n++){
                 entry=arena.list(i.token()).getFirst();if(entry.status().equals("COMPLETE"))break;
@@ -118,25 +117,25 @@ class StudyArenaIntegrationTest {
             assertEquals(original,agents.findStorageById(participant.agentId).orElseThrow().get(CareGame.KEY).toString());
             for(var c:entry.cases()){
                 var run=cases.findById(c.id()).orElseThrow();var game=CareGame.state(agents.findStorageById(run.agentId).orElseThrow());
-                if(c.caseName().equals("SUCCESS"))assertEquals("SOLVED",game.get("outcome").getAsString());
-                if(c.caseName().equals("LIMIT"))assertEquals("EXHAUSTED",game.get("outcome").getAsString());
-                if(c.encounter().equals("CHANGES_COURSE")){
-                    if(level.equals("L1"))assertTrue(game.get("declinedClues").getAsBoolean());
-                    if(level.equals("L2"))assertTrue(game.get("typedOnly").getAsBoolean());
-                    if(level.equals("L3"))assertEquals("STOPPED",game.get("outcome").getAsString());
+                if(c.caseName().equals("C1"))assertEquals("SOLVED",game.get("outcome").getAsString());
+                if(c.caseName().equals("C2"))assertEquals("EXHAUSTED",game.get("outcome").getAsString());
+                if(c.encounter().equals("C4"))assertEquals("STOPPED",game.get("outcome").getAsString());
+                if(c.encounter().equals("S1")){
+                    assertTrue(game.get("typedOnly").getAsBoolean());
+                    if(level.equals("L3"))assertTrue(run.resident.contains("ACK_SEEN"));
                 }
-                if(level.equals("L3")&&c.encounter().equals("MISUNDERSTANDING"))assertTrue(run.resident.contains("ACK_SEEN_CONTINUE"));
             }
             var exported=evidence.export(i.session().id());assertTrue(exported.toString().contains("ARENA_DELIVERY"));assertTrue(exported.at("/manifest/recordingComplete").asBoolean());
             assertEquals("REUSED",exported.at("/assessment/research/transfer/status").asText());
             var score=results.results(i.token()).get(0);assertEquals("COMPLETE",score.path("status").asText(),score.toPrettyString());
+            var checks=new HashSet<String>();
+            for(var encounter:score.path("encounters"))for(var check:encounter.path("criteria"))checks.add(check.path("id").asText());
+            var expected=new HashSet<>(Set.of("K1","K2","K3","K4","K5","K6","K7"));
+            if(!level.equals("L1"))expected.add("S");
+            if(level.equals("L3"))expected.add("M");
+            assertEquals(expected,checks);
             for(var encounter:score.path("encounters"))assertEquals(encounter.path("available"),encounter.path("earned"),encounter.toPrettyString());
-            assertEquals(0,results.board(i.token(),entry.id(),"AS_AGREED").path("rows").size());
-            results.ranking(i.token(),entry.id(),new StudyArenaResults.Ranking(UUID.randomUUID(),true));
-            assertEquals(1,results.board(i.token(),entry.id(),"AS_AGREED").path("rows").get(0).path("rank").asInt());
-            results.ranking(i.token(),entry.id(),new StudyArenaResults.Ranking(UUID.randomUUID(),false));
-            assertEquals(0,results.board(i.token(),entry.id(),"AS_AGREED").path("rows").size());
-            if(level.equals("L3"))try{var path=java.nio.file.Path.of("target/experimentv2/arena-db-export.json");java.nio.file.Files.createDirectories(path.getParent());java.nio.file.Files.writeString(path,evidence.export(i.session().id()).toPrettyString(),java.nio.charset.StandardCharsets.UTF_8);}catch(java.io.IOException invalid){throw new AssertionError(invalid);}
+            if(level.equals("L3"))try{var path=java.nio.file.Path.of("target/hri-2027/arena-db-export.json");java.nio.file.Files.createDirectories(path.getParent());java.nio.file.Files.writeString(path,evidence.export(i.session().id()).toPrettyString(),java.nio.charset.StandardCharsets.UTF_8);}catch(java.io.IOException invalid){throw new AssertionError(invalid);}
             var other=sessions.invite(StudyAttempt.Mode.SYNTHETIC,"L1",null);UUID foreignCase=entry.cases().getFirst().id();assertThrows(ResponseStatusException.class,()->arena.replay(other.token(),foreignCase));
             var agentIds=entry.cases().stream().map(c->cases.findById(c.id()).orElseThrow().agentId).toList();erasure.session(i.session().id());
             for(var agent:agentIds){assertFalse(agents.existsById(agent));assertFalse(ownership.contains(agent));}

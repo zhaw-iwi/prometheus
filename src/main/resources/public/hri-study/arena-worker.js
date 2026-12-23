@@ -32,8 +32,17 @@ async function render(step){
       board.receive(step.plan,{eventId:step.responseEventId,fromHistory:false,delivery:'acknowledgement',movementReceipt:report=>{clearTimeout(timeout);resolve({eventId:step.responseEventId,...report});}});
     });
   }else{board.receive(step.plan,{eventId:step.responseEventId,fromHistory:false,delivery:'acknowledgement'});await new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve)));}
-  if(step.action.value==='Stop playing')await pause(500);
-  await deliver(step.id,{owner,textVisible:textVisible(),capture:['ACKNOWLEDGE','POLITE'].includes(gesture)&&!movement?'LOST_CAPTURE':'OBSERVED',movement,rendererProfile:PROFILE});
+  const stopped=step.action.value==='Stop playing';
+  let uninterrupted=true;
+  if(stopped){
+    const hidden=()=>{uninterrupted=false;};
+    document.addEventListener('visibilitychange',hidden);
+    try{
+      const start=performance.now();
+      do{uninterrupted&&=textVisible();await pause(25);}while(performance.now()-start<500);
+    }finally{document.removeEventListener('visibilitychange',hidden);}
+  }
+  await deliver(step.id,{owner,textVisible:textVisible(),capture:!uninterrupted||(['ACKNOWLEDGE','POLITE'].includes(gesture)&&!movement)?'LOST_CAPTURE':'OBSERVED',movement,rendererProfile:PROFILE});
 }
 async function loop(){
   if(processing)return;processing=true;

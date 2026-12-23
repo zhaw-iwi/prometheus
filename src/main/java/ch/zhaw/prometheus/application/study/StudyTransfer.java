@@ -39,11 +39,11 @@ final class StudyTransfer {
             for(String key:List.of("level","settingsHash","challengePack","rubricVersion","primaryFreezeId","postLockId"))
                 if(!entry.hasNonNull(key)||!entry.path(key).equals(measured.path(key)))return result.put("status","UNMATCHED");
             var seeds=seeds(records,entry);
-            if(seeds.size()!=4||!seeds.equals(seeds(records,measured)))return result.put("status","UNMATCHED");
+            if(seeds.size()!=ArenaResident.rounds(entry.path("level").asText()).size()||!seeds.equals(seeds(records,measured)))return result.put("status","UNMATCHED");
             baseline=ArenaScoring.score(privateEntry.get(),records,false);
             result.set("privateScore",baseline);
         }
-        for(int i=0;i<3;i++){
+        for(int i=0;i<measured.path("encounters").size();i++){
             var before=baseline.path("encounters").path(i);var after=measured.path("encounters").path(i);
             boolean complete="COMPLETE".equals(before.path("status").asText())&&"COMPLETE".equals(after.path("status").asText());
             int delta=after.path("earned").asInt()-before.path("earned").asInt();

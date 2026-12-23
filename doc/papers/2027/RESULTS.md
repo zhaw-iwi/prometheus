@@ -135,3 +135,35 @@ A proposal, use and reported exposure are separate observations.
   No skips, paid calls, deployment or human data. The runner removed the
   databases. These paths use fixture replies. Human intent coding remains
   independent and live text still requires later qualification.
+
+## M4 · Controlled simulation on 23 December 2026
+
+Local changes from `bc13e941` on the same MySQL and Chromium setup. Only
+invented records and fixture provider replies. No provider costs or hosted
+changes. V3 pins `care-game-cases-v3`, `care-resident-v2` and
+`care-game-rubric-v2`. The reduced synthetic scorer fixture comes from the
+local L3 case run. It excludes credentials, invitation, questionnaire,
+provider settings and participant chat.
+
+- `--study --java-tests "StudyMaterialsTest,StudyArenaIntegrationTest,StudyArenaRestartIntegrationTest"`
+  (`bec24cb7ac`) passed 10/10. The pure resident tests additionally check
+  every combination of five cards, eight budgets, two costs and three levels.
+  Sign tests include alternate signs and movements. Common checks are
+  invariant on the same trace. Separate fidelity assertions catch a
+  forbidden reveal and incorrect clue cost even with full common credit.
+- `--study --java-tests "ArenaResidentTest,ArenaScoringTest,StudyArenaResultsIntegrationTest,StudyArenaIntegrationTest,StudyArenaRestartIntegrationTest"`
+  (`386f1a110e` and `809f480887`) passed 27/28 each. A diagnostic contained
+  evidence references in a retired internal leaderboard. Removed that logic
+  entirely. The second run exposed that L2 and L3 shared a settings digest
+  despite differing requirements. Added level to the pinned settings and
+  made a reviewer code mandatory on semantic decisions.
+- `--study --browser --java-tests none --browser-grep controlled`
+  (`8956611a56`) passed 3/3 with the actual 1366 × 768 browser renderer,
+  4/5/5 rounds, K1–K7 in each, S for L2/L3, M for L3, and typed continuity.
+  A test-only controller started work after post lock. These are separate
+  from provider qualification. Server-side review and settings work
+  continued during the browser run. M5 replaces that controller with
+  automatic scheduling and repeats the rendered paths.
+- The final `--study --java-tests StudyArenaResultsIntegrationTest` rerun
+  (`19909236e3`) passed 3/3, including reviewer history, model/level pinning
+  and cross-session denial. No skipped tests. All schemas were removed.

@@ -32,6 +32,19 @@ public final class StudyResearchContract {
         criteria.put("laterEvidence","Only execution of the exact first frozen configuration may supplement evidence; exploratory entries never replace it.");
         return value;
     }
+    private static final class Renderer {
+        static final ObjectNode SNAPSHOT=load();
+        private static ObjectNode load(){
+            var hashes=new ObjectMapper().createObjectNode();
+            for(String path:java.util.List.of("hri-study/arena-worker.js","valerian/embodiment/view.js","valerian/embodiment/robot.js")){
+                try(var in=new org.springframework.core.io.ClassPathResource("public/"+path).getInputStream()){
+                    hashes.put(path,HexFormat.of().formatHex(MessageDigest.getInstance("SHA-256").digest(in.readAllBytes())));
+                }catch(java.io.IOException|NoSuchAlgorithmException failure){throw new IllegalStateException("Missing renderer asset "+path,failure);}
+            }
+            return hashes;
+        }
+    }
+    static ObjectNode rendererAssets(){return Renderer.SNAPSHOT.deepCopy();}
     public static String hash(JsonNode node){
         try{return HexFormat.of().formatHex(MessageDigest.getInstance("SHA-256").digest(node.toString().getBytes(StandardCharsets.UTF_8)));}
         catch(NoSuchAlgorithmException impossible){throw new IllegalStateException(impossible);}
